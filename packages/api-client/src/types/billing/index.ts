@@ -285,7 +285,7 @@ export interface SubscriptionActivationResponse {
   activationSource: ActivationSource | null;
 }
 
-export type PlatformSettingValueType = "INTEGER" | "DURATION_HOURS";
+export type PlatformSettingValueType = "INTEGER" | "DURATION_HOURS" | "BOOLEAN";
 
 export interface PlatformSettingResponse {
   publicId: string;

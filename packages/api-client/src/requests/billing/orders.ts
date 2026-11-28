@@ -4,6 +4,7 @@ import type { CreateOrderRequest, OrderResponse, OrderStatus } from "../../types
 export const ORDER_ENDPOINTS = {
   orders: "/api/v1/orders",
   order: (publicId: string) => `/api/v1/orders/${publicId}`,
+  orderStatus: (publicId: string) => `/api/v1/orders/${publicId}/status`,
 } as const;
 
 export interface OrderListFilters {
@@ -39,4 +40,18 @@ export function createOrder(
   payload: CreateOrderRequest,
 ): Promise<OrderResponse> {
   return client.request(ORDER_ENDPOINTS.orders, { method: "POST", body: payload });
+}
+
+export interface CancelOrderRequest {
+  action: "CANCEL";
+}
+
+export function cancelOrder(
+  client: ApiClient,
+  publicId: string,
+): Promise<OrderResponse> {
+  return client.request<OrderResponse>(ORDER_ENDPOINTS.orderStatus(publicId), {
+    method: "PATCH",
+    body: { action: "CANCEL" },
+  });
 }
