@@ -11,7 +11,7 @@ import {
   validateNewPassword,
   type NewPasswordProblem,
 } from "@pte/ui";
-import { getUserFacingApiErrorMessage } from "@pte/api-client";
+import { getUserFacingApiErrorMessage, refreshAuth, decodeAccessTokenClaims } from "@pte/api-client";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useChangePassword } from "../api";
 import {
@@ -21,6 +21,7 @@ import {
   HOST_ROLES,
   PASSWORD_CHANGE_TEXT as RAW_PASSWORD_CHANGE_TEXT,
 } from "../constants";
+import { apiClient } from "@/lib/apiClient";
 
 export const ChangePasswordView = (): ReactElement => {
   const T = useAdminCopy(RAW_PASSWORD_CHANGE_TEXT);
@@ -66,7 +67,22 @@ export const ChangePasswordView = (): ReactElement => {
         newPassword,
         refreshToken: session?.refreshToken,
       });
-      if (session) saveSession({ ...session, mustChangePassword: false });
+
+      // Refresh tokens to get new access token with mustChangePassword=false
+      if (session?.refreshToken) {
+        const refreshResponse = await refreshAuth(apiClient, { refreshToken: session.refreshToken });
+        const claims = decodeAccessTokenClaims(refreshResponse.accessToken);
+        saveSession({
+          ...session,
+          accessToken: refreshResponse.accessToken,
+          refreshToken: refreshResponse.refreshToken || session.refreshToken,
+          mustChangePassword: refreshResponse.mustChangePassword ?? false,
+          expiresAt: claims?.expiresAt,
+        });
+      } else if (session) {
+        saveSession({ ...session, mustChangePassword: false });
+      }
+
       showToast(T.SUCCESS, { tone: "success" });
       const destination = session?.roles.some((role) => ADMIN_ROLES.includes(role))
         ? AUTH_ROUTES.adminDashboard

@@ -2,10 +2,11 @@
 
 import { useState, type ReactElement } from "react";
 import { ResetPasswordForm, useSessionManager, useToast } from "@pte/ui";
-import { getUserFacingApiErrorMessage } from "@pte/api-client";
+import { getUserFacingApiErrorMessage, refreshAuth, decodeAccessTokenClaims } from "@pte/api-client";
 import { useChangePassword } from "../api";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { FIRST_PASSWORD_TEXT } from "../constants";
+import { apiClient } from "@/lib/apiClient";
 
 interface FirstPasswordChangeProps {
   /** The temporary password just used to sign in, so the person does not type it again. */
@@ -26,7 +27,22 @@ export const FirstPasswordChange = ({ currentPassword, onChanged, onBack }: Firs
     setError(undefined);
     try {
       await mutation.mutateAsync({ currentPassword, newPassword, refreshToken: session?.refreshToken });
-      if (session) saveSession({ ...session, mustChangePassword: false });
+
+      // Refresh tokens to get new access token with mustChangePassword=false
+      if (session?.refreshToken) {
+        const refreshResponse = await refreshAuth(apiClient, { refreshToken: session.refreshToken });
+        const claims = decodeAccessTokenClaims(refreshResponse.accessToken);
+        saveSession({
+          ...session,
+          accessToken: refreshResponse.accessToken,
+          refreshToken: refreshResponse.refreshToken || session.refreshToken,
+          mustChangePassword: refreshResponse.mustChangePassword ?? false,
+          expiresAt: claims?.expiresAt,
+        });
+      } else if (session) {
+        saveSession({ ...session, mustChangePassword: false });
+      }
+
       showToast(text.success, { tone: "success" });
       onChanged();
     } catch (failure) {
