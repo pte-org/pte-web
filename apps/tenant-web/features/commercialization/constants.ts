@@ -12,6 +12,11 @@ export const REDEEM_ERROR_MESSAGES: Record<string, string> = {
   LICENSE_CODE_NOT_REDEEMABLE: "This license code cannot be redeemed.",
 };
 
+export const CANCEL_ORDER_ERROR_MESSAGES: Record<string, string> = {
+  ORDER_NOT_FOUND: "Order not found. Please refresh and try again.",
+  ORDER_NOT_CANCELLABLE: "This order cannot be cancelled. Only pending orders can be cancelled.",
+};
+
 export const BILLING_TEXT = {
   BACK_TO_PLANS: "Back to Plans & billing",
   CHECKOUT_TITLE: "Checkout",
@@ -135,6 +140,11 @@ export const BILLING_TEXT = {
   PENDING_STATUS_NOTICE: "This page refreshes payment status while the order is pending.",
   PAYMENT_CONFIRMED: "Payment confirmed. Check Plans & billing for the subscription.",
   TRY_CHECKOUT_AGAIN: "Try checkout again",
+  CANCEL_ORDER: "Hủy đơn",
+  CANCEL_ORDER_CONFIRM: "Are you sure you want to cancel this order?",
+  CANCEL_ORDER_CONFIRM_DESC: "This action cannot be undone. The payment link will be invalidated.",
+  CANCELLING_ORDER: "Cancelling order...",
+  CANCEL_ORDER_SUCCESS: "Order cancelled successfully.",
   ORDERS_TITLE: "Order history",
   ORDERS_SUBTITLE: "Review payments and purchased packages.",
   TRANSACTION_HISTORY_SUBTITLE: "Review order status, amounts and payment dates.",

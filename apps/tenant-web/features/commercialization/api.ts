@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  cancelOrder,
   createOrder,
   getOrder,
   getSubscription,
@@ -151,5 +152,15 @@ export function useStudentImportPreview(): UseMutationResult<
 export function useSubmitApplication(): UseMutationResult<void, unknown, SubmitApplicationRequest> {
   return useMutation({
     mutationFn: (payload) => submitApplication(apiClient, payload),
+  });
+}
+
+export function useCancelOrder(): UseMutationResult<OrderResponse, unknown, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (publicId) => cancelOrder(apiClient, publicId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
+    },
   });
 }

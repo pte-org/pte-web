@@ -14,7 +14,7 @@ const hoisted = vi.hoisted(() => ({
   options: undefined as unknown,
   invalidate: vi.fn(),
   api: {
-    createOrder: vi.fn(), getOrder: vi.fn(), getSubscription: vi.fn(), getStudentQuota: vi.fn(),
+    cancelOrder: vi.fn(), createOrder: vi.fn(), getOrder: vi.fn(), getSubscription: vi.fn(), getStudentQuota: vi.fn(),
     listOrders: vi.fn(), listPlans: vi.fn(), listSubscriptions: vi.fn(), previewStudentImport: vi.fn(),
     redeemLicenseCode: vi.fn(), submitApplication: vi.fn(),
   },
@@ -39,6 +39,7 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
 }));
 
 import {
+  useCancelOrder,
   useCreateOrder,
   useOrderQuery,
   useOrdersPage,
@@ -214,5 +215,16 @@ describe("mutations", () => {
     await opts().mutationFn?.({ orgName: "Greenfield" } as never);
 
     expect(hoisted.api.submitApplication).toHaveBeenCalledWith(hoisted.apiClient, { orgName: "Greenfield" });
+  });
+
+  it("useCancelOrder sends the order id and refreshes orders", async () => {
+    hoisted.api.cancelOrder.mockResolvedValue({ publicId: "o1", status: "CANCELLED" });
+    useCancelOrder();
+
+    await opts().mutationFn?.("o1" as never);
+    opts().onSuccess?.();
+
+    expect(hoisted.api.cancelOrder).toHaveBeenCalledWith(hoisted.apiClient, "o1");
+    expect(hoisted.invalidate).toHaveBeenCalledWith({ queryKey: ORDERS_QUERY_KEY });
   });
 });
