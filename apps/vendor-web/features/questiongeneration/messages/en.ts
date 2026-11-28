@@ -77,6 +77,7 @@ export const generationMessages = {
   // Progress tray
   generatingTitle: "Generating",
   generateWithAi: "Generate with AI",
+  generationOff: "AI question generation is turned off by the platform admin.",
   generationProgressLabel: "{completed}/{total}",
   successCount: "{count} ✓",
   failureCount: "{count} ✗",

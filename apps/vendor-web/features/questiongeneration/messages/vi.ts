@@ -75,6 +75,7 @@ export const generationMessages = {
   // Progress tray
   generatingTitle: "Đang tạo",
   generateWithAi: "Tạo bằng AI",
+  generationOff: "Quản trị viên nền tảng đang tạm tắt sinh đề bằng AI.",
   generationProgressLabel: "{completed}/{total}",
   successCount: "{count} ✓",
   failureCount: "{count} ✗",
