@@ -171,6 +171,10 @@ export const USER_FACING_ERROR_MESSAGES: Record<string, string> = {
   GENERATION_BATCH_ROWS_OUT_OF_RANGE: "A batch must have between 1 and 150 rows.",
   GENERATION_BATCH_TOPIC_HINTS_OUT_OF_RANGE: "A row can have at most 10 topics.",
   GENERATION_PICTURE_DISABLED: "AI pictures are turned off. Choose Auto or Chart for Describe Image.",
+  GENERATION_DISABLED: "AI question generation is turned off on this server.",
+  AI_GENERATION_DISABLED: "AI question generation is turned off by the platform admin. Try again once it is turned back on.",
+  GENERATION_BATCH_DISABLED: "AI batch generation is turned off on this server.",
+  AI_CHAT_DISABLED: "AI chat is turned off by the platform admin. Try again later.",
   GENERATION_JOB_PART_OF_BATCH: "This job belongs to a batch. Cancel the batch instead.",
   GENERATION_JOB_ALREADY_RUNNING: "You already have a generation running. Wait for it to finish first.",
   GENERATION_DAILY_LIMIT_REACHED: "You have reached your daily question generation limit.",
@@ -240,12 +244,14 @@ export function getUserFacingApiErrorMessage(error: unknown, fallback?: string):
 
   if (error.kind === "network") return GENERAL_MESSAGES[currentLanguage()].network;
   if (error.status === RATE_LIMITED_STATUS) return GENERAL_MESSAGES[currentLanguage()].rateLimited;
-  if (error.kind === "server" || error.status >= 500) {
-    return KIND_FALLBACKS[currentLanguage()].server;
-  }
-
   // In Vietnamese the app's own wording of a coded error wins over the English text the server sends with it.
   const translated = currentLanguage() === "vi" && error.code ? USER_FACING_ERROR_MESSAGES_VI[error.code] : undefined;
+  // A 5xx the app knows by its code is a deliberate answer (a feature switched off), not an outage: it gets its own
+  // wording. Any other 5xx keeps the generic server message, so no raw server text is ever shown.
+  const known = translated ?? (error.code ? USER_FACING_ERROR_MESSAGES[error.code] : undefined);
+  if (error.kind === "server" || error.status >= 500) {
+    return known ?? KIND_FALLBACKS[currentLanguage()].server;
+  }
   if (translated) return translated;
 
   if (isSafeUserMessage(error.userMessage)) return error.userMessage;
