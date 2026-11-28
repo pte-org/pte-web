@@ -110,8 +110,8 @@ export const AdminApplicationsView = (): ReactElement => {
           />
         )}
         rowActionsHeader=""
-        emptyTitle={isLoading ? T.LOADING : T.EMPTY}
-        emptyDescription={isLoading ? "" : T.FILTER_EMPTY}
+        emptyTitle={T.EMPTY}
+        emptyDescription={T.FILTER_EMPTY}
       />
     </div>
   );
