@@ -133,7 +133,6 @@ export const batchMessages = {
   previousJob: "Previous",
   batchDoneWatching: "The batch has finished. You can keep reviewing this question.",
   viewResults: "View results",
-  replayDone: "Replay finished ✓ The question stays here until you move on.",
   unseen: "Not viewed yet",
 } as const;
 

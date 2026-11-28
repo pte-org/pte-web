@@ -17,13 +17,8 @@ interface LiveJobItemListProps {
   text: LiveText;
   needsAudio: boolean;
   needsImage: boolean;
-  /** Told whether the replay of the question shown open is over. */
-  onReplayDone?: (done: boolean) => void;
-  jobId: string;
   /** The steps of the job's questions, in the order they ran. */
   script: Script;
-  /** Show a question that has finished as it ended instead of replaying it. */
-  skipFinished: boolean;
 }
 
 /** The questions of a job, each opening onto the steps its agents take; the one being made is open by default. */
@@ -34,13 +29,10 @@ export const LiveJobItemList = ({
   text,
   needsAudio,
   needsImage,
-  onReplayDone,
-  jobId,
   script,
-  skipFinished,
 }: LiveJobItemListProps): ReactElement => {
   const [picked, setPicked] = useState<number | null>(null);
-  // What the replay shows for the open question; the list row follows it, not the server.
+  // What the open question's panel shows; the list row follows it.
   const [chips, setChips] = useState<Record<number, FrameChip>>({});
   const chipOf = useCallback(
     (index: number) => (chip: FrameChip): void =>
@@ -57,7 +49,6 @@ export const LiveJobItemList = ({
     STAGE_LABELS[lang][stage as keyof typeof STAGE_LABELS.en] ?? stage;
   const panel = (record: (typeof records)[number], stageChip = false): ReactElement => (
     <ReplayItemPanel
-      jobId={jobId}
       record={record}
       item={script.items[record.index]}
       locale={lang}
@@ -65,9 +56,7 @@ export const LiveJobItemList = ({
       needsAudio={needsAudio}
       needsImage={needsImage}
       taskType={job.taskType}
-      skipFinished={skipFinished}
       stageChip={stageChip}
-      onReplayDone={record.index === current ? onReplayDone : undefined}
       onChip={chipOf(record.index)}
     />
   );
@@ -84,7 +73,7 @@ export const LiveJobItemList = ({
       aria-label={text.items}
     >
       {records.map((record) => {
-        // The open question's row shows what the replay is at; the others show what the server says.
+        // The open question's row shows what its panel shows; the others show what the server says.
         const stage =
           record.index === current
             ? (chips[record.index]?.stage ?? stageOf(record.index))

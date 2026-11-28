@@ -14,10 +14,8 @@ import {
   useToast,
 } from "@pte/ui";
 import { useCancelQuestionGenerationBatch } from "../api";
-import { TERMINAL_BATCH_STATUSES } from "../constants";
 import { useBatchFocus } from "../hooks/useBatchFocus";
 import type { BatchMessages } from "../messages/en";
-import { batchAsWatched } from "../utils/batchAsWatched";
 import { batchErrorMessage } from "../utils/batchError";
 import { nextJobFilter, type JobFilter } from "../utils/jobFilter";
 import { failureLabel } from "../../questiongeneration/utils/failureLabel";
@@ -49,9 +47,6 @@ export const BatchDetailContent = ({
   const [jobFilter, setJobFilter] = useState<JobFilter>("all");
   const focus = useBatchFocus(batch);
   const focused = batch.children.find((job) => job.jobPublicId === focus.focusedId);
-  // What the sidebar and the notice say follows the replay on screen, not the server running ahead of it.
-  const shown = batchAsWatched(batch, focus.focusedId, focus.replayDone);
-  const shownFinished = TERMINAL_BATCH_STATUSES.includes(shown.status);
 
   const handleCancel = (): void =>
     cancel.mutate(batch.publicId, {
@@ -73,14 +68,13 @@ export const BatchDetailContent = ({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start">
         <aside className="xl:sticky xl:top-4">
           <BatchSidebar
-            batch={shown}
+            batch={batch}
             messages={messages}
             focusedId={focus.focusedId}
             onFocus={focus.focus}
             unseen={focus.unseen}
             filter={jobFilter}
             onFilter={(clicked) => setJobFilter((current) => nextJobFilter(current, clicked))}
-            replayDone={focus.replayDone}
           />
         </aside>
         <DashboardCard>
@@ -93,12 +87,11 @@ export const BatchDetailContent = ({
             />
           ) : (
             <div className="space-y-3">
-              <BatchFocusNav focus={focus} finished={shownFinished} messages={messages} />
+              <BatchFocusNav focus={focus} finished={focus.finished} messages={messages} />
               {focused ? (
                 <LiveJobPanel
                   key={focused.jobPublicId}
                   jobId={focused.jobPublicId}
-                  onReplayDone={focus.setReplayDone}
                 />
               ) : (
                 <p className="text-sm text-[var(--ink-muted)]">{messages.focusEmpty}</p>

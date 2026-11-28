@@ -134,6 +134,5 @@ export const batchMessages: BatchMessages = {
   previousJob: "Câu trước",
   batchDoneWatching: "Lô đã chạy xong. Bạn vẫn có thể tiếp tục xem câu này.",
   viewResults: "Xem kết quả",
-  replayDone: "Đã phát lại xong ✓ Câu này giữ nguyên cho đến khi bạn chuyển câu.",
   unseen: "Chưa xem",
 };
