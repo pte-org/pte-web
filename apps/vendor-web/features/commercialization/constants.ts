@@ -16,8 +16,18 @@ export const LICENSE_CODES_PAGE_QUERY_KEY = (params: {
 export const PLATFORM_SETTING_KEYS = {
   FREE_STUDENT_LIMIT: "free_student_limit",
   APPLICATION_RESPONSE_SLA_HOURS: "tenant_application_response_sla_hours",
+  ORDER_PENDING_TTL_MINUTES: "order_pending_ttl_minutes",
+  EXAM_ANSWER_GRACE_SECONDS: "exam_answer_grace_seconds",
+  AI_QUESTION_GENERATION_ENABLED: "ai_question_generation_enabled",
+  AI_EXAM_SCORING_ENABLED: "ai_exam_scoring_enabled",
+  AI_PRACTICE_SCORING_ENABLED: "ai_practice_scoring_enabled",
+  AI_CHAT_ENABLED: "ai_chat_enabled",
+  PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE: "practice_scoring_rate_limit_per_minute",
+  PRACTICE_SCORING_MAX_RETRIES: "practice_scoring_max_retries",
 } as const;
-export const PLATFORM_SETTING_CATEGORY = "COMMERCIAL";
+export const PLATFORM_SETTING_CATEGORY_COMMERCIAL = "COMMERCIAL";
+export const PLATFORM_SETTING_CATEGORY_AI = "AI";
+export const PLATFORM_SETTING_CATEGORY = PLATFORM_SETTING_CATEGORY_COMMERCIAL;
 
 export type PlatformSettingKey = (typeof PLATFORM_SETTING_KEYS)[keyof typeof PLATFORM_SETTING_KEYS];
 
@@ -27,6 +37,8 @@ export interface PlatformSettingPresentation {
   unit: string;
   /** A number of hours that reads better as days beside the field ("72 hours" is 3 days). */
   hoursAsDays?: boolean;
+  /** Mark as boolean for toggle/switch rendering. */
+  isBoolean?: boolean;
 }
 
 export const PLATFORM_SETTING_PRESENTATION: Record<
@@ -34,36 +46,87 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
   PlatformSettingPresentation
 > = {
   [PLATFORM_SETTING_KEYS.FREE_STUDENT_LIMIT]: {
-    label: "Free student limit",
-    description: "The number of learner seats granted when a tenant application is approved.",
-    unit: "students",
+    label: "Giới hạn học viên miễn phí",
+    description: "Số ghế học viên được cấp khi hóa đơn ứng dụng được phê duyệt.",
+    unit: "học viên",
   },
   [PLATFORM_SETTING_KEYS.APPLICATION_RESPONSE_SLA_HOURS]: {
-    label: "Tenant application response time",
-    description: "The response time promised to applicants in the application email.",
-    unit: "hours",
+    label: "Thời gian phản hồi ứng dụng",
+    description: "Thời gian phản hồi được hứa với những người ứng dụng trong email ứng dụng.",
+    unit: "giờ",
     hoursAsDays: true,
+  },
+  [PLATFORM_SETTING_KEYS.ORDER_PENDING_TTL_MINUTES]: {
+    label: "Hết hạn đơn đặt hàng đang chờ",
+    description: "Các đơn đặt hàng đang chờ sẽ hết hạn sau khoảng thời gian này.",
+    unit: "phút",
+  },
+  [PLATFORM_SETTING_KEYS.EXAM_ANSWER_GRACE_SECONDS]: {
+    label: "Thời gian chờ đáp án kỳ thi",
+    description: "Khoảng thời gian cho phép sau khi kỳ thi kết thúc trước khi từ chối đáp án muộn.",
+    unit: "giây",
+  },
+  [PLATFORM_SETTING_KEYS.AI_QUESTION_GENERATION_ENABLED]: {
+    label: "Tạo câu hỏi AI",
+    description: "Cho phép hoặc vô hiệu hóa tạo câu hỏi AI; khi tắt, công việc sẽ bị từ chối.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_EXAM_SCORING_ENABLED]: {
+    label: "Chấm điểm kỳ thi AI",
+    description: "Cho phép hoặc vô hiệu hóa chấm điểm kỳ thi AI; khi tắt, nỗ lực sẽ thất bại.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_PRACTICE_SCORING_ENABLED]: {
+    label: "Chấm điểm thực hành AI",
+    description: "Cho phép hoặc vô hiệu hóa chấm điểm thực hành AI; khi tắt, nỗ lực sẽ thất bại.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED]: {
+    label: "Trò chuyện AI",
+    description: "Cho phép hoặc vô hiệu hóa AI chat; khi tắt, yêu cầu sẽ trả về thông báo tạm ngưng.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE]: {
+    label: "Giới hạn tốc độ chấm điểm thực hành",
+    description: "Số lượng yêu cầu chấm điểm thực hành được phép tối đa mỗi phút.",
+    unit: "yêu cầu/phút",
+  },
+  [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_MAX_RETRIES]: {
+    label: "Tối đa lần thử lại chấm điểm",
+    description: "Số lần thử lại tối đa cho các nỗ lực chấm điểm thực hành thất bại.",
+    unit: "lần thử lại",
   },
 };
 
 export const PLATFORM_SETTINGS_TEXT = {
-  TITLE: "Platform settings",
-  PANEL_TITLE: "Commercial and approvals",
-  PANEL_SUBTITLE: "Manage business policies used by new tenant applications.",
-  DESCRIPTION: "Configure the default policies and operating parameters across the platform.",
-  IMPACT_NOTE: "New values apply only to applications approved and notifications sent after you save.",
-  DEFAULT_LABEL: "Default: {value} {unit}",
-  DAYS_APPROX: "≈ {days} days",
-  LOADING: "Loading settings...",
-  SAVE: "Save changes",
-  SAVING: "Saving changes...",
-  RESET: "Reset to defaults",
-  NO_SETTINGS: "No editable platform settings are available.",
-  RETRY: "Try again",
-  UNSAVED: "Unsaved changes",
-  UP_TO_DATE: "All changes are saved",
-  ERROR: "Settings could not be loaded or saved.",
-  SAVED: "Platform settings saved.",
+  TITLE: "Cài đặt nền tảng",
+  PANEL_TITLE: "Thương mại và phê duyệt",
+  PANEL_SUBTITLE: "Quản lý các chính sách kinh doanh được sử dụng bởi các ứng dụng thuê bao mới.",
+  DESCRIPTION: "Định cấu hình các chính sách mặc định và các tham số hoạt động trên toàn nền tảng.",
+  IMPACT_NOTE: "Các giá trị mới chỉ áp dụng cho các ứng dụng được phê duyệt và thông báo được gửi sau khi bạn lưu.",
+  DEFAULT_LABEL: "Mặc định: {value} {unit}",
+  DAYS_APPROX: "≈ {days} ngày",
+  LOADING: "Đang tải cài đặt...",
+  SAVE: "Lưu thay đổi",
+  SAVING: "Đang lưu thay đổi...",
+  RESET: "Đặt lại mặc định",
+  NO_SETTINGS: "Không có cài đặt nền tảng có thể chỉnh sửa nào.",
+  RETRY: "Thử lại",
+  UNSAVED: "Thay đổi chưa được lưu",
+  UP_TO_DATE: "Tất cả thay đổi đã được lưu",
+  ERROR: "Không thể tải hoặc lưu cài đặt.",
+  SAVED: "Cài đặt nền tảng đã được lưu.",
+  AI_WARNING_TITLE: "Các tính năng AI bị vô hiệu hóa",
+  AI_WARNING_DESCRIPTION: "Các tính năng sau bị tắt và sẽ trả về lỗi có thể thử lại:",
+  AI_QUESTION_GENERATION_OFF: "Tạo câu hỏi AI",
+  AI_EXAM_SCORING_OFF: "Chấm điểm kỳ thi AI",
+  AI_PRACTICE_SCORING_OFF: "Chấm điểm thực hành AI",
+  AI_CHAT_OFF: "Trò chuyện AI",
+  AI_SETTINGS_NOTE: "Các khóa nhà cung cấp vẫn được lưu trữ trên máy chủ.",
 } as const;
 
 export type PlatformSettingsText = { readonly [K in keyof typeof PLATFORM_SETTINGS_TEXT]: string };

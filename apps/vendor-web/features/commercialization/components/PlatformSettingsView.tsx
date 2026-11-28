@@ -16,9 +16,11 @@ import {
 } from "@pte/ui";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { usePlatformSettingsQuery, useUpdatePlatformSettings } from "../api";
+import { disabledAiFeatures } from "../disabledAiFeatures";
 import { PlatformSettingRow } from "./PlatformSettingRow";
 import {
   PLATFORM_SETTING_CATEGORY,
+  PLATFORM_SETTING_CATEGORY_AI,
   PLATFORM_SETTING_PRESENTATION,
   type PlatformSettingKey,
   PLATFORM_SETTINGS_TEXT as RAW_PLATFORM_SETTINGS_TEXT,
@@ -48,11 +50,13 @@ export const PlatformSettingsView = (): ReactElement => {
       settings.filter(
         (setting) =>
           setting.editable &&
-          setting.category === PLATFORM_SETTING_CATEGORY &&
+          (setting.category === PLATFORM_SETTING_CATEGORY || setting.category === PLATFORM_SETTING_CATEGORY_AI) &&
           setting.key in PLATFORM_SETTING_PRESENTATION,
       ),
     [settings],
   );
+
+  const disabledAi = useMemo(() => disabledAiFeatures(editableSettings, values), [editableSettings, values]);
 
   const hasChanges = editableSettings.some(
     (setting) => values[setting.key] !== undefined && values[setting.key] !== setting.value,
@@ -120,6 +124,20 @@ export const PlatformSettingsView = (): ReactElement => {
         empty={{ title: T.NO_SETTINGS }}
       >
         {updateError && <Alert tone="error">{updateError}</Alert>}
+        {disabledAi.length > 0 && (
+          <Alert tone="warning">
+            <div className="space-y-2">
+              <p className="font-medium">{T.AI_WARNING_TITLE}</p>
+              <p className="text-sm">{T.AI_WARNING_DESCRIPTION}</p>
+              <ul className="mt-2 list-inside list-disc space-y-1 text-sm">
+                {disabledAi.map(({ key, label }) => (
+                  <li key={key}>{label}</li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs">{T.AI_SETTINGS_NOTE}</p>
+            </div>
+          </Alert>
+        )}
         <form ref={formRef} className="flex flex-col gap-5" onSubmit={(event) => void save(event)}>
           <div className="divide-y divide-[var(--shell-border)]">
             {editableSettings.map((setting) => {
