@@ -5,24 +5,24 @@ import { useRouter } from "next/navigation";
 import {
   Alert,
   Button,
-  DashboardPanel,
-  FormActions,
+  DashboardCard,
+  EmptyState,
   InfoIcon,
+  LoadingState,
   PageHeader,
-  SlidersHorizontalIcon,
   useToast,
   UnsavedChangesGuard,
   useLeaveAfterSave,
 } from "@pte/ui";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { usePlatformSettingsQuery, useUpdatePlatformSettings } from "../api";
-import { disabledAiFeatures } from "../disabledAiFeatures";
-import { PlatformSettingRow } from "./PlatformSettingRow";
+import { PLATFORM_SETTING_GROUPS } from "../platformSettingGroups";
+import { PlatformSettingGroupSection } from "./_PlatformSettingGroup";
+import { PlatformSettingsActions } from "./_PlatformSettingsActions";
 import {
   PLATFORM_SETTING_CATEGORY,
   PLATFORM_SETTING_CATEGORY_AI,
   PLATFORM_SETTING_PRESENTATION,
-  type PlatformSettingKey,
   PLATFORM_SETTINGS_TEXT as RAW_PLATFORM_SETTINGS_TEXT,
 } from "../constants";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
@@ -32,13 +32,9 @@ type DraftValues = Record<string, string>;
 export const PlatformSettingsView = (): ReactElement => {
   const T = useAdminCopy(RAW_PLATFORM_SETTINGS_TEXT);
   const presentations = useAdminCopy(PLATFORM_SETTING_PRESENTATION);
+  const groups = useAdminCopy(PLATFORM_SETTING_GROUPS);
   const { showToast } = useToast();
-  const {
-    data: settings = [],
-    isLoading,
-    isError,
-    refetch,
-  } = usePlatformSettingsQuery();
+  const { data: settings = [], isLoading, isError, refetch } = usePlatformSettingsQuery();
   const update = useUpdatePlatformSettings();
   const [values, setValues] = useState<DraftValues>({});
   const leaveAfterSave = useLeaveAfterSave();
@@ -50,19 +46,20 @@ export const PlatformSettingsView = (): ReactElement => {
       settings.filter(
         (setting) =>
           setting.editable &&
-          (setting.category === PLATFORM_SETTING_CATEGORY || setting.category === PLATFORM_SETTING_CATEGORY_AI) &&
+          (setting.category === PLATFORM_SETTING_CATEGORY ||
+            setting.category === PLATFORM_SETTING_CATEGORY_AI) &&
           setting.key in PLATFORM_SETTING_PRESENTATION,
       ),
     [settings],
   );
 
-  const disabledAi = useMemo(() => disabledAiFeatures(editableSettings, values), [editableSettings, values]);
-
   const hasChanges = editableSettings.some(
     (setting) => values[setting.key] !== undefined && values[setting.key] !== setting.value,
   );
   // Every field already holds its default: nothing to restore.
-  const atDefaults = editableSettings.every((setting) => (values[setting.key] ?? setting.value) === setting.defaultValue);
+  const atDefaults = editableSettings.every(
+    (setting) => (values[setting.key] ?? setting.value) === setting.defaultValue,
+  );
   const updateError = update.error
     ? getUserFacingApiErrorMessage(update.error, T.ERROR)
     : undefined;
@@ -108,88 +105,61 @@ export const PlatformSettingsView = (): ReactElement => {
         <PageHeader title={T.TITLE} />
         <p className="text-sm text-[var(--ink-secondary)]">{T.DESCRIPTION}</p>
       </div>
-      <DashboardPanel
-        title={T.PANEL_TITLE}
-        subtitle={T.PANEL_SUBTITLE}
-        icon={<SlidersHorizontalIcon className="h-4 w-4" />}
-        divided
-        status={panelStatus}
-        loadingLabel={T.LOADING}
-        error={{
-          title: T.ERROR,
-          description: T.ERROR,
-          retryLabel: T.RETRY,
-          onRetry: () => void refetch(),
-        }}
-        empty={{ title: T.NO_SETTINGS }}
-      >
-        {updateError && <Alert tone="error">{updateError}</Alert>}
-        {disabledAi.length > 0 && (
-          <Alert tone="warning">
-            <div className="space-y-2">
-              <p className="font-medium">{T.AI_WARNING_TITLE}</p>
-              <p className="text-sm">{T.AI_WARNING_DESCRIPTION}</p>
-              <ul className="mt-2 list-inside list-disc space-y-1 text-sm">
-                {disabledAi.map(({ key, label }) => (
-                  <li key={key}>{label}</li>
-                ))}
-              </ul>
-              <p className="mt-2 text-xs">{T.AI_SETTINGS_NOTE}</p>
+      <DashboardCard className="flex flex-col gap-4">
+        {panelStatus === "loading" && <LoadingState label={T.LOADING} rows={6} />}
+        {panelStatus === "error" && (
+          <Alert tone="error">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span>{T.ERROR}</span>
+              <Button size="sm" variant="secondary" onClick={() => void refetch()}>
+                {T.RETRY}
+              </Button>
             </div>
           </Alert>
         )}
-        <form ref={formRef} className="flex flex-col gap-5" onSubmit={(event) => void save(event)}>
-          <div className="divide-y divide-[var(--shell-border)]">
-            {editableSettings.map((setting) => {
-              const presentation = presentations[setting.key as PlatformSettingKey];
-              if (!presentation) return null;
-
-              return (
-                <PlatformSettingRow
-                  key={setting.key}
-                  setting={setting}
-                  presentation={presentation}
+        {panelStatus === "empty" && <EmptyState title={T.NO_SETTINGS} />}
+        {panelStatus === "content" && (
+          <>
+            {updateError && <Alert tone="error">{updateError}</Alert>}
+            <form
+              ref={formRef}
+              className="flex flex-col gap-5"
+              onSubmit={(event) => void save(event)}
+            >
+              {groups.map((group) => (
+                <PlatformSettingGroupSection
+                  key={group.id}
+                  group={group}
+                  settings={editableSettings}
+                  presentations={presentations}
                   text={T}
-                  value={values[setting.key] ?? setting.value}
-                  onChange={(value) =>
-                    setValues((current) => ({ ...current, [setting.key]: value }))
-                  }
+                  values={values}
+                  onChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
                 />
-              );
-            })}
-          </div>
-          <p className="flex items-start gap-2 rounded-lg border border-[var(--sky-action)]/25 bg-[var(--sky-tint)]/60 px-3.5 py-3 text-sm text-[var(--ink-secondary)]">
-            <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sky-action)]" />
-            {T.IMPACT_NOTE}
-          </p>
-          <FormActions align="between">
-            <span className={`inline-flex items-center gap-2 text-sm ${hasChanges ? "text-[var(--ink-secondary)]" : "text-[var(--mint-action)]"}`}>
-              {hasChanges ? (
-                <>
-                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[var(--cream-action)]" />
-                  {T.UNSAVED}
-                </>
-              ) : (
-                <>✓ {T.UP_TO_DATE}</>
-              )}
-            </span>
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
-              <Button type="button" variant="secondary" disabled={update.isPending || atDefaults} onClick={resetToDefaults}>
-                {T.RESET}
-              </Button>
-              <Button type="submit" isLoading={update.isPending} disabled={!hasChanges}>
-                {update.isPending ? T.SAVING : T.SAVE}
-              </Button>
-            </div>
-          </FormActions>
-        </form>
-        <UnsavedChangesGuard
-          isDirty={hasChanges}
-          isSaving={update.isPending}
-          onSaveAndLeave={(proceed) => leaveAfterSave.request(proceed, () => formRef.current?.requestSubmit())}
-          onNavigate={(href) => router.push(href)}
-        />
-      </DashboardPanel>
+              ))}
+              <p className="flex items-start gap-2 rounded-lg border border-[var(--sky-action)]/25 bg-[var(--sky-tint)]/60 px-3.5 py-3 text-sm text-[var(--ink-secondary)]">
+                <InfoIcon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sky-action)]" />
+                {T.IMPACT_NOTE}
+              </p>
+              <PlatformSettingsActions
+                text={T}
+                hasChanges={hasChanges}
+                isSaving={update.isPending}
+                atDefaults={atDefaults}
+                onReset={resetToDefaults}
+              />
+            </form>
+            <UnsavedChangesGuard
+              isDirty={hasChanges}
+              isSaving={update.isPending}
+              onSaveAndLeave={(proceed) =>
+                leaveAfterSave.request(proceed, () => formRef.current?.requestSubmit())
+              }
+              onNavigate={(href) => router.push(href)}
+            />
+          </>
+        )}
+      </DashboardCard>
     </div>
   );
 };
