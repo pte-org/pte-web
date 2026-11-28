@@ -63,11 +63,11 @@ export const BatchQuestionCard = ({
       {messages.questionN.replace("{n}", String(number))}
     </p>
   );
-  const watch = (label: string, primary: boolean): ReactNode => (
+  const watch = (label: string): ReactNode => (
     <Button
       type="button"
       size="sm"
-      variant={primary ? "primary" : "secondary"}
+      variant="primary"
       onClick={() => onWatch(slot.jobPublicId)}
     >
       {label}
@@ -135,9 +135,7 @@ export const BatchQuestionCard = ({
               {messages.openQuestion}
             </Link>
           )}
-          {state === "running"
-            ? watch(messages.watchLive, true)
-            : watch(messages.viewProcess, false)}
+          {state === "running" && watch(messages.watchLive)}
         </div>
       </div>
     </div>

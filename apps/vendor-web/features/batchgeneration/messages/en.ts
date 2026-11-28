@@ -116,7 +116,6 @@ export const batchMessages = {
   wordCount: "{n} words",
   voiceLabel: "Voice {voice}",
   openQuestion: "Open question",
-  viewProcess: "View process",
   watchLive: "Watch live",
   notSaved: "Not saved",
   backToResults: "All results",
