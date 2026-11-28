@@ -6,6 +6,7 @@ import { errorMessage } from "@/features/examoperations/errorMessage";
 import { usePublishSessionReports, useReportPublicationSummary } from "../api";
 import { useReportPublicationState } from "../hooks/useReportPublicationState";
 import { REPORT_PUBLICATION_ANCHOR_ID } from "./ReportPublicationStatusChip";
+import { BLOCKER_REASON_LABELS } from "../constants";
 
 interface ReportPublicationPanelProps {
   sessionPublicId: string;
@@ -28,7 +29,7 @@ export const ReportPublicationPanel = ({
     sessionPublicId,
     closed && publicationLocked,
   );
-  const pendingAnswers = countAnswerBlockers(preflight.data?.blockers ?? []);
+  const blockers = preflight.data?.blockers ?? [];
   const error = errorMessage(publicationSummary.error ?? preflight.error ?? publish.error);
   const text = {
     title: t("tenant.publication.title", "Review and publish reports"),
@@ -50,14 +51,6 @@ export const ReportPublicationPanel = ({
     loadingRecord: t("tenant.publication.loadingRecord", "Loading publication record…"),
     success: t("tenant.publication.success", "Reports were published for the session cohort."),
     checking: t("tenant.publication.checking", "Checking…"),
-    notReady: (count: number) =>
-      t(
-        "tenant.publication.notReady",
-        `Cannot publish yet: ${count} answer(s) without a final score`,
-        {
-          count,
-        },
-      ),
     allReady: (count: number) =>
       t("tenant.publication.allReady", `All ${count} submitted attempts are ready to publish.`, {
         count,
@@ -75,16 +68,12 @@ export const ReportPublicationPanel = ({
         ready,
         submitted,
       }),
-    answersPending: (count: number) =>
-      t("tenant.publication.answersPending", `${count} answer(s) without a final score`, { count }),
+    blockerTitle: t("tenant.publication.blockerTitle", "Issues to resolve:"),
   };
-  /** Re-runs the readiness check on click, so the host never publishes from a stale result. */
   const requestPublish = async (): Promise<void> => {
     const { data } = await preflight.refetch();
     if (data?.canPublish) {
       setConfirmOpen(true);
-    } else {
-      showToast(text.notReady(countAnswerBlockers(data?.blockers ?? [])), { tone: "warning" });
     }
   };
   const formatDate = (value: string): string => {
@@ -96,6 +85,8 @@ export const ReportPublicationPanel = ({
           timeStyle: "short",
         }).format(date);
   };
+
+  const answerBlockers = blockers.filter((b) => b.answerPublicId);
 
   return (
     <section
@@ -140,20 +131,31 @@ export const ReportPublicationPanel = ({
         </div>
       )}
       {closed && !publicationLocked && preflight.data && (
-        <div className="flex flex-col gap-2 rounded-md bg-[var(--surface-subtle)] p-4 text-sm text-[var(--ink-primary)]">
+        <div className="flex flex-col gap-3 rounded-md bg-[var(--surface-subtle)] p-4 text-sm text-[var(--ink-primary)]">
           <p>
             {preflight.data.canPublish
               ? text.allReady(preflight.data.submittedAttemptCount)
-              : [
-                  text.attemptsReady(
-                    preflight.data.readyAttemptCount,
-                    preflight.data.submittedAttemptCount,
-                  ),
-                  pendingAnswers > 0 ? text.answersPending(pendingAnswers) : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+              : text.attemptsReady(
+                  preflight.data.readyAttemptCount,
+                  preflight.data.submittedAttemptCount,
+                )}
           </p>
+          {answerBlockers.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <p className="font-medium">{text.blockerTitle}</p>
+              <ul className="space-y-2">
+                {answerBlockers.map((blocker) => (
+                  <li key={`${blocker.attemptPublicId}-${blocker.answerPublicId}`} className="text-sm">
+                    <span className="text-[var(--ink-secondary)]">
+                      {blocker.taskType && `[${blocker.taskType}] `}
+                      {BLOCKER_REASON_LABELS[blocker.reason as keyof typeof BLOCKER_REASON_LABELS] ||
+                        blocker.reason}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
       <ConfirmDialog
@@ -172,8 +174,4 @@ export const ReportPublicationPanel = ({
       />
     </section>
   );
-};
-
-function countAnswerBlockers(blockers: { answerPublicId?: string | null }[]): number {
-  return blockers.filter((blocker) => blocker.answerPublicId).length;
 }
