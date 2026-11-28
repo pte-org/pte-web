@@ -1,7 +1,10 @@
 import type { ReactElement } from "react";
 import type { AiScoreDetailResponse } from "@pte/api-client";
 import { Alert, Badge } from "@pte/ui";
-import { AI_SCORE_STATUS_LABELS, AI_SCORE_STATUS_VARIANT, AI_SCORE_TEXT as T } from "./constants";
+import {
+  AI_FAILURE_REASON_FALLBACK,
+  AI_FAILURE_REASON_LABELS,
+  AI_SCORE_STATUS_LABELS, AI_SCORE_STATUS_VARIANT, AI_SCORE_TEXT as T } from "./constants";
 import { formatCriterion } from "./utils";
 
 interface AiScoreDetailProps {
@@ -40,7 +43,9 @@ export const AiScoreDetail = ({ ai }: AiScoreDetailProps): ReactElement => {
       {ai.status === "FAILED" && (
         <Alert tone="error">
           {T.FAILURE_TITLE}
-          {ai.failureReason ? ` · ${T.FAILURE_REASON(ai.failureReason)}` : ""}
+          {ai.failureReason
+            ? ` · ${AI_FAILURE_REASON_LABELS[ai.failureReason] ?? AI_FAILURE_REASON_FALLBACK}`
+            : ""}
         </Alert>
       )}
 
