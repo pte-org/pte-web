@@ -6,7 +6,6 @@ import { errorMessage } from "@/features/examoperations/errorMessage";
 import { usePublishSessionReports, useReportPublicationSummary } from "../api";
 import { useReportPublicationState } from "../hooks/useReportPublicationState";
 import { REPORT_PUBLICATION_ANCHOR_ID } from "./ReportPublicationStatusChip";
-import { BLOCKER_REASON_LABELS } from "../constants";
 
 interface ReportPublicationPanelProps {
   sessionPublicId: string;
@@ -29,7 +28,6 @@ export const ReportPublicationPanel = ({
     sessionPublicId,
     closed && publicationLocked,
   );
-  const blockers = preflight.data?.blockers ?? [];
   const error = errorMessage(publicationSummary.error ?? preflight.error ?? publish.error);
   const text = {
     title: t("tenant.publication.title", "Review and publish reports"),
@@ -64,11 +62,11 @@ export const ReportPublicationPanel = ({
     publishing: t("tenant.publication.publishing", "Publishing…"),
     approve: t("tenant.publication.approve", "Approve and publish"),
     attemptsReady: (ready: number, submitted: number) =>
-      t("tenant.publication.attemptsReady", `${ready}/${submitted} submitted attempts ready`, {
+      t("tenant.publication.attemptsReady", `${ready}/${submitted} attempts fully graded by examiners`, {
         ready,
         submitted,
       }),
-    blockerTitle: t("tenant.publication.blockerTitle", "Issues to resolve:"),
+    cannotPublish: t("tenant.publication.cannotPublish", "Cannot publish yet"),
   };
   const requestPublish = async (): Promise<void> => {
     const { data } = await preflight.refetch();
@@ -85,8 +83,6 @@ export const ReportPublicationPanel = ({
           timeStyle: "short",
         }).format(date);
   };
-
-  const answerBlockers = blockers.filter((b) => b.answerPublicId);
 
   return (
     <section
@@ -131,32 +127,18 @@ export const ReportPublicationPanel = ({
         </div>
       )}
       {closed && !publicationLocked && preflight.data && (
-        <div className="flex flex-col gap-3 rounded-md bg-[var(--surface-subtle)] p-4 text-sm text-[var(--ink-primary)]">
-          <p>
-            {preflight.data.canPublish
-              ? text.allReady(preflight.data.submittedAttemptCount)
-              : text.attemptsReady(
-                  preflight.data.readyAttemptCount,
-                  preflight.data.submittedAttemptCount,
-                )}
-          </p>
-          {answerBlockers.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <p className="font-medium">{text.blockerTitle}</p>
-              <ul className="space-y-2">
-                {answerBlockers.map((blocker) => (
-                  <li key={`${blocker.attemptPublicId}-${blocker.answerPublicId}`} className="text-sm">
-                    <span className="text-[var(--ink-secondary)]">
-                      {blocker.taskType && `[${blocker.taskType}] `}
-                      {BLOCKER_REASON_LABELS[blocker.reason as keyof typeof BLOCKER_REASON_LABELS] ||
-                        blocker.reason}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <>
+          {preflight.data.canPublish ? (
+            <Alert tone="success">{text.allReady(preflight.data.submittedAttemptCount)}</Alert>
+          ) : (
+            <Alert tone="warning">
+              {`${text.cannotPublish}: ${text.attemptsReady(
+                preflight.data.readyAttemptCount,
+                preflight.data.submittedAttemptCount,
+              )}`}
+            </Alert>
           )}
-        </div>
+        </>
       )}
       <ConfirmDialog
         open={confirmOpen}
