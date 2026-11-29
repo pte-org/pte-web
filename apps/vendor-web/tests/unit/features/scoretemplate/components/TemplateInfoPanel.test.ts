@@ -72,7 +72,7 @@ describe("TemplateInfoPanel", () => {
     expect(html).toContain("2026");
   });
 
-  it("says Unknown when the author cannot be resolved", () => {
-    expect(render({ template: { ...template, authorName: null } })).toContain("Unknown");
+  it("names the system as the author when none can be resolved", () => {
+    expect(render({ template: { ...template, authorName: null } })).toContain("System");
   });
 });
