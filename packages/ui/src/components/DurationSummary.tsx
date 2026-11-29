@@ -102,7 +102,10 @@ export const DurationSummary = ({
               )}
             </div>
             <p className={figureClass}>
-              {minutes(part.minSeconds)}–{minutes(part.maxSeconds)} {copy.minutesShort}
+              {part.minSeconds === part.maxSeconds
+                ? minutes(part.minSeconds)
+                : `${minutes(part.minSeconds)}–${minutes(part.maxSeconds)}`}{" "}
+              {copy.minutesShort}
             </p>
             {part.frameMinSeconds !== null && part.frameMaxSeconds !== null && (
               <p className="text-[var(--ink-muted)]">
