@@ -3,7 +3,8 @@ import type { ScoreTemplateItemRequest } from "@pte/api-client";
 import { Button, Chip, TableNumberInput, TrashIcon, type DataTableColumn } from "@pte/ui";
 import { sectionTone } from "@/lib/chipTones";
 import { SKILLS } from "../constants";
-import { MIN_QUESTION_COUNT, parseCount, type CountField } from "../utils/counts";
+import { MIN_QUESTION_COUNT, parseCount, parseSeconds, type CountField, type TimeField } from "../utils/counts";
+import { isSharedClockSection } from "../utils/partTimes";
 import type { PoolSlot } from "../utils/pool";
 import { formatSeconds, type TimeUnits } from "../utils/templateDisplay";
 import { WEIGHT_FIELD } from "../utils/weights";
@@ -31,7 +32,7 @@ interface ColumnOptions {
   /** Name each row's section as a chip, which the "All" tab needs and a single skill's tab does not. */
   showSection: boolean;
   editable: boolean;
-  headers: { task: string; count: string; pool: string; prep: string; response: string };
+  headers: { task: string; count: string; pool: string; prep: string; response: string; partTimed: string };
   skillLabels: Record<Skill, string>;
   sectionLabel: (section: string) => string;
   pool?: ReadonlyMap<string, PoolSlot>;
@@ -43,6 +44,7 @@ interface ColumnOptions {
   countLabels: Record<CountField, string>;
   countInvalidText: string;
   onCountChange: (taskTypeKey: string, field: CountField, value: number) => void;
+  onTimeChange: (taskTypeKey: string, field: TimeField, seconds: number) => void;
   removeLabel: string;
   onRemove: (taskTypeKey: string) => void;
 }
@@ -88,6 +90,29 @@ const countCell = (item: ScoreTemplateItemRequest, options: ColumnOptions): Reac
           />
         </Fragment>
       ))}
+    </span>
+  );
+};
+
+/**
+ * A task type's own prep or response time: a seconds field on a draft, text when read-only. Reading and Listening
+ * items have no time of their own; they share their part's time, set in the duration panel.
+ */
+const timeCell = (item: ScoreTemplateItemRequest, field: TimeField, label: string, options: ColumnOptions): ReactNode => {
+  if (isSharedClockSection(item.section)) {
+    return <span className="text-xs text-[var(--ink-muted)]">{options.headers.partTimed}</span>;
+  }
+  if (!options.editable) return formatSeconds(item[field], options.timeUnits);
+  return (
+    <span className="flex items-center gap-1">
+      <TableNumberInput
+        min={0}
+        step="1"
+        aria-label={`${item.taskTypeKey} ${label}`}
+        value={item[field]}
+        onChange={(event) => options.onTimeChange(item.taskTypeKey, field, parseSeconds(event.target.value))}
+      />
+      <span className="text-xs text-[var(--ink-muted)]">{options.timeUnits.second}</span>
     </span>
   );
 };
@@ -167,13 +192,13 @@ export const buildTemplateColumns = (
       key: "prepSeconds",
       label: options.headers.prep,
       header: options.headers.prep,
-      cell: (item) => formatSeconds(item.prepSeconds, options.timeUnits),
+      cell: (item) => timeCell(item, "prepSeconds", options.headers.prep, options),
     },
     {
       key: "responseSeconds",
       label: options.headers.response,
       header: options.headers.response,
-      cell: (item) => formatSeconds(item.responseSeconds, options.timeUnits),
+      cell: (item) => timeCell(item, "responseSeconds", options.headers.response, options),
     },
   ];
   return compactColumns(structure, STRUCTURE_COLUMN_CLASS);

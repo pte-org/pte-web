@@ -2,6 +2,7 @@ import { Fragment, type ReactElement } from "react";
 import { Badge, Chip, TableNumberInput, type DataTableColumn } from "@pte/ui";
 import { sectionTone } from "../../../lib/chipTones";
 import type { SCORE_TEMPLATE_ITEM_HEADERS } from "../constants";
+import { isSharedClockSection } from "../partTimes";
 import type { PoolSlot } from "../poolAvailability";
 import { SKILL_WEIGHT_REQUIRED_TOTAL } from "../skillWeightTotals";
 import type { ScoreTemplateItem, ScoreTemplateItemDraft } from "../types";
@@ -133,8 +134,12 @@ export function buildScoreTemplateColumns({
     header,
     sortable: false,
     cell: (row) =>
-      numberInput(row, field, header, "md", "1") ??
-      fieldValue(row.item, field),
+      // Reading and Listening items share their part's time, set once beside the table.
+      isSharedClockSection(row.item.section) ? (
+        <span className="text-xs text-[var(--ink-muted)]">{headers.PART_TIMED}</span>
+      ) : (
+        numberInput(row, field, header, "md", "1") ?? fieldValue(row.item, field)
+      ),
   });
 
   const weightColumn = (

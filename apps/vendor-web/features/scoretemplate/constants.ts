@@ -58,6 +58,9 @@ export const SCORE_TEMPLATE_TEXT = {
   DURATION_NO_FRAME: "No time frame set",
   DURATION_CEILING: "Test ceiling",
   MINUTES_SHORT: "min",
+  EXAM_DURATION_TITLE: "Exam duration",
+  PART_TIMES_HINT:
+    "Set the minutes of Reading and Listening here; every question of the part, Summarize Spoken Text included, shares that time. Speaking & Writing follows the time of each task type.",
   TEMPLATE_ACTIONS_LABEL: "Template actions",
   NAME_LABEL: "Name",
   CANCEL_ACTION: "Cancel",
@@ -197,6 +200,7 @@ export const SCORE_TEMPLATE_ITEM_HEADERS = {
   LISTENING_WEIGHT: "Listening %",
   QUESTION_COUNT: "Questions",
   TIME_SECONDS: "Time (s)",
+  PART_TIMED: "Part time",
 } as const;
 
 export const SCORE_TEMPLATE_ROW_TEXT = {

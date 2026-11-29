@@ -11,6 +11,10 @@ import { useLocale, type Locale } from "@pte/ui";
  * are deliberately not passed through this helper.
  */
 const ADMIN_VI: Record<string, string> = {
+  "No preview available": "Chưa có bản xem trước",
+  "No AI review data available": "Chưa có dữ liệu rà soát AI",
+  "Question list": "Danh sách câu hỏi",
+  "Loading...": "Đang tải...",
   "Forgot your password?": "Quên mật khẩu?",
   "Enter your username and the email on that account and we will send you a link to choose a new password. Platform accounts use their email as the username.":
     "Nhập tên đăng nhập và email của tài khoản đó, chúng tôi sẽ gửi liên kết để bạn chọn mật khẩu mới. Tài khoản nền tảng dùng email làm tên đăng nhập.",
@@ -696,6 +700,10 @@ const ADMIN_VI: Record<string, string> = {
   "CEFR mix saved": "Đã lưu tỉ lệ CEFR",
   "Could not save the CEFR mix.": "Không thể lưu tỉ lệ CEFR.",
   "Planned duration": "Thời lượng dự kiến",
+  "Part time": "Theo thời lượng phần",
+  "Exam duration": "Thời lượng bài thi",
+  "Set the minutes of Reading and Listening here; every question of the part, Summarize Spoken Text included, shares that time. Speaking & Writing follows the time of each task type.":
+    "Nhập số phút của Đọc và Nghe tại đây; mọi câu trong phần, kể cả Summarize Spoken Text, dùng chung thời lượng đó. Nói & Viết tính theo thời gian của từng dạng câu.",
   Window: "Khung",
   "Can fit": "Đạt được",
   "Cannot fit": "Không đạt được",
