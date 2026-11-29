@@ -450,13 +450,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.examinerAssignment.reassignPending": "Đang đổi...",
     "tenant.examinerAssignment.reassignDone": "Đã đổi giám khảo.",
     "tenant.examinerAssignment.newExaminer": "Giám khảo mới",
-    "tenant.scoreReview.aiEligibleAttempts": "Lượt làm bài đủ điều kiện AI",
     "tenant.scoreReview.assigned": "Đã phân công",
     "tenant.scoreReview.unassigned": "Chưa phân công",
-    "tenant.scoreReview.examinerAnswersPending": "Câu trả lời đang chờ giám khảo",
-    "tenant.scoreReview.pendingExaminerTitle": "Giám khảo chưa chấm xong",
-    "tenant.scoreReview.pendingExaminerCount":
-      "Còn {count} câu đang chờ giám khảo chấm trước khi có thể phát hành báo cáo.",
     "tenant.scoreReview.unavailableScoresTitle": "Có câu chưa có điểm",
     "tenant.scoreReview.unavailableScoresCount":
       "{count} câu chưa có điểm khả dụng để đưa vào báo cáo.",
@@ -1907,13 +1902,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.examinerAssignment.reassignPending": "Changing...",
     "tenant.examinerAssignment.reassignDone": "Examiner changed.",
     "tenant.examinerAssignment.newExaminer": "New Examiner",
-    "tenant.scoreReview.aiEligibleAttempts": "AI-eligible attempts",
     "tenant.scoreReview.assigned": "Assigned",
     "tenant.scoreReview.unassigned": "Unassigned",
-    "tenant.scoreReview.examinerAnswersPending": "Examiner answers pending",
-    "tenant.scoreReview.pendingExaminerTitle": "Pending examiner work",
-    "tenant.scoreReview.pendingExaminerCount":
-      "{count} answer(s) are still waiting for examiners before reports can be published.",
     "tenant.scoreReview.unavailableScoresTitle": "Unavailable scores",
     "tenant.scoreReview.unavailableScoresCount":
       "{count} answer(s) have no usable score for the reports.",
