@@ -701,12 +701,9 @@ const ADMIN_VI: Record<string, string> = {
   "Could not save the CEFR mix.": "Không thể lưu tỉ lệ CEFR.",
   "Planned duration": "Thời lượng dự kiến",
   "Part time": "Theo thời lượng phần",
-  "Part times": "Thời lượng phần",
-  "Reading and Listening are timed as whole parts: every question in the part shares this time. Speaking and Writing keep the time of each task type.":
-    "Đọc và Nghe tính giờ theo cả phần: mọi câu trong phần dùng chung thời lượng này. Nói và Viết vẫn giữ thời gian của từng dạng câu.",
-  "Reading (min)": "Đọc (phút)",
-  "Listening (min, Summarize Spoken Text included)": "Nghe (phút, gồm cả Summarize Spoken Text)",
-  "Enter at least 1 minute.": "Nhập ít nhất 1 phút.",
+  "Exam duration": "Thời lượng bài thi",
+  "Set the minutes of Reading and Listening here; every question of the part, Summarize Spoken Text included, shares that time. Speaking & Writing follows the time of each task type.":
+    "Nhập số phút của Đọc và Nghe tại đây; mọi câu trong phần, kể cả Summarize Spoken Text, dùng chung thời lượng đó. Nói & Viết tính theo thời gian của từng dạng câu.",
   Window: "Khung",
   "Can fit": "Đạt được",
   "Cannot fit": "Không đạt được",

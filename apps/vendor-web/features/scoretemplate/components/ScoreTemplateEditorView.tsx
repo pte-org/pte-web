@@ -62,7 +62,6 @@ import { ActivateTemplateModal } from "./ActivateTemplateModal";
 import { ScoreTemplateItemTable } from "./_ScoreTemplateItemTable";
 import { TemplateCefrDialog } from "./TemplateCefrDialog";
 import { TemplateDurationSummary } from "./TemplateDurationSummary";
-import { TemplatePartTimesPanel } from "./TemplatePartTimesPanel";
 import { TemplateInfoPanel } from "./TemplateInfoPanel";
 import { TemplateTimeFrameDialog } from "./TemplateTimeFrameDialog";
 import { TemplateReadinessSummary } from "./TemplateReadinessSummary";
@@ -368,10 +367,11 @@ const ScoreTemplateEditorForm = ({
                 setNameError(undefined);
               }}
             />
-            <TemplatePartTimesPanel value={partTimes} onChange={setPartTimes} />
             <TemplateDurationSummary
               parts={feasibility?.parts}
               totalMaxSeconds={feasibility?.totalMaxSeconds}
+              partTimes={partTimes}
+              onPartTimesChange={setPartTimes}
             />
           </>
         }
