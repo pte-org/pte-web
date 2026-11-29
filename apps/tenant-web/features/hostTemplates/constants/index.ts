@@ -114,6 +114,13 @@ export const EDITOR_TEXT = {
   COL_POOL: "Available / needed",
   COL_PREP: "Prep",
   COL_RESPONSE: "Response",
+  COL_PART_TIMED: "Part time",
+  PART_TIMES_TITLE: "Part times",
+  PART_TIMES_HINT:
+    "Reading and Listening are timed as whole parts: every question in the part shares this time. Speaking and Writing keep the time of each task type.",
+  PART_TIME_READING: "Reading (min)",
+  PART_TIME_LISTENING: "Listening (min, Summarize Spoken Text included)",
+  PART_TIME_ERROR: "Enter at least 1 minute.",
   POOL_OK: "Enough published questions for this task type.",
   POOL_SHORT:
     "Not enough published questions for this task type: {available} available, {required} needed.",

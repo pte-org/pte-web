@@ -1396,6 +1396,13 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
       "Mỗi dạng bài cần ít nhất 1 câu và số câu tối thiểu không lớn hơn tối đa. Kiểm tra:",
     "tenant.hostTemplates.editor.COL_POOL": "Có / cần",
     "tenant.hostTemplates.editor.COL_PREP": "Chuẩn bị",
+    "tenant.hostTemplates.editor.COL_PART_TIMED": "Theo thời lượng phần",
+    "tenant.hostTemplates.editor.PART_TIMES_TITLE": "Thời lượng phần",
+    "tenant.hostTemplates.editor.PART_TIMES_HINT":
+      "Đọc và Nghe tính giờ theo cả phần: mọi câu trong phần dùng chung thời lượng này. Nói và Viết vẫn giữ thời gian của từng dạng câu.",
+    "tenant.hostTemplates.editor.PART_TIME_READING": "Đọc (phút)",
+    "tenant.hostTemplates.editor.PART_TIME_LISTENING": "Nghe (phút, gồm cả Summarize Spoken Text)",
+    "tenant.hostTemplates.editor.PART_TIME_ERROR": "Nhập ít nhất 1 phút.",
     "tenant.hostTemplates.editor.COL_RESPONSE": "Trả lời",
     "tenant.hostTemplates.editor.POOL_OK": "Đủ câu hỏi đã xuất bản cho dạng bài này.",
     "tenant.hostTemplates.editor.POOL_SHORT":

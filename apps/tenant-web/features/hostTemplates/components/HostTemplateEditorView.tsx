@@ -37,6 +37,8 @@ import {
 } from "../utils/weights";
 import { applyVisibleOrder } from "@pte/api-client";
 import { BalanceWeightsDialog } from "./BalanceWeightsDialog";
+import { partTimesOf, partTimesPayload } from "../utils/partTimes";
+import { HostPartTimesPanel } from "./HostPartTimesPanel";
 import { HostTemplateDurationSummary } from "./HostTemplateDurationSummary";
 import { HostTemplateHeader } from "./HostTemplateHeader";
 import { TemplateItemsEditor } from "./TemplateItemsEditor";
@@ -90,6 +92,7 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
   const [items, setItems] = useState<ScoreTemplateItemRequest[]>(() =>
     toEditableItems(template.items),
   );
+  const [partTimes, setPartTimes] = useState(() => partTimesOf(template));
   const [balanceOpen, setBalanceOpen] = useState(false);
   const [activateOpen, setActivateOpen] = useState(false);
 
@@ -128,8 +131,9 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
   const dirty = useMemo(
     () =>
       name !== template.name ||
+      JSON.stringify(partTimes) !== JSON.stringify(partTimesOf(template)) ||
       JSON.stringify(items) !== JSON.stringify(toEditableItems(template.items)),
-    [name, items, template],
+    [name, items, partTimes, template],
   );
   const canSave = editable && dirty && items.length > 0 && name.trim().length > 0;
 
@@ -152,7 +156,7 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
       return;
     }
     save.mutate(
-      { name: name.trim(), items, templatePolicy: template.templatePolicy },
+      { name: name.trim(), items, templatePolicy: template.templatePolicy, ...partTimesPayload(partTimes) },
       { onSuccess: () => { showToast(text.SAVED, { tone: "success" }); onSaved?.(); } },
     );
   };
@@ -230,6 +234,7 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
           setItems((current) => setCount(current, key, field, value))
         }
       />
+      <HostPartTimesPanel value={partTimes} editable={editable} onChange={setPartTimes} />
       {!isDefault && (
         <HostTemplateDurationSummary
           parts={feasibility.data?.parts}

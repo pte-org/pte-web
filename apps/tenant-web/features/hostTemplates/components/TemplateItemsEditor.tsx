@@ -128,6 +128,7 @@ export const TemplateItemsEditor = ({
             pool: text.COL_POOL,
             prep: text.COL_PREP,
             response: text.COL_RESPONSE,
+            partTimed: text.COL_PART_TIMED,
           },
           skillLabels: labels,
           sectionLabel,

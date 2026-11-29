@@ -4,6 +4,7 @@ import { Button, Chip, TableNumberInput, TrashIcon, type DataTableColumn } from 
 import { sectionTone } from "@/lib/chipTones";
 import { SKILLS } from "../constants";
 import { MIN_QUESTION_COUNT, parseCount, type CountField } from "../utils/counts";
+import { isSharedClockSection } from "../utils/partTimes";
 import type { PoolSlot } from "../utils/pool";
 import { formatSeconds, type TimeUnits } from "../utils/templateDisplay";
 import { WEIGHT_FIELD } from "../utils/weights";
@@ -31,7 +32,7 @@ interface ColumnOptions {
   /** Name each row's section as a chip, which the "All" tab needs and a single skill's tab does not. */
   showSection: boolean;
   editable: boolean;
-  headers: { task: string; count: string; pool: string; prep: string; response: string };
+  headers: { task: string; count: string; pool: string; prep: string; response: string; partTimed: string };
   skillLabels: Record<Skill, string>;
   sectionLabel: (section: string) => string;
   pool?: ReadonlyMap<string, PoolSlot>;
@@ -167,16 +168,24 @@ export const buildTemplateColumns = (
       key: "prepSeconds",
       label: options.headers.prep,
       header: options.headers.prep,
-      cell: (item) => formatSeconds(item.prepSeconds, options.timeUnits),
+      cell: (item) => partTimedOr(item, formatSeconds(item.prepSeconds, options.timeUnits)),
     },
     {
       key: "responseSeconds",
       label: options.headers.response,
       header: options.headers.response,
-      cell: (item) => formatSeconds(item.responseSeconds, options.timeUnits),
+      cell: (item) => partTimedOr(item, formatSeconds(item.responseSeconds, options.timeUnits)),
     },
   ];
   return compactColumns(structure, STRUCTURE_COLUMN_CLASS);
+  // Reading and Listening items share their part's time, set once below the table.
+  function partTimedOr(item: ScoreTemplateItemRequest, own: string): ReactNode {
+    return isSharedClockSection(item.section) ? (
+      <span className="text-xs text-[var(--ink-muted)]">{options.headers.partTimed}</span>
+    ) : (
+      own
+    );
+  }
 };
 
 /** The trash button at the end of a row; hosts remove a task type in one click. */
