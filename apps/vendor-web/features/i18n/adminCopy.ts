@@ -700,7 +700,7 @@ const ADMIN_VI: Record<string, string> = {
   "CEFR mix saved": "Đã lưu tỉ lệ CEFR",
   "Could not save the CEFR mix.": "Không thể lưu tỉ lệ CEFR.",
   "Planned duration": "Thời lượng dự kiến",
-  "Part time": "Theo thời lượng phần",
+  "Part time": "Theo phần thi",
   "Exam duration": "Thời lượng bài thi",
   "Set the minutes of Reading and Listening here; every question of the part, Summarize Spoken Text included, shares that time. Speaking & Writing follows the time of each task type.":
     "Nhập số phút của Đọc và Nghe tại đây; mọi câu trong phần, kể cả Summarize Spoken Text, dùng chung thời lượng đó. Nói & Viết tính theo thời gian của từng dạng câu.",
@@ -1105,6 +1105,7 @@ const ADMIN_VI: Record<string, string> = {
   "Open in question bank": "Mở trong ngân hàng câu hỏi",
   "This question no longer exists.": "Câu hỏi này không còn tồn tại.",
   "Last updated": "Cập nhật lần cuối",
+  System: "Hệ thống",
   "No replies yet": "Chưa có phản hồi nào",
   "Send the first reply to update the organization on the result.":
     "Gửi phản hồi đầu tiên để cập nhật kết quả xử lý cho tổ chức.",
