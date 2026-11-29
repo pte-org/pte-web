@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ApiError,
   type QuestionTypeResponse,
+  type ReplaceScoreTemplateItemsRequest,
   type ScoreTemplateFeasibilityResponse,
 } from "@pte/api-client";
 import {
@@ -45,6 +46,7 @@ import {
   TASK_TYPE_DRAG_TYPE,
 } from "../constants";
 import { createDraftSnapshot } from "../draftSnapshot";
+import { partTimesOf, partTimesPayload } from "../partTimes";
 import { getScoreTemplateErrorMessage } from "../errorMessage";
 import { buildPoolIndex } from "../poolAvailability";
 import { applyVisibleOrder } from "../reorderSectionItems";
@@ -60,6 +62,7 @@ import { ActivateTemplateModal } from "./ActivateTemplateModal";
 import { ScoreTemplateItemTable } from "./_ScoreTemplateItemTable";
 import { TemplateCefrDialog } from "./TemplateCefrDialog";
 import { TemplateDurationSummary } from "./TemplateDurationSummary";
+import { TemplatePartTimesPanel } from "./TemplatePartTimesPanel";
 import { TemplateInfoPanel } from "./TemplateInfoPanel";
 import { TemplateTimeFrameDialog } from "./TemplateTimeFrameDialog";
 import { TemplateReadinessSummary } from "./TemplateReadinessSummary";
@@ -188,11 +191,12 @@ const ScoreTemplateEditorForm = ({
   const [timeFrameOpen, setTimeFrameOpen] = useState(false);
   const [cefrOpen, setCefrOpen] = useState(false);
   const [items, setItems] = useState<ScoreTemplateItemDraft[]>(() => template.items.map(toDraft));
+  const [partTimes, setPartTimes] = useState(() => partTimesOf(template));
   // What the server holds right now; anything different on screen is unsaved.
   const [savedSnapshot, setSavedSnapshot] = useState(() =>
-    createDraftSnapshot(template.name, template.items.map(toDraft)),
+    createDraftSnapshot(template.name, template.items.map(toDraft), partTimesOf(template)),
   );
-  const hasUnsavedChanges = createDraftSnapshot(name, items) !== savedSnapshot;
+  const hasUnsavedChanges = createDraftSnapshot(name, items, partTimes) !== savedSnapshot;
   const [activateTarget, setActivateTarget] = useState<ScoreTemplateResponse | null>(null);
   const [nameError, setNameError] = useState<string>();
   // The tab the "add task type" dialog was opened from; `null` keeps it closed.
@@ -228,8 +232,19 @@ const ScoreTemplateEditorForm = ({
     const savedItems = saved.items.map(toDraft);
     setName(saved.name);
     setItems(savedItems);
-    setSavedSnapshot(createDraftSnapshot(saved.name, savedItems));
+    setPartTimes(partTimesOf(saved));
+    setSavedSnapshot(createDraftSnapshot(saved.name, savedItems, partTimesOf(saved)));
   };
+
+  const savePayload = (): { publicId: string; payload: ReplaceScoreTemplateItemsRequest } => ({
+    publicId: template.publicId,
+    payload: {
+      name,
+      items: items.map(fromDraft),
+      templatePolicy: PLATFORM_TEMPLATE_POLICY,
+      ...partTimesPayload(partTimes),
+    },
+  });
 
   const handleSaveDraft = (): void => {
     if (!name.trim()) {
@@ -243,10 +258,7 @@ const ScoreTemplateEditorForm = ({
       return;
     }
     replaceItemsMutation.mutate(
-      {
-        publicId: template.publicId,
-        payload: { name, items: items.map(fromDraft), templatePolicy: PLATFORM_TEMPLATE_POLICY },
-      },
+      savePayload(),
       {
         onError: reportError,
         onSuccess: (saved) => {
@@ -264,10 +276,7 @@ const ScoreTemplateEditorForm = ({
   // Failed requests keep the editor and confirmation open so edits are retained.
   const handleActivateConfirmed = (target: ScoreTemplateResponse): void => {
     replaceItemsMutation.mutate(
-      {
-        publicId: template.publicId,
-        payload: { name, items: items.map(fromDraft), templatePolicy: PLATFORM_TEMPLATE_POLICY },
-      },
+      savePayload(),
       {
         onSuccess: (saved) => {
           // Sync the just-saved (server-recomputed) values back into local
@@ -359,6 +368,7 @@ const ScoreTemplateEditorForm = ({
                 setNameError(undefined);
               }}
             />
+            <TemplatePartTimesPanel value={partTimes} onChange={setPartTimes} />
             <TemplateDurationSummary
               parts={feasibility?.parts}
               totalMaxSeconds={feasibility?.totalMaxSeconds}
