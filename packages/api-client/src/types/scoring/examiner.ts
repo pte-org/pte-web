@@ -48,6 +48,8 @@ export interface ExaminerQueueItemResponse {
   assignedAt: string;
   eligibleAnswerCount: number;
   submittedAnswerCount: number;
+  /** Answers with a mark saved, draft or submitted. */
+  savedAnswerCount: number;
   status: Exclude<ExaminerQueueStatus, "ALL">;
   canFinalize?: boolean;
   blockingReason?: string | null;
