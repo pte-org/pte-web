@@ -16,7 +16,7 @@ const hoisted = vi.hoisted(() => ({
   api: {
     cancelOrder: vi.fn(), createOrder: vi.fn(), getOrder: vi.fn(), getSubscription: vi.fn(), getStudentQuota: vi.fn(),
     listOrders: vi.fn(), listPlans: vi.fn(), listSubscriptions: vi.fn(), previewStudentImport: vi.fn(),
-    redeemLicenseCode: vi.fn(), submitApplication: vi.fn(),
+    submitApplication: vi.fn(),
   },
 }));
 
@@ -44,7 +44,6 @@ import {
   useOrderQuery,
   useOrdersPage,
   useOrdersQuery,
-  useRedeemLicense,
   useStudentImportPreview,
   useStudentQuotaQuery,
   useSubmitApplication,
@@ -177,26 +176,6 @@ describe("mutations", () => {
 
     expect(hoisted.api.createOrder).toHaveBeenCalledWith(hoisted.apiClient, { planId: "p1" });
     expect(hoisted.invalidate).toHaveBeenCalledWith({ queryKey: ORDERS_QUERY_KEY });
-  });
-
-  it("useRedeemLicense sends only the code and refreshes subscriptions and quota", async () => {
-    hoisted.api.redeemLicenseCode.mockResolvedValue({});
-    useRedeemLicense();
-
-    await opts().mutationFn?.({ code: "ABCD-EFGH" } as never);
-    opts().onSuccess?.();
-
-    expect(hoisted.api.redeemLicenseCode).toHaveBeenCalledWith(hoisted.apiClient, { code: "ABCD-EFGH" });
-    expect(hoisted.invalidate).toHaveBeenCalledWith({ queryKey: SUBSCRIPTIONS_QUERY_KEY });
-    expect(hoisted.invalidate).toHaveBeenCalledWith({ queryKey: STUDENT_QUOTA_QUERY_KEY });
-  });
-
-  it("useRedeemLicense refreshes nothing when the code is refused", async () => {
-    hoisted.api.redeemLicenseCode.mockRejectedValue(new Error("invalid"));
-    useRedeemLicense();
-
-    await expect(opts().mutationFn?.({ code: "bad" } as never)).rejects.toThrow("invalid");
-    expect(hoisted.invalidate).not.toHaveBeenCalled();
   });
 
   it("useStudentImportPreview asks for the quota after adding the given number", async () => {
