@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { CheckIcon, ClockIcon, Input, UsersIcon, useLocale } from "@pte/ui";
+import { CheckIcon, GearIcon, Input, cn, useLocale } from "@pte/ui";
 import type { PlatformSettingResponse } from "@pte/api-client";
 import type { PlatformSettingPresentation, PlatformSettingsText } from "../constants";
+import { PLATFORM_SETTING_ICONS } from "../platformSettingIcons";
 
 interface PlatformSettingRowProps {
   setting: PlatformSettingResponse;
@@ -15,12 +16,6 @@ interface PlatformSettingRowProps {
 
 const HOURS_PER_DAY = 24;
 
-/** A tinted icon tile per kind of setting, in the colours the rest of the admin uses for people and for time. */
-const SETTING_ICON = {
-  people: { Icon: UsersIcon, tile: "bg-[var(--sky-tint)] text-[var(--sky-action)]" },
-  time: { Icon: ClockIcon, tile: "bg-[var(--cream-tint)] text-[var(--cream-action)]" },
-} as const;
-
 const fill = (template: string, values: Record<string, string | number>): string =>
   Object.entries(values).reduce((out, [key, item]) => out.replace(`{${key}}`, String(item)), template);
 
@@ -28,7 +23,7 @@ const fill = (template: string, values: Record<string, string | number>): string
  * One setting on one line: its name, what it does and its default on the left, a compact number field with its unit
  * on the right, so the number and its unit stay together however wide the card is. For boolean settings, renders a toggle switch.
  */
-export function PlatformSettingRow({ setting, presentation, text, value, onChange }: PlatformSettingRowProps): ReactElement {
+export const PlatformSettingRow = ({ setting, presentation, text, value, onChange }: PlatformSettingRowProps): ReactElement => {
   const { locale } = useLocale();
   const isBoolean = presentation.isBoolean || setting.type === "BOOLEAN";
   const isTrueValue = value === "true";
@@ -37,12 +32,23 @@ export function PlatformSettingRow({ setting, presentation, text, value, onChang
     ? (hours / HOURS_PER_DAY).toLocaleString(locale === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: 1 })
     : null;
   const inputId = `setting-${setting.key}`;
-  const { Icon, tile } = SETTING_ICON[presentation.hoursAsDays && !isBoolean ? "time" : "people"];
+  const settingIcon = Object.hasOwn(PLATFORM_SETTING_ICONS, setting.key)
+    ? PLATFORM_SETTING_ICONS[setting.key]
+    : undefined;
+  const Icon = settingIcon ?? GearIcon;
 
   return (
     <div className="flex flex-col gap-3 py-5 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
       <div className="flex min-w-0 items-start gap-3 sm:max-w-[60%]">
-        <span aria-hidden="true" className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${tile}`}>
+        <span
+          aria-hidden="true"
+          className={cn(
+            "grid h-9 w-9 shrink-0 place-items-center rounded-lg",
+            presentation.hoursAsDays && !isBoolean
+              ? "bg-[var(--cream-tint)] text-[var(--cream-action)]"
+              : "bg-[var(--sky-tint)] text-[var(--sky-action)]",
+          )}
+        >
           <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0">
@@ -109,4 +115,4 @@ export function PlatformSettingRow({ setting, presentation, text, value, onChang
       </div>
     </div>
   );
-}
+};
