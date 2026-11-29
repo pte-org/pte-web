@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Chip } from "./Chip";
 import { InfoPanel } from "./InfoPanel";
 
@@ -14,10 +14,14 @@ export interface DurationPart {
   frameMaxSeconds: number | null;
   /** Whether the planned range can land in the window; null when there is no window. */
   fits: boolean | null;
+  /** A field that sets the part's time, shown in place of the planned range (the part has no window then). */
+  editor?: ReactNode;
 }
 
 interface DurationSummaryProps {
   title: string;
+  /** A line under the title, e.g. which parts can be edited here. */
+  description?: string;
   parts: readonly DurationPart[] | undefined;
   /** Ceiling of the whole test in seconds; null without a time frame. */
   ceilingSeconds?: number | null;
@@ -45,7 +49,9 @@ const SECONDS_PER_MINUTE = 60;
 const minutesOf =
   (round: boolean) =>
   (seconds: number): string =>
-    round ? String(Math.round(seconds / SECONDS_PER_MINUTE)) : (seconds / SECONDS_PER_MINUTE).toFixed(1);
+    round
+      ? String(Math.round(seconds / SECONDS_PER_MINUTE))
+      : (seconds / SECONDS_PER_MINUTE).toFixed(1);
 
 /**
  * How long each part of an exam is planned to take with the counts the template allows, against the window
@@ -53,6 +59,7 @@ const minutesOf =
  */
 export const DurationSummary = ({
   title,
+  description,
   parts,
   ceilingSeconds,
   copy,
@@ -84,6 +91,7 @@ export const DurationSummary = ({
 
   return (
     <InfoPanel title={title} defaultOpen={defaultOpen}>
+      {description && <p className="text-xs text-[var(--ink-muted)]">{description}</p>}
       <ul
         className={
           layout === "row"
@@ -92,7 +100,10 @@ export const DurationSummary = ({
         }
       >
         {parts.map((part) => (
-          <li key={part.id} className={layout === "row" ? "space-y-0.5 text-xs" : "space-y-0.5 py-2 text-xs"}>
+          <li
+            key={part.id}
+            className={layout === "row" ? "space-y-0.5 text-xs" : "space-y-0.5 py-2 text-xs"}
+          >
             <div className="flex items-center justify-between gap-2">
               <span className={nameClass}>{part.label}</span>
               {part.fits !== null && (
@@ -101,13 +112,20 @@ export const DurationSummary = ({
                 </Chip>
               )}
             </div>
-            <p className={figureClass}>
-              {part.minSeconds === part.maxSeconds
-                ? minutes(part.minSeconds)
-                : `${minutes(part.minSeconds)}–${minutes(part.maxSeconds)}`}{" "}
-              {copy.minutesShort}
-            </p>
-            {part.frameMinSeconds !== null && part.frameMaxSeconds !== null && (
+            {part.editor ? (
+              <div className="flex items-center gap-2">
+                {part.editor}
+                <span className="text-[var(--ink-muted)]">{copy.minutesShort}</span>
+              </div>
+            ) : (
+              <p className={figureClass}>
+                {part.minSeconds === part.maxSeconds
+                  ? minutes(part.minSeconds)
+                  : `${minutes(part.minSeconds)}–${minutes(part.maxSeconds)}`}{" "}
+                {copy.minutesShort}
+              </p>
+            )}
+            {!part.editor && part.frameMinSeconds !== null && part.frameMaxSeconds !== null && (
               <p className="text-[var(--ink-muted)]">
                 {copy.window} {minutes(part.frameMinSeconds)}–{minutes(part.frameMaxSeconds)}{" "}
                 {copy.minutesShort}
@@ -117,10 +135,22 @@ export const DurationSummary = ({
         ))}
         {total && (
           <li className={layout === "row" ? "space-y-0.5 text-xs" : "space-y-0.5 py-2 text-xs"}>
-            <span className={isRow ? "text-xs text-[var(--ink-muted)]" : "text-sm font-semibold text-[var(--ink-primary)]"}>
+            <span
+              className={
+                isRow
+                  ? "text-xs text-[var(--ink-muted)]"
+                  : "text-sm font-semibold text-[var(--ink-primary)]"
+              }
+            >
               {copy.total}
             </span>
-            <p className={isRow ? "text-base font-semibold text-[var(--brand-ink)]" : "font-medium text-[var(--ink-primary)]"}>
+            <p
+              className={
+                isRow
+                  ? "text-base font-semibold text-[var(--brand-ink)]"
+                  : "font-medium text-[var(--ink-primary)]"
+              }
+            >
               {minutes(total.min)}–{minutes(total.max)} {copy.minutesShort}
             </p>
           </li>
