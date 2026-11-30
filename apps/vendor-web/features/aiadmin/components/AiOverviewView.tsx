@@ -5,6 +5,7 @@ import { DashboardPanel, PageHeader, Tabs, useLocale, useRememberedState, type T
 import { ChatUsageView } from "@/features/chatUsage/components";
 import { useAiStatus } from "../api";
 import { AI_ADMIN_COPY, type AiAdminCopy } from "../constants";
+import { AiConfigPanels } from "./_AiConfigPanels";
 import { AiLimitsPanel } from "./_AiLimitsPanel";
 import { AiStatusPanel } from "./_AiStatusPanel";
 import { GenerationStatsView } from "./GenerationStatsView";
@@ -21,6 +22,7 @@ const ConfigurationTab = ({ copy }: { copy: AiAdminCopy }): ReactElement => {
         <>
           <AiStatusPanel status={status.data} copy={copy} />
           <AiLimitsPanel limits={status.data.limits} copy={copy} />
+          <AiConfigPanels />
         </>
       ) : (
         <DashboardPanel
