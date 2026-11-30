@@ -3,13 +3,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 import type { AiFeature, AiFeatureBindingResponse, AiProviderResponse } from "@pte/api-client";
 import { LocaleProvider, ToastProvider } from "@pte/ui";
-import { AI_CONFIG_COPY, AI_SECTIONS, requiredKind, takesModel } from "../../../../features/aiadmin/aiConfigConstants";
+import { AI_CONFIG_COPY, AI_FEATURE_GROUPS, BACKUP_TARGET, requiredKind, takesModel } from "../../../../features/aiadmin/aiConfigConstants";
+import { slotValid } from "../../../../features/aiadmin/hooks/useCardDraft";
 import { callReason, probeReason } from "../../../../features/aiadmin/aiConfigReasons";
 import { modelsFor, presetOf, suggestedModel } from "../../../../features/aiadmin/aiProviderPresets";
 import { AiHealthBanner } from "../../../../features/aiadmin/components/_AiHealthBanner";
-import { AiConnectionFields } from "../../../../features/aiadmin/components/_AiConnectionFields";
-import { AiBackupPanel } from "../../../../features/aiadmin/components/_AiBackupPanel";
-import { AiFeatureSection } from "../../../../features/aiadmin/components/_AiFeatureSection";
+import { ProviderCell, StatusCell } from "../../../../features/aiadmin/components/_AiFeatureRowCells";
+import { AiFeatureTable } from "../../../../features/aiadmin/components/_AiFeatureTable";
+import { AiSummaryStrip } from "../../../../features/aiadmin/components/_AiSummaryStrip";
 import { AiProvidersPanel } from "../../../../features/aiadmin/components/_AiProvidersPanel";
 
 vi.mock("@/lib/apiClient", () => ({ apiClient: {} }));
@@ -35,11 +36,19 @@ const render = (node: React.ReactNode): string => renderToStaticMarkup(
 );
 
 describe("AI configuration constants", () => {
-  it("puts every non-backup feature on exactly one card", () => {
-    const shown = AI_SECTIONS.flatMap((section) => section.features);
+  it("puts every feature on exactly one card", () => {
+    const shown = [...AI_FEATURE_GROUPS.flatMap((group) => group.rows.flatMap((row) => (row.feature ? [row.feature] : []))),
+      ...BACKUP_TARGET.features];
     expect(new Set(shown).size).toBe(shown.length);
-    expect(shown).not.toContain("BACKUP_TEXT");
-    expect(shown).toHaveLength(8);
+    expect(shown).toHaveLength(10);
+  });
+
+  it("lets practice and the backup picture stay empty, but not a feature that must answer", () => {
+    expect(slotValid("PRACTICE_SCORING_TEXT", { providerId: "", model: "" })).toBe(true);
+    expect(slotValid("BACKUP_PICTURE", { providerId: "", model: "" })).toBe(true);
+    expect(slotValid("CHAT", { providerId: "", model: "m" })).toBe(false);
+    expect(slotValid("CHAT", { providerId: "p1", model: "bad model" })).toBe(false);
+    expect(slotValid("CHAT", { providerId: "p1", model: "gpt-4.1" })).toBe(true);
   });
 
   it("asks a model only for OpenAI-compatible features", () => {
@@ -78,32 +87,45 @@ describe("AI provider presets", () => {
   });
 });
 
+const SETTINGS = { chatLimit: 0, practiceAzure: true };
+const AZURE: AiProviderResponse = { id: "az", name: "Azure Speech", kind: "AZURE_SPEECH", baseUrl: null,
+  region: "centralindia", keySet: true, keyLast4: "T1fv", usedBy: ["SCORING_AUDIO"] };
+
 describe("AI configuration cards", () => {
-  it("shows each slot with its provider, model, backup and last call", () => {
-    const html = render(
-      <AiFeatureSection section={AI_SECTIONS[2]} providers={PROVIDERS} copy={copy}
-        bindings={[binding("CHAT", { backupState: "ACTIVE", backupProviderName: "Spare", backupModel: "combo",
-          lastOutcome: "FALLBACK_USED" })]} />,
-    );
-    expect(html).toContain("Capstone · capstone-free");
-    expect(html).toContain("Backup: Spare · combo");
-    expect(html).toContain(copy.OUTCOME_FALLBACK_USED);
-  });
-
-  it("lets a feature pick only providers already set up, showing their address and masked key", () => {
-    const html = render(<AiConnectionFields feature="CHAT" choice={{ providerId: "p1", model: "capstone-free" }}
-      providers={PROVIDERS} copy={copy} onChange={() => undefined} />);
+  it("shows a line's provider and model, its last call, and the address only on hover", () => {
+    const chat = binding("CHAT", { backupState: "ACTIVE", lastOutcome: "FALLBACK_USED" });
+    const html = render(<>
+      <ProviderCell row={{ feature: "CHAT" }} binding={chat} bindings={[chat]} providers={PROVIDERS} settings={SETTINGS} copy={copy} />
+      <StatusCell row={{ feature: "CHAT" }} binding={chat} bindings={[chat]} copy={copy} />
+    </>);
     expect(html).toContain("Capstone");
-    expect(html).toContain("https://capstone.example/v1 · key ••••abcd");
-    expect(html).not.toContain("OpenAI");
+    expect(html).toContain("capstone-free");
+    expect(html).toContain(copy.OUTCOME_FALLBACK_USED);
+    expect(html).toContain('title="https://capstone.example/v1 · key ••••abcd"');
+    expect(html).not.toContain(copy.NO_BACKUP);
   });
 
-  it("warns when the backup is the same as a feature's main model", () => {
-    const html = render(
-      <AiBackupPanel providers={PROVIDERS} copy={copy}
-        bindings={[binding("BACKUP_TEXT"), binding("CHAT", { backupState: "SAME_AS_MAIN" })]} />,
-    );
-    expect(html).toContain(copy.BACKUP_SAME_WARNING);
+  it("flags a feature whose backup is the same as its main model", () => {
+    const chat = binding("CHAT", { backupState: "SAME_AS_MAIN" });
+    const html = render(<StatusCell row={{ feature: "CHAT" }} copy={copy} binding={chat} bindings={[chat]} />);
+    expect(html).toContain(copy.NO_BACKUP);
+  });
+
+  it("groups the features by job, an unset practice line showing the exam model that answers for it", () => {
+    const html = render(<AiFeatureTable providers={[...PROVIDERS, AZURE]} copy={copy} settings={SETTINGS} onOpenBackup={() => undefined}
+      bindings={[binding("SCORING_TEXT"), binding("SCORING_AUDIO", { providerId: "az", providerName: "Azure Speech", model: null }),
+        binding("PRACTICE_SCORING_TEXT", { providerId: null, providerName: null, model: null })]} />);
+    expect(html).toContain(copy.GROUP_generation);
+    expect(html).toContain(copy.GROUP_scoring);
+    expect(html).toContain(copy.GROUP_learning);
+    expect(html.match(/capstone-free/g)?.length).toBe(2);
+    expect(html).toContain(copy.PRACTICE_SPEECH);
+  });
+
+  it("counts working features out of those configured", () => {
+    const html = render(<AiSummaryStrip copy={copy} bindings={[binding("CHAT", { lastOutcome: "OK" }),
+      binding("SCORING_TEXT", { lastOutcome: "FAILED" }), binding("BACKUP_TEXT", { lastOutcome: "OK" })]} />);
+    expect(html).toContain("1/2");
   });
 
   it("tells which feature is failing and why, and stays hidden while all is well", () => {

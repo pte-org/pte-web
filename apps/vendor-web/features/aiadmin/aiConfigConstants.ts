@@ -23,224 +23,52 @@ export const followsExam = (feature: AiFeature): boolean => feature === "PRACTIC
 
 export const takesModel = (feature: AiFeature): boolean => requiredKind(feature) === "OPENAI_COMPATIBLE";
 
-export type AiSectionId = "generation" | "speech" | "chat" | "scoring";
-
-export interface AiSection {
-  id: AiSectionId;
-  features: readonly AiFeature[];
-}
-
-/** The feature cards of the overview, in the order shown. */
-export const AI_SECTIONS: readonly AiSection[] = [
-  { id: "generation", features: ["GENERATION_GENERATOR", "GENERATION_REVIEWER", "GENERATION_PICTURE"] },
-  { id: "speech", features: ["SPEECH_SYNTHESIS"] },
-  { id: "chat", features: ["CHAT"] },
-  { id: "scoring", features: ["SCORING_TEXT", "SCORING_AUDIO", "PRACTICE_SCORING_TEXT"] },
-];
-
-const EN = {
-  SECTION_generation: "AI question generation",
-  SECTION_speech: "AI question audio",
-  SECTION_chat: "AI chatbot",
-  SECTION_scoring: "AI scoring",
-  SECTION_backup: "AI backup",
-  SECTION_providers: "Providers",
-  FEATURE_GENERATION_GENERATOR: "Generator",
-  FEATURE_GENERATION_REVIEWER: "Reviewer",
-  FEATURE_GENERATION_PICTURE: "Pictures",
-  FEATURE_SPEECH_SYNTHESIS: "Voice (Kokoro)",
-  FEATURE_CHAT: "Chatbot",
-  FEATURE_SCORING_TEXT: "Exam · content scoring",
-  FEATURE_SCORING_AUDIO: "Exam · pronunciation (Azure)",
-  FEATURE_PRACTICE_SCORING_TEXT: "Practice · content scoring",
-  FEATURE_BACKUP_TEXT: "Backup text model",
-  FEATURE_BACKUP_PICTURE: "Backup picture model",
-  KIND_OPENAI_COMPATIBLE: "OpenAI-compatible",
-  KIND_AZURE_SPEECH: "Azure Speech",
-  KIND_KOKORO: "Kokoro",
-  PROVIDER: "Provider",
-  MODEL: "Model",
-  NOT_SET: "Not set",
-  PICTURE_HINT: "Uses the generator's provider.",
-  OUTCOME_OK: "Last call worked",
-  OUTCOME_FALLBACK_USED: "Last call was answered by the backup",
-  OUTCOME_FAILED: "Last call failed",
-  OUTCOME_NONE: "No call since the server started",
-  BACKUP_ACTIVE: "Backup: {name} · {model}",
-  BACKUP_SAME_AS_MAIN: "Backup is the same as the main model, so it is not used",
-  BACKUP_DESCRIPTION: "One backup answers for every OpenAI-compatible feature when its own provider fails.",
-  BACKUP_SAME_WARNING: "Some features already use this provider and model, so the backup does not cover them.",
-  TEXT_MODEL: "Text model",
-  PICTURE_MODEL: "Picture model",
-  CHAT_DAILY_LIMIT: "Messages per student per day",
-  CHAT_DAILY_LIMIT_ZERO: "No limit",
-  PRACTICE_SPEECH: "Practice speaking is heard by",
-  PRACTICE_SPEECH_AZURE: "Azure pronunciation",
-  PRACTICE_SPEECH_MODEL: "The practice scoring model (cheaper)",
-  PRACTICE_SPEECH_HINT: "Azure is costly; with the model, practice speaking is scored by the practice scoring model above.",
-  EDIT: "Edit",
-  SAVE: "Save",
-  CANCEL: "Cancel",
-  SAVED: "Saved. New calls use it at once.",
-  SAVE_ERROR: "Could not save.",
-  LOAD_ERROR: "Could not load the AI configuration.",
-  RETRY: "Retry",
-  LOADING: "Loading…",
-  LIMIT_INVALID: "Enter a whole number from {min} to {max}.",
-  MODEL_INVALID: "Letters, digits and . _ : / @ + - only.",
-  ADD_PROVIDER: "Add provider",
-  EDIT_PROVIDER: "Edit provider",
-  DELETE: "Delete",
-  DELETE_CONFIRM: "Delete {name}?",
-  DELETED: "Provider deleted.",
-  IN_USE: "Used by {count} features",
-  UNUSED: "Not used",
-  NAME: "Name",
-  BASE_URL: "Address (https)",
-  REGION: "Azure region",
-  API_KEY: "API key",
-  API_KEY_KEEP: "Leave empty to keep the key ending in {last4}",
-  API_KEY_NONE: "No key stored",
-  TEST_MODEL: "Model to test with",
-  RETEST: "Check again",
-  CHECKING: "Checking the key…",
-  TEST_OK: "Key works · answered in {ms} ms",
-  TEST_FAILED: "Not working: {reason}",
-  PICK_PROVIDER: "Which AI service do you use?",
-  PICK_PROVIDER_HINT: "Pick the service you bought a key from. Only pick \"Other\" if a technician gave you an address.",
-  PRESET_custom: "Other (address)",
-  PRESET_custom_HINT: "Advanced: a gateway or server with its own address.",
-  BACK: "Back",
-  GET_KEY: "Where do I get a key?",
-  KEY_HINT: "Paste the key; it is checked at once and never shown again.",
-  CHANGE_KEY: "Change key",
-  SUGGESTED: "{model} (suggested)",
-  TYPE_MODEL: "Type a name",
-  PICK_MODEL: "Pick from the list",
-  NO_PROVIDER_OF_KIND: "No {kind} provider yet: add one under Providers below.",
-  HEALTH_TITLE: "Some AI features are failing",
-  HEALTH_LINE: "{feature}: {reason}",
-  HEALTH_FALLBACK: "{feature}: the backup is answering ({reason})",
-  HEALTH_HINT: "Edit the feature and paste a new key, or pick another service.",
-  CONNECTION_URL: "Address (URL)",
-  KEY_SUMMARY: "key ••••{last4}",
-  NO_KEY: "no key",
-  SAME_AS_EXAM: "Same as the exam",
-  SAME_AS_EXAM_HINT: "Practice often runs on a cheaper model; left empty it uses the exam configuration.",
-  VIEW_KEY: "View key",
-  VIEW_KEY_TITLE: "Key of {name}",
-  VIEW_KEY_HINT: "Enter your password to see the full key. Every view is recorded.",
-  PASSWORD: "Your password",
-  SHOW: "Show key",
-  COPY: "Copy",
-  COPIED: "Key copied.",
-  KEY_HIDES: "The key hides in {seconds} s.",
-  REAUTH_FAILED: "Wrong password.",
-} as const;
-
-export type AiConfigCopy = { readonly [K in keyof typeof EN]: string };
-
-const VI: AiConfigCopy = {
-  SECTION_generation: "AI sinh đề",
-  SECTION_speech: "AI đọc đề",
-  SECTION_chat: "AI chatbot",
-  SECTION_scoring: "AI chấm điểm",
-  SECTION_backup: "AI dự phòng",
-  SECTION_providers: "Nhà cung cấp",
-  FEATURE_GENERATION_GENERATOR: "Model sinh đề",
-  FEATURE_GENERATION_REVIEWER: "Model đánh giá",
-  FEATURE_GENERATION_PICTURE: "Model sinh ảnh",
-  FEATURE_SPEECH_SYNTHESIS: "Giọng đọc (Kokoro)",
-  FEATURE_CHAT: "Chatbot",
-  FEATURE_SCORING_TEXT: "Thi thật · chấm nội dung",
-  FEATURE_SCORING_AUDIO: "Thi thật · chấm phát âm (Azure)",
-  FEATURE_PRACTICE_SCORING_TEXT: "Luyện tập · chấm nội dung",
-  FEATURE_BACKUP_TEXT: "Model văn bản dự phòng",
-  FEATURE_BACKUP_PICTURE: "Model ảnh dự phòng",
-  KIND_OPENAI_COMPATIBLE: "Tương thích OpenAI",
-  KIND_AZURE_SPEECH: "Azure Speech",
-  KIND_KOKORO: "Kokoro",
-  PROVIDER: "Nhà cung cấp",
-  MODEL: "Model",
-  NOT_SET: "Chưa cấu hình",
-  PICTURE_HINT: "Dùng chung nhà cung cấp với model sinh đề.",
-  OUTCOME_OK: "Lần gọi gần nhất thành công",
-  OUTCOME_FALLBACK_USED: "Lần gọi gần nhất do dự phòng trả lời",
-  OUTCOME_FAILED: "Lần gọi gần nhất bị lỗi",
-  OUTCOME_NONE: "Chưa có lần gọi nào từ khi máy chủ khởi động",
-  BACKUP_ACTIVE: "Dự phòng: {name} · {model}",
-  BACKUP_SAME_AS_MAIN: "Dự phòng trùng với model chính nên không được dùng",
-  BACKUP_DESCRIPTION: "Một bộ dự phòng trả lời thay cho mọi tính năng tương thích OpenAI khi nhà cung cấp chính lỗi.",
-  BACKUP_SAME_WARNING: "Một số tính năng đang dùng đúng nhà cung cấp và model này, nên dự phòng không che cho chúng.",
-  TEXT_MODEL: "Model văn bản",
-  PICTURE_MODEL: "Model sinh ảnh",
-  CHAT_DAILY_LIMIT: "Số tin nhắn mỗi học viên mỗi ngày",
-  CHAT_DAILY_LIMIT_ZERO: "Không giới hạn",
-  PRACTICE_SPEECH: "Bài nói luyện tập do ai nghe",
-  PRACTICE_SPEECH_AZURE: "Azure chấm phát âm",
-  PRACTICE_SPEECH_MODEL: "Model chấm luyện tập (rẻ hơn)",
-  PRACTICE_SPEECH_HINT: "Azure đắt; chọn model thì bài nói luyện tập do model chấm luyện tập ở trên nghe và chấm.",
-  EDIT: "Chỉnh sửa",
-  SAVE: "Lưu",
-  CANCEL: "Hủy",
-  SAVED: "Đã lưu. Các lần gọi mới dùng ngay.",
-  SAVE_ERROR: "Không lưu được.",
-  LOAD_ERROR: "Không tải được cấu hình AI.",
-  RETRY: "Thử lại",
-  LOADING: "Đang tải…",
-  LIMIT_INVALID: "Nhập số nguyên từ {min} đến {max}.",
-  MODEL_INVALID: "Chỉ dùng chữ, số và . _ : / @ + -",
-  ADD_PROVIDER: "Thêm nhà cung cấp",
-  EDIT_PROVIDER: "Sửa nhà cung cấp",
-  DELETE: "Xóa",
-  DELETE_CONFIRM: "Xóa {name}?",
-  DELETED: "Đã xóa nhà cung cấp.",
-  IN_USE: "Đang dùng cho {count} tính năng",
-  UNUSED: "Chưa dùng",
-  NAME: "Tên",
-  BASE_URL: "Địa chỉ (https)",
-  REGION: "Vùng Azure",
-  API_KEY: "API key",
-  API_KEY_KEEP: "Để trống để giữ key kết thúc bằng {last4}",
-  API_KEY_NONE: "Chưa lưu key",
-  TEST_MODEL: "Model dùng để thử",
-  RETEST: "Kiểm tra lại",
-  CHECKING: "Đang kiểm tra key…",
-  TEST_OK: "Key dùng được · phản hồi trong {ms} ms",
-  TEST_FAILED: "Chưa dùng được: {reason}",
-  PICK_PROVIDER: "Bạn dùng dịch vụ AI nào?",
-  PICK_PROVIDER_HINT: "Chọn đúng hãng bạn đã mua key. Chỉ chọn \"Khác\" khi kỹ thuật viên đưa cho bạn một địa chỉ.",
-  PRESET_custom: "Khác (nhập địa chỉ)",
-  PRESET_custom_HINT: "Nâng cao: gateway hoặc máy chủ có địa chỉ riêng.",
-  BACK: "Quay lại",
-  GET_KEY: "Lấy API key ở đâu?",
-  KEY_HINT: "Dán key vào đây; hệ thống kiểm tra ngay và không bao giờ hiện lại key.",
-  CHANGE_KEY: "Đổi key",
-  SUGGESTED: "{model} (gợi ý)",
-  TYPE_MODEL: "Nhập tên",
-  PICK_MODEL: "Chọn từ danh sách",
-  NO_PROVIDER_OF_KIND: "Chưa có nhà cung cấp {kind}: thêm ở mục Nhà cung cấp bên dưới.",
-  HEALTH_TITLE: "Một số tính năng AI đang lỗi",
-  HEALTH_LINE: "{feature}: {reason}",
-  HEALTH_FALLBACK: "{feature}: đang dùng dự phòng ({reason})",
-  HEALTH_HINT: "Bấm Chỉnh sửa ở tính năng đó và dán key mới, hoặc chọn dịch vụ khác.",
-  CONNECTION_URL: "Địa chỉ (URL)",
-  KEY_SUMMARY: "key ••••{last4}",
-  NO_KEY: "chưa có key",
-  SAME_AS_EXAM: "Dùng như thi thật",
-  SAME_AS_EXAM_HINT: "Luyện tập nên dùng model rẻ hơn; để trống thì dùng cấu hình của thi thật.",
-  VIEW_KEY: "Xem key",
-  VIEW_KEY_TITLE: "Key của {name}",
-  VIEW_KEY_HINT: "Nhập mật khẩu của bạn để xem đầy đủ key. Mỗi lần xem đều được ghi lại.",
-  PASSWORD: "Mật khẩu của bạn",
-  SHOW: "Hiện key",
-  COPY: "Sao chép",
-  COPIED: "Đã sao chép key.",
-  KEY_HIDES: "Key tự ẩn sau {seconds} giây.",
-  REAUTH_FAILED: "Sai mật khẩu.",
+/** A picture slot draws with the provider of another slot and only picks its own model. */
+export const MODEL_ONLY_OF: Partial<Record<AiFeature, AiFeature>> = {
+  GENERATION_PICTURE: "GENERATION_GENERATOR",
+  BACKUP_PICTURE: "BACKUP_TEXT",
 };
 
-export const AI_CONFIG_COPY: Record<"en" | "vi", AiConfigCopy> = { en: EN, vi: VI };
+/** Features the shared backup can stand in for; without a usable backup they are flagged "No backup". */
+export const BACKED_UP: readonly AiFeature[] = [
+  "GENERATION_GENERATOR", "GENERATION_REVIEWER", "GENERATION_PICTURE", "CHAT", "SCORING_TEXT", "PRACTICE_SCORING_TEXT",
+];
 
-export const fill = (template: string, values: Record<string, string | number>): string =>
-  Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, String(value)), template);
+export type AiCardExtra = "chatLimit" | "practiceSpeech";
+
+/** What one edit panel changes: some feature slots and, optionally, a setting saved with them. */
+export interface AiEditTarget {
+  features: readonly AiFeature[];
+  extra?: AiCardExtra;
+}
+
+/** One line of the feature table: a feature slot, or a setting that reads like one (who marks practice speaking). */
+export interface AiRow {
+  feature: AiFeature | null;
+  extra?: AiCardExtra;
+}
+
+export type AiGroupId = "generation" | "scoring" | "learning";
+
+/** The feature table, grouped by the job the features do. */
+export const AI_FEATURE_GROUPS: readonly { id: AiGroupId; rows: readonly AiRow[] }[] = [
+  {
+    id: "generation",
+    rows: [{ feature: "GENERATION_GENERATOR" }, { feature: "GENERATION_REVIEWER" }, { feature: "GENERATION_PICTURE" }],
+  },
+  {
+    id: "scoring",
+    rows: [
+      { feature: "SCORING_TEXT" }, { feature: "SCORING_AUDIO" }, { feature: "PRACTICE_SCORING_TEXT" },
+      { feature: null, extra: "practiceSpeech" },
+    ],
+  },
+  { id: "learning", rows: [{ feature: "SPEECH_SYNTHESIS" }, { feature: "CHAT", extra: "chatLimit" }] },
+];
+
+/** The shared backup, edited on its own tab. */
+export const BACKUP_TARGET: AiEditTarget = { features: ["BACKUP_TEXT", "BACKUP_PICTURE"] };
+
+export const targetOf = (row: AiRow): AiEditTarget => ({ features: row.feature ? [row.feature] : [], extra: row.extra });
+
+export { AI_CONFIG_COPY, fill, type AiConfigCopy } from "./aiConfigCopy";

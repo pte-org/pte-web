@@ -13,9 +13,7 @@ import {
   testAiProvider,
   updateAiProvider,
   updatePlatformSettings,
-  type AiBackupRequest,
   type AiFeature,
-  type AiFeatureBindingRequest,
   type AiFeatureBindingResponse,
   type AiKeyRevealResponse,
   type AiModelListResponse,
@@ -27,7 +25,10 @@ import {
 } from "@pte/api-client";
 import { useMutation, useQuery, useQueryClient, type UseMutationResult, type UseQueryResult } from "@tanstack/react-query";
 import { apiClient } from "@/lib/apiClient";
-import { AI_CONFIG_QUERY_KEY, AI_FEATURES_QUERY_KEY, AI_PROVIDERS_QUERY_KEY, AI_SETTINGS_QUERY_KEY } from "./aiConfigConstants";
+import type { CardSavePlan } from "./hooks/useCardDraft";
+import {
+  AI_CONFIG_QUERY_KEY, AI_FEATURES_QUERY_KEY, AI_PROVIDERS_QUERY_KEY, AI_SETTINGS_QUERY_KEY, MODEL_ONLY_OF,
+} from "./aiConfigConstants";
 
 export function useAiProviders(): UseQueryResult<AiProviderResponse[]> {
   return useQuery({ queryKey: AI_PROVIDERS_QUERY_KEY, queryFn: () => listAiProviders(apiClient) });
@@ -57,45 +58,10 @@ function useRefreshConfig(): () => Promise<void> {
   return () => queryClient.invalidateQueries({ queryKey: AI_CONFIG_QUERY_KEY });
 }
 
-export function useBindAiFeature(): UseMutationResult<
-  AiFeatureBindingResponse,
-  Error,
-  { feature: AiFeature; body: AiFeatureBindingRequest }
-> {
-  const refresh = useRefreshConfig();
-  return useMutation({ mutationFn: ({ feature, body }) => bindAiFeature(apiClient, feature, body), onSuccess: refresh });
-}
-
-export function useBindAiBackup(): UseMutationResult<AiFeatureBindingResponse[], Error, AiBackupRequest> {
-  const refresh = useRefreshConfig();
-  return useMutation({ mutationFn: (body) => bindAiBackup(apiClient, body), onSuccess: refresh });
-}
-
 export function useSaveAiProvider(): UseMutationResult<AiProviderResponse, Error, { id: string | null; body: AiProviderRequest }> {
   const refresh = useRefreshConfig();
   return useMutation({
     mutationFn: ({ id, body }) => (id === null ? createAiProvider(apiClient, body) : updateAiProvider(apiClient, id, body)),
-    onSuccess: refresh,
-  });
-}
-
-/** Where a choice goes: one feature, or the shared backup with its optional picture model. */
-export type ConnectionTarget = { feature: AiFeature } | { backupPictureModel: string | null };
-
-export interface SaveConnectionInput {
-  target: ConnectionTarget;
-  /** Null clears a practice slot, which then follows the exam configuration. */
-  providerId: string | null;
-  model: string | null;
-}
-
-/** Points a feature, or the shared backup, at a provider and a model. */
-export function useSaveConnection(): UseMutationResult<unknown, Error, SaveConnectionInput> {
-  const refresh = useRefreshConfig();
-  return useMutation({
-    mutationFn: ({ target, providerId, model }): Promise<unknown> => ("feature" in target
-      ? bindAiFeature(apiClient, target.feature, { providerId, model })
-      : bindAiBackup(apiClient, { providerId: providerId ?? "", textModel: model ?? "", pictureModel: target.backupPictureModel })),
     onSuccess: refresh,
   });
 }
@@ -114,11 +80,49 @@ export function useTestAiProvider(): UseMutationResult<AiProbeResponse, Error, A
   return useMutation({ mutationFn: (body) => testAiProvider(apiClient, body) });
 }
 
-/** Saves one platform setting shown on this page (the chatbot limit, who hears practice speaking). */
-export function useSavePlatformSetting(): UseMutationResult<unknown, Error, { key: string; value: string | number }> {
+/**
+ * Saves one card in a single step: its changed slots, the backup when it changed, then its settings. The calls run
+ * one after another so a failure stops the rest; the page reloads either way, showing what did get saved.
+ */
+export function useSaveCard(): UseMutationResult<void, Error, CardSavePlan> {
   const refresh = useRefreshConfig();
   return useMutation({
-    mutationFn: ({ key, value }) => updatePlatformSettings(apiClient, { settings: [{ key, value: String(value) }] }),
-    onSuccess: refresh,
+    mutationFn: async ({ features, backup, settings }) => {
+      for (const { feature, providerId, model } of features) {
+        await bindAiFeature(apiClient, feature, { providerId, model });
+      }
+      if (backup) await bindAiBackup(apiClient, backup);
+      if (settings.length > 0) await updatePlatformSettings(apiClient, { settings });
+    },
+    onSettled: refresh,
+  });
+}
+
+/** One feature's result in the connection check; null when it is not checked (a picture model). */
+export interface ConnectionCheck {
+  feature: AiFeature;
+  providerName: string | null;
+  result: AiProbeResponse | null;
+}
+
+/**
+ * Sends one short request per configured feature, one after another so a slow provider does not hide the others'
+ * results behind a burst of parallel calls. Picture models cannot answer a chat request, so they are skipped.
+ */
+export function useCheckConnections(): UseMutationResult<ConnectionCheck[], Error, readonly AiFeatureBindingResponse[]> {
+  return useMutation({
+    mutationFn: async (bindings) => {
+      const checks: ConnectionCheck[] = [];
+      for (const binding of bindings) {
+        if (MODEL_ONLY_OF[binding.feature] || !binding.providerId) {
+          if (binding.model) checks.push({ feature: binding.feature, providerName: binding.providerName, result: null });
+          continue;
+        }
+        const result = await testAiProvider(apiClient, { providerId: binding.providerId, model: binding.model })
+          .catch((): AiProbeResponse => ({ ok: false, latencyMs: 0, failureCode: null, servedModel: null }));
+        checks.push({ feature: binding.feature, providerName: binding.providerName, result });
+      }
+      return checks;
+    },
   });
 }
