@@ -104,6 +104,8 @@ export type {
   AiProviderRequest,
   AiProviderTestRequest,
   AiProbeResponse,
+  AiKeyRevealRequest,
+  AiKeyRevealResponse,
   AiModelListResponse,
   AiBackupState,
   AiCallOutcome,

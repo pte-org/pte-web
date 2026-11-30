@@ -97,6 +97,7 @@ export {
   updateAiProvider,
   deleteAiProvider,
   testAiProvider,
+  revealAiProviderKey,
   listAiProviderModels,
   listAiFeatures,
   bindAiFeature,

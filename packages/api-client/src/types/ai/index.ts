@@ -215,6 +215,7 @@ export type AiFeature =
   | "CHAT"
   | "SCORING_TEXT"
   | "SCORING_AUDIO"
+  | "PRACTICE_SCORING_TEXT"
   | "BACKUP_TEXT"
   | "BACKUP_PICTURE";
 
@@ -232,7 +233,7 @@ export interface AiProviderResponse {
   usedBy: AiFeature[];
 }
 
-/** Create or edit a provider; on an edit a null field keeps its value. A new address, region or key needs the password. */
+/** Create or edit a provider; on an edit a null field keeps its value. A new address, region or key is tested before it is kept. */
 export interface AiProviderRequest {
   name: string;
   kind: AiProviderKind;
@@ -240,7 +241,6 @@ export interface AiProviderRequest {
   region?: string | null;
   apiKey?: string | null;
   testModel?: string | null;
-  currentPassword?: string | null;
 }
 
 export interface AiProviderTestRequest {
@@ -250,6 +250,16 @@ export interface AiProviderTestRequest {
   region?: string | null;
   apiKey?: string | null;
   model?: string | null;
+}
+
+/** The admin's password, asked again before a stored key is shown. */
+export interface AiKeyRevealRequest {
+  currentPassword: string;
+}
+
+/** A stored key in clear; keep it in memory only and hide it again. */
+export interface AiKeyRevealResponse {
+  apiKey: string;
 }
 
 export interface AiProbeResponse {

@@ -4,6 +4,8 @@ import type {
   AiFeature,
   AiFeatureBindingRequest,
   AiFeatureBindingResponse,
+  AiKeyRevealRequest,
+  AiKeyRevealResponse,
   AiModelListResponse,
   AiProbeResponse,
   AiProviderRequest,
@@ -27,6 +29,7 @@ export const AI_ADMIN_ENDPOINTS = {
   provider: (id: string) => `/api/v1/ai/providers/${encodeURIComponent(id)}`,
   providerTest: "/api/v1/ai/providers/test",
   providerModels: (id: string) => `/api/v1/ai/providers/${encodeURIComponent(id)}/models`,
+  providerKeyReveal: (id: string) => `/api/v1/ai/providers/${encodeURIComponent(id)}/key/reveal`,
   features: "/api/v1/ai/features",
   feature: (feature: string) => `/api/v1/ai/features/${encodeURIComponent(feature)}`,
   backup: "/api/v1/ai/backup",
@@ -107,6 +110,11 @@ export function updateAiProvider(client: ApiClient, id: string, body: AiProvider
 
 export function deleteAiProvider(client: ApiClient, id: string): Promise<void> {
   return client.request<void>(AI_ADMIN_ENDPOINTS.provider(id), { method: "DELETE" });
+}
+
+/** Shows a stored key after the admin's password is checked; the server audits every reveal. */
+export function revealAiProviderKey(client: ApiClient, id: string, body: AiKeyRevealRequest): Promise<AiKeyRevealResponse> {
+  return client.request<AiKeyRevealResponse>(AI_ADMIN_ENDPOINTS.providerKeyReveal(id), { method: "POST", body });
 }
 
 export function testAiProvider(client: ApiClient, body: AiProviderTestRequest): Promise<AiProbeResponse> {
