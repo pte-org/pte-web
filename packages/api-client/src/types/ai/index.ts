@@ -205,3 +205,88 @@ export interface PromptTestResponse {
   sampleOutput: string;
   testedAt: string;
 }
+
+/** The AI slots an admin can bind; the two BACKUP slots are the shared backup. */
+export type AiFeature =
+  | "GENERATION_GENERATOR"
+  | "GENERATION_REVIEWER"
+  | "GENERATION_PICTURE"
+  | "SPEECH_SYNTHESIS"
+  | "CHAT"
+  | "SCORING_TEXT"
+  | "SCORING_AUDIO"
+  | "BACKUP_TEXT"
+  | "BACKUP_PICTURE";
+
+export type AiProviderKind = "OPENAI_COMPATIBLE" | "AZURE_SPEECH" | "KOKORO";
+
+/** A provider as the admin sees it: never the key, only whether one is set and its last characters. */
+export interface AiProviderResponse {
+  id: string;
+  name: string;
+  kind: AiProviderKind;
+  baseUrl: string | null;
+  region: string | null;
+  keySet: boolean;
+  keyLast4: string | null;
+  usedBy: AiFeature[];
+}
+
+/** Create or edit a provider; on an edit a null field keeps its value. A new address, region or key needs the password. */
+export interface AiProviderRequest {
+  name: string;
+  kind: AiProviderKind;
+  baseUrl?: string | null;
+  region?: string | null;
+  apiKey?: string | null;
+  testModel?: string | null;
+  currentPassword?: string | null;
+}
+
+export interface AiProviderTestRequest {
+  providerId?: string | null;
+  kind?: AiProviderKind | null;
+  baseUrl?: string | null;
+  region?: string | null;
+  apiKey?: string | null;
+  model?: string | null;
+}
+
+export interface AiProbeResponse {
+  ok: boolean;
+  latencyMs: number;
+  failureCode: string | null;
+  servedModel: string | null;
+}
+
+export interface AiModelListResponse {
+  available: boolean;
+  models: string[];
+}
+
+export type AiBackupState = "ACTIVE" | "SAME_AS_MAIN" | "NONE";
+export type AiCallOutcome = "OK" | "FALLBACK_USED" | "FAILED";
+
+export interface AiFeatureBindingResponse {
+  feature: AiFeature;
+  providerId: string | null;
+  providerName: string | null;
+  model: string | null;
+  backupState: AiBackupState;
+  backupProviderName: string | null;
+  backupModel: string | null;
+  lastOutcome: AiCallOutcome | null;
+  lastCode: string | null;
+  lastAt: string | null;
+}
+
+export interface AiFeatureBindingRequest {
+  providerId?: string | null;
+  model?: string | null;
+}
+
+export interface AiBackupRequest {
+  providerId: string;
+  textModel?: string | null;
+  pictureModel?: string | null;
+}

@@ -22,6 +22,8 @@ export const PLATFORM_SETTING_KEYS = {
   AI_EXAM_SCORING_ENABLED: "ai_exam_scoring_enabled",
   AI_PRACTICE_SCORING_ENABLED: "ai_practice_scoring_enabled",
   AI_CHAT_ENABLED: "ai_chat_enabled",
+  AI_PICTURE_GENERATION_ENABLED: "ai_picture_generation_enabled",
+  AI_PRACTICE_SPEECH_AZURE: "ai_practice_speech_azure",
   PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE: "practice_scoring_rate_limit_per_minute",
   PRACTICE_SCORING_MAX_RETRIES: "practice_scoring_max_retries",
 } as const;
@@ -87,6 +89,18 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
   [PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED]: {
     label: "AI chat",
     description: "Turn AI chat on or off; when off, requests get a paused message.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_PICTURE_GENERATION_ENABLED]: {
+    label: "AI picture generation",
+    description: "Let question generation draw pictures with the picture model; when off, questions use a drawn chart instead.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_PRACTICE_SPEECH_AZURE]: {
+    label: "Practice speaking heard by Azure",
+    description: "When on, Azure pronunciation assessment hears practice speaking; when off, the scoring model does.",
     unit: "",
     isBoolean: true,
   },

@@ -92,4 +92,13 @@ export {
   getPromptVersion,
   testPromptVersion,
   changePromptVersionStatus,
+  listAiProviders,
+  createAiProvider,
+  updateAiProvider,
+  deleteAiProvider,
+  testAiProvider,
+  listAiProviderModels,
+  listAiFeatures,
+  bindAiFeature,
+  bindAiBackup,
 } from "./ai";
