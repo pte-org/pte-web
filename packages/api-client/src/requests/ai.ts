@@ -1,5 +1,14 @@
 import type { ApiClient } from "../client/client";
 import type {
+  AiBackupRequest,
+  AiFeature,
+  AiFeatureBindingRequest,
+  AiFeatureBindingResponse,
+  AiModelListResponse,
+  AiProbeResponse,
+  AiProviderRequest,
+  AiProviderResponse,
+  AiProviderTestRequest,
   AiStatusResponse,
   GenerationStatsResponse,
   PromptCatalogResponse,
@@ -14,6 +23,13 @@ import type {
 
 export const AI_ADMIN_ENDPOINTS = {
   status: "/api/v1/ai/status",
+  providers: "/api/v1/ai/providers",
+  provider: (id: string) => `/api/v1/ai/providers/${encodeURIComponent(id)}`,
+  providerTest: "/api/v1/ai/providers/test",
+  providerModels: (id: string) => `/api/v1/ai/providers/${encodeURIComponent(id)}/models`,
+  features: "/api/v1/ai/features",
+  feature: (feature: string) => `/api/v1/ai/features/${encodeURIComponent(feature)}`,
+  backup: "/api/v1/ai/backup",
   prompts: "/api/v1/ai/prompts",
   generationStats: "/api/v1/ai/question-generation/stats",
   promptWorkspace: (category: string, key: string) =>
@@ -75,4 +91,44 @@ export function changePromptVersionStatus(
   body: PromptStatusRequest,
 ): Promise<PromptVersionResponse> {
   return client.request<PromptVersionResponse>(AI_ADMIN_ENDPOINTS.promptVersionStatus(publicId), { method: "PATCH", body });
+}
+
+export function listAiProviders(client: ApiClient): Promise<AiProviderResponse[]> {
+  return client.request<AiProviderResponse[]>(AI_ADMIN_ENDPOINTS.providers);
+}
+
+export function createAiProvider(client: ApiClient, body: AiProviderRequest): Promise<AiProviderResponse> {
+  return client.request<AiProviderResponse>(AI_ADMIN_ENDPOINTS.providers, { method: "POST", body });
+}
+
+export function updateAiProvider(client: ApiClient, id: string, body: AiProviderRequest): Promise<AiProviderResponse> {
+  return client.request<AiProviderResponse>(AI_ADMIN_ENDPOINTS.provider(id), { method: "PATCH", body });
+}
+
+export function deleteAiProvider(client: ApiClient, id: string): Promise<void> {
+  return client.request<void>(AI_ADMIN_ENDPOINTS.provider(id), { method: "DELETE" });
+}
+
+export function testAiProvider(client: ApiClient, body: AiProviderTestRequest): Promise<AiProbeResponse> {
+  return client.request<AiProbeResponse>(AI_ADMIN_ENDPOINTS.providerTest, { method: "POST", body });
+}
+
+export function listAiProviderModels(client: ApiClient, id: string): Promise<AiModelListResponse> {
+  return client.request<AiModelListResponse>(AI_ADMIN_ENDPOINTS.providerModels(id));
+}
+
+export function listAiFeatures(client: ApiClient): Promise<AiFeatureBindingResponse[]> {
+  return client.request<AiFeatureBindingResponse[]>(AI_ADMIN_ENDPOINTS.features);
+}
+
+export function bindAiFeature(
+  client: ApiClient,
+  feature: AiFeature,
+  body: AiFeatureBindingRequest,
+): Promise<AiFeatureBindingResponse> {
+  return client.request<AiFeatureBindingResponse>(AI_ADMIN_ENDPOINTS.feature(feature), { method: "PUT", body });
+}
+
+export function bindAiBackup(client: ApiClient, body: AiBackupRequest): Promise<AiFeatureBindingResponse[]> {
+  return client.request<AiFeatureBindingResponse[]>(AI_ADMIN_ENDPOINTS.backup, { method: "PUT", body });
 }
