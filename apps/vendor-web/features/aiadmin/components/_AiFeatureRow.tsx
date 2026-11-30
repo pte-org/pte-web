@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { getUserFacingApiErrorMessage, type AiFeature, type AiFeatureBindingResponse, type AiProviderResponse } from "@pte/api-client";
-import { Button, PencilIcon, Select, useToast } from "@pte/ui";
-import { useBindAiFeature } from "../aiConfigApi";
-import { MODEL_NAME_PATTERN, fill, requiredKind, takesModel, type AiConfigCopy } from "../aiConfigConstants";
-import { ModelInput } from "./_ModelInput";
+import type { AiFeature, AiFeatureBindingResponse, AiProviderResponse } from "@pte/api-client";
+import { Button, PencilIcon } from "@pte/ui";
+import { fill, followsExam, takesModel, type AiConfigCopy } from "../aiConfigConstants";
+import { AiConnectionEditor } from "./_AiConnectionEditor";
+import { AiSlotEditor } from "./_AiSlotEditor";
 import { OutcomeBadge } from "./_OutcomeBadge";
 
 interface AiFeatureRowProps {
@@ -18,40 +18,41 @@ interface AiFeatureRowProps {
 }
 
 const LABEL = "text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]";
+const MUTED = "text-xs text-[var(--ink-muted)]";
 
 const BackupLine = ({ binding, copy }: { binding: AiFeatureBindingResponse; copy: AiConfigCopy }): ReactElement | null => {
   if (binding.backupState === "ACTIVE") {
-    return <p className="text-xs text-[var(--ink-muted)]">
+    return <p className={MUTED}>
       {fill(copy.BACKUP_ACTIVE, { name: binding.backupProviderName ?? "", model: binding.backupModel ?? "" })}
     </p>;
   }
-  return binding.backupState === "SAME_AS_MAIN" ? <p className="text-xs text-[var(--ink-muted)]">{copy.BACKUP_SAME_AS_MAIN}</p> : null;
+  return binding.backupState === "SAME_AS_MAIN" ? <p className={MUTED}>{copy.BACKUP_SAME_AS_MAIN}</p> : null;
 };
 
-/** One feature: its provider and model, read-only until Edit; the picture row takes a model only. */
+/** The address and key summary under a text feature, so all three essentials are visible without editing. */
+const ConnectionLine = ({ provider, copy }: { provider: AiProviderResponse | undefined; copy: AiConfigCopy }): ReactElement | null =>
+  provider?.baseUrl ? (
+    <p className="break-all font-mono text-xs text-[var(--ink-muted)]">
+      {provider.baseUrl} · {provider.keySet ? fill(copy.KEY_SUMMARY, { last4: provider.keyLast4 ?? "" }) : copy.NO_KEY}
+    </p>
+  ) : null;
+
+/**
+ * One feature. A text feature shows and edits its URL, key and model together; Kokoro and Azure pick a stored
+ * provider, and the picture row only its model.
+ */
 export const AiFeatureRow = ({ feature, binding, providers, generatorProviderId, copy }: AiFeatureRowProps): ReactElement => {
   const [editing, setEditing] = useState(false);
-  const [providerId, setProviderId] = useState("");
-  const [model, setModel] = useState("");
-  const bind = useBindAiFeature();
-  const { showToast } = useToast();
-  const pictureOnly = feature === "GENERATION_PICTURE";
-  const withModel = takesModel(feature);
-  const options = providers.filter((provider) => provider.kind === requiredKind(feature))
-    .map((provider) => ({ value: provider.id, label: provider.name }));
+  const provider = providers.find((candidate) => candidate.id === binding?.providerId);
+  const connection = takesModel(feature) && feature !== "GENERATION_PICTURE";
+  const done = (): void => setEditing(false);
 
-  const start = (): void => {
-    setProviderId(binding?.providerId ?? "");
-    setModel(binding?.model ?? "");
-    setEditing(true);
-  };
-  const valid = (pictureOnly || providerId !== "") && (!withModel || MODEL_NAME_PATTERN.test(model.trim()));
-  const save = (): void => bind.mutate(
-    { feature, body: { providerId: pictureOnly ? null : providerId, model: withModel ? model.trim() : null } },
-    {
-      onSuccess: () => { setEditing(false); showToast(copy.SAVED, { tone: "success" }); },
-      onError: (error) => showToast(getUserFacingApiErrorMessage(error, copy.SAVE_ERROR), { tone: "error" }),
-    },
+  const editor = connection ? (
+    <AiConnectionEditor feature={feature} target={{ feature }} providers={providers} copy={copy} onDone={done}
+      initial={{ providerId: binding?.providerId ?? "", model: binding?.model ?? "" }} />
+  ) : (
+    <AiSlotEditor feature={feature} binding={binding} providers={providers} generatorProviderId={generatorProviderId}
+      copy={copy} onDone={done} />
   );
 
   return (
@@ -61,28 +62,21 @@ export const AiFeatureRow = ({ feature, binding, providers, generatorProviderId,
           <span className={LABEL}>{copy[`FEATURE_${feature}`]}</span>
           <OutcomeBadge outcome={binding?.lastOutcome ?? null} copy={copy} />
         </div>
-        {editing ? (
-          <div className="grid gap-3 pt-2 md:grid-cols-2">
-            {pictureOnly ? null : <Select label={copy.PROVIDER} options={options} value={providerId}
-              placeholder={copy.NOT_SET} onChange={(event) => setProviderId(event.target.value)} />}
-            {withModel ? <ModelInput label={copy.MODEL} value={model} copy={copy} onChange={setModel}
-              providerId={pictureOnly ? generatorProviderId : providerId || null} /> : null}
-          </div>
-        ) : (
-          <p className="text-sm font-medium text-[var(--ink-primary)]">
-            {binding?.providerName ? [binding.providerName, binding.model].filter(Boolean).join(" · ") : copy.NOT_SET}
-          </p>
+        {editing ? editor : (
+          <>
+            <p className="text-sm font-medium text-[var(--ink-primary)]">
+              {binding?.providerName ? [binding.providerName, binding.model].filter(Boolean).join(" · ")
+                : binding?.model ?? (followsExam(feature) ? copy.SAME_AS_EXAM : copy.NOT_SET)}
+            </p>
+            {connection ? <ConnectionLine provider={provider} copy={copy} /> : null}
+            {binding ? <BackupLine binding={binding} copy={copy} /> : null}
+          </>
         )}
-        {pictureOnly ? <p className="text-xs text-[var(--ink-muted)]">{copy.PICTURE_HINT}</p> : null}
-        {binding && !editing ? <BackupLine binding={binding} copy={copy} /> : null}
+        {feature === "GENERATION_PICTURE" ? <p className={MUTED}>{copy.PICTURE_HINT}</p> : null}
       </div>
-      {editing ? (
-        <div className="flex shrink-0 items-center gap-2">
-          <Button size="sm" variant="secondary" onClick={() => setEditing(false)} disabled={bind.isPending}>{copy.CANCEL}</Button>
-          <Button size="sm" onClick={save} isLoading={bind.isPending} disabled={!valid}>{copy.SAVE}</Button>
-        </div>
-      ) : (
-        <Button size="sm" variant="secondary" leftIcon={<PencilIcon className="h-3.5 w-3.5" />} onClick={start}>{copy.EDIT}</Button>
+      {editing ? null : (
+        <Button size="sm" variant="secondary" leftIcon={<PencilIcon className="h-3.5 w-3.5" />}
+          onClick={() => setEditing(true)}>{copy.EDIT}</Button>
       )}
     </div>
   );
