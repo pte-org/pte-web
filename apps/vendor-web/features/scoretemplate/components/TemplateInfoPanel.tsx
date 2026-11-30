@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import type { ScoreTemplateResponse } from "@pte/api-client";
 import { Badge, Chip, InfoPanel, Input, useLocale } from "@pte/ui";
+import { cefrTone } from "../../../lib/chipTones";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import {
   SCORE_TEMPLATE_STATUS_LABELS as RAW_SCORE_TEMPLATE_STATUS_LABELS,
@@ -21,6 +22,8 @@ interface TemplateInfoPanelProps {
   name?: string;
   nameError?: string;
   onNameChange?: (name: string) => void;
+  /** Leave out the name, version and status: a page that already heads itself with them does not repeat them here. */
+  hideIdentity?: boolean;
 }
 
 /**
@@ -33,6 +36,7 @@ export const TemplateInfoPanel = ({
   name,
   nameError,
   onNameChange,
+  hideIdentity = false,
 }: TemplateInfoPanelProps): ReactElement => {
   const T = useAdminCopy(RAW_SCORE_TEMPLATE_TEXT);
   const statusLabels = useAdminCopy(RAW_SCORE_TEMPLATE_STATUS_LABELS);
@@ -46,9 +50,7 @@ export const TemplateInfoPanel = ({
       (a, b) =>
         CEFR_MIX_LEVELS.indexOf(a.level as (typeof CEFR_MIX_LEVELS)[number]) -
         CEFR_MIX_LEVELS.indexOf(b.level as (typeof CEFR_MIX_LEVELS)[number]),
-    )
-    .map((target) => `${target.level} ${target.percent}%`)
-    .join(" · ");
+    );
 
   return (
     <InfoPanel
@@ -69,20 +71,36 @@ export const TemplateInfoPanel = ({
               <span className="truncate">{author}</span>
             </span>
           ) : (
-            <span className="font-normal text-[var(--ink-muted)]">{T.INFO_UNKNOWN}</span>
+            <span className="font-normal text-[var(--ink-muted)]">{T.INFO_SYSTEM}</span>
           ),
         },
-        { label: T.INFO_CREATED_AT, value: formatTemplateTimestamp(template.createdAt, locale) },
-        { label: T.INFO_UPDATED_AT, value: formatTemplateTimestamp(template.updatedAt, locale) },
         {
-          label: T.INFO_CEFR_MIX,
-          value: cefrMix || (
-            <span className="font-normal text-[var(--ink-muted)]">{T.INFO_CEFR_MIX_NONE}</span>
-          ),
+          label: T.INFO_CREATED_AT,
+          value: <span className="whitespace-nowrap">{formatTemplateTimestamp(template.createdAt, locale)}</span>,
+        },
+        {
+          label: T.INFO_UPDATED_AT,
+          value: <span className="whitespace-nowrap">{formatTemplateTimestamp(template.updatedAt, locale)}</span>,
         },
       ]}
+      footer={
+        <div className="border-t border-[var(--shell-border)] pt-3">
+          <p className="text-xs text-[var(--ink-muted)]">{T.INFO_CEFR_MIX}</p>
+          <div className="mt-2 grid grid-cols-2 gap-1.5">
+            {cefrMix.length > 0 ? (
+              cefrMix.map((target) => (
+                <Chip key={target.level} tone={cefrTone(target.level)} size="sm" className="justify-center">
+                  {`${target.level} ${target.percent}%`}
+                </Chip>
+              ))
+            ) : (
+              <span className="text-xs text-[var(--ink-muted)]">{T.INFO_CEFR_MIX_NONE}</span>
+            )}
+          </div>
+        </div>
+      }
     >
-      {onNameChange ? (
+      {hideIdentity ? null : onNameChange ? (
         <Input
           id="score-template-name"
           label={T.NAME_LABEL}
@@ -95,14 +113,16 @@ export const TemplateInfoPanel = ({
           {template.name}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <Chip tone="neutral" outlined size="sm">
-          v{template.version}
-        </Chip>
-        <Badge variant={SCORE_TEMPLATE_STATUS_VARIANT[status] ?? "neutral"}>
-          {statusLabels[status] ?? template.status}
-        </Badge>
-      </div>
+      {!hideIdentity && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Chip tone="neutral" outlined size="sm">
+            v{template.version}
+          </Chip>
+          <Badge variant={SCORE_TEMPLATE_STATUS_VARIANT[status] ?? "neutral"}>
+            {statusLabels[status] ?? template.status}
+          </Badge>
+        </div>
+      )}
     </InfoPanel>
   );
 };

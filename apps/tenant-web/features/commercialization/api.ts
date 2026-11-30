@@ -10,7 +10,6 @@ import {
   listPlans,
   listSubscriptions,
   previewStudentImport,
-  redeemLicenseCode,
   submitApplication,
   type CreateOrderRequest,
   type OrderListFilters,
@@ -19,7 +18,6 @@ import {
   type PlanResponse,
   type StudentQuotaResponse,
   type SubmitApplicationRequest,
-  type SubscriptionActivationResponse,
   type SubscriptionResponse,
 } from "@pte/api-client";
 import {
@@ -114,21 +112,6 @@ export function useSubscriptionQuery(
     queryKey: [...SUBSCRIPTIONS_QUERY_KEY, "detail", publicId],
     queryFn: () => getSubscription(apiClient, publicId as string),
     enabled: enabled && Boolean(publicId),
-  });
-}
-
-export function useRedeemLicense(): UseMutationResult<
-  SubscriptionActivationResponse,
-  unknown,
-  { code: string }
-> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ code }) => redeemLicenseCode(apiClient, { code }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: SUBSCRIPTIONS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: STUDENT_QUOTA_QUERY_KEY });
-    },
   });
 }
 

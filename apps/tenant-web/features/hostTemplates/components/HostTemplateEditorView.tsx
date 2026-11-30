@@ -8,6 +8,7 @@ import {
   Button,
   ConfirmDialog,
   LoadingState,
+  PageHeader,
   UnsavedChangesGuard,
   useDashboardBreadcrumbLabel,
   useToast,
@@ -39,7 +40,7 @@ import { applyVisibleOrder } from "@pte/api-client";
 import { BalanceWeightsDialog } from "./BalanceWeightsDialog";
 import { partTimesOf, partTimesPayload } from "../utils/partTimes";
 import { HostTemplateDurationSummary } from "./HostTemplateDurationSummary";
-import { HostTemplateInfoPanel } from "./HostTemplateInfoPanel";
+import { HostTemplateBadges, HostTemplateInfoPanel } from "./HostTemplateInfoPanel";
 import { TemplateItemsEditor } from "./TemplateItemsEditor";
 
 interface HostTemplateEditorViewProps {
@@ -178,7 +179,8 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
         onSaveAndLeave={handleSave}
         onNavigate={(href) => router.push(href)}
       />
-      {/* Name, status and dates sit in the info panel beside the table; only the actions stay up here. */}
+      {/* A draft keeps its name field in the info panel and only the actions up here; a locked template is headed by its name. */}
+      {!editable && <PageHeader title={template.name} titleBadge={<HostTemplateBadges template={template} />} />}
       {editable && (
         <div className="flex items-center justify-end gap-2">
           <Button onClick={() => handleSave()} isLoading={save.isPending} disabled={!canSave}>
@@ -228,7 +230,7 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
         onTimeChange={(key, field, seconds) => setItems((current) => setTime(current, key, field, seconds))}
         sidePanel={
           <>
-            <HostTemplateInfoPanel template={template} editable={editable} name={name} onNameChange={setName} />
+            <HostTemplateInfoPanel template={template} editable={editable} name={name} onNameChange={setName} hideIdentity={!editable} />
             {!isDefault && (
               <HostTemplateDurationSummary
                 parts={feasibility.data?.parts}

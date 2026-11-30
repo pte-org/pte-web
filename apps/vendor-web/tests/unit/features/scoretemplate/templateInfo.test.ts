@@ -8,7 +8,8 @@ describe("formatTemplateTimestamp", () => {
     expect(formatTemplateTimestamp("not a date", "en")).toBe("—");
   });
 
-  it("shows the date and the time", () => {
-    expect(formatTemplateTimestamp("2026-11-03T07:05:00Z", "en")).toMatch(/2026/);
+  it("shows the date and the time on one short line", () => {
+    expect(formatTemplateTimestamp("2026-11-03T07:05:00Z", "en")).toMatch(/^3 Nov 2026 · \d{2}:\d{2}$/);
+    expect(formatTemplateTimestamp("2026-11-03T07:05:00Z", "vi")).toMatch(/^03\/11\/2026 · \d{2}:\d{2}$/);
   });
 });

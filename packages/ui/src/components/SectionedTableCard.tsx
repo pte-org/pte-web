@@ -3,11 +3,15 @@
 import type { ReactElement, ReactNode } from "react";
 import { useRememberedState } from "../hooks/useRememberedState";
 import { TabRailCard } from "./TabRailCard";
-import { Tabs, type TabItem } from "./Tabs";
+import { Tabs, type TabItem, type TabTone } from "./Tabs";
 
 export interface SectionedTableSection {
   id: string;
   label: string;
+  /** A coloured dot before the label, in the colour the section has on every other screen. */
+  tone?: TabTone;
+  /** An icon before the label; shown after the dot when both are given. */
+  icon?: ReactNode;
 }
 
 export interface SectionedTableView<TView extends string> {
@@ -32,6 +36,8 @@ interface SectionedTableCardProps<TView extends string> {
   sections: readonly SectionedTableSection[];
   allTabId: string;
   allLabel: string;
+  /** An icon for the "All" tab. */
+  allIcon?: ReactNode;
   /** How many rows a tab holds: `null` for the "All" tab. */
   countOf: (sectionId: string | null) => number;
   views: readonly SectionedTableView<TView>[];
@@ -52,6 +58,7 @@ export const SectionedTableCard = <TView extends string>({
   sections,
   allTabId,
   allLabel,
+  allIcon,
   countOf,
   views,
   defaultView,
@@ -62,10 +69,12 @@ export const SectionedTableCard = <TView extends string>({
   const [activeTab, setActiveTab] = useRememberedState(`${id}:tab`, allTabId);
   const [view, setView] = useRememberedState<TView>(`${id}:view`, defaultView);
   const tabItems: TabItem[] = [
-    { id: allTabId, label: allLabel, count: countOf(null) },
+    { id: allTabId, label: allLabel, icon: allIcon, count: countOf(null) },
     ...sections.map((section) => ({
       id: section.id,
       label: section.label,
+      tone: section.tone,
+      icon: section.icon,
       count: countOf(section.id),
     })),
   ];

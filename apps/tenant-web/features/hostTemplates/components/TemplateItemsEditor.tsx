@@ -2,7 +2,15 @@
 
 import type { ReactElement, ReactNode } from "react";
 import type { ScoreTemplateItemRequest } from "@pte/api-client";
-import { DataTable, SectionedTableCard } from "@pte/ui";
+import {
+  BookOpenIcon,
+  DataTable,
+  GridIcon,
+  HeadphoneIcon,
+  MicIcon,
+  PencilIcon,
+  SectionedTableCard,
+} from "@pte/ui";
 import { sectionTone } from "@/lib/chipTones";
 import { SKILLS } from "../constants";
 import { useEditorText, useSkillLabels } from "../hooks/useTemplateText";
@@ -35,6 +43,14 @@ interface TemplateItemsEditorProps {
 }
 
 const TABLE_ID = "host-template-sections";
+const ICON_CLASS = "h-4 w-4";
+/** Each skill's icon, in the colour the skill has on every other screen. */
+const SECTION_ICONS: Record<string, ReactElement> = {
+  SPEAKING: <MicIcon className={`${ICON_CLASS} text-[var(--sky-action)]`} />,
+  WRITING: <PencilIcon className={`${ICON_CLASS} text-[var(--mint-action)]`} />,
+  READING: <BookOpenIcon className={`${ICON_CLASS} text-[var(--cream-action)]`} />,
+  LISTENING: <HeadphoneIcon className={`${ICON_CLASS} text-[var(--blush-action)]`} />,
+};
 const ALL_TAB = "ALL";
 const SECTION_ORDER = ["SPEAKING", "WRITING", "READING", "LISTENING"] as const;
 const VIEWS: readonly TemplateTableView[] = ["STRUCTURE", "WEIGHTS"];
@@ -66,9 +82,10 @@ export const TemplateItemsEditor = ({
   return (
     <SectionedTableCard<TemplateTableView>
       id={TABLE_ID}
-      sections={SECTION_ORDER.map((section) => ({ id: section, label: labels[section] }))}
+      sections={SECTION_ORDER.map((section) => ({ id: section, label: labels[section], icon: SECTION_ICONS[section] }))}
       allTabId={ALL_TAB}
       allLabel={text.ALL_SECTIONS}
+      allIcon={<GridIcon className={`${ICON_CLASS} text-[var(--ink-secondary)]`} />}
       countOf={(section) => rowsOf(section ?? ALL_TAB).length}
       views={VIEWS.map((id) => ({
         id,
@@ -112,6 +129,7 @@ export const TemplateItemsEditor = ({
               editable,
               headers: {
                 task: text.COL_TASK,
+                skill: text.COL_SKILL,
                 count: text.COL_COUNT,
                 pool: text.COL_POOL,
                 prep: text.COL_PREP,
@@ -136,7 +154,7 @@ export const TemplateItemsEditor = ({
             rows={rows}
             getRowKey={(item) => item.taskTypeKey}
             emptyTitle={text.NO_TASKS}
-            clientSidePagination={!editable}
+            clientSidePagination={false}
             rowActions={
               editable ? (item) => removeRowButton({ removeLabel: text.REMOVE, onRemove }, item) : undefined
             }
