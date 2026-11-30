@@ -7,6 +7,7 @@ import { useAiFeatures, useAiProviders, usePlatformSettingValues } from "../aiCo
 import { AI_CONFIG_COPY, AI_SECTIONS, CHAT_DAILY_LIMIT_KEY, PRACTICE_SPEECH_AZURE_KEY } from "../aiConfigConstants";
 import { AiBackupPanel } from "./_AiBackupPanel";
 import { AiFeatureSection } from "./_AiFeatureSection";
+import { AiHealthBanner } from "./_AiHealthBanner";
 import { AiProvidersPanel } from "./_AiProvidersPanel";
 import { ChatDailyLimit } from "./_ChatDailyLimit";
 import { PracticeSpeechFact } from "./_PracticeSpeechFact";
@@ -38,6 +39,7 @@ export const AiConfigPanels = (): ReactElement => {
   const practiceAzure = settingValue(settings.data, PRACTICE_SPEECH_AZURE_KEY) === "true";
   return (
     <div className="space-y-6">
+      <AiHealthBanner bindings={features.data} copy={copy} />
       {AI_SECTIONS.map((section) => (
         <AiFeatureSection key={section.id} section={section} bindings={features.data} providers={providers.data} copy={copy}>
           {section.id === "chat" && settings.data ? <ChatDailyLimit value={chatLimit} copy={copy} /> : null}
