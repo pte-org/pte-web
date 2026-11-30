@@ -33,7 +33,7 @@ export const EXAMINER_WORKSPACE_EN = {
   blockedReasonPrefix: "Blocked: ",
   attemptLabel: "Attempt",
   sessionLabel: "Session",
-  progressLabel: "Answers submitted",
+  progressLabel: "Answers marked",
   assignedAt: "Assigned",
   openAttempt: "Open marking work",
   totalRecords: "Total {total} records",

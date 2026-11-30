@@ -35,7 +35,7 @@ export const EXAMINER_WORKSPACE_VI: ExaminerWorkspaceMessages = {
   blockedReasonPrefix: "Chưa thể chấm: ",
   attemptLabel: "Bài thi",
   sessionLabel: "Phiên thi",
-  progressLabel: "Câu đã nộp",
+  progressLabel: "Câu đã chấm",
   assignedAt: "Phân công",
   openAttempt: "Mở chấm thi",
   totalRecords: "Tổng số {total} bản ghi",
