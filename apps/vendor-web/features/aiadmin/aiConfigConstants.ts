@@ -9,16 +9,18 @@ export const CHAT_DAILY_LIMIT_KEY = "chat_daily_limit";
 export const PRACTICE_SPEECH_AZURE_KEY = "ai_practice_speech_azure";
 export const CHAT_DAILY_LIMIT_MIN = 0;
 export const CHAT_DAILY_LIMIT_MAX = 1000;
+/** How long a revealed key stays on screen before it is cleared from memory. */
+export const KEY_REVEAL_SECONDS = 30;
 /** Allowed model names, the same rule the server applies. */
 export const MODEL_NAME_PATTERN = /^[A-Za-z0-9._:/@+-]{1,100}$/;
-
-export const AI_PROVIDER_KINDS: readonly AiProviderKind[] = ["OPENAI_COMPATIBLE", "AZURE_SPEECH", "KOKORO"];
 
 /** The provider kind a feature can use; the backup slots are OpenAI-compatible. */
 export const requiredKind = (feature: AiFeature): AiProviderKind =>
   feature === "SPEECH_SYNTHESIS" ? "KOKORO" : feature === "SCORING_AUDIO" ? "AZURE_SPEECH" : "OPENAI_COMPATIBLE";
 
-/** Kokoro has one voice engine and Azure has no model to pick, so those rows take a provider only. */
+/** The practice scoring slot may stay empty: practice then uses the exam scoring model. */
+export const followsExam = (feature: AiFeature): boolean => feature === "PRACTICE_SCORING_TEXT";
+
 export const takesModel = (feature: AiFeature): boolean => requiredKind(feature) === "OPENAI_COMPATIBLE";
 
 export type AiSectionId = "generation" | "speech" | "chat" | "scoring";
@@ -33,7 +35,7 @@ export const AI_SECTIONS: readonly AiSection[] = [
   { id: "generation", features: ["GENERATION_GENERATOR", "GENERATION_REVIEWER", "GENERATION_PICTURE"] },
   { id: "speech", features: ["SPEECH_SYNTHESIS"] },
   { id: "chat", features: ["CHAT"] },
-  { id: "scoring", features: ["SCORING_TEXT", "SCORING_AUDIO"] },
+  { id: "scoring", features: ["SCORING_TEXT", "SCORING_AUDIO", "PRACTICE_SCORING_TEXT"] },
 ];
 
 const EN = {
@@ -48,8 +50,9 @@ const EN = {
   FEATURE_GENERATION_PICTURE: "Pictures",
   FEATURE_SPEECH_SYNTHESIS: "Voice (Kokoro)",
   FEATURE_CHAT: "Chatbot",
-  FEATURE_SCORING_TEXT: "Content scoring",
-  FEATURE_SCORING_AUDIO: "Pronunciation (Azure)",
+  FEATURE_SCORING_TEXT: "Exam · content scoring",
+  FEATURE_SCORING_AUDIO: "Exam · pronunciation (Azure)",
+  FEATURE_PRACTICE_SCORING_TEXT: "Practice · content scoring",
   FEATURE_BACKUP_TEXT: "Backup text model",
   FEATURE_BACKUP_PICTURE: "Backup picture model",
   KIND_OPENAI_COMPATIBLE: "OpenAI-compatible",
@@ -73,8 +76,8 @@ const EN = {
   CHAT_DAILY_LIMIT_ZERO: "No limit",
   PRACTICE_SPEECH: "Practice speaking is heard by",
   PRACTICE_SPEECH_AZURE: "Azure pronunciation",
-  PRACTICE_SPEECH_MODEL: "The scoring model",
-  PRACTICE_SPEECH_HINT: "Change it on the Settings page.",
+  PRACTICE_SPEECH_MODEL: "The practice scoring model (cheaper)",
+  PRACTICE_SPEECH_HINT: "Azure is costly; with the model, practice speaking is scored by the practice scoring model above.",
   EDIT: "Edit",
   SAVE: "Save",
   CANCEL: "Cancel",
@@ -93,18 +96,46 @@ const EN = {
   IN_USE: "Used by {count} features",
   UNUSED: "Not used",
   NAME: "Name",
-  KIND: "Type",
   BASE_URL: "Address (https)",
   REGION: "Azure region",
   API_KEY: "API key",
   API_KEY_KEEP: "Leave empty to keep the key ending in {last4}",
   API_KEY_NONE: "No key stored",
   TEST_MODEL: "Model to test with",
-  TEST: "Test connection",
-  TEST_OK: "Connected in {ms} ms ({model})",
-  TEST_FAILED: "Test failed: {reason}",
+  RETEST: "Check again",
+  CHECKING: "Checking the key…",
+  TEST_OK: "Key works · answered in {ms} ms",
+  TEST_FAILED: "Not working: {reason}",
+  PICK_PROVIDER: "Which AI service do you use?",
+  PICK_PROVIDER_HINT: "Pick the service you bought a key from. Only pick \"Other\" if a technician gave you an address.",
+  PRESET_custom: "Other (address)",
+  PRESET_custom_HINT: "Advanced: a gateway or server with its own address.",
+  BACK: "Back",
+  GET_KEY: "Where do I get a key?",
+  KEY_HINT: "Paste the key; it is checked at once and never shown again.",
+  CHANGE_KEY: "Change key",
+  SUGGESTED: "{model} (suggested)",
+  TYPE_MODEL: "Type a name",
+  PICK_MODEL: "Pick from the list",
+  NO_PROVIDER_OF_KIND: "No {kind} provider yet: add one under Providers below.",
+  HEALTH_TITLE: "Some AI features are failing",
+  HEALTH_LINE: "{feature}: {reason}",
+  HEALTH_FALLBACK: "{feature}: the backup is answering ({reason})",
+  HEALTH_HINT: "Edit the feature and paste a new key, or pick another service.",
+  CONNECTION_URL: "Address (URL)",
+  KEY_SUMMARY: "key ••••{last4}",
+  NO_KEY: "no key",
+  SAME_AS_EXAM: "Same as the exam",
+  SAME_AS_EXAM_HINT: "Practice often runs on a cheaper model; left empty it uses the exam configuration.",
+  VIEW_KEY: "View key",
+  VIEW_KEY_TITLE: "Key of {name}",
+  VIEW_KEY_HINT: "Enter your password to see the full key. Every view is recorded.",
   PASSWORD: "Your password",
-  PASSWORD_HINT: "Needed to store a new address, region or key. The connection is tested before saving.",
+  SHOW: "Show key",
+  COPY: "Copy",
+  COPIED: "Key copied.",
+  KEY_HIDES: "The key hides in {seconds} s.",
+  REAUTH_FAILED: "Wrong password.",
 } as const;
 
 export type AiConfigCopy = { readonly [K in keyof typeof EN]: string };
@@ -121,8 +152,9 @@ const VI: AiConfigCopy = {
   FEATURE_GENERATION_PICTURE: "Model sinh ảnh",
   FEATURE_SPEECH_SYNTHESIS: "Giọng đọc (Kokoro)",
   FEATURE_CHAT: "Chatbot",
-  FEATURE_SCORING_TEXT: "Chấm nội dung",
-  FEATURE_SCORING_AUDIO: "Chấm phát âm (Azure)",
+  FEATURE_SCORING_TEXT: "Thi thật · chấm nội dung",
+  FEATURE_SCORING_AUDIO: "Thi thật · chấm phát âm (Azure)",
+  FEATURE_PRACTICE_SCORING_TEXT: "Luyện tập · chấm nội dung",
   FEATURE_BACKUP_TEXT: "Model văn bản dự phòng",
   FEATURE_BACKUP_PICTURE: "Model ảnh dự phòng",
   KIND_OPENAI_COMPATIBLE: "Tương thích OpenAI",
@@ -146,8 +178,8 @@ const VI: AiConfigCopy = {
   CHAT_DAILY_LIMIT_ZERO: "Không giới hạn",
   PRACTICE_SPEECH: "Bài nói luyện tập do ai nghe",
   PRACTICE_SPEECH_AZURE: "Azure chấm phát âm",
-  PRACTICE_SPEECH_MODEL: "Model chấm điểm",
-  PRACTICE_SPEECH_HINT: "Đổi ở trang Cài đặt.",
+  PRACTICE_SPEECH_MODEL: "Model chấm luyện tập (rẻ hơn)",
+  PRACTICE_SPEECH_HINT: "Azure đắt; chọn model thì bài nói luyện tập do model chấm luyện tập ở trên nghe và chấm.",
   EDIT: "Chỉnh sửa",
   SAVE: "Lưu",
   CANCEL: "Hủy",
@@ -166,45 +198,49 @@ const VI: AiConfigCopy = {
   IN_USE: "Đang dùng cho {count} tính năng",
   UNUSED: "Chưa dùng",
   NAME: "Tên",
-  KIND: "Loại",
   BASE_URL: "Địa chỉ (https)",
   REGION: "Vùng Azure",
   API_KEY: "API key",
   API_KEY_KEEP: "Để trống để giữ key kết thúc bằng {last4}",
   API_KEY_NONE: "Chưa lưu key",
   TEST_MODEL: "Model dùng để thử",
-  TEST: "Thử kết nối",
-  TEST_OK: "Kết nối được trong {ms} ms ({model})",
-  TEST_FAILED: "Thử thất bại: {reason}",
+  RETEST: "Kiểm tra lại",
+  CHECKING: "Đang kiểm tra key…",
+  TEST_OK: "Key dùng được · phản hồi trong {ms} ms",
+  TEST_FAILED: "Chưa dùng được: {reason}",
+  PICK_PROVIDER: "Bạn dùng dịch vụ AI nào?",
+  PICK_PROVIDER_HINT: "Chọn đúng hãng bạn đã mua key. Chỉ chọn \"Khác\" khi kỹ thuật viên đưa cho bạn một địa chỉ.",
+  PRESET_custom: "Khác (nhập địa chỉ)",
+  PRESET_custom_HINT: "Nâng cao: gateway hoặc máy chủ có địa chỉ riêng.",
+  BACK: "Quay lại",
+  GET_KEY: "Lấy API key ở đâu?",
+  KEY_HINT: "Dán key vào đây; hệ thống kiểm tra ngay và không bao giờ hiện lại key.",
+  CHANGE_KEY: "Đổi key",
+  SUGGESTED: "{model} (gợi ý)",
+  TYPE_MODEL: "Nhập tên",
+  PICK_MODEL: "Chọn từ danh sách",
+  NO_PROVIDER_OF_KIND: "Chưa có nhà cung cấp {kind}: thêm ở mục Nhà cung cấp bên dưới.",
+  HEALTH_TITLE: "Một số tính năng AI đang lỗi",
+  HEALTH_LINE: "{feature}: {reason}",
+  HEALTH_FALLBACK: "{feature}: đang dùng dự phòng ({reason})",
+  HEALTH_HINT: "Bấm Chỉnh sửa ở tính năng đó và dán key mới, hoặc chọn dịch vụ khác.",
+  CONNECTION_URL: "Địa chỉ (URL)",
+  KEY_SUMMARY: "key ••••{last4}",
+  NO_KEY: "chưa có key",
+  SAME_AS_EXAM: "Dùng như thi thật",
+  SAME_AS_EXAM_HINT: "Luyện tập nên dùng model rẻ hơn; để trống thì dùng cấu hình của thi thật.",
+  VIEW_KEY: "Xem key",
+  VIEW_KEY_TITLE: "Key của {name}",
+  VIEW_KEY_HINT: "Nhập mật khẩu của bạn để xem đầy đủ key. Mỗi lần xem đều được ghi lại.",
   PASSWORD: "Mật khẩu của bạn",
-  PASSWORD_HINT: "Cần khi lưu địa chỉ, vùng hoặc key mới. Hệ thống thử kết nối trước khi lưu.",
+  SHOW: "Hiện key",
+  COPY: "Sao chép",
+  COPIED: "Đã sao chép key.",
+  KEY_HIDES: "Key tự ẩn sau {seconds} giây.",
+  REAUTH_FAILED: "Sai mật khẩu.",
 };
 
 export const AI_CONFIG_COPY: Record<"en" | "vi", AiConfigCopy> = { en: EN, vi: VI };
-
-const PROBE_REASONS: Record<"en" | "vi", Record<string, string>> = {
-  en: {
-    UNAUTHORIZED: "the key was refused",
-    MODEL_NOT_FOUND: "the model does not exist",
-    UNREACHABLE: "the address could not be reached",
-    ADDRESS_REFUSED: "this address is not allowed",
-    UNAVAILABLE: "the service is unavailable",
-    EMPTY_RESPONSE: "the service answered nothing",
-    REJECTED: "the service rejected the request",
-  },
-  vi: {
-    UNAUTHORIZED: "key bị từ chối",
-    MODEL_NOT_FOUND: "model không tồn tại",
-    UNREACHABLE: "không kết nối được địa chỉ",
-    ADDRESS_REFUSED: "địa chỉ này không được phép",
-    UNAVAILABLE: "dịch vụ không khả dụng",
-    EMPTY_RESPONSE: "dịch vụ không trả nội dung",
-    REJECTED: "dịch vụ từ chối yêu cầu",
-  },
-};
-
-export const probeReason = (locale: "en" | "vi", code: string | null): string =>
-  (code && PROBE_REASONS[locale][code]) || (code ?? "");
 
 export const fill = (template: string, values: Record<string, string | number>): string =>
   Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, String(value)), template);

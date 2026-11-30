@@ -3,7 +3,7 @@
 import { useState, type ReactElement } from "react";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { Button, Input, PencilIcon, useToast } from "@pte/ui";
-import { useSaveChatDailyLimit } from "../aiConfigApi";
+import { useSavePlatformSetting } from "../aiConfigApi";
 import {
   CHAT_DAILY_LIMIT_KEY,
   CHAT_DAILY_LIMIT_MAX,
@@ -25,7 +25,7 @@ const isValid = (raw: string): boolean => {
 /** How many chatbot messages one student may send a day; 0 means no limit. */
 export const ChatDailyLimit = ({ value, copy }: ChatDailyLimitProps): ReactElement => {
   const [draft, setDraft] = useState<string | null>(null);
-  const save = useSaveChatDailyLimit();
+  const save = useSavePlatformSetting();
   const { showToast } = useToast();
   const submit = (): void => {
     if (draft === null) return;

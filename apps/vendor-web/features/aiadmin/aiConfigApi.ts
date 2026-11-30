@@ -9,6 +9,7 @@ import {
   listAiProviderModels,
   listAiProviders,
   listPlatformSettings,
+  revealAiProviderKey,
   testAiProvider,
   updateAiProvider,
   updatePlatformSettings,
@@ -16,6 +17,7 @@ import {
   type AiFeature,
   type AiFeatureBindingRequest,
   type AiFeatureBindingResponse,
+  type AiKeyRevealResponse,
   type AiModelListResponse,
   type AiProbeResponse,
   type AiProviderRequest,
@@ -77,16 +79,43 @@ export function useSaveAiProvider(): UseMutationResult<AiProviderResponse, Error
   });
 }
 
+/** Where a choice goes: one feature, or the shared backup with its optional picture model. */
+export type ConnectionTarget = { feature: AiFeature } | { backupPictureModel: string | null };
+
+export interface SaveConnectionInput {
+  target: ConnectionTarget;
+  /** Null clears a practice slot, which then follows the exam configuration. */
+  providerId: string | null;
+  model: string | null;
+}
+
+/** Points a feature, or the shared backup, at a provider and a model. */
+export function useSaveConnection(): UseMutationResult<unknown, Error, SaveConnectionInput> {
+  const refresh = useRefreshConfig();
+  return useMutation({
+    mutationFn: ({ target, providerId, model }): Promise<unknown> => ("feature" in target
+      ? bindAiFeature(apiClient, target.feature, { providerId, model })
+      : bindAiBackup(apiClient, { providerId: providerId ?? "", textModel: model ?? "", pictureModel: target.backupPictureModel })),
+    onSuccess: refresh,
+  });
+}
+
 export function useDeleteAiProvider(): UseMutationResult<void, Error, string> {
   const refresh = useRefreshConfig();
   return useMutation({ mutationFn: (id) => deleteAiProvider(apiClient, id), onSuccess: refresh });
+}
+
+/** Never cached: the key lives only in the dialog that asked for it. */
+export function useRevealAiKey(): UseMutationResult<AiKeyRevealResponse, Error, { id: string; currentPassword: string }> {
+  return useMutation({ mutationFn: ({ id, currentPassword }) => revealAiProviderKey(apiClient, id, { currentPassword }) });
 }
 
 export function useTestAiProvider(): UseMutationResult<AiProbeResponse, Error, AiProviderTestRequest> {
   return useMutation({ mutationFn: (body) => testAiProvider(apiClient, body) });
 }
 
-export function useSaveChatDailyLimit(): UseMutationResult<unknown, Error, { key: string; value: number }> {
+/** Saves one platform setting shown on this page (the chatbot limit, who hears practice speaking). */
+export function useSavePlatformSetting(): UseMutationResult<unknown, Error, { key: string; value: string | number }> {
   const refresh = useRefreshConfig();
   return useMutation({
     mutationFn: ({ key, value }) => updatePlatformSettings(apiClient, { settings: [{ key, value: String(value) }] }),

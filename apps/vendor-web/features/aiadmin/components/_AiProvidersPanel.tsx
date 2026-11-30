@@ -2,9 +2,11 @@
 
 import { useState, type ReactElement } from "react";
 import { getUserFacingApiErrorMessage, type AiProviderResponse } from "@pte/api-client";
-import { Badge, Button, ConfirmDialog, DashboardPanel, PencilIcon, TrashIcon, useToast } from "@pte/ui";
+import { Badge, Button, ConfirmDialog, DashboardPanel, EyeIcon, PencilIcon, TrashIcon, useToast } from "@pte/ui";
 import { useDeleteAiProvider } from "../aiConfigApi";
 import { fill, type AiConfigCopy } from "../aiConfigConstants";
+import { presetOf } from "../aiProviderPresets";
+import { AiKeyRevealDialog } from "./_AiKeyRevealDialog";
 import { AiProviderDialog } from "./_AiProviderDialog";
 
 interface AiProvidersPanelProps {
@@ -17,6 +19,7 @@ export const AiProvidersPanel = ({ providers, copy }: AiProvidersPanelProps): Re
   // undefined: no dialog; null: adding a provider; a provider: editing it.
   const [editing, setEditing] = useState<AiProviderResponse | null | undefined>(undefined);
   const [deleting, setDeleting] = useState<AiProviderResponse | null>(null);
+  const [revealing, setRevealing] = useState<AiProviderResponse | null>(null);
   const remove = useDeleteAiProvider();
   const { showToast } = useToast();
 
@@ -37,22 +40,28 @@ export const AiProvidersPanel = ({ providers, copy }: AiProvidersPanelProps): Re
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-[var(--ink-primary)]">{provider.name}</span>
-                <Badge variant="info">{copy[`KIND_${provider.kind}`]}</Badge>
+                <Badge variant="info">{presetOf(provider).label || copy[`KIND_${provider.kind}`]}</Badge>
                 <Badge variant={provider.usedBy.length > 0 ? "success" : "neutral"}>
                   {provider.usedBy.length > 0 ? fill(copy.IN_USE, { count: provider.usedBy.length }) : copy.UNUSED}
                 </Badge>
               </div>
-              <p className="break-all font-mono text-xs text-[var(--ink-muted)]">{provider.baseUrl ?? provider.region ?? ""}</p>
+              <p className="break-all font-mono text-xs text-[var(--ink-muted)]">
+                {[provider.baseUrl ?? provider.region, provider.keySet ? fill(copy.KEY_SUMMARY, { last4: provider.keyLast4 ?? "" }) : copy.NO_KEY]
+                  .filter(Boolean).join(" · ")}
+              </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <Button size="sm" variant="secondary" leftIcon={<EyeIcon className="h-3.5 w-3.5" />}
+                disabled={!provider.keySet} onClick={() => setRevealing(provider)}>{copy.VIEW_KEY}</Button>
               <Button size="sm" variant="secondary" leftIcon={<PencilIcon className="h-3.5 w-3.5" />}
-                onClick={() => setEditing(provider)}>{copy.EDIT}</Button>
+                onClick={() => setEditing(provider)}>{copy.CHANGE_KEY}</Button>
               <Button size="sm" variant="secondary" leftIcon={<TrashIcon className="h-3.5 w-3.5" />}
                 disabled={provider.usedBy.length > 0} onClick={() => setDeleting(provider)}>{copy.DELETE}</Button>
             </div>
           </li>
         ))}
       </ul>
+      {revealing ? <AiKeyRevealDialog provider={revealing} copy={copy} onClose={() => setRevealing(null)} /> : null}
       {editing !== undefined ? <AiProviderDialog provider={editing} copy={copy} onClose={() => setEditing(undefined)} /> : null}
       <ConfirmDialog open={deleting !== null} tone="danger" title={copy.DELETE}
         description={fill(copy.DELETE_CONFIRM, { name: deleting?.name ?? "" })} confirmLabel={copy.DELETE}

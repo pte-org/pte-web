@@ -1,42 +1,46 @@
 import type { ReactElement } from "react";
+import Link from "next/link";
 import type { AiProviderResponse } from "@pte/api-client";
 import { Input, PasswordInput, Select } from "@pte/ui";
-import { AI_PROVIDER_KINDS, fill, type AiConfigCopy } from "../aiConfigConstants";
+import { fill, type AiConfigCopy } from "../aiConfigConstants";
+import { AZURE_SPEECH_REGIONS } from "../aiProviderPresets";
 import type { ProviderForm } from "../hooks/useProviderForm";
 
 interface AiProviderFieldsProps {
   form: ProviderForm;
   provider: AiProviderResponse | null;
   copy: AiConfigCopy;
+  /** Runs the connection check; called when the admin leaves a connection field. */
+  onCheck: () => void;
 }
 
-/** The provider fields: the type is fixed once created, Azure takes a region and the others an https address. */
-export const AiProviderFields = ({ form, provider, copy }: AiProviderFieldsProps): ReactElement => {
-  const { draft, set } = form;
-  const keyHint = provider?.keySet ? fill(copy.API_KEY_KEEP, { last4: provider.keyLast4 ?? "" })
-    : provider ? copy.API_KEY_NONE : undefined;
+/** Name and key for a known service; the address and test model only for Kokoro and a custom gateway. */
+export const AiProviderFields = ({ form, provider, copy, onCheck }: AiProviderFieldsProps): ReactElement => {
+  const { draft, set, preset } = form;
+  const keyHint = provider?.keySet ? fill(copy.API_KEY_KEEP, { last4: provider.keyLast4 ?? "" }) : copy.KEY_HINT;
   return (
     <div className="space-y-4">
       <Input label={copy.NAME} value={draft.name} required onChange={(event) => set("name", event.target.value)} />
-      <Select label={copy.KIND} value={draft.kind} disabled={provider !== null}
-        options={AI_PROVIDER_KINDS.map((kind) => ({ value: kind, label: copy[`KIND_${kind}`] }))}
-        onChange={(event) => {
-          const kind = AI_PROVIDER_KINDS.find((candidate) => candidate === event.target.value);
-          if (kind) set("kind", kind);
-        }} />
-      {draft.kind === "AZURE_SPEECH" ? (
-        <Input label={copy.REGION} value={draft.region} onChange={(event) => set("region", event.target.value)} />
-      ) : (
-        <Input label={copy.BASE_URL} type="url" value={draft.baseUrl} onChange={(event) => set("baseUrl", event.target.value)} />
-      )}
-      <PasswordInput label={copy.API_KEY} value={draft.apiKey} autoComplete="off" helperText={keyHint}
-        onChange={(event) => set("apiKey", event.target.value)} />
-      {draft.kind === "OPENAI_COMPATIBLE" ? (
-        <Input label={copy.TEST_MODEL} value={draft.testModel} onChange={(event) => set("testModel", event.target.value)} />
+      {preset.kind === "AZURE_SPEECH" ? (
+        <Select label={copy.REGION} value={draft.region}
+          options={AZURE_SPEECH_REGIONS.map((region) => ({ value: region, label: region }))}
+          onChange={(event) => set("region", event.target.value)} />
       ) : null}
-      {form.sensitive ? (
-        <PasswordInput label={copy.PASSWORD} value={draft.currentPassword} autoComplete="current-password"
-          helperText={copy.PASSWORD_HINT} onChange={(event) => set("currentPassword", event.target.value)} />
+      {form.typesAddress ? (
+        <Input label={copy.BASE_URL} type="url" value={draft.baseUrl} onBlur={onCheck}
+          onChange={(event) => set("baseUrl", event.target.value)} />
+      ) : null}
+      <div className="space-y-1">
+        <PasswordInput label={copy.API_KEY} value={draft.apiKey} autoComplete="off" helperText={keyHint} onBlur={onCheck}
+          onChange={(event) => set("apiKey", event.target.value)} />
+        {preset.keyUrl ? (
+          <Link href={preset.keyUrl} target="_blank" rel="noopener noreferrer"
+            className="text-xs text-[var(--action)] hover:underline">{copy.GET_KEY} ↗</Link>
+        ) : null}
+      </div>
+      {preset.id === "custom" ? (
+        <Input label={copy.TEST_MODEL} value={draft.testModel} onBlur={onCheck}
+          onChange={(event) => set("testModel", event.target.value)} />
       ) : null}
     </div>
   );
