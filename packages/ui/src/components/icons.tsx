@@ -269,6 +269,15 @@ export const SettingsIcon = ({ className }: IconProps): ReactElement => (
   </svg>
 );
 
+/** Two horizontal sliders: adjust the settings of one row, as opposed to the app-wide settings gear. */
+export const SlidersIcon = ({ className }: IconProps): ReactElement => (
+  <svg {...base} className={className}>
+    <path d="M4 8h10M18 8h2M4 16h2M10 16h10" />
+    <circle cx="16" cy="8" r="2" />
+    <circle cx="8" cy="16" r="2" />
+  </svg>
+);
+
 export const BillingIcon = ({ className }: IconProps): ReactElement => (
   <NextAdminTableIcon className={className} />
 );
