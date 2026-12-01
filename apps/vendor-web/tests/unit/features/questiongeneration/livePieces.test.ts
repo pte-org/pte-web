@@ -109,13 +109,16 @@ describe("activePiece", () => {
     });
   });
 
-  it("moves the reviewer on through the written pieces as its checks get done", () => {
+  it("keeps the validator and the reviewer on the first written piece", () => {
     const typed = { passage: "Text", options: ["A", "B"] };
     const reviewing = live({ stage: "REVIEWING", activeAgent: "REVIEWER" });
-    const pieces = livePieces(typed, reviewing, NEEDS);
-    expect(activePiece(pieces, reviewing, typed, 0.2)?.key).toBe("prompt");
-    expect(activePiece(pieces, reviewing, typed, 0.8)?.key).toBe("options");
-    expect(activePiece(pieces, reviewing, typed, 1)?.key).toBe("options");
+    const validating = live({ stage: "VALIDATING" });
+    expect(activePiece(livePieces(typed, reviewing, NEEDS), reviewing, typed)?.key).toBe("prompt");
+    expect(activePiece(livePieces(typed, validating, NEEDS), validating, typed)).toEqual({
+      key: "prompt",
+      lane: "GENERATOR",
+      phase: "validate",
+    });
   });
 });
 

@@ -201,21 +201,20 @@ export interface ActivePiece {
 }
 
 /** The filled text piece a checking agent is at, moving on as its share of the work gets done (0 to 1). */
-function pieceAt(pieces: LivePiece[], progress: number): LivePiece | undefined {
-  const text = pieces.filter((entry) => entry.lane === "GENERATOR" && entry.filled);
-  if (text.length === 0) return undefined;
-  return text[Math.min(text.length - 1, Math.floor(Math.max(0, progress) * text.length))];
+/** The first written field: the validator and the reviewer stay on it until all their criteria are ticked. */
+function firstWritten(pieces: LivePiece[]): LivePiece | undefined {
+  return pieces.find((entry) => entry.lane === "GENERATOR" && entry.filled);
 }
 
 /**
- * The piece an agent works on now, so its cursor and animation sit there: the field being typed, the one the
- * validator or reviewer has reached (by `progress`, the share of its checks already done), or the media being made.
+ * The piece an agent works on now, so its cursor and animation sit there: the field being typed, the first written
+ * field while the validator or reviewer ticks its criteria (they are shown there, so the cursor does not move away
+ * before they are all done), or the media being made.
  */
 export function activePiece(
   pieces: LivePiece[],
   live: QuestionGenerationLiveItem | undefined,
   typed: unknown,
-  progress = 0,
 ): ActivePiece | null {
   if (!live) return null;
   if (live.stage === "RENDERING_MEDIA") {
@@ -235,11 +234,11 @@ export function activePiece(
     return piece ? { key: piece.key, lane: "GENERATOR", phase: "write" } : null;
   }
   if (live.stage === "VALIDATING") {
-    const piece = pieceAt(pieces, progress);
+    const piece = firstWritten(pieces);
     return piece ? { key: piece.key, lane: "GENERATOR", phase: "validate" } : null;
   }
   if (live.stage === "REVIEWING") {
-    const piece = pieceAt(pieces, progress);
+    const piece = firstWritten(pieces);
     return piece ? { key: piece.key, lane: "REVIEWER", phase: "review" } : null;
   }
   return null;
