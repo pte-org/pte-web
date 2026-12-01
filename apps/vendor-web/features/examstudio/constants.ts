@@ -65,6 +65,8 @@ export const EXAM_STUDIO_TEXT = {
   MIN_COUNT_NOTE: "Minimum {count}",
   PREP_TIME: "Preparation time",
   RESPONSE_TIME: "Response time",
+  TIME: "Time",
+  PART_TIMED: "Part time",
   POOL_ENOUGH: "Enough approved questions: {available} available.",
   POOL_SHORT: "Only {available} approved questions, {missing} more needed. Open the Questions tab.",
   SAVE_ERROR: "Could not save the template.",
