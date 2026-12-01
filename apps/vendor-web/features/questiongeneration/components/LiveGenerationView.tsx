@@ -118,6 +118,7 @@ export const LiveGenerationView = ({ jobId }: LiveGenerationViewProps): ReactEle
         text={text}
         needsAudio={taskType?.needsAudio ?? false}
         needsImage={taskType?.needsImage ?? false}
+        jobId={jobId}
         script={script}
       />
       <ImageFallbackDialog job={job} finished={finished} text={text} />

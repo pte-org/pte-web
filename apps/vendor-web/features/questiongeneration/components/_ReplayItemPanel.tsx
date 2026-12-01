@@ -6,11 +6,15 @@ import { cn } from "@pte/ui";
 import { useQuestionTypes } from "@/features/questiontemplate/api";
 import { STAGE_LABELS, questionDetailHref, type LiveText } from "../liveConstants";
 import { ITEM_CHIP_TONES } from "../liveTones";
-import { useLiveFrame } from "../hooks/useLiveFrame";
-import type { FrameChip, FrameContext, ItemScript } from "../replay";
+import { useReplay } from "../hooks/useReplay";
+import { useTypingSpeed } from "../hooks/useTypingSpeed";
+import { gateRankOf, type FrameChip, type FrameContext, type ItemScript } from "../replay";
 import { ReplayAssembly } from "./_ReplayAssembly";
+import { ReplayControls } from "./_ReplayControls";
+import { StepGateBar } from "./_StepGateBar";
 
 interface ReplayItemPanelProps {
+  jobId: string;
   /** The job's record of the item: its outcome and, once saved, the question. */
   record: QuestionGenerationItemResponse;
   /** The steps of the question from the stream; undefined until it sent anything about it. */
@@ -23,15 +27,18 @@ interface ReplayItemPanelProps {
   taskType: string;
   /** Show the stage chip above the steps (a job of one question has no list row to carry it). */
   stageChip: boolean;
+  /** Told whether the replay is over. */
+  onReplayDone?: (done: boolean) => void;
   /** Told the chip of the question as the replay shows it, for the list row of an open question. */
   onChip?: (chip: FrameChip) => void;
 }
 
 /**
- * One question as far as its stream has come. Everything on this panel, the step bar, the chip, the text, the pieces
- * and the end, is read from the one frame `useLiveFrame` returns.
+ * One question replayed from its script. The playhead and its clock live in `useReplay`; everything on this panel,
+ * the step bar, the chip, the text, the pieces and the end, is read from the frame it returns.
  */
 export const ReplayItemPanel = ({
+  jobId,
   record,
   item,
   locale,
@@ -40,8 +47,10 @@ export const ReplayItemPanel = ({
   needsImage,
   taskType,
   stageChip,
+  onReplayDone,
   onChip,
 }: ReplayItemPanelProps): ReactElement => {
+  const pace = useTypingSpeed();
   const { data: questionTypes = [] } = useQuestionTypes(false);
   const questionType = questionTypes.find((type) => type.code === taskType || type.taskTypeKey === taskType);
   const context = useMemo<FrameContext>(
@@ -57,7 +66,14 @@ export const ReplayItemPanel = ({
     }),
     [questionType, needsAudio, needsImage],
   );
-  const frame = useLiveFrame(item, context);
+  const { frame, controls } = useReplay({
+    jobId,
+    index: record.index,
+    item,
+    context,
+    charsPerSecond: pace.charsPerSecond,
+  });
+  useEffect(() => onReplayDone?.(frame.done), [frame.done, onReplayDone]);
   const { rank, stage } = frame.chip;
   useEffect(() => onChip?.({ rank, stage }), [rank, stage, onChip]);
   // A stopped question waits for its turn again, whatever step it was stopped in.
@@ -65,6 +81,7 @@ export const ReplayItemPanel = ({
   const stageText = STAGE_LABELS[locale][shownStage as keyof typeof STAGE_LABELS.en] ?? shownStage;
   const savedHref =
     frame.outcome === "SAVED" && record.questionPublicId ? questionDetailHref(record.questionPublicId) : null;
+  const heldRank = frame.held ? gateRankOf(frame.step) : null;
   return (
     <>
       {stageChip && (
@@ -79,6 +96,21 @@ export const ReplayItemPanel = ({
           </span>
         </div>
       )}
+      <StepGateBar
+        enabled={controls.pauseEachStep}
+        onToggle={controls.setPauseEachStep}
+        heldRank={heldRank}
+        onContinue={controls.release}
+        locale={locale}
+        text={text}
+        extra={
+          <ReplayControls
+            speed={pace.speed}
+            onSpeed={pace.setSpeed}
+            locale={locale}
+          />
+        }
+      />
       <ReplayAssembly
         key={record.index}
         frame={frame}

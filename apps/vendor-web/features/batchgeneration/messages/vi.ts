@@ -131,7 +131,5 @@ export const batchMessages: BatchMessages = {
   noResults: "Không có câu nào khớp bộ lọc.",
   nextJob: "Câu tiếp",
   previousJob: "Câu trước",
-  batchDoneWatching: "Lô đã chạy xong. Bạn vẫn có thể tiếp tục xem câu này.",
-  viewResults: "Xem kết quả",
   unseen: "Chưa xem",
 };

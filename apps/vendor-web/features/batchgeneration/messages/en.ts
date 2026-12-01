@@ -130,8 +130,6 @@ export const batchMessages = {
   noResults: "No question matches this filter.",
   nextJob: "Next",
   previousJob: "Previous",
-  batchDoneWatching: "The batch has finished. You can keep reviewing this question.",
-  viewResults: "View results",
   unseen: "Not viewed yet",
 } as const;
 
