@@ -237,6 +237,10 @@ export function extendScript(
     return script;
   }
   if (event.type === "stage") {
+    // Making the audio or the picture can take a minute or more: the step is shown as it starts, not when it is done.
+    if (event.stage === "RENDERING_MEDIA") {
+      return withItem(script, currentMedia(item.halted ? { ...item, halted: undefined } : item).item);
+    }
     return event.stage === "READY" && !context.saveQuestions
       ? settleOutcome(script, index, "READY", "feed-ready")
       : script;

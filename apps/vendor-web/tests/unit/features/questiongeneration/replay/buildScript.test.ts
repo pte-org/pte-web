@@ -47,6 +47,16 @@ describe("buildScript", () => {
     expect(kinds(item(oneRound))).toEqual(["prompt", "write", "check", "check", "check", "review", "media"]);
   });
 
+  it("starts the media step when the stage says media is being made, and fills it when it arrives", () => {
+    const waiting = item([...oneRound.slice(0, -1), stage("RENDERING_MEDIA")]);
+    expect(kinds(waiting).at(-1)).toBe("media");
+    expect(step(waiting, "media").audioRef).toBeNull();
+
+    const done = item([...oneRound.slice(0, -1), stage("RENDERING_MEDIA"), media("audio-1")]);
+    expect(kinds(done).filter((kind) => kind === "media")).toHaveLength(1);
+    expect(step(done, "media").audioRef).toBe("audio-1");
+  });
+
   it("joins the tokens of a call into one write step and keeps its draft and check", () => {
     const write = step(item(oneRound), "write");
 
