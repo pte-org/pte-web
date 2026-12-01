@@ -1596,7 +1596,7 @@ const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "Available / needed": "Có / cần",
   Required: "Cần có",
   Available: "Hiện có",
-  "Select all deletable drafts on this page": "Chọn mọi bản nháp xóa được trên trang này",
+  "Select all drafts on this page": "Chọn mọi bản nháp trên trang này",
   "Select this draft": "Chọn bản nháp này",
   "{count} drafts selected": "Đã chọn {count} bản nháp",
   "Delete selected drafts": "Xóa các bản nháp đã chọn",
@@ -1610,6 +1610,25 @@ const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "Delete drafts": "Xóa bản nháp",
   "{deleted} deleted, {failed} could not be deleted.":
     "Đã xóa {deleted}, {failed} câu không xóa được.",
+  "Submit selected": "Gửi duyệt đã chọn",
+  "Submit all": "Gửi duyệt tất cả",
+  "Submit every draft for approval?": "Gửi duyệt mọi bản nháp?",
+  "All {count} drafts go for approval. A draft that misses required content stays a draft and is counted below.":
+    "Cả {count} bản nháp sẽ được gửi duyệt. Bản nháp còn thiếu nội dung bắt buộc sẽ được giữ lại và báo số lượng.",
+  "{done} submitted for approval.": "Đã gửi duyệt {done} câu.",
+  "{skipped} stayed drafts (missing content or not yours to submit).":
+    "{skipped} câu vẫn là bản nháp (thiếu nội dung hoặc không đủ quyền gửi).",
+  "{remaining} more drafts are waiting: submit again.": "Còn {remaining} bản nháp nữa, hãy gửi thêm lần nữa.",
+  "Could not submit the drafts.": "Không gửi duyệt được.",
+  "Approve all": "Duyệt tất cả",
+  "Approve every waiting question?": "Duyệt mọi câu đang chờ duyệt?",
+  "All {count} questions waiting for approval are approved and can be drawn into exams. Your own questions and incomplete ones stay waiting.":
+    "Cả {count} câu đang chờ sẽ được duyệt và có thể được rút vào đề thi. Câu do chính bạn soạn và câu còn thiếu nội dung sẽ được giữ lại chờ duyệt.",
+  "{done} approved.": "Đã duyệt {done} câu.",
+  "{skipped} still waiting (your own question, or missing content).":
+    "{skipped} câu vẫn chờ duyệt (câu do chính bạn soạn hoặc còn thiếu nội dung).",
+  "{remaining} more are waiting: approve again.": "Còn {remaining} câu nữa đang chờ, hãy duyệt thêm lần nữa.",
+  "Could not approve the questions.": "Không duyệt được.",
 };
 
 type LocalizableFunction = (...args: never[]) => unknown;

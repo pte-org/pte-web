@@ -22,6 +22,10 @@ import {
   publishQuestion,
   rejectQuestion,
   submitQuestionApproval,
+  submitQuestionsForApproval,
+  approveQuestions,
+  type BulkQuestionRequest,
+  type BulkQuestionResult,
   updateQuestion,
   unarchiveQuestion,
   type CreateQuestionRequest,
@@ -277,6 +281,18 @@ export function useCreateQuestionRevision(): UseMutationResult<QuestionResponse,
 export function useSubmitQuestionApproval(): UseMutationResult<QuestionResponse, unknown, string> {
   const onSuccess = useInvalidateQuestionsOnSuccess();
   return useMutation({ mutationFn: (id) => submitQuestionApproval(apiClient, id), onSuccess });
+}
+
+/** Sends the picked drafts, or every draft, for approval in one request. */
+export function useSubmitQuestionsForApproval(): UseMutationResult<BulkQuestionResult, unknown, BulkQuestionRequest> {
+  const onSuccess = useInvalidateQuestionsOnSuccess();
+  return useMutation({ mutationFn: (body) => submitQuestionsForApproval(apiClient, body), onSuccess });
+}
+
+/** Approves the picked questions, or every waiting one, in one request. */
+export function useApproveQuestions(): UseMutationResult<BulkQuestionResult, unknown, BulkQuestionRequest> {
+  const onSuccess = useInvalidateQuestionsOnSuccess();
+  return useMutation({ mutationFn: (body) => approveQuestions(apiClient, body), onSuccess });
 }
 
 export function useApproveQuestion(): UseMutationResult<QuestionResponse, unknown, string> {
