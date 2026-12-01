@@ -1,6 +1,7 @@
 import type { CreateQuestionRequest, QuestionGenerationLiveItem } from "@pte/api-client";
 import type { LiveLane } from "../liveConstants";
 import { typedOptions, typedPrompt } from "./livePreviewDraft";
+import { hiwAnswer } from "./hiwAnswer";
 import { lastTopLevelKey } from "./partialJson";
 
 /** One part of a question an agent makes; the student-facing ones are carried onto the exam screen when done. */
@@ -139,14 +140,23 @@ export function livePieces(
         .sort((left, right) => left.orderIndex - right.orderIndex)
         .map((option) => option.text)
     : typedOptions(typed);
-  const reference =
-    fields?.referenceAnswerText ??
-    fields?.correctAnswerText ??
-    firstText(typed, ["answer", "keyPoints", "referenceDescription"]);
+  const transcript = firstText(typed, ["transcript", "turns"]);
+  // A listening task keeps its transcript as the reference answer too (the server saves it there), so the reference
+  // field follows the transcript as it is typed instead of filling all at once when the question is saved. The
+  // transcript keeps its own field in the content: it is what the recording says. Key points (the dialogue tasks) and
+  // a written answer stay the reference when there are any.
+  const transcriptIsReference =
+    needs.audio && transcript !== "" && !firstText(typed, ["keyPoints", "answer", "referenceDescription"]);
+  // Highlight Incorrect Words is scored on the changed words alone, so those are its reference, not the transcript.
+  const displayed = firstText(typed, ["displayedText"]);
+  const reference = displayed
+    ? hiwAnswer(fields?.referenceAnswerText ?? transcript, fields?.promptText ?? displayed)
+    : (fields?.referenceAnswerText ??
+      fields?.correctAnswerText ??
+      (transcriptIsReference ? transcript : firstText(typed, ["answer", "keyPoints", "referenceDescription"])));
   const hintVi = fields?.answerHintVi ?? firstText(typed, ["answerHintVi"]);
   const hintEn = fields?.answerHintEn ?? firstText(typed, ["answerHintEn"]);
   const visual = needs.image ? visualText(typed) : "";
-  const transcript = firstText(typed, ["transcript", "turns"]);
   const pieces: LivePiece[] = [];
   if (needs.prompt || prompt) pieces.push(textPiece("prompt", prompt, [], passed, true));
   if (needs.image) pieces.push(textPiece("visual", visual, [], passed, false));
@@ -201,21 +211,20 @@ export interface ActivePiece {
 }
 
 /** The filled text piece a checking agent is at, moving on as its share of the work gets done (0 to 1). */
-function pieceAt(pieces: LivePiece[], progress: number): LivePiece | undefined {
-  const text = pieces.filter((entry) => entry.lane === "GENERATOR" && entry.filled);
-  if (text.length === 0) return undefined;
-  return text[Math.min(text.length - 1, Math.floor(Math.max(0, progress) * text.length))];
+/** The first written field: the validator and the reviewer stay on it until all their criteria are ticked. */
+function firstWritten(pieces: LivePiece[]): LivePiece | undefined {
+  return pieces.find((entry) => entry.lane === "GENERATOR" && entry.filled);
 }
 
 /**
- * The piece an agent works on now, so its cursor and animation sit there: the field being typed, the one the
- * validator or reviewer has reached (by `progress`, the share of its checks already done), or the media being made.
+ * The piece an agent works on now, so its cursor and animation sit there: the field being typed, the first written
+ * field while the validator or reviewer ticks its criteria (they are shown there, so the cursor does not move away
+ * before they are all done), or the media being made.
  */
 export function activePiece(
   pieces: LivePiece[],
   live: QuestionGenerationLiveItem | undefined,
   typed: unknown,
-  progress = 0,
 ): ActivePiece | null {
   if (!live) return null;
   if (live.stage === "RENDERING_MEDIA") {
@@ -235,11 +244,11 @@ export function activePiece(
     return piece ? { key: piece.key, lane: "GENERATOR", phase: "write" } : null;
   }
   if (live.stage === "VALIDATING") {
-    const piece = pieceAt(pieces, progress);
+    const piece = firstWritten(pieces);
     return piece ? { key: piece.key, lane: "GENERATOR", phase: "validate" } : null;
   }
   if (live.stage === "REVIEWING") {
-    const piece = pieceAt(pieces, progress);
+    const piece = firstWritten(pieces);
     return piece ? { key: piece.key, lane: "REVIEWER", phase: "review" } : null;
   }
   return null;

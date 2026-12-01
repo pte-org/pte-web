@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import { Alert } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
+import { isSharedClockSection } from "@/features/scoretemplate/partTimes";
 import { EXAM_STUDIO_TEXT, SECONDS_PER_MINUTE } from "../constants";
 import type { StudioTile } from "../types";
 
@@ -39,20 +40,15 @@ export const TemplateSection = ({ tile }: TemplateSectionProps): ReactElement =>
       value: String(item.maxCount),
       tone: "text-[var(--action)]",
     },
-    ...(item.prepSeconds > 0
-      ? [
-          {
-            label: text.PREP_TIME,
-            value: formatSeconds(item.prepSeconds),
-            tone: "text-[var(--cream-action)]",
-          },
-        ]
-      : []),
-    {
-      label: text.RESPONSE_TIME,
-      value: formatSeconds(item.responseSeconds),
-      tone: "text-[var(--mint-action)]",
-    },
+    // Reading and Listening run on their part's shared clock: the seconds the row still stores are not used.
+    ...(isSharedClockSection(item.section)
+      ? [{ label: text.TIME, value: text.PART_TIMED, tone: "text-[var(--ink-secondary)]" }]
+      : [
+          ...(item.prepSeconds > 0
+            ? [{ label: text.PREP_TIME, value: formatSeconds(item.prepSeconds), tone: "text-[var(--cream-action)]" }]
+            : []),
+          { label: text.RESPONSE_TIME, value: formatSeconds(item.responseSeconds), tone: "text-[var(--mint-action)]" },
+        ]),
   ];
 
   return (

@@ -31,7 +31,7 @@ export interface StudioGap {
   missing: number;
 }
 
-export type StudioTab = "coverage" | "kanban" | "compose" | "timeline";
+export type StudioTab = "coverage" | "kanban" | "compose";
 
 /** The kind of content the hub is following. */
 export type StudioKind = "questions" | "taskTypes" | "templates";

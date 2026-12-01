@@ -19,6 +19,8 @@ interface InfoPanelProps {
   children?: ReactNode;
   /** Label and value pairs, one per line: the label muted on the left, the value on the right. */
   rows?: readonly InfoPanelRow[];
+  /** Below the rows: a fact too wide for the label and value layout, such as a row of chips. */
+  footer?: ReactNode;
   className?: string;
 }
 
@@ -32,6 +34,7 @@ export const InfoPanel = ({
   forceOpen = false,
   children,
   rows = [],
+  footer,
   className,
 }: InfoPanelProps): ReactElement => (
   <Disclosure
@@ -58,6 +61,7 @@ export const InfoPanel = ({
           ))}
         </dl>
       )}
+      {footer}
     </div>
   </Disclosure>
 );

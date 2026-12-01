@@ -21,11 +21,7 @@ export const ScoringOverviewPanel = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric
-          label={t("tenant.scoreReview.aiEligibleAttempts", "AI-eligible attempts")}
-          value={data.aiEligibleAttemptCount}
-        />
+      <div className="grid gap-3 sm:grid-cols-2">
         <Metric
           label={t("tenant.scoreReview.assigned", "Assigned")}
           value={data.assignedAttemptCount}
@@ -34,24 +30,8 @@ export const ScoringOverviewPanel = ({
           label={t("tenant.scoreReview.unassigned", "Unassigned")}
           value={data.unassignedAttemptCount}
         />
-        <Metric
-          label={t("tenant.scoreReview.examinerAnswersPending", "Examiner answers pending")}
-          value={data.pendingExaminerAnswerCount}
-        />
       </div>
 
-      {data.pendingExaminerAnswerCount > 0 && (
-        <Alert
-          tone="warning"
-          title={t("tenant.scoreReview.pendingExaminerTitle", "Pending examiner work")}
-        >
-          {t(
-            "tenant.scoreReview.pendingExaminerCount",
-            "{count} answer(s) are still waiting for examiners before reports can be published.",
-            { count: data.pendingExaminerAnswerCount },
-          )}
-        </Alert>
-      )}
       {data.unavailableSelectedAnswerCount > 0 && (
         <Alert
           tone="warning"

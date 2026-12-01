@@ -4,12 +4,15 @@ import type { ReactElement, ReactNode } from "react";
 import {
   Button,
   DataTable,
+  GridIcon,
   RowDragPreview,
   TrashIcon,
   DropZone,
   SectionedTableCard,
 } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
+import { sectionIcon } from "../../../lib/sectionIcons";
+import { taskTypeLabel } from "../../questiongeneration/utils/taskTypeLabel";
 import {
   EXAM_TEMPLATE_SECTIONS,
   SCORE_TEMPLATE_ALL_TAB,
@@ -23,6 +26,7 @@ import {
 import type { PoolSlot } from "../poolAvailability";
 import { computeSkillWeightTotals } from "../skillWeightTotals";
 import type { ScoreTemplateItemDraft, ScoreTemplateItemResponse } from "../types";
+import { buildReadOnlyColumns, formatCountRange } from "./readOnlyTemplateColumns";
 import {
   buildScoreTemplateColumns,
   type ScoreTemplateTableRow,
@@ -30,6 +34,9 @@ import {
 } from "./scoreTemplateTableColumns";
 
 const TABS_ID = "score-template-section-tabs";
+
+
+const ICON_CLASS = "h-4 w-4";
 
 type PoolProps = {
   /** Approved-question coverage per task type; the column is hidden when omitted. */
@@ -65,6 +72,8 @@ type ScoreTemplateItemTableProps = (ReadOnlyProps | EditableProps) & {
   headerActions?: ReactNode;
   /** The view the table opens on; defaults to the exam structure (counts and timing). */
   initialView?: ScoreTemplateTableView;
+  /** Readable name of a task type code in the read-only table; defaults to the code in Title Case. */
+  getTaskLabel?: (code: string) => string;
 };
 
 /**
@@ -80,6 +89,12 @@ export const ScoreTemplateItemTable = (props: ScoreTemplateItemTableProps): Reac
   const ROW = useAdminCopy(RAW_SCORE_TEMPLATE_ROW_TEXT);
   const sectionLabels = useAdminCopy(RAW_SECTION_LABELS);
   const allSectionsLabel = useAdminCopy("All sections");
+  const skillHeader = useAdminCopy("Skill");
+  const secondsUnit = useAdminCopy("seconds");
+  const minutesUnit = useAdminCopy("minutes");
+  const totalLabel = useAdminCopy("Total");
+  const taskTypesLabel = useAdminCopy("task types");
+  const getTaskLabel = props.getTaskLabel ?? taskTypeLabel;
   const emptyTitle = useAdminCopy("No score template items");
   const getSectionLabel = (section: string): string =>
     sectionLabels[section as keyof typeof sectionLabels] ?? section;
@@ -102,7 +117,9 @@ export const ScoreTemplateItemTable = (props: ScoreTemplateItemTableProps): Reac
       sections={EXAM_TEMPLATE_SECTIONS.map((section) => ({
         id: section,
         label: getSectionLabel(section),
+        icon: sectionIcon(section),
       }))}
+      allIcon={<GridIcon className={`${ICON_CLASS} text-[var(--ink-secondary)]`} />}
       allTabId={SCORE_TEMPLATE_ALL_TAB}
       allLabel={allSectionsLabel}
       countOf={(section) =>
@@ -132,16 +149,40 @@ export const ScoreTemplateItemTable = (props: ScoreTemplateItemTableProps): Reac
         const rows = allRows.filter(
           (row) => activeTab === SCORE_TEMPLATE_ALL_TAB || row.item.section === activeTab,
         );
-        const columns = buildScoreTemplateColumns({
-          view,
-          showSection,
-          headers: H,
-          poolCopy: { ok: T.POOL_OK, short: T.POOL_SHORT },
-          getSectionLabel,
-          pool: props.pool,
-          weightMismatches,
-          onChange: props.editable ? props.onChange : undefined,
-        });
+        const columns = props.editable
+          ? buildScoreTemplateColumns({
+              view,
+              showSection,
+              headers: H,
+              poolCopy: { ok: T.POOL_OK, short: T.POOL_SHORT },
+              getSectionLabel,
+              pool: props.pool,
+              weightMismatches,
+              onChange: props.onChange,
+            })
+          : buildReadOnlyColumns({
+              view,
+              headers: {
+                taskType: H.TASK_TYPE,
+                skill: skillHeader,
+                questions: H.QUESTION_COUNT,
+                prep: ROW.PREP,
+                response: ROW.RESPONSE,
+                overall: H.OVERALL_WEIGHT,
+                speaking: H.SPEAKING_WEIGHT,
+                writing: H.WRITING_WEIGHT,
+                reading: H.READING_WEIGHT,
+                listening: H.LISTENING_WEIGHT,
+              },
+              partTimed: H.PART_TIMED,
+              secondsUnit,
+              minutesUnit,
+              getSectionLabel,
+              getTaskLabel,
+            });
+        // A read-only template is a fixed 22 rows, so they all show at once; the total line replaces the pager.
+        const totalMin = rows.reduce((sum, row) => sum + Number(row.item.minCount), 0);
+        const totalMax = rows.reduce((sum, row) => sum + Number(row.item.maxCount), 0);
         // The editor drags rows, so it shows every row (a drop must see the whole order) and keys
         // rows by task type: an index key would change on every move. The table is not re-keyed per
         // tab: remounting replays its fade-in and flickers; it returns to page 1 on its own.
@@ -154,7 +195,7 @@ export const ScoreTemplateItemTable = (props: ScoreTemplateItemTableProps): Reac
             getRowKey={(row) => row.item.taskTypeKey}
             emptyTitle={emptyTitle}
             density="compact"
-            clientSidePagination={!props.editable}
+            clientSidePagination={false}
             toolbarActions={props.editable ? props.renderToolbarAction?.(activeTab) : props.headerActions}
             emptyAction={props.editable ? props.renderEmptyAction?.(activeTab) : undefined}
             rowActions={
@@ -190,12 +231,23 @@ export const ScoreTemplateItemTable = (props: ScoreTemplateItemTableProps): Reac
             reorderHandleLabel={ROW.DRAG_HANDLE}
           />
         );
-        return dropHandler ? (
-          <DropZone accept={TASK_TYPE_DRAG_TYPE} onDropPayload={dropHandler}>
+        if (props.editable) {
+          return dropHandler ? (
+            <DropZone accept={TASK_TYPE_DRAG_TYPE} onDropPayload={dropHandler}>
+              {table}
+            </DropZone>
+          ) : (
+            table
+          );
+        }
+        return (
+          <>
             {table}
-          </DropZone>
-        ) : (
-          table
+            <p className="border-t border-[var(--shell-border)] px-4 py-3 text-sm text-[var(--ink-secondary)]">
+              <span className="font-semibold text-[var(--ink-primary)]">{`${totalLabel}: `}</span>
+              {`${rows.length} ${taskTypesLabel} · ${formatCountRange(totalMin, totalMax)} ${ROW.QUESTIONS_SUFFIX}`}
+            </p>
+          </>
         );
       }}
     </SectionedTableCard>

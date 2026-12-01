@@ -3,10 +3,18 @@
 import { useMemo, useState, type ReactElement } from "react";
 import type { QuestionGenerationBatchQuestion } from "@pte/api-client";
 import { Chip, cn } from "@pte/ui";
-import { useQuestionTypes } from "@/features/questiontemplate/api";
+import { sectionTone } from "../../../lib/chipTones";
+import { sectionIcon } from "../../../lib/sectionIcons";
 import { taskTypeLabel } from "../../questiongeneration/utils/taskTypeLabel";
 import type { BatchMessages } from "../messages/en";
-import { filterSlots, sectionCounts, slotState, type ResultFilter } from "../utils/batchResults";
+import { useSectionOf } from "../hooks/useSectionOf";
+import {
+  filterSlots,
+  sectionCounts,
+  slotNumbers,
+  slotState,
+  type ResultFilter,
+} from "../utils/batchResults";
 import { BatchQuestionCard } from "./_BatchQuestionCard";
 
 interface BatchResultsProps {
@@ -14,6 +22,9 @@ interface BatchResultsProps {
   slots: readonly QuestionGenerationBatchQuestion[];
   messages: BatchMessages;
   onWatch: (jobId: string) => void;
+  /** Show only this job's questions (a job picked on the left); picking a filter goes back to the whole batch. */
+  jobId?: string;
+  onShowAll?: () => void;
 }
 
 const FILTERS: readonly { id: ResultFilter; text: keyof BatchMessages }[] = [
@@ -31,29 +42,22 @@ export const BatchResults = ({
   slots,
   messages,
   onWatch,
+  jobId,
+  onShowAll,
 }: BatchResultsProps): ReactElement => {
   const [filter, setFilter] = useState<ResultFilter>("all");
-  const { data: questionTypes = [] } = useQuestionTypes(false);
-  const sectionOf = useMemo(() => {
-    const sections = new Map<string, string>();
-    for (const type of questionTypes) {
-      if (type.section) {
-        sections.set(type.code, type.section);
-        if (type.taskTypeKey) sections.set(type.taskTypeKey, type.section);
-      }
-    }
-    return (taskType: string): string | null => sections.get(taskType) ?? null;
-  }, [questionTypes]);
-  const numbers = useMemo(
-    () => new Map(slots.map((slot, index) => [`${slot.jobPublicId}:${slot.itemIndex}`, index + 1])),
-    [slots],
-  );
+  const sectionOf = useSectionOf();
+  const numbers = useMemo(() => slotNumbers(slots), [slots]);
   const counts: Record<ResultFilter, number> = {
     all: slots.length,
     saved: slots.filter((slot) => slotState(slot) === "saved").length,
     failed: slots.filter((slot) => slotState(slot) === "failed").length,
   };
-  const shown = filterSlots(slots, filter);
+  const shown = jobId ? slots.filter((slot) => slot.jobPublicId === jobId) : filterSlots(slots, filter);
+  const pick = (next: ResultFilter): void => {
+    setFilter(next);
+    if (jobId) onShowAll?.();
+  };
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3 border-b border-[var(--border-subtle)] pb-3">
@@ -63,11 +67,12 @@ export const BatchResults = ({
             <button
               key={entry.id}
               type="button"
-              aria-pressed={filter === entry.id}
-              onClick={() => setFilter(entry.id)}
+              aria-pressed={!jobId && filter === entry.id}
+              onClick={() => pick(entry.id)}
               className={cn(
                 "rounded-md px-2.5 py-1 text-xs text-[var(--ink-secondary)] transition-colors",
-                filter === entry.id &&
+                !jobId &&
+                  filter === entry.id &&
                   "bg-[var(--surface-card)] text-[var(--ink-primary)] shadow-card",
               )}
             >
@@ -77,11 +82,14 @@ export const BatchResults = ({
         </div>
         <div className="ml-auto flex flex-wrap gap-1.5">
           {sectionCounts(slots, sectionOf).map((entry) => (
-            <Chip key={entry.section} size="sm">
-              {messages.sectionCount
+            <Chip key={entry.section} size="sm" tone={sectionTone(entry.section)}>
+              <span className="inline-flex items-center gap-1">
+                {sectionIcon(entry.section, "h-3.5 w-3.5")}
+                {messages.sectionCount
                 .replace("{section}", taskTypeLabel(entry.section))
                 .replace("{done}", String(entry.done))
                 .replace("{total}", String(entry.total))}
+              </span>
             </Chip>
           ))}
         </div>

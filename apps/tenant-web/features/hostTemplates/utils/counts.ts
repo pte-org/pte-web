@@ -22,6 +22,24 @@ export function setCount(
   );
 }
 
+/** The prep or response seconds of a task type. */
+export type TimeField = "prepSeconds" | "responseSeconds";
+
+/** Whole, non-negative seconds from a field; anything else counts as 0. */
+export const parseSeconds = (value: string): number => {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+};
+
+export function setTime(
+  items: readonly ScoreTemplateItemRequest[],
+  taskTypeKey: string,
+  field: TimeField,
+  seconds: number,
+): ScoreTemplateItemRequest[] {
+  return items.map((item) => (item.taskTypeKey === taskTypeKey ? { ...item, [field]: seconds } : item));
+}
+
 /** Task types whose range the backend would refuse: below one question, or a minimum above the maximum. */
 export function findInvalidCounts(items: readonly ScoreTemplateItemRequest[]): string[] {
   return items

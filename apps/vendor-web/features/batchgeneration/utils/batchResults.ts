@@ -63,3 +63,10 @@ export function filterSlots(
   if (filter === "all") return [...slots];
   return slots.filter((slot) => slotState(slot) === filter);
 }
+
+/** Each slot's number in the batch (1-based, in run order), keyed by `jobId:itemIndex`. */
+export function slotNumbers(
+  slots: readonly QuestionGenerationBatchQuestion[],
+): Map<string, number> {
+  return new Map(slots.map((slot, index) => [`${slot.jobPublicId}:${slot.itemIndex}`, index + 1]));
+}

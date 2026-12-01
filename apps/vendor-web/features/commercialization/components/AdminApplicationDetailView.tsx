@@ -7,6 +7,7 @@ import {
   Alert,
   CheckIcon,
   DashboardCard,
+  LoadingState,
   useDashboardBreadcrumbLabel,
   useLocale,
   useToast,
@@ -61,7 +62,7 @@ const AdminApplicationDetailContent = ({
       )
     : undefined;
 
-  if (applicationQuery.isLoading) return <p className="text-sm text-slate-500">{T.LOADING}</p>;
+  if (applicationQuery.isLoading) return <LoadingState label={T.LOADING} rows={6} />;
 
   if (applicationQuery.error) {
     const error = applicationQuery.error;

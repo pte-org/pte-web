@@ -8,6 +8,7 @@ import {
   Button,
   ConfirmDialog,
   LoadingState,
+  PageHeader,
   UnsavedChangesGuard,
   useDashboardBreadcrumbLabel,
   useToast,
@@ -23,7 +24,7 @@ import {
 } from "../api";
 import { useEditorText, useListText, useSkillLabels } from "../hooks/useTemplateText";
 import { templateActionError } from "../utils/actionError";
-import { findInvalidCounts, setCount } from "../utils/counts";
+import { findInvalidCounts, setCount, setTime } from "../utils/counts";
 import { buildLivePool, countShortTypes, rememberAvailable } from "../utils/pool";
 import {
   areWeightsValid,
@@ -37,8 +38,9 @@ import {
 } from "../utils/weights";
 import { applyVisibleOrder } from "@pte/api-client";
 import { BalanceWeightsDialog } from "./BalanceWeightsDialog";
+import { partTimesOf, partTimesPayload } from "../utils/partTimes";
 import { HostTemplateDurationSummary } from "./HostTemplateDurationSummary";
-import { HostTemplateHeader } from "./HostTemplateHeader";
+import { HostTemplateBadges, HostTemplateInfoPanel } from "./HostTemplateInfoPanel";
 import { TemplateItemsEditor } from "./TemplateItemsEditor";
 
 interface HostTemplateEditorViewProps {
@@ -90,6 +92,7 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
   const [items, setItems] = useState<ScoreTemplateItemRequest[]>(() =>
     toEditableItems(template.items),
   );
+  const [partTimes, setPartTimes] = useState(() => partTimesOf(template));
   const [balanceOpen, setBalanceOpen] = useState(false);
   const [activateOpen, setActivateOpen] = useState(false);
 
@@ -128,8 +131,9 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
   const dirty = useMemo(
     () =>
       name !== template.name ||
+      JSON.stringify(partTimes) !== JSON.stringify(partTimesOf(template)) ||
       JSON.stringify(items) !== JSON.stringify(toEditableItems(template.items)),
-    [name, items, template],
+    [name, items, partTimes, template],
   );
   const canSave = editable && dirty && items.length > 0 && name.trim().length > 0;
 
@@ -152,7 +156,7 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
       return;
     }
     save.mutate(
-      { name: name.trim(), items, templatePolicy: template.templatePolicy },
+      { name: name.trim(), items, templatePolicy: template.templatePolicy, ...partTimesPayload(partTimes) },
       { onSuccess: () => { showToast(text.SAVED, { tone: "success" }); onSaved?.(); } },
     );
   };
@@ -175,32 +179,26 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
         onSaveAndLeave={handleSave}
         onNavigate={(href) => router.push(href)}
       />
-      <HostTemplateHeader
-        template={template}
-        editable={editable}
-        name={name}
-        onNameChange={setName}
-        actions={
-          editable && (
-            <>
-              <Button onClick={() => handleSave()} isLoading={save.isPending} disabled={!canSave}>
-                {text.SAVE}
-              </Button>
-              <ActionMenu
-                label={text.ACTIONS_LABEL}
-                items={[
-                  { label: text.BALANCE, onSelect: () => setBalanceOpen(true) },
-                  {
-                    label: listText.ACTIVATE,
-                    onSelect: () => setActivateOpen(true),
-                    disabled: dirty || activate.isPending,
-                  },
-                ]}
-              />
-            </>
-          )
-        }
-      />
+      {/* A draft keeps its name field in the info panel and only the actions up here; a locked template is headed by its name. */}
+      {!editable && <PageHeader title={template.name} titleBadge={<HostTemplateBadges template={template} />} />}
+      {editable && (
+        <div className="flex items-center justify-end gap-2">
+          <Button onClick={() => handleSave()} isLoading={save.isPending} disabled={!canSave}>
+            {text.SAVE}
+          </Button>
+          <ActionMenu
+            label={text.ACTIONS_LABEL}
+            items={[
+              { label: text.BALANCE, onSelect: () => setBalanceOpen(true) },
+              {
+                label: listText.ACTIVATE,
+                onSelect: () => setActivateOpen(true),
+                disabled: dirty || activate.isPending,
+              },
+            ]}
+          />
+        </div>
+      )}
       {!editable && !isDefault && <Alert tone="info">{text.READ_ONLY}</Alert>}
       {submitError && <Alert tone="error">{submitError}</Alert>}
       {items.length === 0 && <Alert tone="warning">{text.NO_TASKS}</Alert>}
@@ -229,13 +227,21 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
         onCountChange={(key, field, value) =>
           setItems((current) => setCount(current, key, field, value))
         }
+        onTimeChange={(key, field, seconds) => setItems((current) => setTime(current, key, field, seconds))}
+        sidePanel={
+          <>
+            <HostTemplateInfoPanel template={template} editable={editable} name={name} onNameChange={setName} hideIdentity={!editable} />
+            {!isDefault && (
+              <HostTemplateDurationSummary
+                parts={feasibility.data?.parts}
+                totalMaxSeconds={feasibility.data?.totalMaxSeconds}
+                partTimes={editable ? partTimes : undefined}
+                onPartTimesChange={editable ? setPartTimes : undefined}
+              />
+            )}
+          </>
+        }
       />
-      {!isDefault && (
-        <HostTemplateDurationSummary
-          parts={feasibility.data?.parts}
-          totalMaxSeconds={feasibility.data?.totalMaxSeconds}
-        />
-      )}
 
       <BalanceWeightsDialog
         open={balanceOpen}

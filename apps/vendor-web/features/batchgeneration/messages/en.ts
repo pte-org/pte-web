@@ -116,7 +116,6 @@ export const batchMessages = {
   wordCount: "{n} words",
   voiceLabel: "Voice {voice}",
   openQuestion: "Open question",
-  viewProcess: "View process",
   watchLive: "Watch live",
   notSaved: "Not saved",
   backToResults: "All results",
@@ -131,9 +130,6 @@ export const batchMessages = {
   noResults: "No question matches this filter.",
   nextJob: "Next",
   previousJob: "Previous",
-  batchDoneWatching: "The batch has finished. You can keep reviewing this question.",
-  viewResults: "View results",
-  replayDone: "Replay finished ✓ The question stays here until you move on.",
   unseen: "Not viewed yet",
 } as const;
 

@@ -4,12 +4,9 @@ export const SUBSCRIPTIONS_QUERY_KEY = ["commercialization", "subscriptions"] as
 export const STUDENT_QUOTA_QUERY_KEY = ["commercialization", "student-quota"] as const;
 export const PLANS_HOME_HREF = "/#plans";
 
-export const REDEEM_ERROR_MESSAGES: Record<string, string> = {
-  LICENSE_CODE_NOT_FOUND: "License code was not found. Check the code and try again.",
-  LICENSE_CODE_ALREADY_REDEEMED: "This license code has already been redeemed.",
-  LICENSE_CODE_REVOKED: "This license code was revoked. Contact the issuer.",
-  LICENSE_CODE_EXPIRED: "This license code has expired.",
-  LICENSE_CODE_NOT_REDEEMABLE: "This license code cannot be redeemed.",
+export const CANCEL_ORDER_ERROR_MESSAGES: Record<string, string> = {
+  ORDER_NOT_FOUND: "Order not found. Please refresh and try again.",
+  ORDER_NOT_CANCELLABLE: "This order cannot be cancelled. Only pending orders can be cancelled.",
 };
 
 export const BILLING_TEXT = {
@@ -72,21 +69,8 @@ export const BILLING_TEXT = {
   LOADING_SUBSCRIPTIONS: "Loading subscriptions...",
   BROWSE_PLANS: "Browse plans",
   CANCEL: "Cancel",
-  REDEEM_TITLE: "Redeem license code",
-  REDEEM_SUBTITLE: "Activate an exam package provided by the platform team.",
-  REDEEM_SUCCESS_TITLE: "License redeemed",
-  STUDENT_SLOTS_ADDED: (count: number) =>
-    `Added ${count} student slots. Check Student capacity for the new limit.`,
   EXAM_PACKAGE_ACTIVATED: (expiresAt?: string) =>
     `Exam package activated${expiresAt ? ` until ${expiresAt}` : ""}. Check Plans & billing for the subscription.`,
-  LICENSE_CODE_PANEL: "License code",
-  LICENSE_CODE_SUBTITLE: "Enter the code exactly as provided.",
-  LICENSE_CODE_LABEL: "License code",
-  LICENSE_CODE_PLACEHOLDER: "PTE-START-7K2M-9Q4R",
-  REDEEMING: "Redeeming...",
-  REDEEM: "Redeem code",
-  TOO_MANY_REDEMPTIONS: "Too many redemption attempts. Try again in a few minutes.",
-  REDEEM_ERROR: "The license code could not be redeemed.",
   QUOTA_ERROR: "Quota could not be loaded or previewed.",
   QUOTA_TITLE: "Student capacity",
   QUOTA_SUBTITLE: "Check capacity before importing a roster.",
@@ -135,6 +119,11 @@ export const BILLING_TEXT = {
   PENDING_STATUS_NOTICE: "This page refreshes payment status while the order is pending.",
   PAYMENT_CONFIRMED: "Payment confirmed. Check Plans & billing for the subscription.",
   TRY_CHECKOUT_AGAIN: "Try checkout again",
+  CANCEL_ORDER: "Hủy đơn",
+  CANCEL_ORDER_CONFIRM: "Are you sure you want to cancel this order?",
+  CANCEL_ORDER_CONFIRM_DESC: "This action cannot be undone. The payment link will be invalidated.",
+  CANCELLING_ORDER: "Cancelling order...",
+  CANCEL_ORDER_SUCCESS: "Order cancelled successfully.",
   ORDERS_TITLE: "Order history",
   ORDERS_SUBTITLE: "Review payments and purchased packages.",
   TRANSACTION_HISTORY_SUBTITLE: "Review order status, amounts and payment dates.",

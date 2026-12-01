@@ -28,7 +28,6 @@ export const ReportPublicationPanel = ({
     sessionPublicId,
     closed && publicationLocked,
   );
-  const pendingAnswers = countAnswerBlockers(preflight.data?.blockers ?? []);
   const error = errorMessage(publicationSummary.error ?? preflight.error ?? publish.error);
   const text = {
     title: t("tenant.publication.title", "Review and publish reports"),
@@ -50,14 +49,6 @@ export const ReportPublicationPanel = ({
     loadingRecord: t("tenant.publication.loadingRecord", "Loading publication record…"),
     success: t("tenant.publication.success", "Reports were published for the session cohort."),
     checking: t("tenant.publication.checking", "Checking…"),
-    notReady: (count: number) =>
-      t(
-        "tenant.publication.notReady",
-        `Cannot publish yet: ${count} answer(s) without a final score`,
-        {
-          count,
-        },
-      ),
     allReady: (count: number) =>
       t("tenant.publication.allReady", `All ${count} submitted attempts are ready to publish.`, {
         count,
@@ -71,20 +62,16 @@ export const ReportPublicationPanel = ({
     publishing: t("tenant.publication.publishing", "Publishing…"),
     approve: t("tenant.publication.approve", "Approve and publish"),
     attemptsReady: (ready: number, submitted: number) =>
-      t("tenant.publication.attemptsReady", `${ready}/${submitted} submitted attempts ready`, {
+      t("tenant.publication.attemptsReady", `${ready}/${submitted} attempts fully graded by examiners`, {
         ready,
         submitted,
       }),
-    answersPending: (count: number) =>
-      t("tenant.publication.answersPending", `${count} answer(s) without a final score`, { count }),
+    cannotPublish: t("tenant.publication.cannotPublish", "Cannot publish yet"),
   };
-  /** Re-runs the readiness check on click, so the host never publishes from a stale result. */
   const requestPublish = async (): Promise<void> => {
     const { data } = await preflight.refetch();
     if (data?.canPublish) {
       setConfirmOpen(true);
-    } else {
-      showToast(text.notReady(countAnswerBlockers(data?.blockers ?? [])), { tone: "warning" });
     }
   };
   const formatDate = (value: string): string => {
@@ -140,21 +127,18 @@ export const ReportPublicationPanel = ({
         </div>
       )}
       {closed && !publicationLocked && preflight.data && (
-        <div className="flex flex-col gap-2 rounded-md bg-[var(--surface-subtle)] p-4 text-sm text-[var(--ink-primary)]">
-          <p>
-            {preflight.data.canPublish
-              ? text.allReady(preflight.data.submittedAttemptCount)
-              : [
-                  text.attemptsReady(
-                    preflight.data.readyAttemptCount,
-                    preflight.data.submittedAttemptCount,
-                  ),
-                  pendingAnswers > 0 ? text.answersPending(pendingAnswers) : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-          </p>
-        </div>
+        <>
+          {preflight.data.canPublish ? (
+            <Alert tone="success">{text.allReady(preflight.data.submittedAttemptCount)}</Alert>
+          ) : (
+            <Alert tone="warning">
+              {`${text.cannotPublish}: ${text.attemptsReady(
+                preflight.data.readyAttemptCount,
+                preflight.data.submittedAttemptCount,
+              )}`}
+            </Alert>
+          )}
+        </>
       )}
       <ConfirmDialog
         open={confirmOpen}
@@ -172,8 +156,4 @@ export const ReportPublicationPanel = ({
       />
     </section>
   );
-};
-
-function countAnswerBlockers(blockers: { answerPublicId?: string | null }[]): number {
-  return blockers.filter((blocker) => blocker.answerPublicId).length;
 }

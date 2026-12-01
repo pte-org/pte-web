@@ -1,10 +1,10 @@
 "use client";
 
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Alert, CheckCircleIcon } from "@pte/ui";
-import { useOrderQuery, useTenantPlansQuery } from "../api";
+import { Alert, Button, CheckCircleIcon, ConfirmDialog } from "@pte/ui";
+import { useOrderQuery, useTenantPlansQuery, useCancelOrder } from "../api";
 import { BILLING_TEXT as T, PAYMENT_STATE_MESSAGES } from "../constants";
 import { BillingPanel } from "./BillingPanel";
 import { BillingStatusBadge } from "./BillingStatusBadge";
@@ -12,14 +12,29 @@ import { BillingStatusBadge } from "./BillingStatusBadge";
 export const PaymentStatusView = (): ReactElement => {
   const searchParams = useSearchParams();
   const selectedOrderId = searchParams.get("orderId");
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const exactOrderQuery = useOrderQuery(selectedOrderId, Boolean(selectedOrderId));
   const { data: plans = [] } = useTenantPlansQuery();
+  const { mutate: cancelOrderMutate, isPending: isCancelling, error: cancelError } = useCancelOrder();
   const order = exactOrderQuery.data;
   const isLoading = exactOrderQuery.isLoading;
   const isError = exactOrderQuery.isError;
   const planName = order
     ? (plans.find((plan) => plan.publicId === order.planId)?.name ?? T.EXAM_PACKAGES)
     : T.EXAM_PACKAGES;
+
+  const handleCancelClick = (): void => {
+    setShowCancelConfirm(true);
+  };
+
+  const handleConfirmCancel = (): void => {
+    if (!order?.publicId) return;
+    cancelOrderMutate(order.publicId, {
+      onSuccess: () => {
+        setShowCancelConfirm(false);
+      },
+    });
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -38,7 +53,21 @@ export const PaymentStatusView = (): ReactElement => {
           )}
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-5">
-            <BillingStatusBadge status={order.status} />
+            <div className="flex items-center gap-3">
+              <BillingStatusBadge status={order.status} />
+              {order.status === "PENDING" && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleCancelClick}
+                  disabled={isCancelling}
+                  isLoading={isCancelling}
+                  loadingText={T.CANCELLING_ORDER}
+                >
+                  {T.CANCEL_ORDER}
+                </Button>
+              )}
+            </div>
             <span className="text-sm text-slate-500">
               {T.CREATED(new Date(order.createdAt).toLocaleString())}
             </span>
@@ -55,6 +84,7 @@ export const PaymentStatusView = (): ReactElement => {
               {PAYMENT_STATE_MESSAGES[order.status] ?? T.PAYMENT_PROCESSING}
             </p>
           </div>
+          {cancelError ? <Alert className="mt-5" tone="error">{T.ORDER_ERROR}</Alert> : null}
           {order.status === "PENDING" && (
             <Alert className="mt-5" tone="info">
               {T.PENDING_STATUS_NOTICE}
@@ -73,6 +103,17 @@ export const PaymentStatusView = (): ReactElement => {
               {T.TRY_CHECKOUT_AGAIN}
             </Link>
           )}
+          <ConfirmDialog
+            open={showCancelConfirm}
+            title={T.CANCEL_ORDER}
+            description={T.CANCEL_ORDER_CONFIRM_DESC}
+            confirmLabel={T.CANCEL_ORDER}
+            cancelLabel={T.CANCEL}
+            isConfirming={isCancelling}
+            onConfirm={handleConfirmCancel}
+            onClose={() => setShowCancelConfirm(false)}
+            tone="danger"
+          />
         </BillingPanel>
       )}
     </div>

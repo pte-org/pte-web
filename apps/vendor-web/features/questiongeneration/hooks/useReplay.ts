@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   advance,
-  endPlayhead,
   frameOf,
   loadPlayhead,
   nextReleased,
@@ -28,8 +27,6 @@ export interface ReplayInput {
   item: ItemScript | undefined;
   context: FrameContext;
   charsPerSecond: number;
-  /** Show a question that has finished as it ended instead of replaying it. */
-  skipFinished: boolean;
   /** The time source; injected so the engine can be driven without a screen. */
   clock?: () => number;
 }
@@ -59,26 +56,21 @@ export function useReplay({
   item,
   context,
   charsPerSecond,
-  skipFinished,
   clock = defaultClock,
 }: ReplayInput): Replay {
   const key = playheadKey(jobId, index);
-  // A question that is already finished when the replay starts is shown as it ended from the first frame.
-  const [playhead, setPlayhead] = useState<Playhead>(
-    () => loadPlayhead(key) ?? (item?.ended ? endPlayhead(item, context) : START_PLAYHEAD),
-  );
+  // Every question is played from its start, finished or not, so the screen always reads as the agents at work.
+  const [playhead, setPlayhead] = useState<Playhead>(() => loadPlayhead(key) ?? START_PLAYHEAD);
   const [pauseEachStep, setPauseEachStep] = useState(false);
   const settings = useMemo<ReplaySettings>(
     () => ({ charsPerSecond, pauseEachStep, revealAll: false }),
     [charsPerSecond, pauseEachStep],
   );
 
-  const latest = useRef({ item, context, settings, clock, skipFinished });
+  const latest = useRef({ item, context, settings, clock });
   useEffect(() => {
-    latest.current = { item, context, settings, clock, skipFinished };
+    latest.current = { item, context, settings, clock };
   });
-  const endedAtFirstBuild = useRef<boolean | null>(item ? item.ended : null);
-  const jumped = useRef(item?.ended === true);
 
   // The clock: every animation frame plays the time that passed, never more than a frame's worth.
   useEffect(() => {
@@ -88,20 +80,12 @@ export function useReplay({
       const now = latest.current.clock();
       const elapsed = Math.min(Math.max(0, now - last), FRAME_CAP_MS);
       last = now;
-      const { item: current, context: shape, settings: how, skipFinished: skip } = latest.current;
-      if (current) {
-        if (endedAtFirstBuild.current === null) endedAtFirstBuild.current = current.ended;
-        // Decided once: a later `end` of a question being watched never makes the playhead jump.
-        const jump = !jumped.current && current.ended && (endedAtFirstBuild.current || skip);
-        if (jump) {
-          jumped.current = true;
-          setPlayhead(endPlayhead(current, shape));
-        } else if (elapsed > 0) {
-          setPlayhead((before) => {
-            const after = advance(before, current, elapsed, how, shape);
-            return samePlayhead(before, after) ? before : after;
-          });
-        }
+      const { item: current, context: shape, settings: how } = latest.current;
+      if (current && elapsed > 0) {
+        setPlayhead((before) => {
+          const after = advance(before, current, elapsed, how, shape);
+          return samePlayhead(before, after) ? before : after;
+        });
       }
       frame = requestAnimationFrame(tick);
     };

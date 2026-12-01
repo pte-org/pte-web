@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  cancelOrder,
   createOrder,
   getOrder,
   getSubscription,
@@ -9,7 +10,6 @@ import {
   listPlans,
   listSubscriptions,
   previewStudentImport,
-  redeemLicenseCode,
   submitApplication,
   type CreateOrderRequest,
   type OrderListFilters,
@@ -18,7 +18,6 @@ import {
   type PlanResponse,
   type StudentQuotaResponse,
   type SubmitApplicationRequest,
-  type SubscriptionActivationResponse,
   type SubscriptionResponse,
 } from "@pte/api-client";
 import {
@@ -116,21 +115,6 @@ export function useSubscriptionQuery(
   });
 }
 
-export function useRedeemLicense(): UseMutationResult<
-  SubscriptionActivationResponse,
-  unknown,
-  { code: string }
-> {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ code }) => redeemLicenseCode(apiClient, { code }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: SUBSCRIPTIONS_QUERY_KEY });
-      void queryClient.invalidateQueries({ queryKey: STUDENT_QUOTA_QUERY_KEY });
-    },
-  });
-}
-
 export function useStudentQuotaQuery(): UseQueryResult<StudentQuotaResponse> {
   return useQuery({
     queryKey: STUDENT_QUOTA_QUERY_KEY,
@@ -151,5 +135,15 @@ export function useStudentImportPreview(): UseMutationResult<
 export function useSubmitApplication(): UseMutationResult<void, unknown, SubmitApplicationRequest> {
   return useMutation({
     mutationFn: (payload) => submitApplication(apiClient, payload),
+  });
+}
+
+export function useCancelOrder(): UseMutationResult<OrderResponse, unknown, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (publicId) => cancelOrder(apiClient, publicId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
+    },
   });
 }

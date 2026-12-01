@@ -29,9 +29,9 @@ describe("typing speed storage", () => {
   });
 
   it("remembers the picked pace", () => {
-    storeTypingSpeed("slow");
-    expect(store.get(TYPING_SPEED_STORAGE_KEY)).toBe("slow");
-    expect(readTypingSpeed()).toBe("slow");
+    storeTypingSpeed("x3");
+    expect(store.get(TYPING_SPEED_STORAGE_KEY)).toBe("x3");
+    expect(readTypingSpeed()).toBe("x3");
   });
 
   it("uses the default when storage is blocked", () => {

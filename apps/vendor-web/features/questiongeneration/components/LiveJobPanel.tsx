@@ -1,19 +1,24 @@
 "use client";
 
-import type { ReactElement } from "react";
-import { Alert, Checkbox, Skeleton, useLocale } from "@pte/ui";
+import { useEffect, type ReactElement } from "react";
+import { Alert, Skeleton, useLocale } from "@pte/ui";
 import { useQuestionGenerationTaskTypes } from "../api";
 import { useLiveJob } from "../hooks/useLiveJob";
-import { useSkipFinishedReplay } from "../hooks/useSkipFinishedReplay";
-import { TYPING_TEXT } from "../typingConstants";
 import { isWaiting, LIVE_TEXT, TERMINAL_JOB_STATUSES } from "../liveConstants";
 import { JobOutcomeList } from "./_JobOutcomeList";
 import { LiveJobItemList } from "./_LiveJobItemList";
+
+export type LiveJobView = "live" | "outcome" | "pending";
 
 interface LiveJobPanelProps {
   jobId: string;
   /** Told whether the replay of the question shown is over. */
   onReplayDone?: (done: boolean) => void;
+  /**
+   * Told what the panel can show: "live" once there is something to play, "outcome" once a finished job's stream has
+   * closed with nothing in it, "pending" until either is known.
+   */
+  onView?: (view: LiveJobView) => void;
 }
 
 /**
@@ -21,14 +26,22 @@ interface LiveJobPanelProps {
  * ended while the stream still holds them; otherwise what it saved and why the rest failed. The job is followed only
  * while this panel is mounted.
  */
-export const LiveJobPanel = ({ jobId, onReplayDone }: LiveJobPanelProps): ReactElement => {
+export const LiveJobPanel = ({ jobId, onReplayDone, onView }: LiveJobPanelProps): ReactElement => {
   const { locale } = useLocale();
   const lang = locale === "vi" ? "vi" : "en";
   const text = LIVE_TEXT[lang];
   const { job: jobQuery, items, script, connection } = useLiveJob(jobId);
   const { data: taskTypes = [] } = useQuestionGenerationTaskTypes();
-  const skipFinished = useSkipFinishedReplay();
   const job = jobQuery.data;
+  const ended = job !== undefined && TERMINAL_JOB_STATUSES.includes(job.status);
+  const playable = Object.keys(items).length > 0;
+  const view: LiveJobView =
+    job === undefined ? "pending" : !ended || playable ? "live" : connection === "closed" ? "outcome" : "pending";
+  useEffect(() => {
+    // A finished job with nothing left to play must not keep reading as running.
+    if (view === "outcome") onReplayDone?.(true);
+    onView?.(view);
+  }, [view, onReplayDone, onView]);
 
   if (jobQuery.isError) return <Alert tone="error">{text.jobLoadError}</Alert>;
   if (!job) return <Skeleton className="h-24 w-full" />;
@@ -46,13 +59,9 @@ export const LiveJobPanel = ({ jobId, onReplayDone }: LiveJobPanelProps): ReactE
           {connection === "reconnecting" ? text.reconnecting : text.connecting}
         </p>
       )}
-      <Checkbox
-        id="generation-skip-finished-replay"
-        label={TYPING_TEXT[lang].skipFinished}
-        checked={skipFinished.skip}
-        onChange={(event) => skipFinished.setSkip(event.target.checked)}
-      />
-      {!showLive && job.items.length > 0 && <JobOutcomeList job={job} lang={lang} text={text} />}
+      {!showLive &&
+        job.items.length > 0 &&
+        <JobOutcomeList job={job} lang={lang} text={text} />}
       {showLive && (
         <LiveJobItemList
           job={job}
@@ -64,7 +73,6 @@ export const LiveJobPanel = ({ jobId, onReplayDone }: LiveJobPanelProps): ReactE
           onReplayDone={onReplayDone}
           jobId={jobId}
           script={script}
-          skipFinished={skipFinished.skip}
         />
       )}
     </div>

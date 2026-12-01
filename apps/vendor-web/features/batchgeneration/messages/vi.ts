@@ -117,7 +117,6 @@ export const batchMessages: BatchMessages = {
   wordCount: "{n} từ",
   voiceLabel: "Giọng {voice}",
   openQuestion: "Mở câu hỏi",
-  viewProcess: "Xem quá trình",
   watchLive: "Xem trực tiếp",
   notSaved: "Không lưu được",
   backToResults: "Tất cả kết quả",
@@ -132,8 +131,5 @@ export const batchMessages: BatchMessages = {
   noResults: "Không có câu nào khớp bộ lọc.",
   nextJob: "Câu tiếp",
   previousJob: "Câu trước",
-  batchDoneWatching: "Lô đã chạy xong. Bạn vẫn có thể tiếp tục xem câu này.",
-  viewResults: "Xem kết quả",
-  replayDone: "Đã phát lại xong ✓ Câu này giữ nguyên cho đến khi bạn chuyển câu.",
   unseen: "Chưa xem",
 };

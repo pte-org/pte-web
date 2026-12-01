@@ -175,7 +175,10 @@ export type QuestionGenerationQuotaScope = "USER" | "GLOBAL";
  * unlimited. `maxItemsPerBatch` is the batch cap in force. Older servers omit the new fields.
  */
 export interface QuestionGenerationQuotaResponse {
+  /** Questions the caller asked for today. */
   usedToday: number;
+  /** Questions everyone together asked for today, read against the system-wide daily limit. */
+  usedTodayGlobal?: number;
   dailyLimit: number;
   remaining?: number | null;
   unlimited?: boolean;
@@ -183,6 +186,8 @@ export interface QuestionGenerationQuotaResponse {
   maxItemsPerBatch?: number;
   /** A Describe Image question may ask for an AI-painted picture; when false only charts are drawn. */
   pictureEnabled?: boolean;
+  /** False while question generation is switched off (deployment or the platform admin's AI switch). */
+  generationEnabled?: boolean;
 }
 
 /** One task type of the active exam template and how many items one exam uses. */

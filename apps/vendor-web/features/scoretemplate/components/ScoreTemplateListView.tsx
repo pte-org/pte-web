@@ -12,7 +12,6 @@ import {
   ConfirmDialog,
   CopyIcon,
   DataTable,
-  DocumentIcon,
   EyeIcon,
   Input,
   Modal,
@@ -45,7 +44,6 @@ import {
   PLATFORM_TEMPLATE_POLICY,
 } from "../constants";
 import type { ScoreTemplateResponse, ScoreTemplateStatusFilter } from "../types";
-import { downloadScoreTemplateJson } from "../serialization";
 
 function detailHref(template: ScoreTemplateResponse): string {
   return template.status === "DRAFT"
@@ -159,11 +157,6 @@ export const ScoreTemplateListView = (): ReactElement => {
         label: isDraft ? T.EDIT_ACTION : T.VIEW_ACTION,
         icon: isDraft ? PencilIcon : EyeIcon,
         onSelect: () => router.push(detailHref(template)),
-      },
-      {
-        label: T.EXPORT_ACTION,
-        icon: DocumentIcon,
-        onSelect: () => downloadScoreTemplateJson(template),
       },
     ];
 

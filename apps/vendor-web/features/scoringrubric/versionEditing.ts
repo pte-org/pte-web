@@ -4,13 +4,12 @@ import { RUBRIC_EDIT_CONFIG } from "./versionConstants";
 
 export function versionActions(status: string, roles: readonly string[], own: boolean): VersionActions {
   const author = roles.some((role) => ["PLATFORM_ADMIN", "ACADEMIC_MANAGER", "ACADEMIC_STAFF", "PLATFORM_AUTHOR"].includes(role));
-  const admin = roles.includes("PLATFORM_ADMIN");
-  const reviewer = admin || roles.includes("ACADEMIC_MANAGER");
+  const reviewer = roles.includes("PLATFORM_ADMIN") || roles.includes("ACADEMIC_MANAGER");
   return {
     edit: author && ["DRAFT", "REJECTED"].includes(status),
     submit: author && status === "DRAFT",
-    activate: reviewer && (status === "DRAFT" || (status === "PENDING" && (!own || admin))),
-    reject: reviewer && status === "PENDING",
+    activate: reviewer && status === "PENDING" && !own,
+    reject: reviewer && status === "PENDING" && !own,
     discard: author && status === "DRAFT",
   };
 }

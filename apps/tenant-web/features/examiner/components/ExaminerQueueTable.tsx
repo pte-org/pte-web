@@ -74,7 +74,7 @@ export const ExaminerQueueTable = ({
         header: text.progressColumn,
         cell: (row) => (
           <span className="tabular-nums">
-            {row.submittedAnswerCount}/{row.eligibleAnswerCount} {text.progressLabel.toLocaleLowerCase()}
+            {row.savedAnswerCount}/{row.eligibleAnswerCount} {text.progressLabel.toLocaleLowerCase()}
           </span>
         ),
         sortable: false,

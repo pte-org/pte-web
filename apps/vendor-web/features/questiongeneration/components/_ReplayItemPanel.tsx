@@ -25,7 +25,6 @@ interface ReplayItemPanelProps {
   needsImage: boolean;
   /** The job's task type, which names the form and the exam screen. */
   taskType: string;
-  skipFinished: boolean;
   /** Show the stage chip above the steps (a job of one question has no list row to carry it). */
   stageChip: boolean;
   /** Told whether the replay is over. */
@@ -47,7 +46,6 @@ export const ReplayItemPanel = ({
   needsAudio,
   needsImage,
   taskType,
-  skipFinished,
   stageChip,
   onReplayDone,
   onChip,
@@ -74,7 +72,6 @@ export const ReplayItemPanel = ({
     item,
     context,
     charsPerSecond: pace.charsPerSecond,
-    skipFinished,
   });
   useEffect(() => onReplayDone?.(frame.done), [frame.done, onReplayDone]);
   const { rank, stage } = frame.chip;

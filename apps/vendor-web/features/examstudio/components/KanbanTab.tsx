@@ -18,6 +18,7 @@ import type { StudioTile } from "../types";
 import { BoardToolbar } from "./_BoardToolbar";
 import { CefrFilter, SectionFilter } from "./_BoardFilters";
 import { KanbanColumnView } from "./_KanbanColumn";
+import { ColumnBulkAction, type ColumnBulkStep } from "./_ColumnBulkAction";
 
 interface KanbanTabProps {
   tiles: StudioTile[];
@@ -48,6 +49,12 @@ export const KanbanTab = ({ tiles, templatePublicId, leading }: KanbanTabProps):
     approved: text.STATUS_PUBLISHED,
     archived: text.STATUS_ARCHIVED,
   };
+  // The server moves every question at a step, so the buttons only stand on a board that shows every question;
+  // approving all is for reviewers, as one approval is.
+  const unfiltered = taskType === "" && section === "" && cefrLevel === "" && query === "";
+  const bulkStep: Partial<Record<KanbanColumn, ColumnBulkStep>> = unfiltered
+    ? { draft: "submit", ...(canReview ? { pending: "approve" as const } : {}) }
+    : {};
   const dropOn = (column: KanbanColumn): void => {
     const card = dragged;
     setDragged(null);
@@ -119,6 +126,10 @@ export const KanbanTab = ({ tiles, templatePublicId, leading }: KanbanTabProps):
             cardActions={(question) => (
               <KanbanCardActions question={question} canReview={canReview} isMoving={isMoving} onMove={move} />
             )}
+            headerAction={(total) => {
+              const step = bulkStep[column];
+              return step ? <ColumnBulkAction step={step} count={total} /> : null;
+            }}
           />
         ))}
       </div>

@@ -22,8 +22,6 @@ interface LiveJobItemListProps {
   jobId: string;
   /** The steps of the job's questions, in the order they ran. */
   script: Script;
-  /** Show a question that has finished as it ended instead of replaying it. */
-  skipFinished: boolean;
 }
 
 /** The questions of a job, each opening onto the steps its agents take; the one being made is open by default. */
@@ -37,7 +35,6 @@ export const LiveJobItemList = ({
   onReplayDone,
   jobId,
   script,
-  skipFinished,
 }: LiveJobItemListProps): ReactElement => {
   const [picked, setPicked] = useState<number | null>(null);
   // What the replay shows for the open question; the list row follows it, not the server.
@@ -65,7 +62,6 @@ export const LiveJobItemList = ({
       needsAudio={needsAudio}
       needsImage={needsImage}
       taskType={job.taskType}
-      skipFinished={skipFinished}
       stageChip={stageChip}
       onReplayDone={record.index === current ? onReplayDone : undefined}
       onChip={chipOf(record.index)}

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { DashboardCard } from "./DashboardCard";
 import { DateRangePicker, type DateRangeValue } from "./DateRangePicker";
 
@@ -19,7 +19,11 @@ export function calendarDate(instant: Date, timeZone: string = DEFAULT_TIME_ZONE
 }
 
 /** The last `days` days, today included, on the calendar of `timeZone`. */
-export function lastDaysRange(now: Date, days: number, timeZone: string = DEFAULT_TIME_ZONE): DateRangeValue {
+export function lastDaysRange(
+  now: Date,
+  days: number,
+  timeZone: string = DEFAULT_TIME_ZONE,
+): DateRangeValue {
   return {
     from: calendarDate(new Date(now.getTime() - (days - 1) * MS_PER_DAY), timeZone),
     to: calendarDate(now, timeZone),
@@ -29,11 +33,12 @@ export function lastDaysRange(now: Date, days: number, timeZone: string = DEFAUL
 /** The usual report chips: last 7 days, last 30 days and the month so far. */
 export function standardDateRangePresets(
   now: Date,
-  labels: { last7: string; last30: string; thisMonth: string },
+  labels: { today: string; last7: string; last30: string; thisMonth: string },
   timeZone: string = DEFAULT_TIME_ZONE,
 ): DateRangePreset[] {
   const today = calendarDate(now, timeZone);
   return [
+    { key: "today", label: labels.today, from: today, to: today },
     { key: "last7", label: labels.last7, ...lastDaysRange(now, 7, timeZone) },
     { key: "last30", label: labels.last30, ...lastDaysRange(now, 30, timeZone) },
     { key: "thisMonth", label: labels.thisMonth, from: `${today.slice(0, 7)}-01`, to: today },
@@ -58,6 +63,21 @@ export interface DateRangeFilterProps {
   placeholder: string;
 }
 
+/**
+ * The one chip lit for a range. Two chips can cover the same days ("Today" and "This month" on the first of the month),
+ * so the chip last clicked wins while the range is still its own; a range picked in the calendar lights the first
+ * chip that covers it.
+ */
+export function selectedPresetKey(
+  presets: readonly DateRangePreset[],
+  value: DateRangeValue,
+  clicked: string | null,
+): string | null {
+  const matching = presets.filter((preset) => preset.from === value.from && preset.to === value.to);
+  if (matching.some((preset) => preset.key === clicked)) return clicked;
+  return matching[0]?.key ?? null;
+}
+
 /** A report's date filter in a card: a range picker followed by one-click chips such as "7 days". */
 export const DateRangeFilter = ({
   id,
@@ -66,28 +86,41 @@ export const DateRangeFilter = ({
   presets,
   ariaLabel,
   placeholder,
-}: DateRangeFilterProps): ReactElement => (
-  <DashboardCard>
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-      <div className="w-full sm:w-auto sm:min-w-[220px]">
-        <DateRangePicker id={id} ariaLabel={ariaLabel} value={value} onChange={onChange} placeholder={placeholder} />
+}: DateRangeFilterProps): ReactElement => {
+  const [clicked, setClicked] = useState<string | null>(null);
+  const selectedKey = selectedPresetKey(presets, value, clicked);
+  return (
+    <DashboardCard>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="w-full sm:w-auto sm:min-w-[220px]">
+          <DateRangePicker
+            id={id}
+            ariaLabel={ariaLabel}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2" role="group" aria-label={placeholder}>
+          {presets.map((preset) => {
+            const selected = preset.key === selectedKey;
+            return (
+              <button
+                key={preset.key}
+                type="button"
+                className={chipClass(selected)}
+                aria-pressed={selected}
+                onClick={() => {
+                  setClicked(preset.key);
+                  onChange({ from: preset.from, to: preset.to });
+                }}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={placeholder}>
-        {presets.map((preset) => {
-          const selected = preset.from === value.from && preset.to === value.to;
-          return (
-            <button
-              key={preset.key}
-              type="button"
-              className={chipClass(selected)}
-              aria-pressed={selected}
-              onClick={() => onChange({ from: preset.from, to: preset.to })}
-            >
-              {preset.label}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  </DashboardCard>
-);
+    </DashboardCard>
+  );
+};

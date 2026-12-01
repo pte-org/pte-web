@@ -57,6 +57,10 @@ export interface ScoreTemplateResponse {
   cefrTargets?: CefrTarget[];
   /** Scoring rubric version pinned when the template was created; null only for legacy templates. */
   rubricVersionPublicId?: string | null;
+  /** Time of the whole Reading part in seconds, shared by its items; null when not set. */
+  readingSeconds?: number | null;
+  /** Time of the whole Listening part in seconds, Summarize Spoken Text included; null when not set. */
+  listeningSeconds?: number | null;
 }
 
 /** Time window of a template in seconds: a range per Pearson part and a ceiling for the whole test. */
@@ -94,8 +98,10 @@ export interface PartTimeFeasibilityResponse {
   maxSeconds: number;
   frameMinSeconds: number | null;
   frameMaxSeconds: number | null;
-  /** Null when the template has no time frame. */
+  /** Null when the template has no time frame, or when the part has a part time set. */
   canFitFrame: boolean | null;
+  /** Reading or Listening part time set by the author; min and max then equal it. */
+  budgetSeconds?: number | null;
 }
 
 export interface ScoreTemplateFeasibilityResponse {
@@ -140,6 +146,10 @@ export interface ReplaceScoreTemplateItemsRequest {
   name: string;
   items: ScoreTemplateItemRequest[];
   templatePolicy?: ScoreTemplatePolicy | string;
+  /** Whole Reading part time in seconds (at least 60); left out keeps the template's value. */
+  readingSeconds?: number;
+  /** Whole Listening part time in seconds (at least 60); left out keeps the template's value. */
+  listeningSeconds?: number;
 }
 
 export interface CreateScoreTemplateRequest {

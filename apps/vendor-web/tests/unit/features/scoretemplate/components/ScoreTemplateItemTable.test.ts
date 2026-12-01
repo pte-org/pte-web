@@ -145,8 +145,8 @@ describe("ScoreTemplateItemTable", () => {
     it("shows plain values on the detail view", () => {
       const html = renderReadOnly("STRUCTURE");
       expect(html).toContain("5 – 6");
-      expect(html).toContain(">35<");
-      expect(html).toContain(">40<");
+      expect(html).toContain(">35 seconds<");
+      expect(html).toContain(">40 seconds<");
       expect(html).not.toContain('type="number"');
     });
   });

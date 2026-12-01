@@ -11,6 +11,10 @@ import { useLocale, type Locale } from "@pte/ui";
  * are deliberately not passed through this helper.
  */
 const ADMIN_VI: Record<string, string> = {
+  "No preview available": "Chưa có bản xem trước",
+  "No AI review data available": "Chưa có dữ liệu rà soát AI",
+  "Question list": "Danh sách câu hỏi",
+  "Loading...": "Đang tải...",
   "Forgot your password?": "Quên mật khẩu?",
   "Enter your username and the email on that account and we will send you a link to choose a new password. Platform accounts use their email as the username.":
     "Nhập tên đăng nhập và email của tài khoản đó, chúng tôi sẽ gửi liên kết để bạn chọn mật khẩu mới. Tài khoản nền tảng dùng email làm tên đăng nhập.",
@@ -126,6 +130,13 @@ const ADMIN_VI: Record<string, string> = {
 
   "Platform settings": "Cài đặt nền tảng",
   "Commercial and approvals": "Thương mại và phê duyệt",
+  "AI features": "Tính năng AI",
+  "Turn each AI capability on or off and limit how often practice answers are scored.":
+    "Bật hoặc tắt từng tính năng AI và giới hạn tần suất chấm bài luyện tập.",
+  "Exams": "Kỳ thi",
+  "Rules applied while students take an exam.": "Quy tắc áp dụng khi học viên làm bài thi.",
+  "Policies used for new tenant applications and orders.":
+    "Chính sách áp dụng cho đơn đăng ký tổ chức và đơn hàng mới.",
   "Manage business policies used by new tenant applications.":
     "Quản lý chính sách nghiệp vụ áp dụng cho các đơn đăng ký tổ chức mới.",
   "Loading settings...": "Đang tải cài đặt...",
@@ -135,7 +146,6 @@ const ADMIN_VI: Record<string, string> = {
     "Cấu hình các chính sách và tham số vận hành mặc định áp dụng trên toàn hệ thống.",
   "New values apply only to applications approved and notifications sent after you save.":
     "Giá trị mới chỉ áp dụng cho đơn đăng ký được duyệt và thông báo hồ sơ được gửi sau khi bạn lưu.",
-  "Default: {value} {unit}": "Mặc định: {value} {unit}",
   "≈ {days} days": "≈ {days} ngày",
   "No editable platform settings are available.":
     "Hiện chưa có cài đặt nền tảng nào có thể chỉnh sửa.",
@@ -151,6 +161,28 @@ const ADMIN_VI: Record<string, string> = {
     "Thời gian phản hồi được cam kết với người đăng ký trong email hồ sơ.",
   students: "học viên",
   hours: "giờ",
+  "Pending order expiry": "Hết hạn đơn hàng chờ thanh toán",
+  "A pending order expires after this time.": "Đơn hàng chờ thanh toán sẽ hết hạn sau khoảng thời gian này.",
+  "Exam answer grace period": "Thời gian gia hạn nộp đáp án",
+  "How long after an exam ends late answers are still accepted.": "Thời gian sau khi kỳ thi kết thúc mà đáp án nộp muộn vẫn được nhận.",
+  "AI question generation": "Sinh đề bằng AI",
+  "Turn AI question generation on or off; when off, new jobs are refused.": "Bật hoặc tắt sinh đề bằng AI; khi tắt, yêu cầu sinh đề mới bị từ chối.",
+  "AI exam scoring": "Chấm thi bằng AI",
+  "Turn AI exam scoring on or off; when off, scoring fails and can be retried later.": "Bật hoặc tắt chấm thi bằng AI; khi tắt, lượt chấm sẽ lỗi và có thể chấm lại sau.",
+  "AI practice scoring": "Chấm luyện tập bằng AI",
+  "Turn AI practice scoring on or off; when off, scoring fails and can be retried later.": "Bật hoặc tắt chấm bài luyện tập bằng AI; khi tắt, lượt chấm sẽ lỗi và có thể chấm lại sau.",
+  "AI chat": "Trò chuyện AI",
+  "Turn AI chat on or off; when off, requests get a paused message.": "Bật hoặc tắt trò chuyện AI; khi tắt, người dùng nhận thông báo tạm ngưng.",
+  "AI picture generation": "Sinh ảnh bằng AI",
+  "Let question generation draw pictures with the picture model; when off, questions use a drawn chart instead.": "Cho phép sinh đề vẽ ảnh bằng model sinh ảnh; khi tắt, câu hỏi dùng biểu đồ vẽ sẵn thay thế.",
+  "Practice scoring rate limit": "Giới hạn tốc độ chấm luyện tập",
+  "The most practice scoring requests allowed per minute.": "Số yêu cầu chấm bài luyện tập tối đa mỗi phút.",
+  "Practice scoring retries": "Số lần chấm lại bài luyện tập",
+  "How many times a failed practice scoring attempt is retried.": "Số lần tự chấm lại khi chấm bài luyện tập bị lỗi.",
+  "requests/minute": "yêu cầu/phút",
+  "retries": "lần",
+  "minutes": "phút",
+  "seconds": "giây",
   "Tenant applications": "Đơn đăng ký tổ chức",
   "Filter applications by status": "Lọc đơn đăng ký theo trạng thái",
   "All statuses": "Tất cả trạng thái",
@@ -669,6 +701,11 @@ const ADMIN_VI: Record<string, string> = {
   "CEFR mix saved": "Đã lưu tỉ lệ CEFR",
   "Could not save the CEFR mix.": "Không thể lưu tỉ lệ CEFR.",
   "Planned duration": "Thời lượng dự kiến",
+  "Part time": "Theo phần thi",
+  Time: "Thời gian",
+  "Exam duration": "Thời lượng bài thi",
+  "Set the minutes of Reading and Listening here; every question of the part, Summarize Spoken Text included, shares that time. Speaking & Writing follows the time of each task type.":
+    "Nhập số phút của Đọc và Nghe tại đây; mọi câu trong phần, kể cả Summarize Spoken Text, dùng chung thời lượng đó. Nói & Viết tính theo thời gian của từng dạng câu.",
   Window: "Khung",
   "Can fit": "Đạt được",
   "Cannot fit": "Không đạt được",
@@ -707,7 +744,6 @@ const ADMIN_VI: Record<string, string> = {
     "Xóa mẫu bài thi BẢN NHÁP này? Thao tác không thể hoàn tác.",
   "Back to list": "Quay lại danh sách",
   View: "Xem",
-  "Export JSON": "Xuất JSON",
   "Add task type": "Thêm dạng bài",
   "Select section first": "Chọn phần thi trước",
   "Select a task type": "Chọn dạng bài",
@@ -1070,6 +1106,7 @@ const ADMIN_VI: Record<string, string> = {
   "Open in question bank": "Mở trong ngân hàng câu hỏi",
   "This question no longer exists.": "Câu hỏi này không còn tồn tại.",
   "Last updated": "Cập nhật lần cuối",
+  System: "Hệ thống",
   "No replies yet": "Chưa có phản hồi nào",
   "Send the first reply to update the organization on the result.":
     "Gửi phản hồi đầu tiên để cập nhật kết quả xử lý cho tổ chức.",
@@ -1400,7 +1437,6 @@ const ADMIN_VI: Record<string, string> = {
   "Showing the first 200. Narrow the board with the filters.":
     "Đang hiện 200 câu đầu. Hãy thu hẹp bằng bộ lọc.",
   "Coverage map": "Bản đồ độ phủ",
-  "Exam timeline": "Dòng thời gian đề",
   "Drag a card to the next column to move a question through review.":
     "Kéo thẻ sang cột kế tiếp để chuyển câu hỏi qua các bước duyệt.",
   "Search questions": "Tìm câu hỏi",
@@ -1418,12 +1454,6 @@ const ADMIN_VI: Record<string, string> = {
   "Start typing to see the question.": "Hãy bắt đầu nhập để xem câu hỏi.",
   "Preparation: {seconds}s": "Chuẩn bị: {seconds}s",
   "Response: {seconds}s": "Trả lời: {seconds}s",
-  "The width of a block follows its time. Click one to see its task type.":
-    "Độ rộng khối theo thời gian của nó. Bấm vào một khối để xem dạng bài.",
-  "About {minutes} minutes in {count} task types": "Khoảng {minutes} phút cho {count} dạng bài",
-  "No task types in this template yet.": "Mẫu này chưa có dạng bài nào.",
-  "{count} q · {time}": "{count} câu · {time}",
-  "Nothing in this skill": "Kỹ năng này chưa có dạng bài",
   "Where this task type stands in the template, and its questions":
     "Tình trạng của dạng bài này trong mẫu bài thi và các câu hỏi của nó",
   "Working template": "Mẫu đang làm việc",
@@ -1566,7 +1596,7 @@ const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "Available / needed": "Có / cần",
   Required: "Cần có",
   Available: "Hiện có",
-  "Select all deletable drafts on this page": "Chọn mọi bản nháp xóa được trên trang này",
+  "Select all drafts on this page": "Chọn mọi bản nháp trên trang này",
   "Select this draft": "Chọn bản nháp này",
   "{count} drafts selected": "Đã chọn {count} bản nháp",
   "Delete selected drafts": "Xóa các bản nháp đã chọn",
@@ -1580,6 +1610,25 @@ const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "Delete drafts": "Xóa bản nháp",
   "{deleted} deleted, {failed} could not be deleted.":
     "Đã xóa {deleted}, {failed} câu không xóa được.",
+  "Submit selected": "Gửi duyệt đã chọn",
+  "Submit all": "Gửi duyệt tất cả",
+  "Submit every draft for approval?": "Gửi duyệt mọi bản nháp?",
+  "All {count} drafts go for approval. A draft that misses required content stays a draft and is counted below.":
+    "Cả {count} bản nháp sẽ được gửi duyệt. Bản nháp còn thiếu nội dung bắt buộc sẽ được giữ lại và báo số lượng.",
+  "{done} submitted for approval.": "Đã gửi duyệt {done} câu.",
+  "{skipped} stayed drafts (missing content or not yours to submit).":
+    "{skipped} câu vẫn là bản nháp (thiếu nội dung hoặc không đủ quyền gửi).",
+  "{remaining} more drafts are waiting: submit again.": "Còn {remaining} bản nháp nữa, hãy gửi thêm lần nữa.",
+  "Could not submit the drafts.": "Không gửi duyệt được.",
+  "Approve all": "Duyệt tất cả",
+  "Approve every waiting question?": "Duyệt mọi câu đang chờ duyệt?",
+  "All {count} questions waiting for approval are approved and can be drawn into exams. Your own questions and incomplete ones stay waiting.":
+    "Cả {count} câu đang chờ sẽ được duyệt và có thể được rút vào đề thi. Câu do chính bạn soạn và câu còn thiếu nội dung sẽ được giữ lại chờ duyệt.",
+  "{done} approved.": "Đã duyệt {done} câu.",
+  "{skipped} still waiting (your own question, or missing content).":
+    "{skipped} câu vẫn chờ duyệt (câu do chính bạn soạn hoặc còn thiếu nội dung).",
+  "{remaining} more are waiting: approve again.": "Còn {remaining} câu nữa đang chờ, hãy duyệt thêm lần nữa.",
+  "Could not approve the questions.": "Không duyệt được.",
 };
 
 type LocalizableFunction = (...args: never[]) => unknown;

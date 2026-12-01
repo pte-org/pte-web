@@ -14,9 +14,9 @@ const hoisted = vi.hoisted(() => ({
   options: undefined as unknown,
   invalidate: vi.fn(),
   api: {
-    createOrder: vi.fn(), getOrder: vi.fn(), getSubscription: vi.fn(), getStudentQuota: vi.fn(),
+    cancelOrder: vi.fn(), createOrder: vi.fn(), getOrder: vi.fn(), getSubscription: vi.fn(), getStudentQuota: vi.fn(),
     listOrders: vi.fn(), listPlans: vi.fn(), listSubscriptions: vi.fn(), previewStudentImport: vi.fn(),
-    redeemLicenseCode: vi.fn(), submitApplication: vi.fn(),
+    submitApplication: vi.fn(),
   },
 }));
 
@@ -39,11 +39,11 @@ vi.mock("@tanstack/react-query", async (importOriginal) => ({
 }));
 
 import {
+  useCancelOrder,
   useCreateOrder,
   useOrderQuery,
   useOrdersPage,
   useOrdersQuery,
-  useRedeemLicense,
   useStudentImportPreview,
   useStudentQuotaQuery,
   useSubmitApplication,
@@ -178,26 +178,6 @@ describe("mutations", () => {
     expect(hoisted.invalidate).toHaveBeenCalledWith({ queryKey: ORDERS_QUERY_KEY });
   });
 
-  it("useRedeemLicense sends only the code and refreshes subscriptions and quota", async () => {
-    hoisted.api.redeemLicenseCode.mockResolvedValue({});
-    useRedeemLicense();
-
-    await opts().mutationFn?.({ code: "ABCD-EFGH" } as never);
-    opts().onSuccess?.();
-
-    expect(hoisted.api.redeemLicenseCode).toHaveBeenCalledWith(hoisted.apiClient, { code: "ABCD-EFGH" });
-    expect(hoisted.invalidate).toHaveBeenCalledWith({ queryKey: SUBSCRIPTIONS_QUERY_KEY });
-    expect(hoisted.invalidate).toHaveBeenCalledWith({ queryKey: STUDENT_QUOTA_QUERY_KEY });
-  });
-
-  it("useRedeemLicense refreshes nothing when the code is refused", async () => {
-    hoisted.api.redeemLicenseCode.mockRejectedValue(new Error("invalid"));
-    useRedeemLicense();
-
-    await expect(opts().mutationFn?.({ code: "bad" } as never)).rejects.toThrow("invalid");
-    expect(hoisted.invalidate).not.toHaveBeenCalled();
-  });
-
   it("useStudentImportPreview asks for the quota after adding the given number", async () => {
     hoisted.api.previewStudentImport.mockResolvedValue({});
     useStudentImportPreview();
@@ -214,5 +194,16 @@ describe("mutations", () => {
     await opts().mutationFn?.({ orgName: "Greenfield" } as never);
 
     expect(hoisted.api.submitApplication).toHaveBeenCalledWith(hoisted.apiClient, { orgName: "Greenfield" });
+  });
+
+  it("useCancelOrder sends the order id and refreshes orders", async () => {
+    hoisted.api.cancelOrder.mockResolvedValue({ publicId: "o1", status: "CANCELLED" });
+    useCancelOrder();
+
+    await opts().mutationFn?.("o1" as never);
+    opts().onSuccess?.();
+
+    expect(hoisted.api.cancelOrder).toHaveBeenCalledWith(hoisted.apiClient, "o1");
+    expect(hoisted.invalidate).toHaveBeenCalledWith({ queryKey: ORDERS_QUERY_KEY });
   });
 });

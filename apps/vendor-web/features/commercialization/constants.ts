@@ -16,8 +16,19 @@ export const LICENSE_CODES_PAGE_QUERY_KEY = (params: {
 export const PLATFORM_SETTING_KEYS = {
   FREE_STUDENT_LIMIT: "free_student_limit",
   APPLICATION_RESPONSE_SLA_HOURS: "tenant_application_response_sla_hours",
+  ORDER_PENDING_TTL_MINUTES: "order_pending_ttl_minutes",
+  EXAM_ANSWER_GRACE_SECONDS: "exam_answer_grace_seconds",
+  AI_QUESTION_GENERATION_ENABLED: "ai_question_generation_enabled",
+  AI_EXAM_SCORING_ENABLED: "ai_exam_scoring_enabled",
+  AI_PRACTICE_SCORING_ENABLED: "ai_practice_scoring_enabled",
+  AI_CHAT_ENABLED: "ai_chat_enabled",
+  AI_PICTURE_GENERATION_ENABLED: "ai_picture_generation_enabled",
+  PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE: "practice_scoring_rate_limit_per_minute",
+  PRACTICE_SCORING_MAX_RETRIES: "practice_scoring_max_retries",
 } as const;
-export const PLATFORM_SETTING_CATEGORY = "COMMERCIAL";
+export const PLATFORM_SETTING_CATEGORY_COMMERCIAL = "COMMERCIAL";
+export const PLATFORM_SETTING_CATEGORY_AI = "AI";
+export const PLATFORM_SETTING_CATEGORY = PLATFORM_SETTING_CATEGORY_COMMERCIAL;
 
 export type PlatformSettingKey = (typeof PLATFORM_SETTING_KEYS)[keyof typeof PLATFORM_SETTING_KEYS];
 
@@ -27,6 +38,8 @@ export interface PlatformSettingPresentation {
   unit: string;
   /** A number of hours that reads better as days beside the field ("72 hours" is 3 days). */
   hoursAsDays?: boolean;
+  /** Mark as boolean for toggle/switch rendering. */
+  isBoolean?: boolean;
 }
 
 export const PLATFORM_SETTING_PRESENTATION: Record<
@@ -44,22 +57,68 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
     unit: "hours",
     hoursAsDays: true,
   },
+  [PLATFORM_SETTING_KEYS.ORDER_PENDING_TTL_MINUTES]: {
+    label: "Pending order expiry",
+    description: "A pending order expires after this time.",
+    unit: "minutes",
+  },
+  [PLATFORM_SETTING_KEYS.EXAM_ANSWER_GRACE_SECONDS]: {
+    label: "Exam answer grace period",
+    description: "How long after an exam ends late answers are still accepted.",
+    unit: "seconds",
+  },
+  [PLATFORM_SETTING_KEYS.AI_QUESTION_GENERATION_ENABLED]: {
+    label: "AI question generation",
+    description: "Turn AI question generation on or off; when off, new jobs are refused.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_EXAM_SCORING_ENABLED]: {
+    label: "AI exam scoring",
+    description: "Turn AI exam scoring on or off; when off, scoring fails and can be retried later.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_PRACTICE_SCORING_ENABLED]: {
+    label: "AI practice scoring",
+    description: "Turn AI practice scoring on or off; when off, scoring fails and can be retried later.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED]: {
+    label: "AI chat",
+    description: "Turn AI chat on or off; when off, requests get a paused message.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.AI_PICTURE_GENERATION_ENABLED]: {
+    label: "AI picture generation",
+    description: "Let question generation draw pictures with the picture model; when off, questions use a drawn chart instead.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE]: {
+    label: "Practice scoring rate limit",
+    description: "The most practice scoring requests allowed per minute.",
+    unit: "requests/minute",
+  },
+  [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_MAX_RETRIES]: {
+    label: "Practice scoring retries",
+    description: "How many times a failed practice scoring attempt is retried.",
+    unit: "retries",
+  },
 };
-
 export const PLATFORM_SETTINGS_TEXT = {
   TITLE: "Platform settings",
-  PANEL_TITLE: "Commercial and approvals",
-  PANEL_SUBTITLE: "Manage business policies used by new tenant applications.",
   DESCRIPTION: "Configure the default policies and operating parameters across the platform.",
   IMPACT_NOTE: "New values apply only to applications approved and notifications sent after you save.",
-  DEFAULT_LABEL: "Default: {value} {unit}",
   DAYS_APPROX: "≈ {days} days",
   LOADING: "Loading settings...",
   SAVE: "Save changes",
   SAVING: "Saving changes...",
   RESET: "Reset to defaults",
   NO_SETTINGS: "No editable platform settings are available.",
-  RETRY: "Try again",
+  RETRY: "Retry",
   UNSAVED: "Unsaved changes",
   UP_TO_DATE: "All changes are saved",
   ERROR: "Settings could not be loaded or saved.",

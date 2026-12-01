@@ -148,7 +148,7 @@ export const useQuestionTableColumns = (
               question.generationMeta != null ? (
                 <Badge variant="info">{sourceLabels.ai}</Badge>
               ) : (
-                <span>{sourceLabels.manual}</span>
+                <Badge variant="neutral">{sourceLabels.manual}</Badge>
               ),
           },
           {

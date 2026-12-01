@@ -15,8 +15,8 @@ interface BatchJobPickerProps {
   unseen: ReadonlySet<string>;
   filter: JobFilter;
   titleClassName: string;
-  /** The replay of the question open in the panel is over; until then that job is listed as running. */
-  replayDone: boolean;
+  /** Jobs whose replay was started and is not done; they are listed as running. */
+  replaying: ReadonlySet<string>;
 }
 
 /** Every job of the batch in run order; picking one shows it in the main panel. */
@@ -28,7 +28,7 @@ export const BatchJobPicker = ({
   unseen,
   filter,
   titleClassName,
-  replayDone,
+  replaying,
 }: BatchJobPickerProps): ReactElement => {
   const shown = filterJobs(batch.children, filter);
   return (
@@ -66,7 +66,7 @@ export const BatchJobPicker = ({
                 />
               )}
               <JobStatusBadge
-                status={jobChipStatus(job.status, job.jobPublicId === focusedId, replayDone)}
+                status={jobChipStatus(job.status, replaying.has(job.jobPublicId))}
                 messages={messages}
               />
             </button>

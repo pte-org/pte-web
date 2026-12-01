@@ -11,11 +11,13 @@ import {
   validateNewPassword,
   type NewPasswordProblem,
 } from "@pte/ui";
+import { refreshAuth, decodeAccessTokenClaims } from "@pte/api-client";
 import { useChangePassword } from "../api";
 import { getAuthFailureMessage } from "../authErrors";
 import { AUTH_ROUTES } from "../constants";
 import { useAuthCopy } from "../hooks/useAuthCopy";
 import { resolveWorkspace } from "../resolveWorkspace";
+import { apiClient } from "@/lib/apiClient";
 
 export const ChangePasswordView = (): ReactElement => {
   const router = useRouter();
@@ -61,7 +63,22 @@ export const ChangePasswordView = (): ReactElement => {
         newPassword,
         refreshToken: session?.refreshToken,
       });
-      if (session) saveSession({ ...session, mustChangePassword: false });
+
+      // Refresh tokens to get new access token with mustChangePassword=false
+      if (session?.refreshToken) {
+        const refreshResponse = await refreshAuth(apiClient, { refreshToken: session.refreshToken });
+        const claims = decodeAccessTokenClaims(refreshResponse.accessToken);
+        saveSession({
+          ...session,
+          accessToken: refreshResponse.accessToken,
+          refreshToken: refreshResponse.refreshToken || session.refreshToken,
+          mustChangePassword: refreshResponse.mustChangePassword ?? false,
+          expiresAt: claims?.expiresAt,
+        });
+      } else if (session) {
+        saveSession({ ...session, mustChangePassword: false });
+      }
+
       showToast(isSignInChange ? PASSWORD_CHANGE_TEXT.SUCCESS : PASSWORD_CHANGE_TEXT.SUCCESS_VOLUNTARY, { tone: "success" });
       router.replace(homeRoute);
     } catch (error) {

@@ -12,6 +12,7 @@ import {
   SWEEP_SPEED,
 } from "../assemblyConstants";
 import { useIsClient } from "../hooks/useIsClient";
+import { isRendered } from "../utils/isRendered";
 import type { LiveLane } from "../liveConstants";
 import { LANE_TONES } from "../liveTones";
 
@@ -40,7 +41,9 @@ export const AgentCursor = ({ rootRef, target, lane, label }: AgentCursorProps):
     const follow = (): void => {
       const cursor = cursorRef.current;
       // The flying piece is rendered on the body, outside the root.
-      const element = target ? (rootRef.current?.querySelector(target) ?? document.querySelector(target)) : null;
+      const found = target ? (rootRef.current?.querySelector(target) ?? document.querySelector(target)) : null;
+      // A hidden replay (its job shows its results) keeps running: its cursor stays hidden with it.
+      const element = isRendered(found) ? found : null;
       if (cursor) {
         // A check being ticked or the edge of media being drawn: the cursor goes there and clicks when it moves on.
         const aim = element?.querySelector<HTMLElement>("[data-cursor-target]") ?? null;
