@@ -1,6 +1,7 @@
 import type { CreateQuestionRequest, QuestionGenerationLiveItem } from "@pte/api-client";
 import type { LiveLane } from "../liveConstants";
 import { typedOptions, typedPrompt } from "./livePreviewDraft";
+import { hiwAnswer } from "./hiwAnswer";
 import { lastTopLevelKey } from "./partialJson";
 
 /** One part of a question an agent makes; the student-facing ones are carried onto the exam screen when done. */
@@ -139,14 +140,23 @@ export function livePieces(
         .sort((left, right) => left.orderIndex - right.orderIndex)
         .map((option) => option.text)
     : typedOptions(typed);
-  const reference =
-    fields?.referenceAnswerText ??
-    fields?.correctAnswerText ??
-    firstText(typed, ["answer", "keyPoints", "referenceDescription"]);
+  const transcript = firstText(typed, ["transcript", "turns"]);
+  // A listening task keeps its transcript as the reference answer too (the server saves it there), so the reference
+  // field follows the transcript as it is typed instead of filling all at once when the question is saved. The
+  // transcript keeps its own field in the content: it is what the recording says. Key points (the dialogue tasks) and
+  // a written answer stay the reference when there are any.
+  const transcriptIsReference =
+    needs.audio && transcript !== "" && !firstText(typed, ["keyPoints", "answer", "referenceDescription"]);
+  // Highlight Incorrect Words is scored on the changed words alone, so those are its reference, not the transcript.
+  const displayed = firstText(typed, ["displayedText"]);
+  const reference = displayed
+    ? hiwAnswer(fields?.referenceAnswerText ?? transcript, fields?.promptText ?? displayed)
+    : (fields?.referenceAnswerText ??
+      fields?.correctAnswerText ??
+      (transcriptIsReference ? transcript : firstText(typed, ["answer", "keyPoints", "referenceDescription"])));
   const hintVi = fields?.answerHintVi ?? firstText(typed, ["answerHintVi"]);
   const hintEn = fields?.answerHintEn ?? firstText(typed, ["answerHintEn"]);
   const visual = needs.image ? visualText(typed) : "";
-  const transcript = firstText(typed, ["transcript", "turns"]);
   const pieces: LivePiece[] = [];
   if (needs.prompt || prompt) pieces.push(textPiece("prompt", prompt, [], passed, true));
   if (needs.image) pieces.push(textPiece("visual", visual, [], passed, false));
