@@ -743,7 +743,6 @@ const ADMIN_VI: Record<string, string> = {
     "Xóa mẫu bài thi BẢN NHÁP này? Thao tác không thể hoàn tác.",
   "Back to list": "Quay lại danh sách",
   View: "Xem",
-  "Export JSON": "Xuất JSON",
   "Add task type": "Thêm dạng bài",
   "Select section first": "Chọn phần thi trước",
   "Select a task type": "Chọn dạng bài",
