@@ -55,7 +55,8 @@ export const BatchDetailContent = ({
   const gridOnly = focus.showResults;
   const focusedEnded = focused !== undefined && TERMINAL_JOB_STATUSES.includes(focused.status);
   const panelView = panel.jobId === focusedId ? panel.view : "pending";
-  const inGrid = !gridOnly && focusedEnded && panelView !== "live";
+  const replayingFocused = focused !== undefined && focus.replaying.has(focused.jobPublicId);
+  const inGrid = !gridOnly && focusedEnded && (!replayingFocused || panelView !== "live");
 
   const handleCancel = (): void =>
     cancel.mutate(batch.publicId, {
