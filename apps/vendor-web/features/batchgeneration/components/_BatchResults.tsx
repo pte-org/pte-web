@@ -3,6 +3,8 @@
 import { useMemo, useState, type ReactElement } from "react";
 import type { QuestionGenerationBatchQuestion } from "@pte/api-client";
 import { Chip, cn } from "@pte/ui";
+import { sectionTone } from "../../../lib/chipTones";
+import { sectionIcon } from "../../../lib/sectionIcons";
 import { taskTypeLabel } from "../../questiongeneration/utils/taskTypeLabel";
 import type { BatchMessages } from "../messages/en";
 import { useSectionOf } from "../hooks/useSectionOf";
@@ -80,11 +82,14 @@ export const BatchResults = ({
         </div>
         <div className="ml-auto flex flex-wrap gap-1.5">
           {sectionCounts(slots, sectionOf).map((entry) => (
-            <Chip key={entry.section} size="sm">
-              {messages.sectionCount
+            <Chip key={entry.section} size="sm" tone={sectionTone(entry.section)}>
+              <span className="inline-flex items-center gap-1">
+                {sectionIcon(entry.section, "h-3.5 w-3.5")}
+                {messages.sectionCount
                 .replace("{section}", taskTypeLabel(entry.section))
                 .replace("{done}", String(entry.done))
                 .replace("{total}", String(entry.total))}
+              </span>
             </Chip>
           ))}
         </div>
