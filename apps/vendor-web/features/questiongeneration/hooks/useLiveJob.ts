@@ -103,8 +103,13 @@ export function useLiveJob(jobId: string | null): LiveJob {
     if (waiting && script.streamEnded) dispatchScript({ type: "halt" });
   }, [waiting, script]);
 
-  // The script is never reset by a reconnect (the connection effect below), only by opening another job.
-  useEffect(() => dispatchScript({ type: "reset" }), [jobId]);
+  // Neither the questions nor the script are reset by a reconnect (the connection effect below), only by opening
+  // another job: the snapshot a new connection starts with replaces the questions anyway, and emptying them in between
+  // would read as a finished job with nothing left to play.
+  useEffect(() => {
+    dispatch({ type: "reset" });
+    dispatchScript({ type: "reset" });
+  }, [jobId]);
 
   // The job record says how each question ended (the stream never does). It is added to the script only once the
   // stream has delivered everything before it, so the end cannot be shown ahead of the steps.
@@ -130,7 +135,9 @@ export function useLiveJob(jobId: string | null): LiveJob {
     let ended = false;
 
     const connect = (): void => {
-      setConnection((current) => (current === "open" ? "reconnecting" : current));
+      // A stream that closed when the job finished is opened again here (the job is now read once): until it answers it
+      // is connecting, never "closed", which would say there is nothing more to come.
+      setConnection((current) => (current === "open" ? "reconnecting" : current === "closed" ? "connecting" : current));
       followQuestionGenerationJob(
         apiClient,
         jobId,
@@ -154,7 +161,6 @@ export function useLiveJob(jobId: string | null): LiveJob {
         });
     };
 
-    dispatch({ type: "reset" });
     connect();
     return () => {
       abort.abort();

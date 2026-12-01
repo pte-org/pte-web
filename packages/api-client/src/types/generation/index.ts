@@ -175,7 +175,10 @@ export type QuestionGenerationQuotaScope = "USER" | "GLOBAL";
  * unlimited. `maxItemsPerBatch` is the batch cap in force. Older servers omit the new fields.
  */
 export interface QuestionGenerationQuotaResponse {
+  /** Questions the caller asked for today. */
   usedToday: number;
+  /** Questions everyone together asked for today, read against the system-wide daily limit. */
+  usedTodayGlobal?: number;
   dailyLimit: number;
   remaining?: number | null;
   unlimited?: boolean;

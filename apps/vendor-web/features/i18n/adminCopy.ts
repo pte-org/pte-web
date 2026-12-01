@@ -146,7 +146,6 @@ const ADMIN_VI: Record<string, string> = {
     "Cấu hình các chính sách và tham số vận hành mặc định áp dụng trên toàn hệ thống.",
   "New values apply only to applications approved and notifications sent after you save.":
     "Giá trị mới chỉ áp dụng cho đơn đăng ký được duyệt và thông báo hồ sơ được gửi sau khi bạn lưu.",
-  "Default: {value} {unit}": "Mặc định: {value} {unit}",
   "≈ {days} days": "≈ {days} ngày",
   "No editable platform settings are available.":
     "Hiện chưa có cài đặt nền tảng nào có thể chỉnh sửa.",
@@ -174,6 +173,8 @@ const ADMIN_VI: Record<string, string> = {
   "Turn AI practice scoring on or off; when off, scoring fails and can be retried later.": "Bật hoặc tắt chấm bài luyện tập bằng AI; khi tắt, lượt chấm sẽ lỗi và có thể chấm lại sau.",
   "AI chat": "Trò chuyện AI",
   "Turn AI chat on or off; when off, requests get a paused message.": "Bật hoặc tắt trò chuyện AI; khi tắt, người dùng nhận thông báo tạm ngưng.",
+  "AI picture generation": "Sinh ảnh bằng AI",
+  "Let question generation draw pictures with the picture model; when off, questions use a drawn chart instead.": "Cho phép sinh đề vẽ ảnh bằng model sinh ảnh; khi tắt, câu hỏi dùng biểu đồ vẽ sẵn thay thế.",
   "Practice scoring rate limit": "Giới hạn tốc độ chấm luyện tập",
   "The most practice scoring requests allowed per minute.": "Số yêu cầu chấm bài luyện tập tối đa mỗi phút.",
   "Practice scoring retries": "Số lần chấm lại bài luyện tập",
@@ -701,6 +702,7 @@ const ADMIN_VI: Record<string, string> = {
   "Could not save the CEFR mix.": "Không thể lưu tỉ lệ CEFR.",
   "Planned duration": "Thời lượng dự kiến",
   "Part time": "Theo phần thi",
+  Time: "Thời gian",
   "Exam duration": "Thời lượng bài thi",
   "Set the minutes of Reading and Listening here; every question of the part, Summarize Spoken Text included, shares that time. Speaking & Writing follows the time of each task type.":
     "Nhập số phút của Đọc và Nghe tại đây; mọi câu trong phần, kể cả Summarize Spoken Text, dùng chung thời lượng đó. Nói & Viết tính theo thời gian của từng dạng câu.",
@@ -742,7 +744,6 @@ const ADMIN_VI: Record<string, string> = {
     "Xóa mẫu bài thi BẢN NHÁP này? Thao tác không thể hoàn tác.",
   "Back to list": "Quay lại danh sách",
   View: "Xem",
-  "Export JSON": "Xuất JSON",
   "Add task type": "Thêm dạng bài",
   "Select section first": "Chọn phần thi trước",
   "Select a task type": "Chọn dạng bài",
@@ -1436,7 +1437,6 @@ const ADMIN_VI: Record<string, string> = {
   "Showing the first 200. Narrow the board with the filters.":
     "Đang hiện 200 câu đầu. Hãy thu hẹp bằng bộ lọc.",
   "Coverage map": "Bản đồ độ phủ",
-  "Exam timeline": "Dòng thời gian đề",
   "Drag a card to the next column to move a question through review.":
     "Kéo thẻ sang cột kế tiếp để chuyển câu hỏi qua các bước duyệt.",
   "Search questions": "Tìm câu hỏi",
@@ -1454,12 +1454,6 @@ const ADMIN_VI: Record<string, string> = {
   "Start typing to see the question.": "Hãy bắt đầu nhập để xem câu hỏi.",
   "Preparation: {seconds}s": "Chuẩn bị: {seconds}s",
   "Response: {seconds}s": "Trả lời: {seconds}s",
-  "The width of a block follows its time. Click one to see its task type.":
-    "Độ rộng khối theo thời gian của nó. Bấm vào một khối để xem dạng bài.",
-  "About {minutes} minutes in {count} task types": "Khoảng {minutes} phút cho {count} dạng bài",
-  "No task types in this template yet.": "Mẫu này chưa có dạng bài nào.",
-  "{count} q · {time}": "{count} câu · {time}",
-  "Nothing in this skill": "Kỹ năng này chưa có dạng bài",
   "Where this task type stands in the template, and its questions":
     "Tình trạng của dạng bài này trong mẫu bài thi và các câu hỏi của nó",
   "Working template": "Mẫu đang làm việc",
@@ -1602,7 +1596,7 @@ const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "Available / needed": "Có / cần",
   Required: "Cần có",
   Available: "Hiện có",
-  "Select all deletable drafts on this page": "Chọn mọi bản nháp xóa được trên trang này",
+  "Select all drafts on this page": "Chọn mọi bản nháp trên trang này",
   "Select this draft": "Chọn bản nháp này",
   "{count} drafts selected": "Đã chọn {count} bản nháp",
   "Delete selected drafts": "Xóa các bản nháp đã chọn",
@@ -1616,6 +1610,25 @@ const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "Delete drafts": "Xóa bản nháp",
   "{deleted} deleted, {failed} could not be deleted.":
     "Đã xóa {deleted}, {failed} câu không xóa được.",
+  "Submit selected": "Gửi duyệt đã chọn",
+  "Submit all": "Gửi duyệt tất cả",
+  "Submit every draft for approval?": "Gửi duyệt mọi bản nháp?",
+  "All {count} drafts go for approval. A draft that misses required content stays a draft and is counted below.":
+    "Cả {count} bản nháp sẽ được gửi duyệt. Bản nháp còn thiếu nội dung bắt buộc sẽ được giữ lại và báo số lượng.",
+  "{done} submitted for approval.": "Đã gửi duyệt {done} câu.",
+  "{skipped} stayed drafts (missing content or not yours to submit).":
+    "{skipped} câu vẫn là bản nháp (thiếu nội dung hoặc không đủ quyền gửi).",
+  "{remaining} more drafts are waiting: submit again.": "Còn {remaining} bản nháp nữa, hãy gửi thêm lần nữa.",
+  "Could not submit the drafts.": "Không gửi duyệt được.",
+  "Approve all": "Duyệt tất cả",
+  "Approve every waiting question?": "Duyệt mọi câu đang chờ duyệt?",
+  "All {count} questions waiting for approval are approved and can be drawn into exams. Your own questions and incomplete ones stay waiting.":
+    "Cả {count} câu đang chờ sẽ được duyệt và có thể được rút vào đề thi. Câu do chính bạn soạn và câu còn thiếu nội dung sẽ được giữ lại chờ duyệt.",
+  "{done} approved.": "Đã duyệt {done} câu.",
+  "{skipped} still waiting (your own question, or missing content).":
+    "{skipped} câu vẫn chờ duyệt (câu do chính bạn soạn hoặc còn thiếu nội dung).",
+  "{remaining} more are waiting: approve again.": "Còn {remaining} câu nữa đang chờ, hãy duyệt thêm lần nữa.",
+  "Could not approve the questions.": "Không duyệt được.",
 };
 
 type LocalizableFunction = (...args: never[]) => unknown;

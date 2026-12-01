@@ -54,7 +54,7 @@ export const ChatUsageView = (): ReactElement => {
   const rows = useMemo(() => (showAllDays ? days : activeDays(days)), [days, showAllDays]);
   const bars = useMemo(() => chartRows(days), [days]);
   const presets = useMemo(
-    () => standardDateRangePresets(new Date(), { last7: T.PRESET_LAST7, last30: T.PRESET_LAST30, thisMonth: T.PRESET_THIS_MONTH }),
+    () => standardDateRangePresets(new Date(), { today: T.PRESET_TODAY, last7: T.PRESET_LAST7, last30: T.PRESET_LAST30, thisMonth: T.PRESET_THIS_MONTH }),
     [T],
   );
   const number = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US");

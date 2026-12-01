@@ -24,8 +24,11 @@ const idOfStep = (step: ScriptStep): StepId => {
   }
 };
 
-/** The steps of the step bar for this moment of the replay, derived only from the step the playhead is on. */
-export function stepsOf(item: ItemScript, playhead: Playhead, context: FrameContext): StepView[] {
+/**
+ * The steps of the step bar for this moment of the replay, derived only from the step the playhead is on. A question
+ * whose run was stopped (its batch paused) has no step running: the one it stopped at waits like the ones after it.
+ */
+export function stepsOf(item: ItemScript, playhead: Playhead, context: FrameContext, halted = false): StepView[] {
   const ids: StepId[] = [
     "prompt",
     "write",
@@ -45,7 +48,7 @@ export function stepsOf(item: ItemScript, playhead: Playhead, context: FrameCont
   return ids.map((id, position): StepView => {
     let status: LaneStatus = "waiting";
     if (at >= 0 && position < at) status = "done";
-    else if (position === at) status = stopped ? (outcome === "FAILED" ? "failed" : "waiting") : "active";
+    else if (position === at) status = stopped ? (outcome === "FAILED" ? "failed" : "waiting") : halted ? "waiting" : "active";
     if (id === "save" && (outcome === "SAVED" || outcome === "READY")) status = "done";
     if (id === "assemble" && !stopped && outcome !== null) status = "done";
     return {

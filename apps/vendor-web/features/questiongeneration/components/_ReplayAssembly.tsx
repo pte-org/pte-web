@@ -3,7 +3,7 @@
 import { useMemo, useRef, type ReactElement } from "react";
 import { cn } from "@pte/ui";
 import { ASSEMBLY_TEXT, type AssemblyText } from "../assemblyConstants";
-import { LANE_LABELS, REVIEW_CHECK_LABELS } from "../liveConstants";
+import { LANE_LABELS } from "../liveConstants";
 import { parseDraftText } from "../replay/partialMemo";
 import type { Frame } from "../replay";
 import { activePiece, type ActivePiece, type PieceKey } from "../utils/livePieces";
@@ -28,9 +28,6 @@ interface ReplayAssemblyProps {
   saved: { href: string; label: string } | null;
 }
 
-/** The validator's checks on a draft; its progress walks it through the written pieces. */
-const VALIDATE_CHECK_COUNT = 3;
-const REVIEW_CRITERIA_COUNT = Object.keys(REVIEW_CHECK_LABELS.en).length;
 const SNIPPET_CHARS = 80;
 const PIECE_LABEL: Record<PieceKey, keyof AssemblyText> = {
   prompt: "promptLabel",
@@ -48,14 +45,14 @@ const PIECE_LABEL: Record<PieceKey, keyof AssemblyText> = {
 const named = (name: string, model: string | undefined): string => (model ? `${name} · ${model}` : name);
 
 /** The piece an agent works on at this frame: the media being drawn, or the field being written or checked. */
-function activeOf(frame: Frame, typed: unknown, progress: number, needsImage: boolean): ActivePiece | null {
+function activeOf(frame: Frame, typed: unknown, needsImage: boolean): ActivePiece | null {
   if (frame.outcome || frame.halted) return null; // a stopped question: no agent works on it
   const step = frame.step;
   // The chart is revealed over its step before it is placed, so it is seen being drawn.
   if (step?.kind === "media" && needsImage && step.imageRef && !frame.stepComplete) {
     return { key: "image", lane: "IMAGE", phase: "media", replay: true, mediaRef: step.imageRef };
   }
-  return activePiece(frame.pieces, frame.view, typed, progress);
+  return activePiece(frame.pieces, frame.view, typed);
 }
 
 /**
@@ -88,13 +85,7 @@ export const ReplayAssembly = ({
     [view],
   );
   const checks = view.checks ?? [];
-  const validated = checks.filter((check) => check.status !== "RUNNING" && !check.step.startsWith("REVIEW")).length;
-  const reviewed = review.checks.filter((check) => check.ok !== null).length;
-  const progress =
-    view.stage === "REVIEWING"
-      ? reviewed / REVIEW_CRITERIA_COUNT
-      : Math.max(0, validated - 2) / VALIDATE_CHECK_COUNT;
-  const active = activeOf(frame, typed, progress, needsImage);
+  const active = activeOf(frame, typed, needsImage);
   const thinking = agentThinking(view, active?.lane ?? null);
   const flyingPiece = frame.pieces.find((piece) => piece.key === frame.flying);
   const flyingLabel = flyingPiece
@@ -119,6 +110,7 @@ export const ReplayAssembly = ({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start">
         <div className="space-y-4">
           <LiveAssemblyForm
+            halted={frame.halted}
             pieces={frame.pieces}
             active={active}
             drops={drops}

@@ -7,7 +7,6 @@ import type {
 import type { CreateSessionInput, ExamSkill } from "../types";
 
 export * from "./answers";
-export * from "./reportPublication";
 
 // react-query cache-key roots — named constants per this repo's established
 // convention (avoids raw-string query-key drift/collisions).

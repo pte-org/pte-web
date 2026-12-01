@@ -2,34 +2,75 @@
 
 import { useState, type ReactElement } from "react";
 import { getUserFacingApiErrorMessage, type AiStatusLimits } from "@pte/api-client";
-import { Button, DashboardPanel, PencilIcon, UnsavedChangesDialog, UnsavedChangesGuard, useLeaveAfterSave, useToast } from "@pte/ui";
+import {
+  Button, DashboardPanel, PencilIcon, ProgressBar, UnsavedChangesDialog, UnsavedChangesGuard, useLeaveAfterSave, useToast,
+} from "@pte/ui";
 import { useRouter } from "next/navigation";
 import { useUpdateGenerationLimits } from "../api";
-import { GENERATION_LIMITS, LIMIT_ZERO_LABEL, type AiAdminCopy, type GenerationLimit } from "../constants";
+import {
+  GENERATION_LIMITS, LIMIT_ZERO_LABEL, USAGE_WARNING_RATIO, type AiAdminCopy, type DailyUsage, type GenerationLimit,
+} from "../constants";
 import { useLimitsEditing } from "../hooks/useLimitsEditing";
 import { LimitEditor } from "./_LimitEditor";
 
 interface AiLimitsPanelProps {
   limits: AiStatusLimits;
+  /** Today's use, shown against the two daily limits; absent while it loads. */
+  usage?: DailyUsage;
   copy: AiAdminCopy;
 }
 
-/** A limit as a big number with its unit beside it; a daily limit of 0 means no limit and says so in words. */
-const LimitValue = ({ limit, value, copy }: { limit: GenerationLimit; value: number; copy: AiAdminCopy }): ReactElement =>
-  value === 0 && limit.min === 0 ? (
-    <span className="text-lg font-semibold text-[var(--ink-primary)]">{copy[LIMIT_ZERO_LABEL[limit.field] ?? "UNLIMITED"]}</span>
-  ) : (
-    <span>
-      <span className="text-2xl font-semibold tabular-nums text-[var(--ink-primary)]">{value}</span>{" "}
-      <span className="text-sm text-[var(--ink-secondary)]">{copy[limit.unit].replace("{count}", "").trim()}</span>
-    </span>
+interface LimitValueProps {
+  limit: GenerationLimit;
+  value: number;
+  /** Today's use for a daily limit, shown as "used / limit" with a bar. */
+  used?: number;
+  copy: AiAdminCopy;
+}
+
+/**
+ * A limit as a big number with its unit beside it; a daily limit of 0 means no limit and says so in words. A daily
+ * limit also shows today's use: "used / limit" with a bar, or the use alone under "Unlimited".
+ */
+const LimitValue = ({ limit, value, used, copy }: LimitValueProps): ReactElement => {
+  const unit = <span className="text-sm text-[var(--ink-secondary)]">{copy[limit.unit].replace("{count}", "").trim()}</span>;
+  if (value === 0 && limit.min === 0) {
+    return (
+      <div>
+        <span className="text-lg font-semibold text-[var(--ink-primary)]">{copy[LIMIT_ZERO_LABEL[limit.field] ?? "UNLIMITED"]}</span>
+        {used !== undefined ? (
+          <p className="text-xs text-[var(--ink-muted)]">{copy.USED_TODAY.replace("{count}", String(used))}</p>
+        ) : null}
+      </div>
+    );
+  }
+  if (used === undefined) {
+    return (
+      <span>
+        <span className="text-2xl font-semibold tabular-nums text-[var(--ink-primary)]">{value}</span> {unit}
+      </span>
+    );
+  }
+  return (
+    <div className="space-y-1.5">
+      <span>
+        <span className="text-2xl font-semibold tabular-nums text-[var(--ink-primary)]">{used}</span>
+        <span className="text-lg tabular-nums text-[var(--ink-muted)]"> / {value}</span> {unit}
+      </span>
+      <ProgressBar value={Math.min(used, value)} max={value} label={copy.USED_OF_LIMIT}
+        tone={used >= value * USAGE_WARNING_RATIO ? "warning" : "success"} />
+    </div>
   );
+};
+
+const usedFor = (field: GenerationLimit["field"], usage: DailyUsage | undefined): number | undefined =>
+  usage && (field === "maxItemsPerUserPerDay" || field === "maxItemsPerDayGlobal") ? usage[field] : undefined;
 
 /**
  * The generation limits. Read-only until Edit; Save stores every changed limit at once. Leaving the edit with unsaved
  * changes asks whether to save first; the dialog's close button keeps the person editing.
  */
-export const AiLimitsPanel = ({ limits, copy }: AiLimitsPanelProps): ReactElement => {
+export const AiLimitsPanel = ({ limits, usage, copy }: AiLimitsPanelProps): ReactElement => {
   const edit = useLimitsEditing(limits);
   const update = useUpdateGenerationLimits();
   const { showToast } = useToast();
@@ -79,9 +120,11 @@ export const AiLimitsPanel = ({ limits, copy }: AiLimitsPanelProps): ReactElemen
             <dd className="mt-1.5">
               {edit.editing ? (
                 <LimitEditor limit={limit} copy={copy} value={edit.drafts[limit.field] ?? String(limits[limit.field])}
-                  invalid={edit.invalid(limit)} onChange={(value) => edit.setDraft(limit.field, value)} />
+                  invalid={edit.invalid(limit)} onChange={(value) => edit.setDraft(limit.field, value)}
+                  conflict={edit.aboveGlobal(limit) ? copy.LIMIT_USER_ABOVE_GLOBAL.replace("{global}",
+                    edit.drafts.maxItemsPerDayGlobal ?? String(limits.maxItemsPerDayGlobal)) : undefined} />
               ) : (
-                <LimitValue limit={limit} value={limits[limit.field]} copy={copy} />
+                <LimitValue limit={limit} value={limits[limit.field]} used={usedFor(limit.field, usage)} copy={copy} />
               )}
             </dd>
           </div>

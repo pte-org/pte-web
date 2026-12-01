@@ -15,8 +15,8 @@ interface BatchActionsProps {
 }
 
 /**
- * Pause or resume beside the cancel. A pause loses nothing (the questions being written start over), so it needs no
- * confirmation; while the running jobs are being stopped the button waits.
+ * Pause or resume beside the cancel, at the foot of the batch's progress card. A pause loses nothing (the questions
+ * being written start over), so it needs no confirmation; while the running jobs are being stopped the button waits.
  */
 export const BatchActions = ({ batch, messages, onCancel }: BatchActionsProps): ReactElement | null => {
   const { locale } = useLocale();
@@ -38,26 +38,26 @@ export const BatchActions = ({ batch, messages, onCancel }: BatchActionsProps): 
     : null;
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <div className="flex items-center gap-2">
+    <div className="space-y-1.5 border-t border-[var(--border-subtle)] pt-3">
+      <div className="grid grid-cols-2 gap-2">
         {PAUSABLE_BATCH_STATUSES.includes(batch.status) ? (
-          <Button type="button" variant="secondary" isLoading={pause.isPending} disabled={busy}
+          <Button type="button" className="w-full" variant="secondary" isLoading={pause.isPending} disabled={busy}
             onClick={() => run(pause, messages.paused, "pauseError")}>
             {messages.pauseBatch}
           </Button>
         ) : null}
         {batch.status === "PAUSING" ? (
-          <Button type="button" variant="secondary" disabled>
+          <Button type="button" className="w-full" variant="secondary" disabled>
             {messages.pausingBatch}
           </Button>
         ) : null}
         {batch.status === "PAUSED" ? (
-          <Button type="button" variant="primary" isLoading={resume.isPending} disabled={busy}
+          <Button type="button" className="w-full" variant="primary" isLoading={resume.isPending} disabled={busy}
             onClick={() => run(resume, messages.resumed, "resumeError")}>
             {messages.resumeBatch}
           </Button>
         ) : null}
-        <Button type="button" variant="danger" disabled={busy} onClick={onCancel}>
+        <Button type="button" className="w-full" variant="danger" disabled={busy} onClick={onCancel}>
           {messages.cancelBatch}
         </Button>
       </div>

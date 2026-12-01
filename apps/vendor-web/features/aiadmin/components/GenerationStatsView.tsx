@@ -25,6 +25,7 @@ export const GenerationStatsView = (): ReactElement => {
   const presets = useMemo(
     () =>
       standardDateRangePresets(new Date(), {
+        today: copy.PRESET_TODAY,
         last7: copy.PRESET_LAST7,
         last30: copy.PRESET_LAST30,
         thisMonth: copy.PRESET_THIS_MONTH,

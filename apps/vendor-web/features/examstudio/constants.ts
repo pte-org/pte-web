@@ -17,7 +17,6 @@ export const STUDIO_MAX_COUNT_LIMIT = 20;
 export const STUDIO_PREP_OPTIONS_SECONDS = [3, 10, 20, 25, 30, 35, 40] as const;
 export const STUDIO_RESPONSE_OPTIONS_SECONDS = [10, 15, 40, 60, 90, 120, 600, 1200] as const;
 export const SECONDS_PER_MINUTE = 60;
-export const STUDIO_TIMELINE_COLUMNS = 12;
 /** Cards a board column loads at first, and how many more each "show more" adds. */
 export const KANBAN_COLUMN_PAGE_SIZE = 20;
 /** The most cards one column loads; past it the filters narrow the board down. */
@@ -27,7 +26,6 @@ export const STUDIO_TABS = {
   COVERAGE: "coverage",
   KANBAN: "kanban",
   COMPOSE: "compose",
-  TIMELINE: "timeline",
 } as const;
 
 export const EXAM_STUDIO_TEXT = {
@@ -67,6 +65,8 @@ export const EXAM_STUDIO_TEXT = {
   MIN_COUNT_NOTE: "Minimum {count}",
   PREP_TIME: "Preparation time",
   RESPONSE_TIME: "Response time",
+  TIME: "Time",
+  PART_TIMED: "Part time",
   POOL_ENOUGH: "Enough approved questions: {available} available.",
   POOL_SHORT: "Only {available} approved questions, {missing} more needed. Open the Questions tab.",
   SAVE_ERROR: "Could not save the template.",
@@ -90,7 +90,6 @@ export const EXAM_STUDIO_TEXT = {
   TAB_COVERAGE: "Coverage map",
   TAB_KANBAN: "Approval workflow",
   TAB_COMPOSE: "Compose question",
-  TAB_TIMELINE: "Exam timeline",
   KANBAN_ALL_TYPES: "All task types",
   KIND_LABEL: "Board of",
   KIND_QUESTIONS: "Question bank",
@@ -124,11 +123,6 @@ export const EXAM_STUDIO_TEXT = {
   PREVIEW_PREP: "Preparation: {seconds}s",
   PREVIEW_RESPONSE: "Response: {seconds}s",
   PREVIEW_NO_TEMPLATE_TIME: "Add this task type to the template to see its timing.",
-  TIMELINE_HINT: "The width of a block follows its time. Click one to see its task type.",
-  TIMELINE_TOTAL: "About {minutes} minutes in {count} task types",
-  TIMELINE_EMPTY: "No task types in this template yet.",
-  TIMELINE_BLOCK: "{count} q · {time}",
-  TIMELINE_LANE_EMPTY: "Nothing in this skill",
   PICKER_TITLE: "Choose templates",
   PICKER_SEARCH: "Search by name, code or version",
   PICKER_HINT: "Pick the template to look at: the active one or a draft.",
@@ -146,7 +140,7 @@ export const EXAM_STUDIO_TEXT = {
   GAPS_TITLE: "To do: questions to write",
   GAPS_ITEM: "{count} more needed",
   WRITE_MORE: "Write more",
-  BULK_SELECT_PAGE: "Select all deletable drafts on this page",
+  BULK_SELECT_PAGE: "Select all drafts on this page",
   BULK_SELECT_ONE: "Select this draft",
   BULK_SELECTED: "{count} drafts selected",
   BULK_DELETE: "Delete selected drafts",
@@ -157,6 +151,23 @@ export const EXAM_STUDIO_TEXT = {
   BULK_DELETE_CANCEL: "Cancel",
   BULK_DELETE_CLOSE: "Close",
   BULK_DELETE_RESULT: "{deleted} deleted, {failed} could not be deleted.",
+  BULK_SUBMIT: "Submit selected",
+  SUBMIT_ALL_DRAFTS: "Submit all",
+  SUBMIT_ALL_TITLE: "Submit every draft for approval?",
+  SUBMIT_ALL_BODY:
+    "All {count} drafts go for approval. A draft that misses required content stays a draft and is counted below.",
+  BULK_SUBMIT_DONE: "{done} submitted for approval.",
+  BULK_SUBMIT_SKIPPED: "{skipped} stayed drafts (missing content or not yours to submit).",
+  BULK_SUBMIT_REMAINING: "{remaining} more drafts are waiting: submit again.",
+  BULK_SUBMIT_ERROR: "Could not submit the drafts.",
+  APPROVE_ALL: "Approve all",
+  APPROVE_ALL_TITLE: "Approve every waiting question?",
+  APPROVE_ALL_BODY:
+    "All {count} questions waiting for approval are approved and can be drawn into exams. Your own questions and incomplete ones stay waiting.",
+  BULK_APPROVE_DONE: "{done} approved.",
+  BULK_APPROVE_SKIPPED: "{skipped} still waiting (your own question, or missing content).",
+  BULK_APPROVE_REMAINING: "{remaining} more are waiting: approve again.",
+  BULK_APPROVE_ERROR: "Could not approve the questions.",
   QUICK_ARCHIVE: "Archive",
   QUICK_DELETE: "Delete",
   QUICK_DELETE_TITLE: "Delete this draft?",

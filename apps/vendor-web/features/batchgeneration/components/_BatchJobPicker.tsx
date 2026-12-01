@@ -4,6 +4,7 @@ import { cn } from "@pte/ui";
 import type { BatchMessages } from "../messages/en";
 import { jobLabel } from "../utils/jobLabel";
 import { filterJobs, type JobFilter } from "../utils/jobFilter";
+import { jobChipStatus } from "../utils/jobChip";
 import { JobStatusBadge } from "./_BatchStatusBadge";
 
 interface BatchJobPickerProps {
@@ -14,6 +15,8 @@ interface BatchJobPickerProps {
   unseen: ReadonlySet<string>;
   filter: JobFilter;
   titleClassName: string;
+  /** Jobs whose replay was started and is not done; they are listed as running. */
+  replaying: ReadonlySet<string>;
 }
 
 /** Every job of the batch in run order; picking one shows it in the main panel. */
@@ -25,6 +28,7 @@ export const BatchJobPicker = ({
   unseen,
   filter,
   titleClassName,
+  replaying,
 }: BatchJobPickerProps): ReactElement => {
   const shown = filterJobs(batch.children, filter);
   return (
@@ -62,7 +66,7 @@ export const BatchJobPicker = ({
                 />
               )}
               <JobStatusBadge
-                status={job.status}
+                status={jobChipStatus(job.status, replaying.has(job.jobPublicId))}
                 messages={messages}
               />
             </button>

@@ -31,7 +31,6 @@ import { ComposeTab } from "./ComposeTab";
 import { SERVER_STATUS } from "./questionStatus";
 import { BoardTab } from "./BoardTab";
 import { StudioDrawer } from "./StudioDrawer";
-import { TimelineTab } from "./TimelineTab";
 import { CoverageTab } from "./_CoverageTab";
 import { PendingReviewNotice } from "./_PendingReviewNotice";
 
@@ -67,7 +66,6 @@ export const ExamStudioView = (): ReactElement => {
     { id: STUDIO_TABS.COVERAGE, label: text.TAB_COVERAGE },
     { id: STUDIO_TABS.KANBAN, label: text.TAB_KANBAN },
     { id: STUDIO_TABS.COMPOSE, label: text.TAB_COMPOSE },
-    { id: STUDIO_TABS.TIMELINE, label: text.TAB_TIMELINE },
   ];
 
   const createDraft = (): void => {
@@ -101,15 +99,6 @@ export const ExamStudioView = (): ReactElement => {
         return <BoardTab tiles={model.tiles} templatePublicId={template.publicId} />;
       case STUDIO_TABS.COMPOSE:
         return <ComposeTab tiles={model.tiles} initialSection={composeSection} />;
-      case STUDIO_TABS.TIMELINE:
-        return (
-          <TimelineTab
-            template={template}
-            tiles={model.tiles}
-            selectedKey={selectedKey}
-            onSelect={setSelectedKey}
-          />
-        );
       default:
         return (
           <CoverageTab

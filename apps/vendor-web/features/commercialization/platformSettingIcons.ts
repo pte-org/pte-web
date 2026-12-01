@@ -7,6 +7,7 @@ import {
   HistoryIcon,
   MailIcon,
   MessageSquareTextIcon,
+  ShapesIcon,
   SparklesIcon,
   UsersIcon,
 } from "@pte/ui";
@@ -17,6 +18,7 @@ export const PLATFORM_SETTING_ICONS: Readonly<Partial<Record<string, typeof Cloc
   [PLATFORM_SETTING_KEYS.AI_EXAM_SCORING_ENABLED]: ClipboardCheckIcon,
   [PLATFORM_SETTING_KEYS.AI_PRACTICE_SCORING_ENABLED]: CalculatorIcon,
   [PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED]: MessageSquareTextIcon,
+  [PLATFORM_SETTING_KEYS.AI_PICTURE_GENERATION_ENABLED]: ShapesIcon,
   [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE]: ActivityIcon,
   [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_MAX_RETRIES]: HistoryIcon,
   [PLATFORM_SETTING_KEYS.EXAM_ANSWER_GRACE_SECONDS]: ClockIcon,

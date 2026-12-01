@@ -57,6 +57,8 @@ interface KanbanColumnViewProps {
   onDropOn: (column: KanbanColumn) => void;
   /** Quick buttons under a card (next step, delete), so a card can move without dragging. */
   cardActions?: (question: Question) => ReactNode;
+  /** An action at the end of the column's title, given the column's total (submit every draft). */
+  headerAction?: (total: number) => ReactNode;
 }
 
 /**
@@ -84,6 +86,7 @@ export const KanbanColumnView = ({
   onDragEnd,
   onDropOn,
   cardActions,
+  headerAction,
 }: KanbanColumnViewProps): ReactElement => {
   const router = useRouter();
   const authorName = useAuthorNames();
@@ -137,6 +140,7 @@ export const KanbanColumnView = ({
         <span className={cn("h-2 w-2 rounded-full", tone.dot)} aria-hidden="true" />
         {title}
         <span className={BOARD_COUNT_CLASS}>({total})</span>
+        {headerAction?.(total)}
       </h3>
       {verdict === "needs-reviewer" && (
         <p className="flex items-center gap-1.5 text-xs text-[var(--ink-secondary)]">

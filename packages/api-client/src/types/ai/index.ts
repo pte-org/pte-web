@@ -205,3 +205,109 @@ export interface PromptTestResponse {
   sampleOutput: string;
   testedAt: string;
 }
+
+/** The AI slots an admin can bind; the two BACKUP slots are the shared backup. */
+export type AiFeature =
+  | "GENERATION_GENERATOR"
+  | "GENERATION_REVIEWER"
+  | "GENERATION_PICTURE"
+  | "SPEECH_SYNTHESIS"
+  | "CHAT"
+  | "SCORING_TEXT"
+  | "SCORING_AUDIO"
+  | "PRACTICE_SCORING_TEXT"
+  /** Practice speaking: Azure Speech or a model that hears audio. */
+  | "PRACTICE_SCORING_AUDIO";
+
+export type AiProviderKind = "OPENAI_COMPATIBLE" | "AZURE_SPEECH" | "KOKORO";
+
+/** A provider as the admin sees it: never the key, only whether one is set and its last characters. */
+export interface AiProviderResponse {
+  id: string;
+  name: string;
+  kind: AiProviderKind;
+  baseUrl: string | null;
+  region: string | null;
+  keySet: boolean;
+  keyLast4: string | null;
+  usedBy: AiFeature[];
+}
+
+/** Create or edit a provider; on an edit a null field keeps its value. A new address, region or key is tested before it is kept. */
+export interface AiProviderRequest {
+  name: string;
+  kind: AiProviderKind;
+  baseUrl?: string | null;
+  region?: string | null;
+  apiKey?: string | null;
+  testModel?: string | null;
+}
+
+export interface AiProviderTestRequest {
+  providerId?: string | null;
+  kind?: AiProviderKind | null;
+  baseUrl?: string | null;
+  region?: string | null;
+  apiKey?: string | null;
+  model?: string | null;
+  /** Ask the model to draw one picture instead of answering a short chat (OpenAI-compatible only). */
+  picture?: boolean | null;
+  /** Ask the model to write down a short recording, proving it hears audio (OpenAI-compatible only). */
+  audio?: boolean | null;
+}
+
+/** The admin's password, asked again before a stored key is shown. */
+export interface AiKeyRevealRequest {
+  currentPassword: string;
+}
+
+/** A stored key in clear; keep it in memory only and hide it again. */
+export interface AiKeyRevealResponse {
+  apiKey: string;
+}
+
+export interface AiProbeResponse {
+  ok: boolean;
+  latencyMs: number;
+  failureCode: string | null;
+  servedModel: string | null;
+}
+
+export interface AiModelListResponse {
+  available: boolean;
+  models: string[];
+}
+
+export type AiBackupState = "ACTIVE" | "SAME_AS_MAIN" | "NONE";
+export type AiCallOutcome = "OK" | "FALLBACK_USED" | "FAILED";
+
+export interface AiFeatureBindingResponse {
+  feature: AiFeature;
+  providerId: string | null;
+  providerName: string | null;
+  model: string | null;
+  /** The kind of the main provider in use; null when the feature is not bound. */
+  providerKind: AiProviderKind | null;
+  backupState: AiBackupState;
+  /** The backup the admin set, even when it equals the main one and is not used. */
+  backupProviderId: string | null;
+  backupProviderName: string | null;
+  backupModel: string | null;
+  lastOutcome: AiCallOutcome | null;
+  lastCode: string | null;
+  lastAt: string | null;
+}
+
+/** A feature's main provider and model and its own backup; a null backup provider removes the backup. */
+export interface AiFeatureBindingRequest {
+  providerId?: string | null;
+  model?: string | null;
+  backupProviderId?: string | null;
+  backupModel?: string | null;
+}
+
+/** One backup for every bound text feature at once. */
+export interface AiTextBackupRequest {
+  providerId: string;
+  model: string;
+}

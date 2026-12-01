@@ -65,7 +65,7 @@ export function ExaminerPriorityWork({
 
                     <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                       <span>
-                        {text.progressLabel}: {item.submittedAnswerCount}/{item.eligibleAnswerCount}
+                        {text.progressLabel}: {item.savedAnswerCount}/{item.eligibleAnswerCount}
                       </span>
                       {isZeroEligible && (
                         <span className="text-slate-400 italic">{text.noEligibleWork}</span>

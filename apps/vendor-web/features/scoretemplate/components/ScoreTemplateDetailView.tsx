@@ -5,7 +5,12 @@ import { useRouter, usePathname } from "next/navigation";
 import { Alert, Badge, Button, Chip, LoadingState, PageHeader, useDashboardBreadcrumbLabel } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { getScoreTemplateErrorMessage } from "../errorMessage";
-import { useActivateScoreTemplate, useCloneScoreTemplate, useScoreTemplate } from "../api";
+import {
+  useActivateScoreTemplate,
+  useCloneScoreTemplate,
+  useScoreTemplate,
+  useScoreTemplateFeasibility,
+} from "../api";
 import { useTaskTypeLabels } from "../useTaskTypeLabels";
 import {
   EXAM_TEMPLATE_BASE_PATH,
@@ -16,6 +21,7 @@ import {
 import type { ScoreTemplateStatusFilter } from "../types";
 import { ActivateTemplateModal } from "./ActivateTemplateModal";
 import { ScoreTemplateItemTable } from "./_ScoreTemplateItemTable";
+import { TemplateDurationSummary } from "./TemplateDurationSummary";
 import { TemplateInfoPanel } from "./TemplateInfoPanel";
 
 interface ScoreTemplateDetailViewProps {
@@ -31,6 +37,8 @@ export const ScoreTemplateDetailView = ({
   const getTaskLabel = useTaskTypeLabels();
   const router = useRouter();
   const { data: template, isLoading, isError, error } = useScoreTemplate(publicId);
+  // The saved time plan, shown read-only beside the template whatever its status.
+  const { data: feasibility } = useScoreTemplateFeasibility(publicId);
   const pathname = usePathname();
   useDashboardBreadcrumbLabel(
     pathname,
@@ -105,7 +113,15 @@ export const ScoreTemplateDetailView = ({
         editable={false}
         items={template.items}
         getTaskLabel={getTaskLabel}
-        sidePanel={<TemplateInfoPanel template={template} defaultOpen hideIdentity />}
+        sidePanel={
+          <>
+            <TemplateInfoPanel template={template} defaultOpen hideIdentity />
+            <TemplateDurationSummary
+              parts={feasibility?.parts}
+              totalMaxSeconds={feasibility?.totalMaxSeconds}
+            />
+          </>
+        }
       />
 
       <ActivateTemplateModal

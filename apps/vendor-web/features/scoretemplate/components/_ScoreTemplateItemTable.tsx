@@ -2,19 +2,16 @@
 
 import type { ReactElement, ReactNode } from "react";
 import {
-  BookOpenIcon,
   Button,
   DataTable,
   GridIcon,
-  HeadphoneIcon,
-  MicIcon,
-  PencilIcon,
   RowDragPreview,
   TrashIcon,
   DropZone,
   SectionedTableCard,
 } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
+import { sectionIcon } from "../../../lib/sectionIcons";
 import { taskTypeLabel } from "../../questiongeneration/utils/taskTypeLabel";
 import {
   EXAM_TEMPLATE_SECTIONS,
@@ -38,14 +35,8 @@ import {
 
 const TABS_ID = "score-template-section-tabs";
 
+
 const ICON_CLASS = "h-4 w-4";
-/** Each skill's icon, in the colour the skill has on every other screen. */
-const SECTION_ICONS: Record<string, ReactElement> = {
-  SPEAKING: <MicIcon className={`${ICON_CLASS} text-[var(--sky-action)]`} />,
-  WRITING: <PencilIcon className={`${ICON_CLASS} text-[var(--mint-action)]`} />,
-  READING: <BookOpenIcon className={`${ICON_CLASS} text-[var(--cream-action)]`} />,
-  LISTENING: <HeadphoneIcon className={`${ICON_CLASS} text-[var(--blush-action)]`} />,
-};
 
 type PoolProps = {
   /** Approved-question coverage per task type; the column is hidden when omitted. */
@@ -126,7 +117,7 @@ export const ScoreTemplateItemTable = (props: ScoreTemplateItemTableProps): Reac
       sections={EXAM_TEMPLATE_SECTIONS.map((section) => ({
         id: section,
         label: getSectionLabel(section),
-        icon: SECTION_ICONS[section],
+        icon: sectionIcon(section),
       }))}
       allIcon={<GridIcon className={`${ICON_CLASS} text-[var(--ink-secondary)]`} />}
       allTabId={SCORE_TEMPLATE_ALL_TAB}

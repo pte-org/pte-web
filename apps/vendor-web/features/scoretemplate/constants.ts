@@ -73,7 +73,6 @@ export const SCORE_TEMPLATE_TEXT = {
   DETAIL_BACK: "Back to list",
   VIEW_ACTION: "View",
   EDIT_ACTION: "Edit",
-  EXPORT_ACTION: "Export JSON",
   ADD_TYPE: "Add task type",
   PALETTE_TITLE: "Task types to add",
   PALETTE_HINT: "Drag one into the table, or press +. Drag a row back here to remove it.",
