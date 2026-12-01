@@ -43,7 +43,7 @@ const BATCH: QuestionGenerationBatchResponse = {
 
 describe("batchAsWatched", () => {
   it("keeps the batch running while the replay of the watched job still plays", () => {
-    const shown = batchAsWatched(BATCH, "job-2", false);
+    const shown = batchAsWatched(BATCH, new Set(["job-2"]));
 
     expect(shown.status).toBe("RUNNING");
     expect(shown.succeededCount).toBe(1);
@@ -53,7 +53,7 @@ describe("batchAsWatched", () => {
   });
 
   it("shows what the server says once the replay is done", () => {
-    expect(batchAsWatched(BATCH, "job-2", true)).toBe(BATCH);
+    expect(batchAsWatched(BATCH, new Set())).toBe(BATCH);
   });
 
   it("shows what the server says while nothing is watched or the watched job still runs", () => {
@@ -63,7 +63,15 @@ describe("batchAsWatched", () => {
       children: [job("job-1", 0, 1), { ...job("job-2", 1, 0), status: "RUNNING" as const }],
     };
 
-    expect(batchAsWatched(BATCH, null, false)).toBe(BATCH);
-    expect(batchAsWatched(running, "job-2", false)).toBe(running);
+    expect(batchAsWatched(BATCH, new Set())).toBe(BATCH);
+    expect(batchAsWatched(running, new Set(["job-2"]))).toBe(running);
+  });
+
+  it("keeps every job left half way through its replay running, not only the one on screen", () => {
+    const shown = batchAsWatched(BATCH, new Set(["job-1", "job-2"]));
+    expect(shown.children.map((child) => child.status)).toEqual(["RUNNING", "RUNNING"]);
+    expect(shown.succeededCount).toBe(0);
+    expect(shown.openCount).toBe(2);
+    expect(shown.status).toBe("RUNNING");
   });
 });

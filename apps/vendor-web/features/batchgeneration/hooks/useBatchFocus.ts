@@ -16,6 +16,8 @@ export interface BatchFocus {
   unseen: ReadonlySet<string>;
   replayDone: boolean;
   setReplayDone: (done: boolean) => void;
+  /** Jobs whose replay was started (they were opened) and has not played to the end. */
+  replaying: ReadonlySet<string>;
 }
 
 /**
@@ -25,7 +27,7 @@ export interface BatchFocus {
 export function useBatchFocus(batch: QuestionGenerationBatchResponse): BatchFocus {
   const [picked, setPicked] = useState<string | null>(null);
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
-  const [replay, setReplay] = useState({ jobId: null as string | null, done: false });
+  const [played, setPlayed] = useState<ReadonlySet<string>>(new Set());
   const finished = TERMINAL_BATCH_STATUSES.includes(batch.status);
   const jobs = batch.children;
   // Opened while the batch runs: the job followed first is pinned. Opened after it ended: the results come first.
@@ -35,12 +37,14 @@ export function useBatchFocus(batch: QuestionGenerationBatchResponse): BatchFocu
   const focused = jobs.some((job) => job.jobPublicId === focusedId);
   // Stable per job: the live panel reports through it from an effect.
   const setReplayDone = useCallback(
-    (done: boolean) =>
-      setReplay((current) =>
-        current.jobId === focusedId && current.done === done ? current : { jobId: focusedId, done },
-      ),
+    (done: boolean) => {
+      // A replay that reached its end stays done; going back to it later replays nothing more.
+      if (!done || focusedId === null) return;
+      setPlayed((current) => (current.has(focusedId) ? current : new Set(current).add(focusedId)));
+    },
     [focusedId],
   );
+  const replaying = new Set([...seen].filter((jobId) => !played.has(jobId)));
 
   return {
     finished,
@@ -50,7 +54,8 @@ export function useBatchFocus(batch: QuestionGenerationBatchResponse): BatchFocu
     nextId: nextJobId(jobs, focusedId, seen),
     previousId: previousJobId(jobs, focusedId),
     unseen: unseenJobIds(jobs, seen),
-    replayDone: replay.jobId === focusedId && replay.done,
+    replayDone: focusedId !== null && played.has(focusedId),
     setReplayDone,
+    replaying,
   };
 }

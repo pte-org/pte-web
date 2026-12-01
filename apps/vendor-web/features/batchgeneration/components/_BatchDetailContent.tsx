@@ -49,7 +49,7 @@ export const BatchDetailContent = ({
   const onView = useCallback((view: LiveJobView): void => setPanel({ jobId: focusedId, view }), [focusedId]);
   const focused = batch.children.find((job) => job.jobPublicId === focus.focusedId);
   // What the sidebar and the notice say follows the replay on screen, not the server running ahead of it.
-  const shown = batchAsWatched(batch, focus.focusedId, focus.replayDone);
+  const shown = batchAsWatched(batch, focus.replaying);
   const shownFinished = TERMINAL_BATCH_STATUSES.includes(shown.status);
 
   const gridOnly = focus.showResults;
@@ -84,7 +84,7 @@ export const BatchDetailContent = ({
             unseen={focus.unseen}
             filter={jobFilter}
             onFilter={(clicked) => setJobFilter((current) => nextJobFilter(current, clicked))}
-            replayDone={focus.replayDone}
+            replaying={focus.replaying}
           />
         </aside>
         <DashboardCard>

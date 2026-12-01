@@ -17,8 +17,8 @@ interface BatchSidebarProps {
   unseen: ReadonlySet<string>;
   filter: JobFilter;
   onFilter: (filter: JobFilter) => void;
-  /** The replay of the open question is over (until then the open job is listed as running). */
-  replayDone: boolean;
+  /** Jobs whose replay was started and is not done; they are listed as running. */
+  replaying: ReadonlySet<string>;
 }
 
 const SECTION_TITLE = "mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]";
@@ -32,7 +32,7 @@ export const BatchSidebar = ({
   unseen,
   filter,
   onFilter,
-  replayDone,
+  replaying,
 }: BatchSidebarProps): ReactElement => {
   const done = batch.succeededCount + batch.failedCount + batch.cancelledCount;
   const lanes = runningJobs(batch.children);
@@ -135,7 +135,7 @@ export const BatchSidebar = ({
           unseen={unseen}
           filter={filter}
           titleClassName={SECTION_TITLE}
-          replayDone={replayDone}
+          replaying={replaying}
         />
       </DashboardCard>
     </div>
