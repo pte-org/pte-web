@@ -120,7 +120,9 @@ export const AiLimitsPanel = ({ limits, usage, copy }: AiLimitsPanelProps): Reac
             <dd className="mt-1.5">
               {edit.editing ? (
                 <LimitEditor limit={limit} copy={copy} value={edit.drafts[limit.field] ?? String(limits[limit.field])}
-                  invalid={edit.invalid(limit)} onChange={(value) => edit.setDraft(limit.field, value)} />
+                  invalid={edit.invalid(limit)} onChange={(value) => edit.setDraft(limit.field, value)}
+                  conflict={edit.aboveGlobal(limit) ? copy.LIMIT_USER_ABOVE_GLOBAL.replace("{global}",
+                    edit.drafts.maxItemsPerDayGlobal ?? String(limits.maxItemsPerDayGlobal)) : undefined} />
               ) : (
                 <LimitValue limit={limit} value={limits[limit.field]} used={usedFor(limit.field, usage)} copy={copy} />
               )}
