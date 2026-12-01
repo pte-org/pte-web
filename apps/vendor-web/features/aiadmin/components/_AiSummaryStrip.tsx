@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { AiFeatureBindingResponse } from "@pte/api-client";
 import { AlertTriangleIcon, CheckCircleIcon, ClockIcon, ShieldIcon, StatCard } from "@pte/ui";
-import { MODEL_ONLY_OF, type AiConfigCopy } from "../aiConfigConstants";
+import { PICTURE_FEATURE, type AiConfigCopy } from "../aiConfigConstants";
 
 interface AiSummaryStripProps {
   bindings: readonly AiFeatureBindingResponse[];
@@ -12,8 +12,8 @@ const ICON = "h-4 w-4";
 
 /** How the configured features are doing, counted from their last call on this server. */
 export const AiSummaryStrip = ({ bindings, copy }: AiSummaryStripProps): ReactElement => {
-  const active = bindings.filter((binding) => !binding.feature.startsWith("BACKUP_")
-    && (MODEL_ONLY_OF[binding.feature] ? Boolean(binding.model) : Boolean(binding.providerId)));
+  const active = bindings.filter((binding) =>
+    binding.feature === PICTURE_FEATURE ? Boolean(binding.model) : Boolean(binding.providerId));
   const count = (outcome: AiFeatureBindingResponse["lastOutcome"]): number =>
     active.filter((binding) => binding.lastOutcome === outcome).length;
   return (

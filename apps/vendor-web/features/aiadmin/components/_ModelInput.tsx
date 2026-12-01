@@ -44,18 +44,22 @@ export const ModelInput = ({ label, feature, providerId, target, value, copy, on
   const invalid = value.trim() !== "" && !MODEL_NAME_PATTERN.test(value.trim());
   return (
     <div className="space-y-1">
+      {/* The label sits on its own line so the switch between list and typing can stand at its right. */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-medium text-[var(--ink-primary)]">{label}</span>
+        {options.length > 0 ? (
+          <Button size="sm" variant="ghost" onClick={() => setTyping(!typing)}>
+            {typing ? copy.PICK_MODEL : copy.TYPE_MODEL}
+          </Button>
+        ) : null}
+      </div>
       {canPick ? (
-        <Select label={label} options={options} value={value} placeholder={copy.NOT_SET}
+        <Select aria-label={label} options={options} value={value} placeholder={copy.NOT_SET}
           onChange={(event) => onChange(event.target.value)} />
       ) : (
-        <Input label={label} value={value} error={invalid ? copy.MODEL_INVALID : undefined}
+        <Input aria-label={label} value={value} error={invalid ? copy.MODEL_INVALID : undefined}
           onChange={(event) => onChange(event.target.value)} />
       )}
-      {options.length > 0 ? (
-        <Button size="sm" variant="ghost" onClick={() => setTyping(!typing)}>
-          {typing ? copy.PICK_MODEL : copy.TYPE_MODEL}
-        </Button>
-      ) : null}
     </div>
   );
 };

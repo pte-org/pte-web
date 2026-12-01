@@ -4,22 +4,21 @@ import { useState, type ReactElement } from "react";
 import type { PlatformSettingResponse } from "@pte/api-client";
 import { Button, DashboardPanel, Tabs, useLocale } from "@pte/ui";
 import { useAiFeatures, useAiProviders, useCheckConnections, usePlatformSettingValues } from "../aiConfigApi";
-import { AI_CONFIG_COPY, CHAT_DAILY_LIMIT_KEY, PRACTICE_SPEECH_AZURE_KEY } from "../aiConfigConstants";
+import { AI_CONFIG_COPY, CHAT_DAILY_LIMIT_KEY } from "../aiConfigConstants";
 import type { CardSettings } from "../hooks/useCardDraft";
-import { AiBackupTab } from "./_AiBackupTab";
 import { AiConnectionCheck } from "./_AiConnectionCheck";
 import { AiFeatureTable } from "./_AiFeatureTable";
 import { AiHealthBanner } from "./_AiHealthBanner";
 import { AiProvidersPanel } from "./_AiProvidersPanel";
 import { AiSummaryStrip } from "./_AiSummaryStrip";
 
-type AiTab = "features" | "providers" | "backup";
-const TABS: readonly AiTab[] = ["features", "providers", "backup"];
+type AiTab = "features" | "providers";
+const TABS: readonly AiTab[] = ["features", "providers"];
 
 const settingValue = (settings: readonly PlatformSettingResponse[] | undefined, key: string): string | undefined =>
   settings?.find((setting) => setting.key === key)?.value;
 
-/** AI management: how the features are doing, then features, providers and the backup on their own tabs. */
+/** AI management: how the features are doing, then the features (each with its own backup) and the providers. */
 export const AiConfigPanels = (): ReactElement => {
   const { locale } = useLocale();
   const copy = AI_CONFIG_COPY[locale];
@@ -45,7 +44,6 @@ export const AiConfigPanels = (): ReactElement => {
   const bindings = features.data;
   const settings: CardSettings = {
     chatLimit: Number(settingValue(settingsQuery.data, CHAT_DAILY_LIMIT_KEY) ?? "0"),
-    practiceAzure: settingValue(settingsQuery.data, PRACTICE_SPEECH_AZURE_KEY) === "true",
   };
   const runCheck = (): void => { setChecking(true); check.mutate(bindings); };
 
@@ -58,11 +56,9 @@ export const AiConfigPanels = (): ReactElement => {
         <Tabs variant="minimal" value={tab} onChange={(next) => setTab(TABS.find((id) => id === next) ?? "features")}
           items={TABS.map((id) => ({ id, label: copy[`TAB_${id}`] }))} />
         {tab === "features" ? (
-          <AiFeatureTable bindings={bindings} providers={providers.data} settings={settings} copy={copy}
-            onOpenBackup={() => setTab("backup")} />
+          <AiFeatureTable bindings={bindings} providers={providers.data} settings={settings} copy={copy} />
         ) : null}
         {tab === "providers" ? <AiProvidersPanel providers={providers.data} copy={copy} /> : null}
-        {tab === "backup" ? <AiBackupTab bindings={bindings} providers={providers.data} settings={settings} copy={copy} /> : null}
       </div>
       {checking ? <AiConnectionCheck check={check} copy={copy} onClose={() => setChecking(false)} /> : null}
     </DashboardPanel>

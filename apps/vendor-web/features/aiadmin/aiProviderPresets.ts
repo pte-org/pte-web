@@ -25,14 +25,14 @@ const TEXT_ROLES = (generator: string, light: string): Partial<Record<AiFeature,
   GENERATION_REVIEWER: light,
   CHAT: light,
   SCORING_TEXT: generator,
-  BACKUP_TEXT: light,
+  PRACTICE_SCORING_TEXT: light,
 });
 
 export const AI_PROVIDER_PRESETS: readonly AiProviderPreset[] = [
   {
     id: "openai", label: "OpenAI", kind: "OPENAI_COMPATIBLE", baseUrl: "https://api.openai.com/v1",
     keyUrl: "https://platform.openai.com/api-keys", testModel: "gpt-4.1-mini",
-    suggested: { ...TEXT_ROLES("gpt-4.1", "gpt-4.1-mini"), GENERATION_PICTURE: "gpt-image-1", BACKUP_PICTURE: "gpt-image-1" },
+    suggested: { ...TEXT_ROLES("gpt-4.1", "gpt-4.1-mini"), GENERATION_PICTURE: "gpt-image-1" },
   },
   {
     id: "gemini", label: "Google Gemini", kind: "OPENAI_COMPATIBLE",
@@ -70,11 +70,8 @@ export const AZURE_SPEECH_REGIONS: readonly string[] = [
 
 /** A model that draws pictures rather than writes text, recognised by the vendors' naming. */
 const PICTURE_MODEL = /image|dall-e|imagen|flux|stable-diffusion|sdxl/i;
-const PICTURE_FEATURES: readonly AiFeature[] = ["GENERATION_PICTURE", "BACKUP_PICTURE"];
+export const isPictureFeature = (feature: AiFeature): boolean => feature === "GENERATION_PICTURE";
 
-export const isPictureFeature = (feature: AiFeature): boolean => PICTURE_FEATURES.includes(feature);
-
-/** Only the models able to do the feature's job: picture models for pictures, the others for text. */
 /**
  * The models able to do a feature's job. A picture slot gets the models named as picture models; a gateway that names
  * none of its models that way (a 9router combo, a Codex model drawing through its tools) gets all of them, since any

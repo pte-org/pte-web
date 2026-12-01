@@ -11,6 +11,7 @@ const PROBE_REASONS: Record<Locale, Record<string, string>> = {
     EMPTY_RESPONSE: "the service answered nothing",
     REJECTED: "the service refused the request",
     NO_PICTURE: "this model cannot draw pictures",
+    NO_AUDIO_SUPPORT: "this model cannot hear audio",
   },
   vi: {
     UNAUTHORIZED: "key sai hoặc đã bị thu hồi",
@@ -21,6 +22,7 @@ const PROBE_REASONS: Record<Locale, Record<string, string>> = {
     EMPTY_RESPONSE: "dịch vụ không trả lời gì",
     REJECTED: "dịch vụ từ chối yêu cầu",
     NO_PICTURE: "model này không vẽ được ảnh",
+    NO_AUDIO_SUPPORT: "model này không nghe được audio",
   },
 };
 

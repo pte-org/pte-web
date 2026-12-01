@@ -1,69 +1,67 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { getUserFacingApiErrorMessage, type AiFeature, type AiFeatureBindingResponse, type AiProviderResponse } from "@pte/api-client";
-import { Button, Drawer, useToast } from "@pte/ui";
+import { getUserFacingApiErrorMessage, type AiFeatureBindingResponse, type AiProviderResponse } from "@pte/api-client";
+import { Button, CheckIcon, Drawer, InfoIcon, useToast } from "@pte/ui";
 import { useSaveCard } from "../aiConfigApi";
-import { MODEL_ONLY_OF, type AiConfigCopy, type AiEditTarget } from "../aiConfigConstants";
-import { useCardDraft, type CardDraft, type CardSettings } from "../hooks/useCardDraft";
-import { AiExtraField } from "./_AiCardExtras";
-import { AiBackupSection, AiTestSection, SECTION_HEADING } from "./_AiEditSections";
-import { AiSlotField } from "./_AiSlotField";
+import { PICTURE_FEATURE, PICTURE_SOURCE, type AiConfigCopy, type AiRow } from "../aiConfigConstants";
+import { useCardDraft, type CardSettings } from "../hooks/useCardDraft";
+import { AiBackupCard, AiChatLimitField, AiFallbackLink, AiMainCard } from "./_AiEditSections";
+import { GROUP_ICON, GROUP_TONE, groupOf } from "./_AiGroupStyle";
 
 interface AiEditDrawerProps {
-  target: AiEditTarget;
-  /** The line being edited, shown under the title. */
-  label: string;
+  row: AiRow;
   bindings: readonly AiFeatureBindingResponse[];
   providers: readonly AiProviderResponse[];
   settings: CardSettings;
   copy: AiConfigCopy;
   onClose: () => void;
-  /** Present on the feature lines: opens the Backup tab, where the shared backup is changed. */
-  onOpenBackup?: () => void;
 }
 
-/** The provider a picture slot draws with: the source slot being edited here, else the saved one. */
-const sourceOf = (feature: AiFeature, draft: CardDraft, bindings: readonly AiFeatureBindingResponse[]): string | null => {
-  const source = MODEL_ONLY_OF[feature];
-  if (!source) return null;
-  return draft.slots[source]?.providerId ?? bindings.find((binding) => binding.feature === source)?.providerId ?? null;
-};
-
-/** Edits one line of the feature table (or the shared backup): main configuration, backup, and a connection test. */
-export const AiEditDrawer = ({
-  target, label, bindings, providers, settings, copy, onClose, onOpenBackup,
-}: AiEditDrawerProps): ReactElement => {
-  const draft = useCardDraft(target, bindings, settings);
+/** Edits one line of the feature table: the main card, then the backup that takes over when it fails. */
+export const AiEditDrawer = ({ row, bindings, providers, settings, copy, onClose }: AiEditDrawerProps): ReactElement => {
+  const draft = useCardDraft(row, bindings, providers, settings);
   const save = useSaveCard();
   const { showToast } = useToast();
-  const single = target.features.length === 1 ? target.features[0] : null;
+  const { feature } = row;
+  const group = groupOf(feature);
+  const source = feature === PICTURE_FEATURE
+    ? bindings.find((binding) => binding.feature === PICTURE_SOURCE)?.providerId ?? null : null;
   const submit = (): void => save.mutate(draft.plan(), {
     onSuccess: () => { showToast(copy.SAVED, { tone: "success" }); onClose(); },
     onError: (error) => showToast(getUserFacingApiErrorMessage(error, copy.SAVE_ERROR), { tone: "error" }),
   });
 
   return (
-    <Drawer open onClose={onClose} title={copy.DRAWER_TITLE} description={label}
+    <Drawer open onClose={onClose} title={`${copy.DRAWER_CRUMB} / ${copy[`GROUP_${group}`]}`}
       footer={
-        <div className="flex w-full justify-end gap-2">
-          <Button variant="secondary" onClick={onClose} disabled={save.isPending}>{copy.CANCEL}</Button>
-          <Button onClick={submit} isLoading={save.isPending} disabled={!draft.valid || !draft.dirty}>{copy.SAVE_CONFIG}</Button>
+        <div className="flex w-full items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
+            <InfoIcon className="h-3.5 w-3.5" />{copy.SAVE_TO_APPLY}
+          </span>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={onClose} disabled={save.isPending}>{copy.CANCEL}</Button>
+            <Button leftIcon={<CheckIcon className="h-4 w-4" />} onClick={submit} isLoading={save.isPending}
+              disabled={!draft.valid || !draft.dirty}>{copy.SAVE_CONFIG}</Button>
+          </div>
         </div>
       }>
-      <div className="space-y-5">
-        <section className="space-y-4">
-          <h3 className={SECTION_HEADING}>{copy.MAIN_SECTION}</h3>
-          {target.features.map((feature) => (
-            <AiSlotField key={feature} feature={feature} slot={draft.slot(feature)} providers={providers} copy={copy}
-              sourceProviderId={sourceOf(feature, draft, bindings)} onChange={(slot) => draft.setSlot(feature, slot)} />
-          ))}
-          {target.extra ? <AiExtraField extra={target.extra} draft={draft} bindings={bindings} providers={providers} copy={copy} /> : null}
-        </section>
-        {single && onOpenBackup ? (
-          <AiBackupSection feature={single} bindings={bindings} copy={copy} onOpenBackup={() => { onClose(); onOpenBackup(); }} />
-        ) : null}
-        {single && !MODEL_ONLY_OF[single] ? <AiTestSection feature={single} slot={draft.slot(single)} copy={copy} /> : null}
+      <div className="space-y-4">
+        <header className="flex items-center gap-3">
+          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${GROUP_TONE[group]}`}>
+            {GROUP_ICON[group]}
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold text-[var(--ink-primary)]">{copy[`FEATURE_${feature}`]}</h2>
+            <p className="text-xs text-[var(--ink-muted)]">{copy.DRAWER_HINT}</p>
+          </div>
+        </header>
+        <div>
+          <AiMainCard feature={feature} draft={draft} providers={providers} copy={copy} sourceProviderId={source}
+            extra={row.extra === "chatLimit" ? <AiChatLimitField draft={draft} copy={copy} /> : null} />
+          <AiFallbackLink copy={copy} />
+          <AiBackupCard feature={feature} draft={draft} providers={providers} copy={copy} />
+        </div>
       </div>
     </Drawer>
   );

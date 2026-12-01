@@ -6,7 +6,6 @@ export const AI_FEATURES_QUERY_KEY = [...AI_CONFIG_QUERY_KEY, "features"] as con
 export const AI_SETTINGS_QUERY_KEY = [...AI_CONFIG_QUERY_KEY, "settings"] as const;
 
 export const CHAT_DAILY_LIMIT_KEY = "chat_daily_limit";
-export const PRACTICE_SPEECH_AZURE_KEY = "ai_practice_speech_azure";
 export const CHAT_DAILY_LIMIT_MIN = 0;
 export const CHAT_DAILY_LIMIT_MAX = 1000;
 /** How long a revealed key stays on screen before it is cleared from memory. */
@@ -16,37 +15,43 @@ export const NAME_TAKEN_CODE = "AI_PROVIDER_NAME_TAKEN";
 /** Allowed model names, the same rule the server applies. */
 export const MODEL_NAME_PATTERN = /^[A-Za-z0-9._:/@+-]{1,100}$/;
 
-/** The provider kind a feature can use; the backup slots are OpenAI-compatible. */
-export const requiredKind = (feature: AiFeature): AiProviderKind =>
-  feature === "SPEECH_SYNTHESIS" ? "KOKORO" : feature === "SCORING_AUDIO" ? "AZURE_SPEECH" : "OPENAI_COMPATIBLE";
-
-/** The practice scoring slot may stay empty: practice then uses the exam scoring model. */
-export const followsExam = (feature: AiFeature): boolean => feature === "PRACTICE_SCORING_TEXT";
-
-export const takesModel = (feature: AiFeature): boolean => requiredKind(feature) === "OPENAI_COMPATIBLE";
-
-/** A picture slot draws with the provider of another slot and only picks its own model. */
-export const MODEL_ONLY_OF: Partial<Record<AiFeature, AiFeature>> = {
-  GENERATION_PICTURE: "GENERATION_GENERATOR",
-  BACKUP_PICTURE: "BACKUP_TEXT",
+/**
+ * The provider kinds a feature (and its backup) may use, the same rule the server applies. Exam speech backs up only
+ * with its own kind; practice speaking takes Azure or a model that hears audio, for the main and the backup alike.
+ */
+export const acceptedKinds = (feature: AiFeature): readonly AiProviderKind[] => {
+  if (feature === "SPEECH_SYNTHESIS") return ["KOKORO"];
+  if (feature === "SCORING_AUDIO") return ["AZURE_SPEECH"];
+  if (feature === "PRACTICE_SCORING_AUDIO") return ["AZURE_SPEECH", "OPENAI_COMPATIBLE"];
+  return ["OPENAI_COMPATIBLE"];
 };
 
-/** Features the shared backup can stand in for; without a usable backup they are flagged "No backup". */
-export const BACKED_UP: readonly AiFeature[] = [
-  "GENERATION_GENERATOR", "GENERATION_REVIEWER", "GENERATION_PICTURE", "CHAT", "SCORING_TEXT", "PRACTICE_SCORING_TEXT",
+/** The features answering in text, which one backup can be applied to at once. */
+export const TEXT_FEATURES: readonly AiFeature[] = [
+  "GENERATION_GENERATOR", "GENERATION_REVIEWER", "CHAT", "SCORING_TEXT", "PRACTICE_SCORING_TEXT",
 ];
 
-export type AiCardExtra = "chatLimit" | "practiceSpeech";
+/** Features that may stay without a provider; the others always need one. */
+export const OPTIONAL_FEATURES: readonly AiFeature[] = [
+  "SCORING_AUDIO", "SPEECH_SYNTHESIS", "PRACTICE_SCORING_TEXT", "PRACTICE_SCORING_AUDIO",
+];
 
-/** What one edit panel changes: some feature slots and, optionally, a setting saved with them. */
-export interface AiEditTarget {
-  features: readonly AiFeature[];
-  extra?: AiCardExtra;
-}
+/** The practice writing slot may stay empty: practice then uses the exam scoring model. */
+export const followsExam = (feature: AiFeature): boolean => feature === "PRACTICE_SCORING_TEXT";
 
-/** One line of the feature table: a feature slot, or a setting that reads like one (who marks practice speaking). */
+/** Only an OpenAI-compatible provider is asked for a model. */
+export const takesModel = (kind: AiProviderKind | undefined): boolean => kind === "OPENAI_COMPATIBLE";
+
+/** The picture's main side draws with the question writer's provider and only picks a model; its backup names one. */
+export const PICTURE_FEATURE: AiFeature = "GENERATION_PICTURE";
+export const PICTURE_SOURCE: AiFeature = "GENERATION_GENERATOR";
+
+export type AiCardExtra = "chatLimit";
+
+/** One line of the feature table, which is also what one edit panel changes. */
 export interface AiRow {
-  feature: AiFeature | null;
+  feature: AiFeature;
+  /** A setting saved with the line (the chatbot's daily limit). */
   extra?: AiCardExtra;
 }
 
@@ -62,15 +67,10 @@ export const AI_FEATURE_GROUPS: readonly { id: AiGroupId; rows: readonly AiRow[]
     id: "scoring",
     rows: [
       { feature: "SCORING_TEXT" }, { feature: "SCORING_AUDIO" }, { feature: "PRACTICE_SCORING_TEXT" },
-      { feature: null, extra: "practiceSpeech" },
+      { feature: "PRACTICE_SCORING_AUDIO" },
     ],
   },
   { id: "learning", rows: [{ feature: "SPEECH_SYNTHESIS" }, { feature: "CHAT", extra: "chatLimit" }] },
 ];
-
-/** The shared backup, edited on its own tab. */
-export const BACKUP_TARGET: AiEditTarget = { features: ["BACKUP_TEXT", "BACKUP_PICTURE"] };
-
-export const targetOf = (row: AiRow): AiEditTarget => ({ features: row.feature ? [row.feature] : [], extra: row.extra });
 
 export { AI_CONFIG_COPY, fill, type AiConfigCopy } from "./aiConfigCopy";

@@ -1,60 +1,72 @@
 "use client";
 
 import { useState } from "react";
-import type { AiBackupRequest, AiFeature, AiFeatureBindingResponse } from "@pte/api-client";
+import type {
+  AiFeature, AiFeatureBindingRequest, AiFeatureBindingResponse, AiProviderKind, AiProviderResponse, AiTextBackupRequest,
+} from "@pte/api-client";
 import {
   CHAT_DAILY_LIMIT_KEY,
   CHAT_DAILY_LIMIT_MAX,
   CHAT_DAILY_LIMIT_MIN,
   MODEL_NAME_PATTERN,
-  MODEL_ONLY_OF,
-  PRACTICE_SPEECH_AZURE_KEY,
+  OPTIONAL_FEATURES,
+  PICTURE_FEATURE,
+  TEXT_FEATURES,
   followsExam,
   takesModel,
-  type AiEditTarget,
+  type AiRow,
 } from "../aiConfigConstants";
 
+/** One side of a feature: the main provider and model, or the backup's. */
 export interface SlotDraft {
   providerId: string;
   model: string;
 }
 
-/** The settings edited alongside the slots: the chatbot's daily limit and who marks practice speaking. */
+/** The settings edited alongside a feature: the chatbot's daily limit. */
 export interface CardSettings {
   chatLimit: number;
-  practiceAzure: boolean;
 }
 
-/** Everything one Save sends: changed feature slots, the backup when it changed, and changed settings. */
+/** Everything one Save sends: the feature's binding when it changed, the backup shared with every text feature, settings. */
 export interface CardSavePlan {
-  features: { feature: AiFeature; providerId: string | null; model: string | null }[];
-  backup: AiBackupRequest | null;
+  feature: AiFeature;
+  binding: AiFeatureBindingRequest | null;
+  textBackup: AiTextBackupRequest | null;
   settings: { key: string; value: string }[];
 }
 
 export interface CardDraft {
-  slots: Partial<Record<AiFeature, SlotDraft>>;
-  slot: (feature: AiFeature) => SlotDraft;
-  setSlot: (feature: AiFeature, slot: SlotDraft) => void;
+  main: SlotDraft;
+  backup: SlotDraft;
+  setMain: (slot: SlotDraft) => void;
+  setBackup: (slot: SlotDraft) => void;
+  /** Whether Save also puts this backup on every configured text feature; offered on text features only. */
+  shareBackup: boolean;
+  canShareBackup: boolean;
+  setShareBackup: (value: boolean) => void;
   chatLimit: string;
   setChatLimit: (value: string) => void;
   chatLimitValid: boolean;
-  practiceAzure: boolean;
-  setPracticeAzure: (value: boolean) => void;
   valid: boolean;
   dirty: boolean;
   plan: () => CardSavePlan;
 }
 
-const EMPTY: SlotDraft = { providerId: "", model: "" };
 const modelOk = (model: string): boolean => MODEL_NAME_PATTERN.test(model.trim());
 
-/** Whether a slot can be saved as it stands; empty is allowed where the slot has a meaning for it. */
-export const slotValid = (feature: AiFeature, slot: SlotDraft): boolean => {
-  if (MODEL_ONLY_OF[feature]) return feature === "BACKUP_PICTURE" && slot.model.trim() === "" ? true : modelOk(slot.model);
-  if (!takesModel(feature)) return true;
-  if (followsExam(feature) && slot.providerId === "") return true;
-  return slot.providerId !== "" && modelOk(slot.model);
+type KindOf = (providerId: string) => AiProviderKind | undefined;
+
+/**
+ * Whether a feature's main and backup can be saved as they stand. Only the optional features may stay without a
+ * provider, and then without a backup too; the picture's main side is a model only.
+ */
+export const draftValid = (feature: AiFeature, main: SlotDraft, backup: SlotDraft, kindOf: KindOf): boolean => {
+  const sideOk = (slot: SlotDraft): boolean => !takesModel(kindOf(slot.providerId)) || modelOk(slot.model);
+  const backupOk = backup.providerId === "" || sideOk(backup);
+  if (feature === PICTURE_FEATURE) return modelOk(main.model) && backupOk;
+  if (main.providerId === "") return OPTIONAL_FEATURES.includes(feature) && backup.providerId === "";
+  return sideOk(main) && backupOk;
 };
 
 const chatLimitValid = (raw: string): boolean => {
@@ -64,61 +76,58 @@ const chatLimitValid = (raw: string): boolean => {
 
 const sameSlot = (a: SlotDraft, b: SlotDraft): boolean => a.providerId === b.providerId && a.model.trim() === b.model.trim();
 
-/** The editable state of one card, started from what is saved and turned into the calls a Save needs. */
-export function useCardDraft(target: AiEditTarget, bindings: readonly AiFeatureBindingResponse[], settings: CardSettings): CardDraft {
-  const { features } = target;
-  // An unset practice slot starts from the exam's scoring model, which is what answers for it today.
-  const saved = (feature: AiFeature): SlotDraft => {
-    const own = bindings.find((candidate) => candidate.feature === feature);
-    const binding = followsExam(feature) && !own?.providerId
-      ? bindings.find((candidate) => candidate.feature === "SCORING_TEXT") : own;
-    return { providerId: binding?.providerId ?? "", model: binding?.model ?? "" };
-  };
-  const [slots, setSlots] = useState<Partial<Record<AiFeature, SlotDraft>>>(
-    () => Object.fromEntries(features.map((feature) => [feature, saved(feature)])));
+/** The model sent for one side: only an OpenAI-compatible provider (or the picture's main side) takes one. */
+const modelOf = (slot: SlotDraft, kindOf: KindOf, always = false): string | null =>
+  always || takesModel(kindOf(slot.providerId)) ? slot.model.trim() : null;
+
+/** The editable state of one feature line, started from what is saved and turned into the call a Save needs. */
+export function useCardDraft(row: AiRow, bindings: readonly AiFeatureBindingResponse[],
+  providers: readonly AiProviderResponse[], settings: CardSettings): CardDraft {
+  const { feature } = row;
+  const own = bindings.find((candidate) => candidate.feature === feature);
+  // An unset practice writing slot starts from the exam's scoring model, which is what answers for it today.
+  const mainSource = followsExam(feature) && !own?.providerId
+    ? bindings.find((candidate) => candidate.feature === "SCORING_TEXT") : own;
+  const savedMain: SlotDraft = { providerId: mainSource?.providerId ?? "", model: mainSource?.model ?? "" };
+  const savedBackup: SlotDraft = { providerId: own?.backupProviderId ?? "", model: own?.backupModel ?? "" };
+  const [main, setMain] = useState(savedMain);
+  const [backup, setBackup] = useState(savedBackup);
   const [chatLimit, setChatLimit] = useState(String(settings.chatLimit));
-  const [practiceAzure, setPracticeAzure] = useState(settings.practiceAzure);
+  const [shareBackup, setShareBackup] = useState(false);
+  const kindOf: KindOf = (providerId) => providers.find((provider) => provider.id === providerId)?.kind;
 
-  const slot = (feature: AiFeature): SlotDraft => slots[feature] ?? EMPTY;
-  const changed = features.filter((feature) => !sameSlot(slot(feature), saved(feature)));
-  const chatChanged = chatLimit.trim() !== String(settings.chatLimit);
-  const speechChanged = practiceAzure !== settings.practiceAzure;
+  const bindingChanged = !sameSlot(main, savedMain) || !sameSlot(backup, savedBackup);
+  const chatChanged = row.extra === "chatLimit" && chatLimit.trim() !== String(settings.chatLimit);
+  const picture = feature === PICTURE_FEATURE;
+  const canShareBackup = TEXT_FEATURES.includes(feature) && backup.providerId !== "" && modelOk(backup.model);
+  const sharing = shareBackup && canShareBackup;
 
-  const plan = (): CardSavePlan => {
-    const backupChanged = changed.some((feature) => feature === "BACKUP_TEXT" || feature === "BACKUP_PICTURE");
-    const text = slot("BACKUP_TEXT");
-    return {
-      features: changed.filter((feature) => feature !== "BACKUP_TEXT" && feature !== "BACKUP_PICTURE").map((feature) => {
-        const { providerId, model } = slot(feature);
-        const bound = MODEL_ONLY_OF[feature] !== undefined || providerId !== "";
-        return {
-          feature,
-          providerId: MODEL_ONLY_OF[feature] || providerId === "" ? null : providerId,
-          model: takesModel(feature) && bound ? model.trim() : null,
-        };
-      }),
-      backup: backupChanged
-        ? { providerId: text.providerId, textModel: text.model.trim(), pictureModel: slot("BACKUP_PICTURE").model.trim() || null }
-        : null,
-      settings: [
-        ...(chatChanged ? [{ key: CHAT_DAILY_LIMIT_KEY, value: String(Number(chatLimit)) }] : []),
-        ...(speechChanged ? [{ key: PRACTICE_SPEECH_AZURE_KEY, value: String(practiceAzure) }] : []),
-      ],
-    };
-  };
+  const plan = (): CardSavePlan => ({
+    feature,
+    binding: bindingChanged ? {
+      providerId: picture || main.providerId === "" ? null : main.providerId,
+      model: main.providerId === "" && !picture ? null : modelOf(main, kindOf, picture),
+      backupProviderId: backup.providerId === "" ? null : backup.providerId,
+      backupModel: backup.providerId === "" ? null : modelOf(backup, kindOf),
+    } : null,
+    textBackup: sharing ? { providerId: backup.providerId, model: backup.model.trim() } : null,
+    settings: chatChanged ? [{ key: CHAT_DAILY_LIMIT_KEY, value: String(Number(chatLimit)) }] : [],
+  });
 
-  const valid = features.every((feature) => slotValid(feature, slot(feature))) && chatLimitValid(chatLimit);
+  const limitOk = row.extra !== "chatLimit" || chatLimitValid(chatLimit);
   return {
-    slots,
-    slot,
-    setSlot: (feature, next) => setSlots((current) => ({ ...current, [feature]: next })),
+    main,
+    backup,
+    setMain,
+    setBackup,
+    shareBackup: sharing,
+    canShareBackup,
+    setShareBackup,
     chatLimit,
     setChatLimit,
     chatLimitValid: chatLimitValid(chatLimit),
-    practiceAzure,
-    setPracticeAzure,
-    valid,
-    dirty: changed.length > 0 || chatChanged || speechChanged,
+    valid: draftValid(feature, main, backup, kindOf) && limitOk,
+    dirty: bindingChanged || chatChanged || sharing,
     plan,
   };
 }

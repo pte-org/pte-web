@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  bindAiBackup,
+  applyAiTextBackup,
   bindAiFeature,
   createAiProvider,
   deleteAiProvider,
@@ -27,7 +27,7 @@ import { useMutation, useQuery, useQueryClient, type UseMutationResult, type Use
 import { apiClient } from "@/lib/apiClient";
 import type { CardSavePlan } from "./hooks/useCardDraft";
 import {
-  AI_CONFIG_QUERY_KEY, AI_FEATURES_QUERY_KEY, AI_PROVIDERS_QUERY_KEY, AI_SETTINGS_QUERY_KEY, MODEL_ONLY_OF,
+  AI_CONFIG_QUERY_KEY, AI_FEATURES_QUERY_KEY, AI_PROVIDERS_QUERY_KEY, AI_SETTINGS_QUERY_KEY, PICTURE_FEATURE, PICTURE_SOURCE,
 } from "./aiConfigConstants";
 
 export function useAiProviders(): UseQueryResult<AiProviderResponse[]> {
@@ -81,24 +81,24 @@ export function useTestAiProvider(): UseMutationResult<AiProbeResponse, Error, A
 }
 
 /**
- * Saves one card in a single step: its changed slots, the backup when it changed, then its settings. The calls run
+ * Saves one feature line in a single step: its main and backup when they changed, the backup shared with every text
+ * feature when asked, then its settings. The calls run
  * one after another so a failure stops the rest; the page reloads either way, showing what did get saved.
  */
 export function useSaveCard(): UseMutationResult<void, Error, CardSavePlan> {
   const refresh = useRefreshConfig();
   return useMutation({
-    mutationFn: async ({ features, backup, settings }) => {
-      for (const { feature, providerId, model } of features) {
-        await bindAiFeature(apiClient, feature, { providerId, model });
-      }
-      if (backup) await bindAiBackup(apiClient, backup);
+    mutationFn: async ({ feature, binding, textBackup, settings }) => {
+      if (binding) await bindAiFeature(apiClient, feature, binding);
+      if (textBackup) await applyAiTextBackup(apiClient, textBackup);
       if (settings.length > 0) await updatePlatformSettings(apiClient, { settings });
     },
     onSettled: refresh,
   });
 }
 
-/** One feature's result in the connection check; a picture slot is checked by drawing one picture. */
+
+/** One feature's result in the connection check; a picture is checked by drawing one, a hearing model by listening. */
 export interface ConnectionCheck {
   feature: AiFeature;
   providerName: string | null;
@@ -107,20 +107,19 @@ export interface ConnectionCheck {
 
 /**
  * Sends one short request per configured feature, one after another so a slow provider does not hide the others'
- * results behind a burst of parallel calls. A picture slot is asked to draw one picture with the provider of the slot
- * it draws with, since a picture model cannot answer a chat request.
+ * results behind a burst of parallel calls. The picture is asked to draw one picture with the question writer's
+ * provider, since a picture model cannot answer a chat request; a practice speaking model is asked to listen.
  */
 export function useCheckConnections(): UseMutationResult<ConnectionCheck[], Error, readonly AiFeatureBindingResponse[]> {
   return useMutation({
     mutationFn: async (bindings) => {
       const checks: ConnectionCheck[] = [];
       for (const binding of bindings) {
-        const source = MODEL_ONLY_OF[binding.feature];
-        const owner = source ? bindings.find((candidate) => candidate.feature === source) : binding;
-        if (!owner?.providerId || (source && !binding.model)) continue;
-        const result = await testAiProvider(apiClient, {
-          providerId: owner.providerId, model: binding.model, picture: source !== undefined,
-        })
+        const picture = binding.feature === PICTURE_FEATURE;
+        const owner = picture ? bindings.find((candidate) => candidate.feature === PICTURE_SOURCE) : binding;
+        if (!owner?.providerId || (picture && !binding.model)) continue;
+        const audio = binding.feature === "PRACTICE_SCORING_AUDIO" && binding.providerKind === "OPENAI_COMPATIBLE";
+        const result = await testAiProvider(apiClient, { providerId: owner.providerId, model: binding.model, picture, audio })
           .catch((): AiProbeResponse => ({ ok: false, latencyMs: 0, failureCode: null, servedModel: null }));
         checks.push({ feature: binding.feature, providerName: owner.providerName, result });
       }
