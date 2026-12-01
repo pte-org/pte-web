@@ -78,6 +78,8 @@ export const AI_ADMIN_COPY = {
     PROMPT_VERSION_VALUE: "Version {version}",
     UNLIMITED: "Unlimited",
     UNIT_QUESTIONS: "{count} questions",
+    USED_TODAY: "Used today: {count}",
+    USED_OF_LIMIT: "Used today out of the daily limit",
     UNIT_JOBS: "{count} jobs",
     UNIT_CALLS: "{count} calls",
     UNIT_HOURS: "{count} hours",
@@ -162,6 +164,8 @@ export const AI_ADMIN_COPY = {
     PROMPT_VERSION_VALUE: "Phiên bản {version}",
     UNLIMITED: "Không giới hạn",
     UNIT_QUESTIONS: "{count} câu",
+    USED_TODAY: "Hôm nay đã dùng: {count}",
+    USED_OF_LIMIT: "Số câu đã dùng hôm nay trên giới hạn ngày",
     UNIT_JOBS: "{count} tác vụ",
     UNIT_CALLS: "{count} lượt",
     UNIT_HOURS: "{count} giờ",
@@ -245,6 +249,15 @@ export const GENERATION_LIMITS = [
   { field: "maxCallsPerItem", settingKey: "question_generation_max_calls_per_item", label: "MAX_CALLS", unit: "UNIT_CALLS", min: 5, max: 200 },
   { field: "pausedBatchExpiryHours", settingKey: "question_generation_paused_batch_expiry_hours", label: "PAUSED_EXPIRY", unit: "UNIT_HOURS", min: 0, max: 168 },
 ] as const;
+
+/** Today's use shown against the daily limits: the admin's own for the per-admin limit, everyone's for the platform's. */
+export interface DailyUsage {
+  maxItemsPerUserPerDay: number;
+  maxItemsPerDayGlobal: number;
+}
+
+/** A daily limit counts as nearly used up from this share on, and its bar turns to the warning colour. */
+export const USAGE_WARNING_RATIO = 0.9;
 
 /** What a value of 0 means, for the limits where 0 is not "unlimited". */
 export const LIMIT_ZERO_LABEL: Partial<Record<GenerationLimit["field"], "KEEP_PAUSED">> = {

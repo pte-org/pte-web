@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import { DashboardPanel, PageHeader, Tabs, useLocale, useRememberedState, type TabItem } from "@pte/ui";
 import { ChatUsageView } from "@/features/chatUsage/components";
+import { useQuestionGenerationQuota } from "../../questiongeneration/api";
 import { useAiStatus } from "../api";
 import { AI_ADMIN_COPY, type AiAdminCopy } from "../constants";
 import { AiConfigPanels } from "./_AiConfigPanels";
@@ -16,12 +17,16 @@ const TABS_ID = "ai-overview-tabs";
 
 const ConfigurationTab = ({ copy }: { copy: AiAdminCopy }): ReactElement => {
   const status = useAiStatus();
+  const quota = useQuestionGenerationQuota();
+  const usage = quota.data
+    ? { maxItemsPerUserPerDay: quota.data.usedToday, maxItemsPerDayGlobal: quota.data.usedTodayGlobal ?? 0 }
+    : undefined;
   return (
     <div className="space-y-6">
       {status.data ? (
         <>
           <AiStatusPanel status={status.data} copy={copy} />
-          <AiLimitsPanel limits={status.data.limits} copy={copy} />
+          <AiLimitsPanel limits={status.data.limits} usage={usage} copy={copy} />
           <AiConfigPanels />
         </>
       ) : (
