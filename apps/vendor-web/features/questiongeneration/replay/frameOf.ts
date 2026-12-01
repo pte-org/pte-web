@@ -59,7 +59,7 @@ export function frameOf(
   return {
     stepIndex: playhead.step,
     step,
-    steps: stepsOf(item, playhead, context),
+    steps: stepsOf(item, playhead, context, halted),
     view,
     ...pieces,
     chip: chipOfStep(step),

@@ -110,6 +110,7 @@ export const ReplayAssembly = ({
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start">
         <div className="space-y-4">
           <LiveAssemblyForm
+            halted={frame.halted}
             pieces={frame.pieces}
             active={active}
             drops={drops}

@@ -223,6 +223,8 @@ describe("buildScript", () => {
     expect(stopped?.halted).toBe(true);
     expect(frame.halted).toBe(true);
     expect(frame.typing).toBe(false);
+    // A paused question has no step running on its step bar.
+    expect(frame.steps.some((candidate) => candidate.status === "active")).toBe(false);
   });
 
   it("lets a stopped question run on when the stream sends more about it", () => {

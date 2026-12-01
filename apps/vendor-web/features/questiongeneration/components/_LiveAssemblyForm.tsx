@@ -25,6 +25,8 @@ interface LiveAssemblyFormProps {
   saved: { href: string; label: string } | null;
   typed: unknown;
   thinking: LiveThinking | null;
+  /** The run was stopped (its batch paused): nothing is waited for until it resumes. */
+  halted: boolean;
 }
 
 const CARD =
@@ -65,6 +67,7 @@ export const LiveAssemblyForm = ({
   saved,
   typed,
   thinking,
+  halted,
 }: LiveAssemblyFormProps): ReactElement => (
   <div className="flex flex-col gap-5">
     <section className={CARD}>
@@ -112,7 +115,7 @@ export const LiveAssemblyForm = ({
               active={active}
               placed={drops.placed.has(piece.key)}
               flying={drops.flying === piece.key}
-              waitingLabel={text.waitingFor.replace("{agent}", laneLabels[piece.lane])}
+              waitingLabel={halted ? text.pausedPiece : text.waitingFor.replace("{agent}", laneLabels[piece.lane])}
               text={text}
               checks={checks}
               review={review}
