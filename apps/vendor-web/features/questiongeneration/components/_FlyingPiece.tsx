@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useLayoutEffect, useRef, type ReactElement, type RefObject } from "react";
 import { PIECE_FLY_MS } from "../assemblyConstants";
 import { useIsClient } from "../hooks/useIsClient";
+import { isRendered } from "../utils/isRendered";
 import type { PieceKey } from "../utils/livePieces";
 
 interface FlyingPieceProps {
@@ -24,9 +25,13 @@ export const FlyingPiece = ({ rootRef, piece, label }: FlyingPieceProps): ReactE
     const flyer = flyerRef.current;
     const root = rootRef.current;
     if (!piece || !flyer || !root) return;
-    const source = root.querySelector(`[data-piece="${piece}"]`)?.getBoundingClientRect();
-    const target = root.querySelector(SLOT_SELECTOR(piece))?.getBoundingClientRect();
-    if (!source || !target) return;
+    const from = root.querySelector(`[data-piece="${piece}"]`);
+    const to = root.querySelector(SLOT_SELECTOR(piece));
+    // Nothing to fly between on a hidden replay (its job shows its results): the copy is not shown at all.
+    flyer.dataset.visible = String(isRendered(from) && isRendered(to));
+    if (!isRendered(from) || !isRendered(to)) return;
+    const source = from.getBoundingClientRect();
+    const target = to.getBoundingClientRect();
     const width = Math.min(source.width, 320);
     const animation = flyer.animate(
       [
@@ -57,8 +62,9 @@ export const FlyingPiece = ({ rootRef, piece, label }: FlyingPieceProps): ReactE
     <div
       ref={flyerRef}
       data-flying
+      data-visible="false"
       aria-hidden
-      className="pointer-events-none fixed z-40 truncate rounded-lg border border-[var(--action)] bg-[var(--surface-card)] px-3 py-2 text-sm font-medium shadow-xl"
+      className="pointer-events-none fixed z-40 truncate data-[visible=false]:hidden rounded-lg border border-[var(--action)] bg-[var(--surface-card)] px-3 py-2 text-sm font-medium shadow-xl"
     >
       {label}
     </div>,
