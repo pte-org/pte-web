@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { QuestionGenerationBatchResponse } from "@pte/api-client";
 import { DashboardCard, ProgressBar, cn } from "@pte/ui";
 import type { BatchMessages } from "../messages/en";
@@ -19,6 +19,8 @@ interface BatchSidebarProps {
   onFilter: (filter: JobFilter) => void;
   /** Jobs whose replay was started and is not done; they are listed as running. */
   replaying: ReadonlySet<string>;
+  /** Pause, resume and cancel, shown at the foot of the progress card. */
+  actions?: ReactNode;
 }
 
 const SECTION_TITLE = "mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]";
@@ -33,6 +35,7 @@ export const BatchSidebar = ({
   filter,
   onFilter,
   replaying,
+  actions,
 }: BatchSidebarProps): ReactElement => {
   const done = batch.succeededCount + batch.failedCount + batch.cancelledCount;
   const lanes = runningJobs(batch.children);
@@ -80,6 +83,7 @@ export const BatchSidebar = ({
               </button>
             ))}
           </div>
+          {actions}
         </div>
       </DashboardCard>
       <DashboardCard>

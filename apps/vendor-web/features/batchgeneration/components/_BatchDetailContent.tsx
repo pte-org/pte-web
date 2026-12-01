@@ -71,7 +71,7 @@ export const BatchDetailContent = ({
 
   return (
     <div className="space-y-4">
-      <PageHeader title={messages.detailTitle} actions={actions} />
+      <PageHeader title={messages.detailTitle} />
       {batch.failureCode ? (
         <Alert tone="warning">{`${messages.summaryFailure}: ${failureLabel(batch.failureCode, locale === "vi" ? "vi" : "en")}`}</Alert>
       ) : null}
@@ -86,6 +86,7 @@ export const BatchDetailContent = ({
             filter={jobFilter}
             onFilter={(clicked) => setJobFilter((current) => nextJobFilter(current, clicked))}
             replaying={focus.replaying}
+            actions={actions}
           />
         </aside>
         <DashboardCard>
