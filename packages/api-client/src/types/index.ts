@@ -111,5 +111,5 @@ export type {
   AiCallOutcome,
   AiFeatureBindingResponse,
   AiFeatureBindingRequest,
-  AiBackupRequest,
+  AiTextBackupRequest,
 } from "./ai";

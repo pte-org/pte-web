@@ -216,8 +216,8 @@ export type AiFeature =
   | "SCORING_TEXT"
   | "SCORING_AUDIO"
   | "PRACTICE_SCORING_TEXT"
-  | "BACKUP_TEXT"
-  | "BACKUP_PICTURE";
+  /** Practice speaking: Azure Speech or a model that hears audio. */
+  | "PRACTICE_SCORING_AUDIO";
 
 export type AiProviderKind = "OPENAI_COMPATIBLE" | "AZURE_SPEECH" | "KOKORO";
 
@@ -252,6 +252,8 @@ export interface AiProviderTestRequest {
   model?: string | null;
   /** Ask the model to draw one picture instead of answering a short chat (OpenAI-compatible only). */
   picture?: boolean | null;
+  /** Ask the model to write down a short recording, proving it hears audio (OpenAI-compatible only). */
+  audio?: boolean | null;
 }
 
 /** The admin's password, asked again before a stored key is shown. */
@@ -284,7 +286,11 @@ export interface AiFeatureBindingResponse {
   providerId: string | null;
   providerName: string | null;
   model: string | null;
+  /** The kind of the main provider in use; null when the feature is not bound. */
+  providerKind: AiProviderKind | null;
   backupState: AiBackupState;
+  /** The backup the admin set, even when it equals the main one and is not used. */
+  backupProviderId: string | null;
   backupProviderName: string | null;
   backupModel: string | null;
   lastOutcome: AiCallOutcome | null;
@@ -292,13 +298,16 @@ export interface AiFeatureBindingResponse {
   lastAt: string | null;
 }
 
+/** A feature's main provider and model and its own backup; a null backup provider removes the backup. */
 export interface AiFeatureBindingRequest {
   providerId?: string | null;
   model?: string | null;
+  backupProviderId?: string | null;
+  backupModel?: string | null;
 }
 
-export interface AiBackupRequest {
+/** One backup for every bound text feature at once. */
+export interface AiTextBackupRequest {
   providerId: string;
-  textModel?: string | null;
-  pictureModel?: string | null;
+  model: string;
 }

@@ -1,8 +1,8 @@
 import type { ApiClient } from "../client/client";
 import type {
-  AiBackupRequest,
   AiFeature,
   AiFeatureBindingRequest,
+  AiTextBackupRequest,
   AiFeatureBindingResponse,
   AiKeyRevealRequest,
   AiKeyRevealResponse,
@@ -32,7 +32,7 @@ export const AI_ADMIN_ENDPOINTS = {
   providerKeyReveal: (id: string) => `/api/v1/ai/providers/${encodeURIComponent(id)}/key/reveal`,
   features: "/api/v1/ai/features",
   feature: (feature: string) => `/api/v1/ai/features/${encodeURIComponent(feature)}`,
-  backup: "/api/v1/ai/backup",
+  textBackup: "/api/v1/ai/features/text-backup",
   prompts: "/api/v1/ai/prompts",
   generationStats: "/api/v1/ai/question-generation/stats",
   promptWorkspace: (category: string, key: string) =>
@@ -137,6 +137,7 @@ export function bindAiFeature(
   return client.request<AiFeatureBindingResponse>(AI_ADMIN_ENDPOINTS.feature(feature), { method: "PUT", body });
 }
 
-export function bindAiBackup(client: ApiClient, body: AiBackupRequest): Promise<AiFeatureBindingResponse[]> {
-  return client.request<AiFeatureBindingResponse[]>(AI_ADMIN_ENDPOINTS.backup, { method: "PUT", body });
+/** Sets one backup on every bound text feature at once. */
+export function applyAiTextBackup(client: ApiClient, body: AiTextBackupRequest): Promise<AiFeatureBindingResponse[]> {
+  return client.request<AiFeatureBindingResponse[]>(AI_ADMIN_ENDPOINTS.textBackup, { method: "PUT", body });
 }

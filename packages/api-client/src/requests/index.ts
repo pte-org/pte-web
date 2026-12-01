@@ -101,5 +101,5 @@ export {
   listAiProviderModels,
   listAiFeatures,
   bindAiFeature,
-  bindAiBackup,
+  applyAiTextBackup,
 } from "./ai";
