@@ -23,7 +23,6 @@ export const PLATFORM_SETTING_KEYS = {
   AI_PRACTICE_SCORING_ENABLED: "ai_practice_scoring_enabled",
   AI_CHAT_ENABLED: "ai_chat_enabled",
   AI_PICTURE_GENERATION_ENABLED: "ai_picture_generation_enabled",
-  AI_PRACTICE_SPEECH_AZURE: "ai_practice_speech_azure",
   PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE: "practice_scoring_rate_limit_per_minute",
   PRACTICE_SCORING_MAX_RETRIES: "practice_scoring_max_retries",
 } as const;
@@ -98,12 +97,6 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
     unit: "",
     isBoolean: true,
   },
-  [PLATFORM_SETTING_KEYS.AI_PRACTICE_SPEECH_AZURE]: {
-    label: "Practice speaking heard by Azure",
-    description: "When on, Azure pronunciation assessment hears practice speaking; when off, the scoring model does.",
-    unit: "",
-    isBoolean: true,
-  },
   [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE]: {
     label: "Practice scoring rate limit",
     description: "The most practice scoring requests allowed per minute.",
@@ -119,7 +112,6 @@ export const PLATFORM_SETTINGS_TEXT = {
   TITLE: "Platform settings",
   DESCRIPTION: "Configure the default policies and operating parameters across the platform.",
   IMPACT_NOTE: "New values apply only to applications approved and notifications sent after you save.",
-  DEFAULT_LABEL: "Default: {value} {unit}",
   DAYS_APPROX: "≈ {days} days",
   LOADING: "Loading settings...",
   SAVE: "Save changes",

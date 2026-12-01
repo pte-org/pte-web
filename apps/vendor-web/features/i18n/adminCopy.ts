@@ -146,7 +146,6 @@ const ADMIN_VI: Record<string, string> = {
     "Cấu hình các chính sách và tham số vận hành mặc định áp dụng trên toàn hệ thống.",
   "New values apply only to applications approved and notifications sent after you save.":
     "Giá trị mới chỉ áp dụng cho đơn đăng ký được duyệt và thông báo hồ sơ được gửi sau khi bạn lưu.",
-  "Default: {value} {unit}": "Mặc định: {value} {unit}",
   "≈ {days} days": "≈ {days} ngày",
   "No editable platform settings are available.":
     "Hiện chưa có cài đặt nền tảng nào có thể chỉnh sửa.",
@@ -176,8 +175,6 @@ const ADMIN_VI: Record<string, string> = {
   "Turn AI chat on or off; when off, requests get a paused message.": "Bật hoặc tắt trò chuyện AI; khi tắt, người dùng nhận thông báo tạm ngưng.",
   "AI picture generation": "Sinh ảnh bằng AI",
   "Let question generation draw pictures with the picture model; when off, questions use a drawn chart instead.": "Cho phép sinh đề vẽ ảnh bằng model sinh ảnh; khi tắt, câu hỏi dùng biểu đồ vẽ sẵn thay thế.",
-  "Practice speaking heard by Azure": "Azure nghe bài nói luyện tập",
-  "When on, Azure pronunciation assessment hears practice speaking; when off, the scoring model does.": "Khi bật, Azure chấm phát âm bài nói luyện tập; khi tắt, model chấm điểm nghe bài nói.",
   "Practice scoring rate limit": "Giới hạn tốc độ chấm luyện tập",
   "The most practice scoring requests allowed per minute.": "Số yêu cầu chấm bài luyện tập tối đa mỗi phút.",
   "Practice scoring retries": "Số lần chấm lại bài luyện tập",

@@ -56,9 +56,6 @@ export const PlatformSettingRow = ({ setting, presentation, text, value, onChang
             {presentation.label}
           </label>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">{presentation.description}</p>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
-            {fill(text.DEFAULT_LABEL, { value: setting.defaultValue, unit: presentation.unit })}
-          </p>
         </div>
       </div>
       <div className="w-full shrink-0 sm:w-52">
