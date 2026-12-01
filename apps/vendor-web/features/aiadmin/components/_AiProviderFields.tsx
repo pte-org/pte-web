@@ -39,7 +39,7 @@ export const AiProviderFields = ({ form, provider, copy, onCheck }: AiProviderFi
         ) : null}
       </div>
       {preset.id === "custom" ? (
-        <Input label={copy.TEST_MODEL} value={draft.testModel} onBlur={onCheck}
+        <Input label={copy.TEST_MODEL} value={draft.testModel} onBlur={onCheck} helperText={copy.TEST_MODEL_HINT}
           onChange={(event) => set("testModel", event.target.value)} />
       ) : null}
     </div>

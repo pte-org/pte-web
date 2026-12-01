@@ -55,8 +55,10 @@ export const AiProvidersPanel = ({ providers, copy }: AiProvidersPanelProps): Re
                 disabled={!provider.keySet} onClick={() => setRevealing(provider)}>{copy.VIEW_KEY}</Button>
               <Button size="sm" variant="secondary" leftIcon={<PencilIcon className="h-3.5 w-3.5" />}
                 onClick={() => setEditing(provider)}>{copy.CHANGE_KEY}</Button>
-              <Button size="sm" variant="secondary" leftIcon={<TrashIcon className="h-3.5 w-3.5" />}
-                disabled={provider.usedBy.length > 0} onClick={() => setDeleting(provider)}>{copy.DELETE}</Button>
+              <span title={provider.usedBy.length > 0 ? copy.DELETE_IN_USE : undefined}>
+                <Button size="sm" variant="secondary" leftIcon={<TrashIcon className="h-3.5 w-3.5" />}
+                  disabled={provider.usedBy.length > 0} onClick={() => setDeleting(provider)}>{copy.DELETE}</Button>
+              </span>
             </div>
           </li>
         ))}

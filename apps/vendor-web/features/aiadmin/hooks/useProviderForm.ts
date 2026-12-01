@@ -50,7 +50,9 @@ export function useProviderForm(provider: AiProviderResponse | null, preset: AiP
   const located = azure ? draft.region.trim() !== "" : draft.baseUrl.trim() !== "";
   // Kokoro may run without a key; every other service needs one before the first check.
   const keyed = draft.apiKey !== "" || provider?.keySet === true || preset.kind === "KOKORO";
-  const testable = located && keyed;
+  // An OpenAI-compatible service is checked with a model, so the check waits until one is named.
+  const modelNamed = preset.kind !== "OPENAI_COMPATIBLE" || draft.testModel.trim() !== "";
+  const testable = located && keyed && modelNamed;
   const canSave = draft.name.trim() !== "" && located && (!sensitive || probe?.ok === true);
 
   return {

@@ -36,7 +36,7 @@ const ProviderFormBody = ({ provider, preset, copy, onClose, onBack }: ProviderF
     if (!form.testable || !form.sensitive || test.isPending) return;
     test.mutate(form.toTest(), {
       onSuccess: form.setProbe,
-      onError: (error) => showToast(getUserFacingApiErrorMessage(error, copy.SAVE_ERROR), { tone: "error" }),
+      onError: (error) => showToast(getUserFacingApiErrorMessage(error, copy.CHECK_ERROR), { tone: "error" }),
     });
   };
   const submit = (): void => save.mutate({ id: provider?.id ?? null, body: form.toRequest() }, {
