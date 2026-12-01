@@ -250,6 +250,8 @@ export interface AiProviderTestRequest {
   region?: string | null;
   apiKey?: string | null;
   model?: string | null;
+  /** Ask the model to draw one picture instead of answering a short chat (OpenAI-compatible only). */
+  picture?: boolean | null;
 }
 
 /** The admin's password, asked again before a stored key is shown. */
