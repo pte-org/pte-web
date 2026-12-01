@@ -178,3 +178,25 @@ export interface QuestionStatsResponse {
   speaking: number;
   draft: number;
 }
+
+/**
+ * A bulk review step (`POST /questions/submit-approval`, `POST /questions/approve`): the questions to move, or `all`
+ * for every question waiting at that step. "All" is asked for in so many words, so an empty list never moves them all.
+ */
+export interface BulkQuestionRequest {
+  publicIds?: string[];
+  all: boolean;
+}
+
+/** A question that did not move, with the reason its single step was refused. */
+export interface BulkQuestionSkipped {
+  publicId: string;
+  reason: string;
+}
+
+/** How many questions moved, the ones left where they were, and how many more wait past one bulk step's cap. */
+export interface BulkQuestionResult {
+  done: number;
+  skipped: BulkQuestionSkipped[];
+  remaining: number;
+}

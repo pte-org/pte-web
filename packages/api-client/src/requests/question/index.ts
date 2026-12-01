@@ -1,5 +1,7 @@
 import { DEFAULT_PAGE_SIZE, type ApiClient, type PagedResult } from "../../client/client";
 import type {
+  BulkQuestionRequest,
+  BulkQuestionResult,
   CreateQuestionRequest,
   QuestionFilters,
   QuestionResponse,
@@ -20,6 +22,8 @@ export const QUESTION_ENDPOINTS = {
   edit: (id: string) => `/api/v1/questions/${id}/edit`,
   revisions: (id: string) => `/api/v1/questions/${id}/revisions`,
   status: (id: string) => `/api/v1/questions/${id}/status`,
+  submitApproval: "/api/v1/questions/submit-approval",
+  approve: "/api/v1/questions/approve",
 } as const;
 
 /**
@@ -96,6 +100,16 @@ export function submitQuestionApproval(client: ApiClient, id: string): Promise<Q
     method: "PATCH",
     body: { action: "SUBMIT_APPROVAL" },
   });
+}
+
+/** Sends many drafts for approval in one request; a refused draft is skipped and reported, not an error. */
+export function submitQuestionsForApproval(client: ApiClient, body: BulkQuestionRequest): Promise<BulkQuestionResult> {
+  return client.request<BulkQuestionResult>(QUESTION_ENDPOINTS.submitApproval, { method: "POST", body });
+}
+
+/** Approves many waiting questions in one request; one's own or an incomplete question is skipped and reported. */
+export function approveQuestions(client: ApiClient, body: BulkQuestionRequest): Promise<BulkQuestionResult> {
+  return client.request<BulkQuestionResult>(QUESTION_ENDPOINTS.approve, { method: "POST", body });
 }
 
 export function approveQuestion(client: ApiClient, id: string): Promise<QuestionResponse> {
