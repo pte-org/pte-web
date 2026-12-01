@@ -80,6 +80,8 @@ describe("AI provider presets", () => {
     const listed = ["gpt-4.1", "gpt-image-1", "dall-e-3"];
     expect(modelsFor("GENERATION_PICTURE", listed)).toEqual(["gpt-image-1", "dall-e-3"]);
     expect(modelsFor("CHAT", listed)).toEqual(["gpt-4.1"]);
+    // A gateway naming no picture model (9router combos, Codex models) offers every model for a picture slot.
+    expect(modelsFor("BACKUP_PICTURE", ["Capstone-backup", "cx/gpt-6-luna"])).toEqual(["Capstone-backup", "cx/gpt-6-luna"]);
   });
 
   it("has Vietnamese copy for every English key", () => {

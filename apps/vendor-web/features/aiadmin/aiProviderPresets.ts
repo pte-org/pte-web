@@ -75,8 +75,16 @@ const PICTURE_FEATURES: readonly AiFeature[] = ["GENERATION_PICTURE", "BACKUP_PI
 export const isPictureFeature = (feature: AiFeature): boolean => PICTURE_FEATURES.includes(feature);
 
 /** Only the models able to do the feature's job: picture models for pictures, the others for text. */
-export const modelsFor = (feature: AiFeature, models: readonly string[]): string[] =>
-  models.filter((model) => PICTURE_MODEL.test(model) === isPictureFeature(feature));
+/**
+ * The models able to do a feature's job. A picture slot gets the models named as picture models; a gateway that names
+ * none of its models that way (a 9router combo, a Codex model drawing through its tools) gets all of them, since any
+ * may draw. A text slot never gets a picture model.
+ */
+export const modelsFor = (feature: AiFeature, models: readonly string[]): string[] => {
+  const pictures = models.filter((model) => PICTURE_MODEL.test(model));
+  if (!isPictureFeature(feature)) return models.filter((model) => !PICTURE_MODEL.test(model));
+  return pictures.length > 0 ? pictures : [...models];
+};
 
 const hostOf = (url: string | null): string | null => {
   if (!url) return null;

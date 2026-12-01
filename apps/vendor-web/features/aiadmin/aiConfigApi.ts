@@ -98,7 +98,7 @@ export function useSaveCard(): UseMutationResult<void, Error, CardSavePlan> {
   });
 }
 
-/** One feature's result in the connection check; null when it is not checked (a picture model). */
+/** One feature's result in the connection check; a picture slot is checked by drawing one picture. */
 export interface ConnectionCheck {
   feature: AiFeature;
   providerName: string | null;
@@ -107,20 +107,22 @@ export interface ConnectionCheck {
 
 /**
  * Sends one short request per configured feature, one after another so a slow provider does not hide the others'
- * results behind a burst of parallel calls. Picture models cannot answer a chat request, so they are skipped.
+ * results behind a burst of parallel calls. A picture slot is asked to draw one picture with the provider of the slot
+ * it draws with, since a picture model cannot answer a chat request.
  */
 export function useCheckConnections(): UseMutationResult<ConnectionCheck[], Error, readonly AiFeatureBindingResponse[]> {
   return useMutation({
     mutationFn: async (bindings) => {
       const checks: ConnectionCheck[] = [];
       for (const binding of bindings) {
-        if (MODEL_ONLY_OF[binding.feature] || !binding.providerId) {
-          if (binding.model) checks.push({ feature: binding.feature, providerName: binding.providerName, result: null });
-          continue;
-        }
-        const result = await testAiProvider(apiClient, { providerId: binding.providerId, model: binding.model })
+        const source = MODEL_ONLY_OF[binding.feature];
+        const owner = source ? bindings.find((candidate) => candidate.feature === source) : binding;
+        if (!owner?.providerId || (source && !binding.model)) continue;
+        const result = await testAiProvider(apiClient, {
+          providerId: owner.providerId, model: binding.model, picture: source !== undefined,
+        })
           .catch((): AiProbeResponse => ({ ok: false, latencyMs: 0, failureCode: null, servedModel: null }));
-        checks.push({ feature: binding.feature, providerName: binding.providerName, result });
+        checks.push({ feature: binding.feature, providerName: owner.providerName, result });
       }
       return checks;
     },

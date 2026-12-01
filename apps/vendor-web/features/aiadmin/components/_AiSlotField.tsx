@@ -6,6 +6,7 @@ import { Select } from "@pte/ui";
 import { MODEL_ONLY_OF, fill, requiredKind, takesModel, type AiConfigCopy } from "../aiConfigConstants";
 import { suggestedModel } from "../aiProviderPresets";
 import type { SlotDraft } from "../hooks/useCardDraft";
+import { AiPictureTest } from "./_AiPictureTest";
 import { ModelInput } from "./_ModelInput";
 
 interface AiSlotFieldProps {
@@ -36,6 +37,7 @@ export const AiSlotField = ({ feature, slot, sourceProviderId, providers, copy, 
         <ModelInput label={label} feature={feature} providerId={source?.id ?? null} target={source} value={slot.model}
           copy={copy} onChange={(model) => onChange({ ...slot, model })} />
         <p className={HINT}>{feature === "BACKUP_PICTURE" ? copy.BACKUP_PICTURE_HINT : copy.PICTURE_HINT}</p>
+        <AiPictureTest providerId={source?.id ?? null} model={slot.model} copy={copy} />
       </div>
     );
   }

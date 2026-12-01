@@ -10,6 +10,7 @@ const PROBE_REASONS: Record<Locale, Record<string, string>> = {
     UNAVAILABLE: "the service is busy or out of credit, try again later",
     EMPTY_RESPONSE: "the service answered nothing",
     REJECTED: "the service refused the request",
+    NO_PICTURE: "this model cannot draw pictures",
   },
   vi: {
     UNAUTHORIZED: "key sai hoặc đã bị thu hồi",
@@ -19,6 +20,7 @@ const PROBE_REASONS: Record<Locale, Record<string, string>> = {
     UNAVAILABLE: "dịch vụ đang bận hoặc hết tiền, thử lại sau",
     EMPTY_RESPONSE: "dịch vụ không trả lời gì",
     REJECTED: "dịch vụ từ chối yêu cầu",
+    NO_PICTURE: "model này không vẽ được ảnh",
   },
 };
 
