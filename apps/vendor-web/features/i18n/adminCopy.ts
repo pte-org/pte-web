@@ -1436,7 +1436,6 @@ const ADMIN_VI: Record<string, string> = {
   "Showing the first 200. Narrow the board with the filters.":
     "Đang hiện 200 câu đầu. Hãy thu hẹp bằng bộ lọc.",
   "Coverage map": "Bản đồ độ phủ",
-  "Exam timeline": "Dòng thời gian đề",
   "Drag a card to the next column to move a question through review.":
     "Kéo thẻ sang cột kế tiếp để chuyển câu hỏi qua các bước duyệt.",
   "Search questions": "Tìm câu hỏi",
@@ -1454,12 +1453,6 @@ const ADMIN_VI: Record<string, string> = {
   "Start typing to see the question.": "Hãy bắt đầu nhập để xem câu hỏi.",
   "Preparation: {seconds}s": "Chuẩn bị: {seconds}s",
   "Response: {seconds}s": "Trả lời: {seconds}s",
-  "The width of a block follows its time. Click one to see its task type.":
-    "Độ rộng khối theo thời gian của nó. Bấm vào một khối để xem dạng bài.",
-  "About {minutes} minutes in {count} task types": "Khoảng {minutes} phút cho {count} dạng bài",
-  "No task types in this template yet.": "Mẫu này chưa có dạng bài nào.",
-  "{count} q · {time}": "{count} câu · {time}",
-  "Nothing in this skill": "Kỹ năng này chưa có dạng bài",
   "Where this task type stands in the template, and its questions":
     "Tình trạng của dạng bài này trong mẫu bài thi và các câu hỏi của nó",
   "Working template": "Mẫu đang làm việc",

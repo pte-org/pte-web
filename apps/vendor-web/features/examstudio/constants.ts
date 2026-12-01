@@ -17,7 +17,6 @@ export const STUDIO_MAX_COUNT_LIMIT = 20;
 export const STUDIO_PREP_OPTIONS_SECONDS = [3, 10, 20, 25, 30, 35, 40] as const;
 export const STUDIO_RESPONSE_OPTIONS_SECONDS = [10, 15, 40, 60, 90, 120, 600, 1200] as const;
 export const SECONDS_PER_MINUTE = 60;
-export const STUDIO_TIMELINE_COLUMNS = 12;
 /** Cards a board column loads at first, and how many more each "show more" adds. */
 export const KANBAN_COLUMN_PAGE_SIZE = 20;
 /** The most cards one column loads; past it the filters narrow the board down. */
@@ -27,7 +26,6 @@ export const STUDIO_TABS = {
   COVERAGE: "coverage",
   KANBAN: "kanban",
   COMPOSE: "compose",
-  TIMELINE: "timeline",
 } as const;
 
 export const EXAM_STUDIO_TEXT = {
@@ -90,7 +88,6 @@ export const EXAM_STUDIO_TEXT = {
   TAB_COVERAGE: "Coverage map",
   TAB_KANBAN: "Approval workflow",
   TAB_COMPOSE: "Compose question",
-  TAB_TIMELINE: "Exam timeline",
   KANBAN_ALL_TYPES: "All task types",
   KIND_LABEL: "Board of",
   KIND_QUESTIONS: "Question bank",
@@ -124,11 +121,6 @@ export const EXAM_STUDIO_TEXT = {
   PREVIEW_PREP: "Preparation: {seconds}s",
   PREVIEW_RESPONSE: "Response: {seconds}s",
   PREVIEW_NO_TEMPLATE_TIME: "Add this task type to the template to see its timing.",
-  TIMELINE_HINT: "The width of a block follows its time. Click one to see its task type.",
-  TIMELINE_TOTAL: "About {minutes} minutes in {count} task types",
-  TIMELINE_EMPTY: "No task types in this template yet.",
-  TIMELINE_BLOCK: "{count} q · {time}",
-  TIMELINE_LANE_EMPTY: "Nothing in this skill",
   PICKER_TITLE: "Choose templates",
   PICKER_SEARCH: "Search by name, code or version",
   PICKER_HINT: "Pick the template to look at: the active one or a draft.",
