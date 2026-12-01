@@ -20,7 +20,8 @@ export const AiProviderFields = ({ form, provider, copy, onCheck }: AiProviderFi
   const keyHint = provider?.keySet ? fill(copy.API_KEY_KEEP, { last4: provider.keyLast4 ?? "" }) : copy.KEY_HINT;
   return (
     <div className="space-y-4">
-      <Input label={copy.NAME} value={draft.name} required onChange={(event) => set("name", event.target.value)} />
+      <Input label={copy.NAME} value={draft.name} required error={form.nameTaken ? copy.NAME_TAKEN : undefined}
+        onChange={(event) => set("name", event.target.value)} />
       {preset.kind === "AZURE_SPEECH" ? (
         <Select label={copy.REGION} value={draft.region}
           options={AZURE_SPEECH_REGIONS.map((region) => ({ value: region, label: region }))}

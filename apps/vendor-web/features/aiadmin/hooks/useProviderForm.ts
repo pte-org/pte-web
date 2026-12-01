@@ -24,6 +24,11 @@ export interface ProviderForm {
   sensitive: boolean;
   probe: AiProbeResponse | null;
   setProbe: (probe: AiProbeResponse | null) => void;
+  /** Something differs from the stored provider (always true for a new one). */
+  changed: boolean;
+  /** The server said another provider already has this name; cleared once the name is edited. */
+  nameTaken: boolean;
+  markNameTaken: () => void;
   canSave: boolean;
   toRequest: () => AiProviderRequest;
   toTest: () => AiProviderTestRequest;
@@ -43,6 +48,7 @@ const initial = (provider: AiProviderResponse | null, preset: AiProviderPreset):
 export function useProviderForm(provider: AiProviderResponse | null, preset: AiProviderPreset): ProviderForm {
   const [draft, setDraft] = useState<ProviderDraft>(() => initial(provider, preset));
   const [probe, setProbe] = useState<AiProbeResponse | null>(null);
+  const [takenName, setTakenName] = useState<string | null>(null);
   const azure = preset.kind === "AZURE_SPEECH";
   const typesAddress = !azure && preset.baseUrl === null;
   const sensitive = provider === null || draft.apiKey !== ""
@@ -53,7 +59,9 @@ export function useProviderForm(provider: AiProviderResponse | null, preset: AiP
   // An OpenAI-compatible service is checked with a model, so the check waits until one is named.
   const modelNamed = preset.kind !== "OPENAI_COMPATIBLE" || draft.testModel.trim() !== "";
   const testable = located && keyed && modelNamed;
-  const canSave = draft.name.trim() !== "" && located && (!sensitive || probe?.ok === true);
+  const changed = provider === null || sensitive || draft.name.trim() !== provider.name;
+  const nameTaken = takenName !== null && draft.name.trim().toLowerCase() === takenName;
+  const canSave = changed && !nameTaken && draft.name.trim() !== "" && located && (!sensitive || probe?.ok === true);
 
   return {
     draft,
@@ -64,6 +72,9 @@ export function useProviderForm(provider: AiProviderResponse | null, preset: AiP
       if (field !== "name") setProbe(null);
     },
     typesAddress,
+    changed,
+    nameTaken,
+    markNameTaken: () => setTakenName(draft.name.trim().toLowerCase()),
     testable,
     sensitive,
     probe,

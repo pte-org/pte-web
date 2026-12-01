@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { getUserFacingApiErrorMessage, type AiProviderResponse } from "@pte/api-client";
+import { ApiError, getUserFacingApiErrorMessage, type AiProviderResponse } from "@pte/api-client";
 import { Button, Modal, useLocale, useToast } from "@pte/ui";
 import { useSaveAiProvider, useTestAiProvider } from "../aiConfigApi";
-import { fill, type AiConfigCopy } from "../aiConfigConstants";
+import { NAME_TAKEN_CODE, fill, type AiConfigCopy } from "../aiConfigConstants";
 import { probeReason } from "../aiConfigReasons";
 import { presetOf, type AiProviderPreset } from "../aiProviderPresets";
 import { useProviderForm } from "../hooks/useProviderForm";
@@ -41,7 +41,14 @@ const ProviderFormBody = ({ provider, preset, copy, onClose, onBack }: ProviderF
   };
   const submit = (): void => save.mutate({ id: provider?.id ?? null, body: form.toRequest() }, {
     onSuccess: () => { showToast(copy.SAVED, { tone: "success" }); onClose(); },
-    onError: (error) => showToast(getUserFacingApiErrorMessage(error, copy.SAVE_ERROR), { tone: "error" }),
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === NAME_TAKEN_CODE) {
+        form.markNameTaken();
+        showToast(copy.NAME_TAKEN, { tone: "error" });
+        return;
+      }
+      showToast(getUserFacingApiErrorMessage(error, copy.SAVE_ERROR), { tone: "error" });
+    },
   });
   const status = test.isPending ? copy.CHECKING
     : probe?.ok ? fill(copy.TEST_OK, { ms: probe.latencyMs })

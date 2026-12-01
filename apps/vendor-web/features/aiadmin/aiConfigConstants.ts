@@ -11,6 +11,8 @@ export const CHAT_DAILY_LIMIT_MIN = 0;
 export const CHAT_DAILY_LIMIT_MAX = 1000;
 /** How long a revealed key stays on screen before it is cleared from memory. */
 export const KEY_REVEAL_SECONDS = 30;
+/** The server's code when another provider already has the name being saved. */
+export const NAME_TAKEN_CODE = "AI_PROVIDER_NAME_TAKEN";
 /** Allowed model names, the same rule the server applies. */
 export const MODEL_NAME_PATTERN = /^[A-Za-z0-9._:/@+-]{1,100}$/;
 
