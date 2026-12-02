@@ -9,6 +9,9 @@ import type { AttendanceStatus } from "@pte/api-client";
 /** Poll cadence for the session header and other proctor views that must follow status changes. */
 export const POLL_INTERVAL_MS = 3000;
 
+/** The overview lists a whole day's sessions without paging; this is the most the API returns at once. */
+export const TODAY_SESSION_LIMIT = 100;
+
 /** Attempt status (from the attendance row) for which force submit is offered. */
 export const ATTEMPT_IN_PROGRESS = "IN_PROGRESS";
 export const ATTEMPT_SUBMITTED = "SUBMITTED";
