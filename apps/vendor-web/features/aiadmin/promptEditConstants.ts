@@ -74,6 +74,9 @@ const COPY_EN = {
   SAVE_ERROR: "The change could not be saved.",
   INCOMPLETE: "Fill in every title and section before saving.",
   LOCKED: "Read-only",
+  LEVELS_LEVEL: "Level {n}",
+  LEVELS_SOURCE: "The Pearson Score Guide level descriptions, the same as on the scoring rubric screen.",
+  LEVELS_OPEN_RUBRIC: "Open in Scoring rubric",
   OUTPUT_TEXT: "Output instructions",
 } as const;
 
@@ -144,6 +147,9 @@ const COPY_VI: PromptEditCopy = {
   SAVE_ERROR: "Không lưu được thay đổi.",
   INCOMPLETE: "Hãy điền đủ mọi tiêu đề và phần trước khi lưu.",
   LOCKED: "Chỉ xem",
+  LEVELS_LEVEL: "Mức {n}",
+  LEVELS_SOURCE: "Mô tả từng mức theo Pearson Score Guide, giống trang Luật chấm.",
+  LEVELS_OPEN_RUBRIC: "Xem ở trang Luật chấm",
   OUTPUT_TEXT: "Hướng dẫn output",
 };
 

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactElement } from "react";
 import { Alert, Button, ConfirmDialog, DashboardCard, Tabs, useLocale } from "@pte/ui";
+import { scoringRubricDetailHref } from "@/features/scoringrubric/constants";
 import { PROMPT_GUIDE_COPY } from "../promptGuide";
 import {
   getUserFacingApiErrorMessage,
@@ -13,6 +14,7 @@ import {
 import { useChangePromptStatus, useSavePromptProposal, useTestPromptVersion } from "../api";
 import { PROMPT_EDIT_COPY, fill } from "../promptEditConstants";
 import { hasPromptTest, mayPropose, promptActions } from "../promptEditing";
+import { scoringPromptTaskType } from "../promptLevels";
 import { draftChanged, draftIsComplete, toContent, toDraft, type PromptDocumentDraft } from "../promptText";
 import { PromptDiffView } from "./_PromptDiffView";
 import { PromptDocumentEditor } from "./_PromptDocumentEditor";
@@ -39,6 +41,7 @@ type Dialog = "accept" | "drop" | "return" | null;
 export const PromptWorkspace = ({ category, promptKey, workspace, user }: PromptWorkspaceProps): ReactElement => {
   const { live, proposal, history } = workspace;
   const lockedIds = workspace.lockedSectionIds ?? [];
+  const rubricHref = category === "SCORING" ? scoringRubricDetailHref(scoringPromptTaskType(promptKey)) : undefined;
   const [guideOpen, setGuideOpen] = useState(false);
   const { locale } = useLocale();
   const copy = PROMPT_EDIT_COPY[locale === "vi" ? "vi" : "en"];
@@ -101,7 +104,7 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
         {tab === "content" && (
           <div className="space-y-4">
             {notice && <Alert tone="info">{notice}</Alert>}
-            <PromptDocumentEditor draft={draft} copy={copy} readOnly={!canEdit} lockedIds={lockedIds} onChange={setDraft} />
+            <PromptDocumentEditor draft={draft} copy={copy} readOnly={!canEdit} lockedIds={lockedIds} rubricHref={rubricHref} onChange={setDraft} />
             {canEdit && dirty && (
               <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 rounded-lg border border-[var(--shell-border)] bg-[var(--surface-card)] p-3">
                 {!complete && <span className="mr-auto text-xs text-[var(--blush-action)]">{copy.INCOMPLETE}</span>}
