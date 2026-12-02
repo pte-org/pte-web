@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PublicApplicationQuestion } from "@pte/api-client";
 import {
   answerErrorKeyForReason,
+  currentYearInVietnam,
   validateAnswer,
   validateAnswers,
 } from "@/features/auth/registrationAnswers";
@@ -87,5 +88,12 @@ describe("answerErrorKeyForReason", () => {
     expect(answerErrorKeyForReason("REQUIRED")).toBe("answerRequired");
     expect(answerErrorKeyForReason("OUT_OF_RANGE")).toBe("answerOutOfRange");
     expect(answerErrorKeyForReason("SOMETHING_NEW")).toBeNull();
+  });
+});
+
+describe("currentYearInVietnam", () => {
+  it("is already the new year in Vietnam while UTC is still in the old one", () => {
+    expect(currentYearInVietnam(new Date("2026-12-31T20:00:00Z"))).toBe(2027);
+    expect(currentYearInVietnam(new Date("2026-12-31T16:59:00Z"))).toBe(2026);
   });
 });

@@ -4,6 +4,7 @@ import {
   INITIAL_REGISTRATION_VALUES,
   hasRegistrationErrors,
   interpretSubmitError,
+  reconcileFailure,
   toSubmitRequest,
   validateRegistration,
   type RegistrationValues,
@@ -140,5 +141,26 @@ describe("interpretSubmitError", () => {
     expect(interpretSubmitError(apiError(422, "TENANT_APPLICATION_INVALID"))).toEqual({ banner: "applicationInvalid" });
     expect(interpretSubmitError(apiError(500, undefined))).toEqual({ banner: "submitFailed" });
     expect(interpretSubmitError(new Error("boom"))).toEqual({ banner: "submitFailed" });
+  });
+});
+
+describe("reconcileFailure", () => {
+  it("keeps an answer problem about a question the form shows", () => {
+    const failure = { answer: { questionId: "year", message: "answerInvalidYear" as const } };
+    expect(reconcileFailure(failure, QUESTIONS)).toEqual({ failure, questionsStale: false });
+  });
+
+  it("turns a problem about a question the form never showed into a stale-list message", () => {
+    const failure = { answer: { questionId: "unknown", message: "answerRequired" as const } };
+    expect(reconcileFailure(failure, QUESTIONS)).toEqual({
+      failure: { banner: "questionsStale" },
+      questionsStale: true,
+    });
+    expect(reconcileFailure(failure, [])).toMatchObject({ questionsStale: true });
+  });
+
+  it("leaves every other failure alone", () => {
+    const failure = { banner: "rateLimited" as const };
+    expect(reconcileFailure(failure, QUESTIONS)).toEqual({ failure, questionsStale: false });
   });
 });

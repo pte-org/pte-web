@@ -4,12 +4,13 @@ import { useState, type FormEvent } from "react";
 import type { PublicApplicationQuestion } from "@pte/api-client";
 import { useSubmitApplication } from "@/features/commercialization/api";
 import type { RegistrationText } from "../constants";
-import { validateAnswer } from "../registrationAnswers";
+import { currentYearInVietnam, validateAnswer } from "../registrationAnswers";
 import {
   INITIAL_REGISTRATION_VALUES,
   NO_REGISTRATION_ERRORS,
   hasRegistrationErrors,
   interpretSubmitError,
+  reconcileFailure,
   toSubmitRequest,
   validateRegistration,
   type RegistrationErrors,
@@ -33,7 +34,11 @@ export interface RegistrationForm {
 }
 
 /** State, validation and submission of the public organization application. */
-export const useRegistrationForm = (questions: readonly PublicApplicationQuestion[]): RegistrationForm => {
+export const useRegistrationForm = (
+  questions: readonly PublicApplicationQuestion[],
+  /** Called when the server refuses a question the form did not show, so the list can be fetched again. */
+  onQuestionsStale: () => void,
+): RegistrationForm => {
   const [values, setValues] = useState<RegistrationValues>(INITIAL_REGISTRATION_VALUES);
   const [errors, setErrors] = useState<RegistrationErrors>(NO_REGISTRATION_ERRORS);
   const [banner, setBanner] = useState<MessageKey | "">("");
@@ -62,14 +67,14 @@ export const useRegistrationForm = (questions: readonly PublicApplicationQuestio
   };
 
   const checkAnswer = (question: PublicApplicationQuestion): void => {
-    const message = validateAnswer(question, values.answers[question.publicId] ?? "", new Date().getFullYear());
+    const message = validateAnswer(question, values.answers[question.publicId] ?? "", currentYearInVietnam());
     if (!message) return;
     setErrors((current) => ({ ...current, answers: { ...current.answers, [question.publicId]: message } }));
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
-    const nextErrors = validateRegistration(values, questions, new Date().getFullYear());
+    const nextErrors = validateRegistration(values, questions, currentYearInVietnam());
     setErrors(nextErrors);
     if (hasRegistrationErrors(nextErrors)) return;
     setBanner("");
@@ -77,7 +82,8 @@ export const useRegistrationForm = (questions: readonly PublicApplicationQuestio
       await submit.mutateAsync(toSubmitRequest(values, questions));
       setSubmitted(true);
     } catch (error) {
-      const failure = interpretSubmitError(error);
+      const { failure, questionsStale } = reconcileFailure(interpretSubmitError(error), questions);
+      if (questionsStale) onQuestionsStale();
       if (failure.field) {
         const { name, message } = failure.field;
         setErrors((current) => ({ ...current, fields: { ...current.fields, [name]: message } }));

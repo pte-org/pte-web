@@ -26,7 +26,7 @@ export const RegisterOrganizationView = (): ReactElement => {
   const { text: T, organizationTypes } = useRegistrationCopy();
   const questionsQuery = usePublicApplicationQuestions();
   const questions = questionsQuery.data ?? [];
-  const form = useRegistrationForm(questions);
+  const form = useRegistrationForm(questions, () => void questionsQuery.refetch());
   const { values, errors, updateField } = form;
 
   if (form.submitted) {
@@ -38,7 +38,9 @@ export const RegisterOrganizationView = (): ReactElement => {
   }
 
   const submitError = form.banner ? T[form.banner] : undefined;
-  const questionsReady = !questionsQuery.isLoading && !questionsQuery.isError;
+  // A failed question list does not block the form: the server refuses an unanswered required question and the
+  // form then reloads the list (see useRegistrationForm), so a flaky questions request never stops anyone applying.
+  const questionsReady = !questionsQuery.isLoading;
   return (
     <PublicShell home>
       <section className="mx-auto max-w-4xl px-5 py-10 sm:py-14 lg:px-8 lg:py-18">
