@@ -321,6 +321,20 @@ export const ShieldIcon = ({ className }: IconProps): ReactElement => (
   </svg>
 );
 
+export const LockIcon = ({ className }: IconProps): ReactElement => (
+  <svg {...base} className={className}>
+    <rect x="5" y="11" width="14" height="10" rx="2" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </svg>
+);
+
+export const KeyIcon = ({ className }: IconProps): ReactElement => (
+  <svg {...base} className={className}>
+    <circle cx="8" cy="15" r="4" />
+    <path d="M11 12l9-9M16 7l3 3M14 9l2 2" />
+  </svg>
+);
+
 export const FolderPlusIcon = ({ className }: IconProps): ReactElement => (
   <svg {...base} className={className}>
     <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
