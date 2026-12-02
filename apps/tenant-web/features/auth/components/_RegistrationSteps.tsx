@@ -30,7 +30,12 @@ export const RegistrationSteps = ({ text, current }: RegistrationStepsProps): Re
           const done = step < current;
           const active = step === current;
           return (
-            <li key={step} className="flex min-w-0 flex-1 items-center gap-3" aria-current={active ? "step" : undefined}>
+            <li
+              key={step}
+              // Only the step followed by the connector stretches, so the line runs all the way to the last step.
+              className={cn("flex min-w-0 items-center gap-3", index < steps.length - 1 ? "flex-1" : "shrink-0")}
+              aria-current={active ? "step" : undefined}
+            >
               <span
                 aria-hidden="true"
                 className={cn(
