@@ -3,8 +3,6 @@ export const EXAMINER_QUERY_KEYS = {
   tenantScope: (tenantId: string) => [...EXAMINER_QUERY_KEYS.all, tenantId] as const,
   actorScope: (tenantId: string, actorId: string) =>
     [...EXAMINER_QUERY_KEYS.tenantScope(tenantId), actorId] as const,
-  overview: (tenantId: string, actorId: string) =>
-    [...EXAMINER_QUERY_KEYS.actorScope(tenantId, actorId), "overview"] as const,
   reportsPrefix: (tenantId: string, actorId: string) =>
     [...EXAMINER_QUERY_KEYS.actorScope(tenantId, actorId), "reports"] as const,
   reports: (

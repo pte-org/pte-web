@@ -8,7 +8,6 @@ import {
   getExaminerHistory,
   getExaminerIssues,
   getExaminerReports,
-  getExaminerWorkspaceOverview,
   listExaminerSessions,
   listExaminerWork,
   reportExaminerIssue,
@@ -17,7 +16,6 @@ import {
   type ExaminerHistoryResponse,
   type ExaminerQueueStatus,
   type ExaminerReportsResponse,
-  type ExaminerWorkspaceOverviewResponse,
   type FinalizeExaminerWorkRequest,
   type GetExaminerReportsParams,
   type ListExaminerSessionsParams,
@@ -29,22 +27,6 @@ import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tan
 import { useSessionManager } from "@pte/ui";
 import { apiClient } from "@/lib/apiClient";
 import { EXAMINER_QUERY_KEYS } from "./queryKeys";
-
-export function useExaminerOverview(): UseQueryResult<ExaminerWorkspaceOverviewResponse> {
-  const { session } = useSessionManager();
-  const tenantId = session?.tenantId;
-  const actorId = session ? decodeAccessTokenClaims(session.accessToken)?.sub : undefined;
-  const isReady = Boolean(tenantId && actorId);
-
-  return useQuery<ExaminerWorkspaceOverviewResponse>({
-    queryKey: isReady
-      ? EXAMINER_QUERY_KEYS.overview(tenantId!, actorId!)
-      : (["examiner", "unauthenticated", "overview"] as const),
-    queryFn: () => getExaminerWorkspaceOverview(apiClient),
-    enabled: isReady,
-    staleTime: 30_000,
-  });
-}
 
 export function useExaminerReports(params: GetExaminerReportsParams = {}): UseQueryResult<ExaminerReportsResponse> {
   const { session } = useSessionManager();
@@ -170,9 +152,6 @@ export function useStartExaminerWork(sessionPublicId: string, attemptPublicId: s
           queryClient.invalidateQueries({
             queryKey: EXAMINER_QUERY_KEYS.queuePrefix(tenantId, actorId),
           }),
-          queryClient.invalidateQueries({
-            queryKey: EXAMINER_QUERY_KEYS.overview(tenantId, actorId),
-          }),
         ]);
       }
     },
@@ -221,9 +200,6 @@ export function useFinalizeExaminerWork(sessionPublicId: string, attemptPublicId
           }),
           queryClient.invalidateQueries({
             queryKey: EXAMINER_QUERY_KEYS.queuePrefix(tenantId, actorId),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: EXAMINER_QUERY_KEYS.overview(tenantId, actorId),
           }),
         ]);
       }

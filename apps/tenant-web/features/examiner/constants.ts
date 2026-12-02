@@ -7,6 +7,9 @@ import type {
 export const EXAMINER_QUEUE_QUERY_KEY = ["examinerWorkQueue"] as const;
 export const EXAMINER_ATTEMPT_QUERY_KEY = ["examinerAttemptWork"] as const;
 
+/** Attempts listed in each box of the overview; the rest are reached through the marking queue. */
+export const OVERVIEW_ATTEMPT_LIMIT = 5;
+
 /** A band gap to the AI at or above this asks the examiner to note the reason (AI calibration data). */
 export const AI_GAP_THRESHOLD = 2;
 /** A trait with more bands than this (e.g. Read Aloud word count) is entered as a number, not a card per band. */
