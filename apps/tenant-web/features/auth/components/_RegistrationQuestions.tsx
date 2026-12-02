@@ -18,7 +18,8 @@ interface RegistrationQuestionsProps {
   onBlur: (question: PublicApplicationQuestion) => void;
 }
 
-const placeholderFor = (question: PublicApplicationQuestion, text: RegistrationText): string => {
+/** An example for the kinds that have an obvious one; free text gets none rather than a generic "Your answer". */
+const placeholderFor = (question: PublicApplicationQuestion, text: RegistrationText): string | undefined => {
   switch (question.questionType) {
     case "YEAR":
       return text.yearPlaceholder;
@@ -27,7 +28,7 @@ const placeholderFor = (question: PublicApplicationQuestion, text: RegistrationT
     case "URL":
       return text.urlPlaceholder;
     default:
-      return text.answerPlaceholder;
+      return undefined;
   }
 };
 
@@ -61,7 +62,8 @@ export const RegistrationQuestions = ({
   if (questions.length === 0) return null;
 
   return (
-    <div className="space-y-5">
+    // Short answers sit two to a row; only long text takes the full width.
+    <div className="grid gap-5 sm:grid-cols-2">
       {questions.map((question) => {
         const prompt = locale === "vi" ? question.promptVi : question.promptEn;
         const label = question.required ? prompt : `${prompt} ${text.optionalSuffix}`;
@@ -78,18 +80,19 @@ export const RegistrationQuestions = ({
         };
         if (question.questionType === "LONG_TEXT") {
           return (
-            <Textarea
-              key={question.publicId}
-              id={common.id}
-              label={common.label}
-              placeholder={common.placeholder}
-              value={common.value}
-              error={common.error}
-              required={common.required}
-              maxLength={2000}
-              onChange={(event) => common.onChange(event.target.value)}
-              onBlur={common.onBlur}
-            />
+            <div key={question.publicId} className="sm:col-span-2">
+              <Textarea
+                id={common.id}
+                label={common.label}
+                placeholder={common.placeholder}
+                value={common.value}
+                error={common.error}
+                required={common.required}
+                maxLength={2000}
+                onChange={(event) => common.onChange(event.target.value)}
+                onBlur={common.onBlur}
+              />
+            </div>
           );
         }
         const numeric = question.questionType === "NUMBER" || question.questionType === "YEAR";

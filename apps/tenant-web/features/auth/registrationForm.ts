@@ -42,6 +42,24 @@ export const INITIAL_REGISTRATION_VALUES: RegistrationValues = {
 export const NO_REGISTRATION_ERRORS: RegistrationErrors = { fields: {}, answers: {} };
 
 const REQUESTED_CODE_PATTERN = /^[a-z0-9-]{3,32}$/;
+const REQUESTED_CODE_MAX_LENGTH = 32;
+
+/**
+ * A starting point for the organization code taken from its name: "Trung tâm Anh ngữ Bright" becomes
+ * "trung-tam-anh-ngu-bright". Accents are dropped, anything else becomes a hyphen, and it is cut to the code's
+ * 32-character limit. The applicant can change it, and it stops following the name once they do.
+ */
+export const suggestOrganizationCode = (organizationName: string): string =>
+  organizationName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, REQUESTED_CODE_MAX_LENGTH)
+    .replace(/-+$/, "");
+
 const EMAIL_PATTERN = /^\S+@\S+\.\S+$/;
 
 export const validateRegistration = (

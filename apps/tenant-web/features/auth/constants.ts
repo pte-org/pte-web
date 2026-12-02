@@ -103,9 +103,9 @@ export type PasswordChangeText = { [Key in keyof typeof PASSWORD_CHANGE_TEXT]: s
 
 export const REGISTRATION_TEXT = {
   requestedCodeHint:
-    "3–32 lowercase letters, numbers, or hyphens. This code cannot change after approval.",
+    "3–32 lowercase letters, numbers, or hyphens. Student usernames start with this code, and it cannot change after approval.",
   requestedCodeInvalid: "Use 3–32 lowercase letters, numbers, or hyphens.",
-  duplicateCode: "This tenant code is already in use. Choose another code.",
+  duplicateCode: "This organization code is already in use. Choose another code.",
   duplicateName: "This organization name is already in use. Choose another name.",
   duplicateTaxCode:
     "This tax code already belongs to another organization. Contact {supportEmail} for help.",
@@ -129,7 +129,7 @@ export const REGISTRATION_TEXT = {
   organizationNamePlaceholder: "e.g. Bright English Center",
   organizationTypeLabel: "Organization type",
   organizationTypePlaceholder: "Select type",
-  requestedCodeLabel: "Requested tenant code",
+  requestedCodeLabel: "Requested organization code",
   requestedCodePlaceholder: "bright-center",
   phoneLabel: "Phone number",
   phonePlaceholder: "Your contact number",
@@ -138,6 +138,7 @@ export const REGISTRATION_TEXT = {
   taxCodeLabel: "Tax code",
   taxCodeHelper: "Required for organization verification.",
   taxCodePlaceholder: "Enter your tax code",
+  submitNote: "We will email the review result to your work email.",
   alreadyHaveAccount: "Already have an account?",
   submitting: "Submitting...",
   submitApplication: "Submit application",
@@ -163,7 +164,6 @@ export const REGISTRATION_TEXT = {
   questionsStale: "The questions have changed or could not be loaded. Check the form and try again.",
   retry: "Try again",
   optionalSuffix: "(optional)",
-  answerPlaceholder: "Your answer",
   yearPlaceholder: "e.g. 2015",
   numberPlaceholder: "e.g. 250",
   urlPlaceholder: "https://",

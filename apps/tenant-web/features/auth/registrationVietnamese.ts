@@ -2,9 +2,9 @@ import type { RegistrationText } from "./constants";
 
 export const REGISTRATION_TEXT_VI: RegistrationText = {
   requestedCodeHint:
-    "3–32 ký tự gồm chữ thường, số hoặc dấu gạch ngang. Mã này không thể thay đổi sau khi được duyệt.",
+    "3–32 ký tự gồm chữ thường, số hoặc dấu gạch ngang. Tên đăng nhập của học viên bắt đầu bằng mã này và không thể đổi sau khi được duyệt.",
   requestedCodeInvalid: "Dùng 3–32 ký tự gồm chữ thường, số hoặc dấu gạch ngang.",
-  duplicateCode: "Mã tenant này đã được sử dụng. Hãy chọn mã khác.",
+  duplicateCode: "Mã tổ chức này đã được sử dụng. Hãy chọn mã khác.",
   duplicateName: "Tên tổ chức này đã được sử dụng. Hãy chọn tên khác.",
   duplicateTaxCode:
     "Mã số thuế này đã thuộc về một tổ chức khác. Hãy liên hệ thông qua email {supportEmail} để được hỗ trợ.",
@@ -28,7 +28,7 @@ export const REGISTRATION_TEXT_VI: RegistrationText = {
   organizationNamePlaceholder: "VD: Trung tâm Anh ngữ Bright",
   organizationTypeLabel: "Loại tổ chức",
   organizationTypePlaceholder: "Chọn loại",
-  requestedCodeLabel: "Mã tenant mong muốn",
+  requestedCodeLabel: "Mã tổ chức mong muốn",
   requestedCodePlaceholder: "bright-center",
   phoneLabel: "Số điện thoại",
   phonePlaceholder: "Số điện thoại liên hệ",
@@ -37,6 +37,7 @@ export const REGISTRATION_TEXT_VI: RegistrationText = {
   taxCodeLabel: "Mã số thuế",
   taxCodeHelper: "Bắt buộc để xác minh tổ chức.",
   taxCodePlaceholder: "Nhập mã số thuế",
+  submitNote: "Chúng tôi sẽ gửi kết quả xét duyệt về email công việc của bạn.",
   alreadyHaveAccount: "Đã có tài khoản?",
   submitting: "Đang gửi...",
   submitApplication: "Gửi đơn đăng ký",
@@ -62,7 +63,6 @@ export const REGISTRATION_TEXT_VI: RegistrationText = {
   questionsStale: "Các câu hỏi đã thay đổi hoặc chưa tải được. Hãy kiểm tra lại biểu mẫu rồi thử lại.",
   retry: "Thử lại",
   optionalSuffix: "(không bắt buộc)",
-  answerPlaceholder: "Câu trả lời của bạn",
   yearPlaceholder: "VD: 2015",
   numberPlaceholder: "VD: 250",
   urlPlaceholder: "https://",
