@@ -9,6 +9,7 @@ const TYPE_LABELS_EN: Record<ApplicationQuestionType, string> = {
   NUMBER: "Number",
   YEAR: "Year",
   URL: "Link",
+  SINGLE_CHOICE: "Single choice",
 };
 
 const TYPE_LABELS_VI: Record<ApplicationQuestionType, string> = {
@@ -17,6 +18,7 @@ const TYPE_LABELS_VI: Record<ApplicationQuestionType, string> = {
   NUMBER: "Số",
   YEAR: "Năm",
   URL: "Đường dẫn",
+  SINGLE_CHOICE: "Chọn một",
 };
 
 const EN = {
@@ -47,6 +49,18 @@ const EN = {
   MAX: "Maximum",
   RANGE_HINT: "Leave blank for no limit.",
   YEAR_HINT: "Accepts a year from 1900 to the current year.",
+  OPTIONS_TITLE: "Options",
+  OPTIONS_HINT: "Two to ten options, each labelled in both languages. The applicant picks one.",
+  OPTION_VI: "Label (Vietnamese)",
+  OPTION_EN: "Label (English)",
+  ADD_OPTION: "Add option",
+  REMOVE_OPTION: "Remove this option",
+  MOVE_OPTION_UP: "Move this option up",
+  MOVE_OPTION_DOWN: "Move this option down",
+  OPTIONS_COUNT: "Add between 2 and 10 options.",
+  OPTION_LABEL_REQUIRED: "Every option needs a label in both languages.",
+  OPTION_LABEL_TOO_LONG: "A label can have at most 80 characters.",
+  OPTIONS_NOT_UNIQUE: "Each option needs its own label.",
   REQUIRED_LABEL: "Applicants must answer this question",
   ACTIVE_LABEL: "Show on the application form",
   SAVE: "Save",
@@ -101,6 +115,18 @@ const VI: ApplicationQuestionsText = {
   MAX: "Tối đa",
   RANGE_HINT: "Để trống nếu không giới hạn.",
   YEAR_HINT: "Nhận năm từ 1900 đến năm hiện tại.",
+  OPTIONS_TITLE: "Các lựa chọn",
+  OPTIONS_HINT: "Từ 2 đến 10 lựa chọn, mỗi lựa chọn có nhãn tiếng Việt và tiếng Anh. Người đăng ký chọn một.",
+  OPTION_VI: "Nhãn (tiếng Việt)",
+  OPTION_EN: "Nhãn (tiếng Anh)",
+  ADD_OPTION: "Thêm lựa chọn",
+  REMOVE_OPTION: "Xóa lựa chọn này",
+  MOVE_OPTION_UP: "Chuyển lựa chọn này lên",
+  MOVE_OPTION_DOWN: "Chuyển lựa chọn này xuống",
+  OPTIONS_COUNT: "Cần từ 2 đến 10 lựa chọn.",
+  OPTION_LABEL_REQUIRED: "Mỗi lựa chọn cần nhãn ở cả hai ngôn ngữ.",
+  OPTION_LABEL_TOO_LONG: "Nhãn tối đa 80 ký tự.",
+  OPTIONS_NOT_UNIQUE: "Mỗi lựa chọn cần một nhãn riêng.",
   REQUIRED_LABEL: "Người đăng ký phải trả lời câu hỏi này",
   ACTIVE_LABEL: "Hiện trên form đăng ký",
   SAVE: "Lưu",

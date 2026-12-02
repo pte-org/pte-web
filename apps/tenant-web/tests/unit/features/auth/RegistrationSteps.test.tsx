@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { RegistrationSteps } from "@/features/auth/components/_RegistrationSteps";
+import { RegistrationSteps, stepProgressText } from "@/features/auth/components/_RegistrationSteps";
 import { REGISTRATION_TEXT_VI } from "@/features/auth/registrationVietnamese";
 import type { RegistrationStep } from "@/features/auth/registrationForm";
 
@@ -13,13 +13,16 @@ describe("RegistrationSteps", () => {
 
     expect(html).toContain(REGISTRATION_TEXT_VI.stepOrganization);
     expect(html).toContain(REGISTRATION_TEXT_VI.stepVerification);
-    expect(html).toContain("Bước 1/2");
+  });
+
+  it("words the progress for the heading row", () => {
+    expect(stepProgressText(REGISTRATION_TEXT_VI, 1)).toBe("Bước 1/2");
+    expect(stepProgressText(REGISTRATION_TEXT_VI, 2)).toBe("Bước 2/2");
   });
 
   it("marks only the current step for assistive technology", () => {
     expect(render(1).match(/aria-current="step"/g)).toHaveLength(1);
     expect(render(2).match(/aria-current="step"/g)).toHaveLength(1);
-    expect(render(2)).toContain("Bước 2/2");
   });
 
   it("shows the first step as done once the second is reached", () => {

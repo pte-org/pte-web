@@ -4,9 +4,11 @@ import { useState, type ReactElement } from "react";
 import { getUserFacingApiErrorMessage, type ApplicationQuestion } from "@pte/api-client";
 import { Alert, Button, Drawer, Input, Select, Textarea, useToast } from "@pte/ui";
 import { useSaveApplicationQuestion } from "../applicationQuestionsApi";
+import { ApplicationQuestionOptionsEditor } from "./_ApplicationQuestionOptionsEditor";
 import type { ApplicationQuestionsText } from "../applicationQuestionsCopy";
 import {
   EMPTY_QUESTION_DRAFT,
+  emptyOptionDraft,
   QUESTION_PROMPT_MAX,
   QUESTION_TYPES,
   draftFromQuestion,
@@ -34,6 +36,14 @@ export const ApplicationQuestionDrawer = ({ text, question, onClose }: Applicati
   const update = <K extends keyof QuestionDraft>(field: K, value: QuestionDraft[K]): void => {
     setDraft((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+  };
+
+  // A new single-choice question starts with two blank options to fill in.
+  const changeType = (type: QuestionDraft["questionType"]): void => {
+    update("questionType", type);
+    if (type === "SINGLE_CHOICE" && draft.options.length === 0) {
+      update("options", [emptyOptionDraft(), emptyOptionDraft()]);
+    }
   };
 
   const submit = (): void => {
@@ -93,8 +103,16 @@ export const ApplicationQuestionDrawer = ({ text, question, onClose }: Applicati
           options={QUESTION_TYPES.map((type) => ({ value: type, label: text.TYPE_LABELS[type] }))}
           value={draft.questionType}
           helperText={draft.questionType === "YEAR" ? text.YEAR_HINT : undefined}
-          onChange={(event) => update("questionType", event.target.value as QuestionDraft["questionType"])}
+          onChange={(event) => changeType(event.target.value as QuestionDraft["questionType"])}
         />
+        {draft.questionType === "SINGLE_CHOICE" && (
+          <ApplicationQuestionOptionsEditor
+            text={text}
+            options={draft.options}
+            error={errors.options}
+            onChange={(options) => update("options", options)}
+          />
+        )}
         {isNumber && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
