@@ -125,3 +125,21 @@ export interface ScoreExplanationResponse {
   /** Null when the exam did not test all four skills. */
   overall: SkillExplanationResponse | null;
 }
+
+/**
+ * Task-type averages (0-100) to turn into skill and Overall scores with a platform template's weights (vendor
+ * simulator). Without `templatePublicId` the ACTIVE template is used; a task type left out is excluded.
+ */
+export interface ScoreSimulationRequest {
+  templatePublicId?: string;
+  taskTypeAverages: Record<string, number>;
+}
+
+/** Simulated 10-90 scores from the aggregation that scores real attempts; `overall` is null unless all four skills are weighted. */
+export interface ScoreSimulationResponse {
+  templatePublicId: string;
+  templateName: string;
+  templateVersion: number;
+  skills: SkillExplanationResponse[];
+  overall: SkillExplanationResponse | null;
+}
