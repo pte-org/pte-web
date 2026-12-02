@@ -1,32 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { versionRowActions } from "../../../../features/scoringrubric/versionRowActions";
+import { versionMenuActions } from "../../../../features/scoringrubric/versionRowActions";
 
 const ADMIN = ["PLATFORM_ADMIN"];
 const STAFF = ["ACADEMIC_STAFF"];
 const EXAMINER = ["EXAMINER"];
 
-describe("versionRowActions", () => {
-  it("lets the active version be read and be the seed of a new draft", () => {
-    expect(versionRowActions("ACTIVE", ADMIN)).toEqual(["VIEW", "CLONE"]);
-    expect(versionRowActions("RETIRED", STAFF)).toEqual(["VIEW", "CLONE"]);
+describe("versionMenuActions", () => {
+  it("leaves the active version's draft to the list's own button", () => {
+    expect(versionMenuActions("ACTIVE", ADMIN)).toEqual([]);
   });
 
-  it("opens a draft in the editor and lets it be sent for review or discarded", () => {
-    expect(versionRowActions("DRAFT", STAFF)).toEqual(["EDIT", "SUBMIT", "DISCARD"]);
+  it("lets a past version seed a new draft, and a rejected one also be edited", () => {
+    expect(versionMenuActions("RETIRED", STAFF)).toEqual(["CLONE"]);
+    expect(versionMenuActions("REJECTED", STAFF)).toEqual(["EDIT", "CLONE"]);
   });
 
-  it("opens a rejected version in the editor and lets it seed a new draft", () => {
-    expect(versionRowActions("REJECTED", STAFF)).toEqual(["EDIT", "CLONE"]);
+  it("lets a draft be edited, sent for review or discarded", () => {
+    expect(versionMenuActions("DRAFT", STAFF)).toEqual(["EDIT", "SUBMIT", "DISCARD"]);
   });
 
   it("sends a pending version to review only for those who may approve", () => {
-    expect(versionRowActions("PENDING", ADMIN)).toEqual(["VIEW", "CLONE", "REVIEW"]);
-    expect(versionRowActions("PENDING", STAFF)).toEqual(["VIEW", "CLONE"]);
+    expect(versionMenuActions("PENDING", ADMIN)).toEqual(["CLONE", "REVIEW"]);
+    expect(versionMenuActions("PENDING", STAFF)).toEqual(["CLONE"]);
   });
 
-  it("only lets someone who may not edit read", () => {
+  it("gives nothing more than reading to someone who may not edit", () => {
     for (const status of ["DRAFT", "PENDING", "ACTIVE", "REJECTED", "RETIRED"]) {
-      expect(versionRowActions(status, EXAMINER)).toEqual(["VIEW"]);
+      expect(versionMenuActions(status, EXAMINER)).toEqual([]);
     }
   });
 });

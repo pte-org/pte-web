@@ -6,9 +6,7 @@ import type {
   RubricSkillFilter,
   RubricTaskTypeGroup,
   RubricTraitDetailsResponse,
-  ScoreTemplateResponse,
   TaskTypeRubricResponse,
-  TemplateSkillWeights,
 } from "./types";
 
 /**
@@ -47,6 +45,22 @@ export function hasEnabledGate(rubric: TaskTypeRubricResponse): boolean {
   return rubric.gates.some((gate) => gate.enabled);
 }
 
+const AZURE_SOURCE = "AZURE";
+
+/** A trait has something to show below its card: level descriptions, or the Azure band table it is scored by. */
+export function hasLevelDetail(trait: RubricTraitDetailsResponse): boolean {
+  return trait.levels.length > 0 || trait.source === AZURE_SOURCE;
+}
+
+/** Answer-key task types have no traits; they are scored against the key. */
+const ANSWER_KEY_SOURCE = "OBJECTIVE";
+
+/** How a task type is scored: each scorer its traits use, once and in trait order, or the answer key. */
+export function scoringMethods(rubric: TaskTypeRubricResponse): string[] {
+  if (rubric.traits.length === 0) return [ANSWER_KEY_SOURCE];
+  return [...new Set(rubric.traits.map((trait) => trait.source))];
+}
+
 export function formatAchievedOfMax(achieved: number, max: number | string): string {
   return `${achieved}/${max}`;
 }
@@ -78,35 +92,4 @@ export function uncalibratedLabel(
   if (!mapping || mapping.calibrated) return null;
   const label = mapping.label?.trim();
   return label ? label : fallback;
-}
-
-/**
- * `undefined` means the admin has not chosen yet: the ACTIVE template is shown. An empty string means "no
- * template", which shows the ACTIVE rubric version without template weights.
- */
-export function resolveSelectedTemplate(
-  templates: readonly ScoreTemplateResponse[],
-  selectedPublicId: string | undefined,
-): ScoreTemplateResponse | null {
-  if (selectedPublicId === undefined) {
-    return templates.find((template) => template.status === "ACTIVE") ?? null;
-  }
-  return templates.find((template) => template.publicId === selectedPublicId) ?? null;
-}
-
-export function findTemplateWeights(
-  template: ScoreTemplateResponse,
-  taskType: string,
-): TemplateSkillWeights | null {
-  const item = template.items.find(
-    (candidate) => candidate.taskTypeKey === taskType || candidate.taskType === taskType,
-  );
-  if (!item) return null;
-  return {
-    overall: item.overallWeight,
-    speaking: item.speakingWeight,
-    writing: item.writingWeight,
-    reading: item.readingWeight,
-    listening: item.listeningWeight,
-  };
 }

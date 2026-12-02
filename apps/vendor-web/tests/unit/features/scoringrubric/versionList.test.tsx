@@ -41,10 +41,13 @@ describe("RubricVersionListView", () => {
     expect(html).not.toContain(">DRAFT<");
   });
 
-  it("gives every row the same kind of menu, so even the active version can be acted on", () => {
+  it("opens each row from its own button and leaves the active version's draft to the toolbar", () => {
     const html = render();
 
-    expect(html.match(new RegExp(`aria-label="${T.rowActions}"`, "g"))).toHaveLength(3);
+    // Retired and active open from "View", a draft only from its menu; retired (seed a draft) and draft (edit,
+    // submit, discard) keep a menu.
+    expect(html.match(new RegExp(`aria-label="${T.rowActions}"`, "g"))).toHaveLength(2);
+    expect(html.match(new RegExp(`>${T.view}<`, "g"))).toHaveLength(2);
   });
 
   it("shows who last changed each version and when, not a dash for a draft", () => {
