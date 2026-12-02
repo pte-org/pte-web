@@ -140,12 +140,15 @@ export const RegisterOrganizationView = (): ReactElement => {
               </FormSection>
             )}
             <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-slate-500">
-                {T.alreadyHaveAccount}{" "}
-                <Link href={AUTH_ROUTES.login} className="font-semibold text-action hover:underline">
-                  {T.signIn}
-                </Link>
-              </p>
+              <div className="space-y-1.5 text-xs text-slate-500">
+                <p>{T.submitNote}</p>
+                <p>
+                  {T.alreadyHaveAccount}{" "}
+                  <Link href={AUTH_ROUTES.login} className="font-semibold text-action hover:underline">
+                    {T.signIn}
+                  </Link>
+                </p>
+              </div>
               <Button
                 type="submit"
                 size="lg"

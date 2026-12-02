@@ -11,6 +11,7 @@ import {
   hasRegistrationErrors,
   interpretSubmitError,
   reconcileFailure,
+  suggestOrganizationCode,
   toSubmitRequest,
   validateRegistration,
   type RegistrationErrors,
@@ -42,19 +43,29 @@ export const useRegistrationForm = (
   const [values, setValues] = useState<RegistrationValues>(INITIAL_REGISTRATION_VALUES);
   const [errors, setErrors] = useState<RegistrationErrors>(NO_REGISTRATION_ERRORS);
   const [banner, setBanner] = useState<MessageKey | "">("");
+  // Until the applicant types their own code, it follows the organization name.
+  const [codeTyped, setCodeTyped] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const submit = useSubmitApplication();
 
   const updateField: RegistrationForm["updateField"] = (field, value) => {
+    if (field === "requestedCode") setCodeTyped(value !== "");
+    const suggestsCode = field === "orgName" && !codeTyped;
     setValues((current) => ({
       ...current,
       [field]: value,
       // A ward belongs to one province, so changing the province empties the ward.
       ...(field === "provinceCode" ? { wardCode: "" } : {}),
+      ...(suggestsCode ? { requestedCode: suggestOrganizationCode(String(value)) } : {}),
     }));
     setErrors((current) => ({
       ...current,
-      fields: { ...current.fields, [field]: undefined, ...(field === "provinceCode" ? { wardCode: undefined } : {}) },
+      fields: {
+        ...current.fields,
+        [field]: undefined,
+        ...(field === "provinceCode" ? { wardCode: undefined } : {}),
+        ...(suggestsCode ? { requestedCode: undefined } : {}),
+      },
     }));
   };
 

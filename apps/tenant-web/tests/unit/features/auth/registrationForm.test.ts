@@ -5,6 +5,7 @@ import {
   hasRegistrationErrors,
   interpretSubmitError,
   reconcileFailure,
+  suggestOrganizationCode,
   toSubmitRequest,
   validateRegistration,
   type RegistrationValues,
@@ -162,5 +163,28 @@ describe("reconcileFailure", () => {
   it("leaves every other failure alone", () => {
     const failure = { banner: "rateLimited" as const };
     expect(reconcileFailure(failure, QUESTIONS)).toEqual({ failure, questionsStale: false });
+  });
+});
+
+describe("suggestOrganizationCode", () => {
+  it("turns a Vietnamese name into a code made of lowercase letters, digits and hyphens", () => {
+    expect(suggestOrganizationCode("Trung tâm Anh ngữ Bright")).toBe("trung-tam-anh-ngu-bright");
+    expect(suggestOrganizationCode("Đại học Đà Nẵng")).toBe("dai-hoc-da-nang");
+  });
+
+  it("collapses punctuation and trims hyphens at both ends", () => {
+    expect(suggestOrganizationCode("  PTE & IELTS -- Center!  ")).toBe("pte-ielts-center");
+  });
+
+  it("stops at the 32-character limit without leaving a trailing hyphen", () => {
+    const code = suggestOrganizationCode("Trung tâm luyện thi tiếng Anh quốc tế Bright Future");
+    expect(code.length).toBeLessThanOrEqual(32);
+    expect(code.endsWith("-")).toBe(false);
+    expect(/^[a-z0-9-]*$/.test(code)).toBe(true);
+  });
+
+  it("gives nothing for a name with no letters or digits", () => {
+    expect(suggestOrganizationCode("   ")).toBe("");
+    expect(suggestOrganizationCode("!!!")).toBe("");
   });
 });

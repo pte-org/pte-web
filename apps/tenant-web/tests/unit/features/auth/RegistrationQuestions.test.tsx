@@ -94,4 +94,22 @@ describe("RegistrationQuestions", () => {
     expect(failed).toContain(REGISTRATION_TEXT_VI.questionsLoadFailed);
     expect(failed).toContain(REGISTRATION_TEXT_VI.retry);
   });
+
+  it("gives free text no placeholder, since a generic one helps nobody", () => {
+    const html = render({
+      questions: [question({ publicId: "t", questionType: "TEXT" }), question({ publicId: "l", questionType: "LONG_TEXT" })],
+    });
+
+    expect(html).not.toContain("placeholder=");
+  });
+
+  it("lays short answers out two to a row and gives long text the full width", () => {
+    const html = render({
+      questions: [question({ publicId: "year" }), question({ publicId: "long", questionType: "LONG_TEXT" })],
+    });
+
+    expect(html).toContain("sm:grid-cols-2");
+    expect(html.match(/sm:col-span-2/g)).toHaveLength(1);
+    expect(html.indexOf("sm:col-span-2")).toBeGreaterThan(html.indexOf("question-year"));
+  });
 });
