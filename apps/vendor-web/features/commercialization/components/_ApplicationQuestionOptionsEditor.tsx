@@ -39,6 +39,7 @@ export const ApplicationQuestionOptionsEditor = ({ text, options, error, onChang
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
                 id={`option-vi-${index}`}
+                plainLabel
                 label={text.OPTION_VI}
                 value={option.labelVi}
                 maxLength={OPTION_LABEL_MAX}
@@ -46,6 +47,7 @@ export const ApplicationQuestionOptionsEditor = ({ text, options, error, onChang
               />
               <Input
                 id={`option-en-${index}`}
+                plainLabel
                 label={text.OPTION_EN}
                 value={option.labelEn}
                 maxLength={OPTION_LABEL_MAX}

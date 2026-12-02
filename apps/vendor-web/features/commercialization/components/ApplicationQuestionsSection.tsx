@@ -11,10 +11,10 @@ import {
 } from "../applicationQuestionsApi";
 import { useApplicationQuestionsCopy } from "../applicationQuestionsCopy";
 import { draftFromQuestion, toQuestionRequest } from "../applicationQuestionForm";
-import { ApplicationQuestionDrawer } from "./_ApplicationQuestionDrawer";
+import { ApplicationQuestionModal } from "./_ApplicationQuestionModal";
 import { ApplicationQuestionRow } from "./_ApplicationQuestionRow";
 
-type DrawerTarget = { question?: ApplicationQuestion } | null;
+type ModalTarget = { question?: ApplicationQuestion } | null;
 
 /** Platform settings card where the screening questions of the public organization application are managed. */
 export const ApplicationQuestionsSection = (): ReactElement => {
@@ -24,7 +24,7 @@ export const ApplicationQuestionsSection = (): ReactElement => {
   const save = useSaveApplicationQuestion();
   const move = useMoveApplicationQuestion();
   const remove = useDeleteApplicationQuestion();
-  const [drawer, setDrawer] = useState<DrawerTarget>(null);
+  const [editing, setEditing] = useState<ModalTarget>(null);
   const [pendingDelete, setPendingDelete] = useState<ApplicationQuestion | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
@@ -72,7 +72,7 @@ export const ApplicationQuestionsSection = (): ReactElement => {
     <DashboardCard className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="min-w-0 max-w-2xl text-sm text-[var(--ink-secondary)]">{text.DESCRIPTION}</p>
-        <Button onClick={() => setDrawer({})}>{text.ADD}</Button>
+        <Button onClick={() => setEditing({})}>{text.ADD}</Button>
       </div>
       {isLoading && <LoadingState label={text.LOADING} rows={3} />}
       {isError && (
@@ -106,7 +106,7 @@ export const ApplicationQuestionsSection = (): ReactElement => {
                 setOverIndex(null);
               }}
               onToggleActive={toggleActive}
-              onEdit={(target) => setDrawer({ question: target })}
+              onEdit={(target) => setEditing({ question: target })}
               onMove={(target, direction) =>
                 move.mutate({ publicId: target.publicId, direction }, { onError: fail })
               }
@@ -115,8 +115,8 @@ export const ApplicationQuestionsSection = (): ReactElement => {
           ))}
         </ul>
       )}
-      {drawer && (
-        <ApplicationQuestionDrawer text={text} question={drawer.question} onClose={() => setDrawer(null)} />
+      {editing && (
+        <ApplicationQuestionModal text={text} question={editing.question} onClose={() => setEditing(null)} />
       )}
       <ConfirmDialog
         open={pendingDelete !== null}
