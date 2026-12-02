@@ -59,6 +59,7 @@ export const REGISTRATION_TEXT_VI: RegistrationText = {
   locationInvalid: "Tỉnh và phường đã chọn không khớp nhau. Hãy chọn lại.",
   questionsLoading: "Đang tải câu hỏi...",
   questionsLoadFailed: "Không tải được các câu hỏi. Vui lòng thử lại.",
+  questionsStale: "Các câu hỏi đã thay đổi hoặc chưa tải được. Hãy kiểm tra lại biểu mẫu rồi thử lại.",
   retry: "Thử lại",
   optionalSuffix: "(không bắt buộc)",
   answerPlaceholder: "Câu trả lời của bạn",

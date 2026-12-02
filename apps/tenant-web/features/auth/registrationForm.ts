@@ -111,6 +111,21 @@ const readAnswerProblem = (error: ApiError): { questionId: string; reason: strin
   return typeof questionId === "string" && typeof reason === "string" ? { questionId, reason } : null;
 };
 
+/**
+ * An answer problem about a question the form never showed means its list is out of date (it did not load, or an
+ * admin changed it): say so, and ask for the list to be fetched again, instead of marking a field that is not there.
+ */
+export const reconcileFailure = (
+  failure: SubmitFailure,
+  shownQuestions: readonly PublicApplicationQuestion[],
+): { failure: SubmitFailure; questionsStale: boolean } => {
+  const refused = failure.answer;
+  if (refused && !shownQuestions.some((question) => question.publicId === refused.questionId)) {
+    return { failure: { banner: "questionsStale" }, questionsStale: true };
+  }
+  return { failure, questionsStale: false };
+};
+
 export const interpretSubmitError = (error: unknown): SubmitFailure => {
   if (!(error instanceof ApiError)) return { banner: "submitFailed" };
   if (error.code === ANSWER_INVALID_CODE) {

@@ -160,6 +160,7 @@ export const REGISTRATION_TEXT = {
   locationInvalid: "The selected province and ward do not match. Choose them again.",
   questionsLoading: "Loading questions...",
   questionsLoadFailed: "Could not load the questions. Try again.",
+  questionsStale: "The questions have changed or could not be loaded. Check the form and try again.",
   retry: "Try again",
   optionalSuffix: "(optional)",
   answerPlaceholder: "Your answer",

@@ -21,6 +21,12 @@ export const ANSWER_LIMITS = {
 } as const;
 
 const WHOLE_NUMBER = /^-?\d{1,12}$/;
+const VIETNAM_TIME_ZONE = "Asia/Ho_Chi_Minh";
+
+/** The year in Vietnam, which is how the server counts it: just after midnight on 1 January the two can differ from UTC. */
+export const currentYearInVietnam = (now: Date = new Date()): number =>
+  Number(new Intl.DateTimeFormat("en-US", { timeZone: VIETNAM_TIME_ZONE, year: "numeric" }).format(now));
+
 const WHITESPACE = /\s/;
 
 /** Server reason code (APPLICATION_ANSWER_INVALID) to the message shown under the question. */
