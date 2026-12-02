@@ -6,6 +6,14 @@ import type { AssignedProctorSessionResponse } from "@pte/api-client";
 import { Button, StatusBadge, type DataTableColumn } from "@pte/ui";
 import { useProctorWorkspaceText } from "./useProctorWorkspaceText";
 
+/** Sort order of the status column: what the proctor can act on first. */
+const SESSION_STATUS_RANK: Record<string, number> = {
+  OPEN: 0,
+  SCHEDULED: 1,
+  CLOSED: 2,
+  CANCELLED: 3,
+};
+
 function getStatusBadgeVariant(status: string): "success" | "info" | "neutral" | "danger" {
   switch (status) {
     case "OPEN":
@@ -23,6 +31,7 @@ function getStatusBadgeVariant(status: string): "success" | "info" | "neutral" |
 interface AssignedSessionTable {
   columns: DataTableColumn<AssignedProctorSessionResponse>[];
   renderRowActions: (row: AssignedProctorSessionResponse) => ReactNode;
+  getStatusLabel: (status: string) => string;
 }
 
 export const useAssignedSessionTable = (): AssignedSessionTable => {
@@ -61,11 +70,13 @@ export const useAssignedSessionTable = (): AssignedSessionTable => {
     () => [
       {
         key: "name",
+        sortAccessor: (row) => row.name,
         header: text.tableColName,
         cell: (row) => <div className="font-medium text-[var(--ink-primary)]">{row.name}</div>,
       },
       {
         key: "status",
+        sortAccessor: (row) => SESSION_STATUS_RANK[row.status] ?? Number.MAX_SAFE_INTEGER,
         header: text.tableColStatus,
         cell: (row) => (
           <StatusBadge
@@ -76,6 +87,7 @@ export const useAssignedSessionTable = (): AssignedSessionTable => {
       },
       {
         key: "opensAt",
+        sortAccessor: (row) => new Date(row.opensAt),
         header: text.tableColOpensAt,
         cell: (row) => (
           <span className="text-xs text-[var(--ink-secondary)]">{formatDateTime(row.opensAt)}</span>
@@ -83,6 +95,7 @@ export const useAssignedSessionTable = (): AssignedSessionTable => {
       },
       {
         key: "closesAt",
+        sortAccessor: (row) => new Date(row.closesAt),
         header: text.tableColClosesAt,
         cell: (row) => (
           <span className="text-xs text-[var(--ink-secondary)]">
@@ -109,5 +122,5 @@ export const useAssignedSessionTable = (): AssignedSessionTable => {
     },
     [text],
   );
-  return { columns, renderRowActions };
+  return { columns, renderRowActions, getStatusLabel };
 };
