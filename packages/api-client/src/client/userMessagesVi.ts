@@ -23,7 +23,7 @@ export const USER_FACING_ERROR_MESSAGES_VI: Record<string, string> = {
   APPLICATION_EMAIL_ALREADY_PENDING: "Đã có một đơn đăng ký từ email này đang chờ duyệt.",
   REQUESTED_CODE_ALREADY_USED: "Mã tổ chức này đã được sử dụng.",
   APPLICATION_QUESTION_LIMIT_REACHED: "Chỉ hiện tối đa 10 câu hỏi trên form cùng lúc.",
-  APPLICATION_QUESTION_INVALID: "Hãy kiểm tra lại giá trị tối thiểu và tối đa của câu hỏi.",
+  APPLICATION_QUESTION_INVALID: "Hãy kiểm tra lại cấu hình câu hỏi: giới hạn và các lựa chọn.",
   APPLICATION_QUESTION_NOT_FOUND: "Câu hỏi này không còn tồn tại. Hãy tải lại danh sách rồi thử lại.",
   STUDENT_ALREADY_IN_CLASS: "Học viên này đã có trong lớp đã chọn.",
   EMAIL_ALREADY_USED: "Đã có tài khoản dùng email này.",
