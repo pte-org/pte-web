@@ -64,7 +64,8 @@ export function useDashboardBreadcrumbItems(
 ): BreadcrumbItem[] {
   const routeLabel = useContext(DashboardBreadcrumbContext)?.routeLabel;
   const currentPath = pathname?.replace(/\/$/, "");
-  const parentPath = parent?.href?.replace(/\/$/, "");
+  // A sidebar link may select a filter through its query; the page it opens is still that top-level destination.
+  const parentPath = parent?.href?.split("?")[0]?.replace(/\/$/, "");
   // Sidebar destinations already identify top-level pages: no Home or single-item trail.
   if (!currentPath || !parent || !parentPath || currentPath === parentPath) return [];
   const current = routeLabel?.pathname === pathname ? routeLabel : null;
