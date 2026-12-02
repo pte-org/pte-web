@@ -5,6 +5,8 @@ import {
   hasRegistrationErrors,
   interpretSubmitError,
   reconcileFailure,
+  resolveStepAction,
+  stepForFailure,
   suggestOrganizationCode,
   toSubmitRequest,
   validateRegistration,
@@ -186,5 +188,57 @@ describe("suggestOrganizationCode", () => {
   it("gives nothing for a name with no letters or digits", () => {
     expect(suggestOrganizationCode("   ")).toBe("");
     expect(suggestOrganizationCode("!!!")).toBe("");
+  });
+});
+
+describe("resolveStepAction", () => {
+  const complete: RegistrationValues = { ...VALID, answers: { year: "2015" } };
+
+  it("moves on from the first step once its own fields are right, without asking about the questions", () => {
+    const firstStepOnly = { ...complete, answers: {} };
+    expect(resolveStepAction(1, true, firstStepOnly, QUESTIONS, 2026)).toEqual({ kind: "advance" });
+  });
+
+  it("stays on the first step and reports only that step's fields when one is wrong", () => {
+    const action = resolveStepAction(1, true, { ...complete, answers: {}, orgName: "", address: "" }, QUESTIONS, 2026);
+
+    expect(action).toMatchObject({ kind: "invalid", step: 1 });
+    if (action.kind !== "invalid") throw new Error("expected invalid");
+    expect(action.errors.fields).toMatchObject({ orgName: "organizationNameRequired", address: "addressRequired" });
+    expect(action.errors.answers).toEqual({});
+  });
+
+  it("sends the application from the second step when everything is right", () => {
+    expect(resolveStepAction(2, true, complete, QUESTIONS, 2026)).toEqual({ kind: "submit" });
+  });
+
+  it("keeps the second step open when only an answer is wrong", () => {
+    const action = resolveStepAction(2, true, { ...complete, answers: {} }, QUESTIONS, 2026);
+
+    expect(action).toMatchObject({ kind: "invalid", step: 2 });
+    if (action.kind !== "invalid") throw new Error("expected invalid");
+    expect(action.errors.answers).toEqual({ year: "answerRequired" });
+  });
+
+  it("takes the person back to the first step when a field there turns out to be wrong at submit time", () => {
+    const action = resolveStepAction(2, true, { ...complete, taxCode: "" }, QUESTIONS, 2026);
+
+    expect(action).toMatchObject({ kind: "invalid", step: 1 });
+  });
+
+  it("is a single step when no question is asked: it checks everything and submits", () => {
+    expect(resolveStepAction(1, false, { ...complete, answers: {} }, [], 2026)).toEqual({ kind: "submit" });
+    expect(resolveStepAction(1, false, { ...complete, orgName: "" }, [], 2026)).toMatchObject({
+      kind: "invalid",
+      step: 1,
+    });
+  });
+});
+
+describe("stepForFailure", () => {
+  it("returns to the first step for a refused field and stays on the questions otherwise", () => {
+    expect(stepForFailure({ field: { name: "taxCode", message: "duplicateTaxCode" } })).toBe(1);
+    expect(stepForFailure({ answer: { questionId: "year", message: "answerRequired" } })).toBe(2);
+    expect(stepForFailure({ banner: "rateLimited" })).toBe(2);
   });
 });
