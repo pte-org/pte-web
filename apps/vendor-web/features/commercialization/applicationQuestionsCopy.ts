@@ -1,0 +1,131 @@
+"use client";
+
+import type { ApplicationQuestionType } from "@pte/api-client";
+import { useLocale } from "@pte/ui";
+
+const TYPE_LABELS_EN: Record<ApplicationQuestionType, string> = {
+  TEXT: "Short text",
+  LONG_TEXT: "Long text",
+  NUMBER: "Number",
+  YEAR: "Year",
+  URL: "Link",
+};
+
+const TYPE_LABELS_VI: Record<ApplicationQuestionType, string> = {
+  TEXT: "Văn bản ngắn",
+  LONG_TEXT: "Văn bản dài",
+  NUMBER: "Số",
+  YEAR: "Năm",
+  URL: "Đường dẫn",
+};
+
+const EN = {
+  TITLE: "Application questions",
+  DESCRIPTION:
+    "Screening questions asked on the public organization application. A change applies to new applications only: submitted ones keep each question as it was asked.",
+  ADD: "Add question",
+  EMPTY: "No questions yet. Applicants will fill in only the basic details.",
+  LOADING: "Loading questions...",
+  LOAD_ERROR: "The questions could not be loaded.",
+  RETRY: "Retry",
+  REQUIRED: "Required",
+  OPTIONAL: "Optional",
+  SHOWN: "Shown on the form",
+  HIDDEN: "Hidden",
+  TOGGLE_LABEL: "Show this question on the application form",
+  ROW_ACTIONS: "Question actions",
+  EDIT: "Edit",
+  MOVE_UP: "Move up",
+  MOVE_DOWN: "Move down",
+  DELETE: "Delete",
+  DRAWER_ADD_TITLE: "Add question",
+  DRAWER_EDIT_TITLE: "Edit question",
+  PROMPT_VI: "Question (Vietnamese)",
+  PROMPT_EN: "Question (English)",
+  TYPE: "Answer type",
+  MIN: "Minimum",
+  MAX: "Maximum",
+  RANGE_HINT: "Leave blank for no limit.",
+  YEAR_HINT: "Accepts a year from 1900 to the current year.",
+  REQUIRED_LABEL: "Applicants must answer this question",
+  ACTIVE_LABEL: "Show on the application form",
+  SAVE: "Save",
+  SAVING: "Saving...",
+  CANCEL: "Cancel",
+  SAVED: "Question saved.",
+  SAVE_ERROR: "The question could not be saved. Please try again.",
+  DELETE_TITLE: "Delete this question?",
+  DELETE_DESCRIPTION: "It is removed from the form. Applications already submitted keep their answers.",
+  DELETED: "Question deleted.",
+  ACTION_ERROR: "The change could not be made. Please try again.",
+  PROMPT_VI_REQUIRED: "Enter the question in Vietnamese.",
+  PROMPT_EN_REQUIRED: "Enter the question in English.",
+  PROMPT_TOO_LONG: "Use at most 500 characters.",
+  RANGE_INVALID: "The minimum must not be greater than the maximum.",
+  RANGE_NOT_WHOLE: "Use whole numbers.",
+  ADDRESS: "Address",
+  SCREENING_SECTION: "Screening answers",
+  NOT_PROVIDED: "Not provided",
+  NOT_ANSWERED: "Not answered",
+  OPEN_LINK: "Open link in a new tab",
+  TYPE_LABELS: TYPE_LABELS_EN,
+};
+
+export type ApplicationQuestionsText = typeof EN;
+
+const VI: ApplicationQuestionsText = {
+  TITLE: "Câu hỏi đăng ký",
+  DESCRIPTION:
+    "Các câu hỏi sàng lọc trên đơn đăng ký tổ chức công khai. Thay đổi chỉ áp dụng cho đơn mới: đơn đã nộp giữ nguyên câu hỏi như lúc được hỏi.",
+  ADD: "Thêm câu hỏi",
+  EMPTY: "Chưa có câu hỏi nào. Người đăng ký chỉ điền các thông tin cơ bản.",
+  LOADING: "Đang tải câu hỏi...",
+  LOAD_ERROR: "Không tải được các câu hỏi.",
+  RETRY: "Thử lại",
+  REQUIRED: "Bắt buộc",
+  OPTIONAL: "Không bắt buộc",
+  SHOWN: "Đang hiện trên form",
+  HIDDEN: "Đang ẩn",
+  TOGGLE_LABEL: "Hiện câu hỏi này trên form đăng ký",
+  ROW_ACTIONS: "Thao tác với câu hỏi",
+  EDIT: "Sửa",
+  MOVE_UP: "Chuyển lên",
+  MOVE_DOWN: "Chuyển xuống",
+  DELETE: "Xóa",
+  DRAWER_ADD_TITLE: "Thêm câu hỏi",
+  DRAWER_EDIT_TITLE: "Sửa câu hỏi",
+  PROMPT_VI: "Câu hỏi (tiếng Việt)",
+  PROMPT_EN: "Câu hỏi (tiếng Anh)",
+  TYPE: "Kiểu câu trả lời",
+  MIN: "Tối thiểu",
+  MAX: "Tối đa",
+  RANGE_HINT: "Để trống nếu không giới hạn.",
+  YEAR_HINT: "Nhận năm từ 1900 đến năm hiện tại.",
+  REQUIRED_LABEL: "Người đăng ký phải trả lời câu hỏi này",
+  ACTIVE_LABEL: "Hiện trên form đăng ký",
+  SAVE: "Lưu",
+  SAVING: "Đang lưu...",
+  CANCEL: "Hủy",
+  SAVED: "Đã lưu câu hỏi.",
+  SAVE_ERROR: "Không lưu được câu hỏi. Vui lòng thử lại.",
+  DELETE_TITLE: "Xóa câu hỏi này?",
+  DELETE_DESCRIPTION: "Câu hỏi sẽ biến mất khỏi form. Các đơn đã nộp vẫn giữ câu trả lời.",
+  DELETED: "Đã xóa câu hỏi.",
+  ACTION_ERROR: "Không thực hiện được thay đổi. Vui lòng thử lại.",
+  PROMPT_VI_REQUIRED: "Nhập câu hỏi bằng tiếng Việt.",
+  PROMPT_EN_REQUIRED: "Nhập câu hỏi bằng tiếng Anh.",
+  PROMPT_TOO_LONG: "Tối đa 500 ký tự.",
+  RANGE_INVALID: "Giá trị tối thiểu không được lớn hơn tối đa.",
+  RANGE_NOT_WHOLE: "Dùng số nguyên.",
+  ADDRESS: "Địa chỉ",
+  SCREENING_SECTION: "Câu trả lời sàng lọc",
+  NOT_PROVIDED: "Chưa cung cấp",
+  NOT_ANSWERED: "Chưa trả lời",
+  OPEN_LINK: "Mở đường dẫn trong tab mới",
+  TYPE_LABELS: TYPE_LABELS_VI,
+};
+
+export const useApplicationQuestionsCopy = (): ApplicationQuestionsText => {
+  const { locale } = useLocale();
+  return locale === "vi" ? VI : EN;
+};

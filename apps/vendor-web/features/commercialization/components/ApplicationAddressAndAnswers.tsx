@@ -1,0 +1,84 @@
+"use client";
+
+import type { ReactElement } from "react";
+import type { ApplicationAnswer, TenantApplicationResponse } from "@pte/api-client";
+import { ClipboardIcon, useLocale } from "@pte/ui";
+import { useApplicationQuestionsCopy } from "../applicationQuestionsCopy";
+
+const LABEL_CLASS = "text-[11px] font-semibold uppercase tracking-wider text-slate-400";
+
+/** "24 Hoàng Hữ Nam, Phường Hà Giang 1, Tỉnh Tuyên Quang", or null when the application has no address. */
+export const formatApplicationAddress = (
+  application: Pick<TenantApplicationResponse, "address" | "wardName" | "provinceName">,
+): string | null => {
+  const parts = [application.address, application.wardName, application.provinceName]
+    .map((part) => part?.trim())
+    .filter((part): part is string => Boolean(part));
+  return parts.length > 0 ? parts.join(", ") : null;
+};
+
+/** The applicant's address, one field spanning the organization grid; applications from before addresses say so. */
+export const ApplicationAddress = ({ application }: { application: TenantApplicationResponse }): ReactElement => {
+  const text = useApplicationQuestionsCopy();
+  const address = formatApplicationAddress(application);
+  return (
+    <div className="sm:col-span-2">
+      <p className={LABEL_CLASS}>{text.ADDRESS}</p>
+      <p className={`mt-1 text-sm ${address ? "font-medium text-slate-900" : "text-slate-400"}`}>
+        {address ?? text.NOT_PROVIDED}
+      </p>
+    </div>
+  );
+};
+
+/** Only an http or https link is made clickable; anything else is shown as plain text. */
+const isWebLink = (value: string): boolean => /^https?:\/\//i.test(value);
+
+const AnswerValue = ({ item, notAnswered }: { item: ApplicationAnswer; notAnswered: string }): ReactElement => {
+  const text = useApplicationQuestionsCopy();
+  if (!item.answer) return <span className="text-sm text-slate-400">{notAnswered}</span>;
+  if (item.questionType === "URL" && isWebLink(item.answer)) {
+    return (
+      <a
+        href={item.answer}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={text.OPEN_LINK}
+        className="text-sm font-medium text-blue-600 [overflow-wrap:anywhere] hover:underline"
+      >
+        {item.answer}
+      </a>
+    );
+  }
+  return <p className="whitespace-pre-line text-sm font-medium text-slate-900 [overflow-wrap:anywhere]">{item.answer}</p>;
+};
+
+/** The screening answers, each under the question as it was asked; applications without any show nothing. */
+export const ApplicationAnswers = ({ answers }: { answers: readonly ApplicationAnswer[] }): ReactElement | null => {
+  const text = useApplicationQuestionsCopy();
+  const { locale } = useLocale();
+  if (answers.length === 0) return null;
+  return (
+    <>
+      <div className="my-6 border-t border-slate-100" />
+      <div>
+        <h2 className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900">
+          <ClipboardIcon className="h-5 w-5 text-slate-500" />
+          <span>{text.SCREENING_SECTION}</span>
+        </h2>
+        <dl className="space-y-4">
+          {answers.map((item) => (
+            <div key={item.questionId}>
+              <dt className="text-xs font-semibold text-slate-500">
+                {locale === "vi" ? item.promptVi : item.promptEn}
+              </dt>
+              <dd className="mt-1">
+                <AnswerValue item={item} notAnswered={text.NOT_ANSWERED} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </>
+  );
+};
