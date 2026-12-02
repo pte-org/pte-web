@@ -14,6 +14,7 @@ import {
 import type { TenantApplicationResponse } from "@pte/api-client";
 import { ADMIN_APPLICATION_DETAIL_TEXT as RAW_TEXT } from "../constants";
 import { formatDateTime, hoursUntil } from "../applicationFormat";
+import { ApplicationAddress, ApplicationAnswers } from "./ApplicationAddressAndAnswers";
 
 type DetailText = typeof RAW_TEXT;
 
@@ -117,6 +118,7 @@ export const ApplicationInfoSections = ({
                 {application.taxCode && <CopyButton value={application.taxCode} />}
               </div>
             </div>
+            <ApplicationAddress application={application} />
           </div>
         </div>
 
@@ -166,6 +168,7 @@ export const ApplicationInfoSections = ({
             </div>
           </div>
         </div>
+        <ApplicationAnswers answers={application.answers} />
       </div>
 
       {/* Cột phải: Sidebar Thẩm định & Tiến độ */}
