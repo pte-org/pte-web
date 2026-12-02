@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement, ReactNode } from "react";
-import { Input, MailIcon, Select, type SelectOption } from "@pte/ui";
+import { Input, Select, type SelectOption } from "@pte/ui";
 import type { RegistrationText } from "../constants";
 import type { RegistrationErrors, RegistrationField, RegistrationValues } from "../registrationForm";
 import { RegistrationAddressFields } from "./_RegistrationAddressFields";
@@ -45,6 +45,7 @@ export const RegistrationOrganizationStep = ({
       <div className="grid gap-5 sm:grid-cols-2">
         <Input
           id="orgName"
+          plainLabel
           label={T.organizationNameLabel}
           placeholder={T.organizationNamePlaceholder}
           value={values.orgName}
@@ -54,6 +55,7 @@ export const RegistrationOrganizationStep = ({
         />
         <Select
           id="orgType"
+          plainLabel
           label={T.organizationTypeLabel}
           placeholder={T.organizationTypePlaceholder}
           options={organizationTypes}
@@ -64,6 +66,7 @@ export const RegistrationOrganizationStep = ({
         />
         <Input
           id="requestedCode"
+          plainLabel
           label={T.requestedCodeLabel}
           helperText={T.requestedCodeHint}
           placeholder={T.requestedCodePlaceholder}
@@ -74,7 +77,9 @@ export const RegistrationOrganizationStep = ({
         />
         <Input
           id="contactPhone"
+          plainLabel
           label={T.phoneLabel}
+          labelHint={T.optionalSuffix}
           type="tel"
           placeholder={T.phonePlaceholder}
           value={values.contactPhone}
@@ -82,6 +87,7 @@ export const RegistrationOrganizationStep = ({
         />
         <Input
           id="contactEmail"
+          plainLabel
           label={T.workEmailLabel}
           type="email"
           autoComplete="email"
@@ -89,11 +95,11 @@ export const RegistrationOrganizationStep = ({
           value={values.contactEmail}
           onChange={(event) => onChange("contactEmail", event.target.value)}
           error={errors.contactEmail ? T[errors.contactEmail] : undefined}
-          leftIcon={<MailIcon className="h-4 w-4" />}
           required
         />
         <Input
           id="taxCode"
+          plainLabel
           label={T.taxCodeLabel}
           helperText={T.taxCodeHelper}
           placeholder={T.taxCodePlaceholder}

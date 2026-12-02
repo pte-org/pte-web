@@ -38,6 +38,7 @@ export const RegistrationAddressFields = ({
       <div className="grid gap-5 sm:grid-cols-2">
         <Select
           id="provinceCode"
+          plainLabel
           label={text.provinceLabel}
           placeholder={text.provincePlaceholder}
           options={provinceOptions}
@@ -49,6 +50,7 @@ export const RegistrationAddressFields = ({
         />
         <Select
           id="wardCode"
+          plainLabel
           label={text.wardLabel}
           placeholder={wardPlaceholder}
           options={wardOptions}
@@ -61,6 +63,7 @@ export const RegistrationAddressFields = ({
         <div className="sm:col-span-2">
           <Input
             id="address"
+            plainLabel
             label={text.addressLabel}
             placeholder={text.addressPlaceholder}
             autoComplete="street-address"

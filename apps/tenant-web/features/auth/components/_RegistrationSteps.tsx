@@ -11,14 +11,20 @@ interface RegistrationStepsProps {
 const fill = (template: string, values: Record<string, number>): string =>
   Object.entries(values).reduce((out, [key, value]) => out.replace(`{${key}}`, String(value)), template);
 
-/** Where the applicant is in the two-step form: a numbered marker per step and a line saying "Step 1 of 2". */
+const TOTAL_STEPS = 2;
+
+/** "Step 1 of 2" / "Bước 1/2", for the heading row beside the step list. */
+export const stepProgressText = (text: RegistrationText, current: RegistrationStep): string =>
+  fill(text.stepProgress, { current, total: TOTAL_STEPS });
+
+/** Where the applicant is in the two-step form: a numbered marker per step, joined by a line. */
 export const RegistrationSteps = ({ text, current }: RegistrationStepsProps): ReactElement => {
   const steps: { step: RegistrationStep; label: string }[] = [
     { step: 1, label: text.stepOrganization },
     { step: 2, label: text.stepVerification },
   ];
   return (
-    <nav aria-label={text.stepsLabel} className="space-y-2">
+    <nav aria-label={text.stepsLabel}>
       <ol className="flex items-center gap-3">
         {steps.map(({ step, label }, index) => {
           const done = step < current;
@@ -44,7 +50,6 @@ export const RegistrationSteps = ({ text, current }: RegistrationStepsProps): Re
           );
         })}
       </ol>
-      <p className="text-xs text-slate-500">{fill(text.stepProgress, { current, total: steps.length })}</p>
     </nav>
   );
 };
