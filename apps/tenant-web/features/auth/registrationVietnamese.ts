@@ -69,15 +69,19 @@ export const REGISTRATION_TEXT_VI: RegistrationText = {
   questionsStale: "Các câu hỏi đã thay đổi hoặc chưa tải được. Hãy kiểm tra lại biểu mẫu rồi thử lại.",
   retry: "Thử lại",
   optionalSuffix: "(không bắt buộc)",
+  textPlaceholder: "Nhập câu trả lời...",
+  longTextPlaceholder: "Nhập mô tả chi tiết...",
   yearPlaceholder: "VD: 2015",
-  numberPlaceholder: "VD: 250",
-  urlPlaceholder: "https://",
+  numberPlaceholder: "Nhập số...",
+  urlPlaceholder: "https://...",
   answerRequired: "Hãy trả lời câu hỏi này.",
   answerTooLong: "Câu trả lời quá dài.",
   answerNotANumber: "Nhập một số nguyên.",
   answerOutOfRange: "Số này nằm ngoài khoảng cho phép.",
   answerInvalidYear: "Nhập năm từ 1900 đến năm nay.",
   answerInvalidUrl: "Nhập đường dẫn đầy đủ, bắt đầu bằng http:// hoặc https://.",
+  answerInvalidChoice: "Hãy chọn một trong các lựa chọn.",
+  choosePlaceholder: "Chọn một mục",
 };
 
 export const REGISTRATION_ORGANIZATION_TYPES_VI = [

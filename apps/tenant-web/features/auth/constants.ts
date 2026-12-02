@@ -170,15 +170,19 @@ export const REGISTRATION_TEXT = {
   questionsStale: "The questions have changed or could not be loaded. Check the form and try again.",
   retry: "Try again",
   optionalSuffix: "(optional)",
+  textPlaceholder: "Type your answer...",
+  longTextPlaceholder: "Describe in a few sentences...",
   yearPlaceholder: "e.g. 2015",
-  numberPlaceholder: "e.g. 250",
-  urlPlaceholder: "https://",
+  numberPlaceholder: "Enter a number...",
+  urlPlaceholder: "https://...",
   answerRequired: "Answer this question.",
   answerTooLong: "This answer is too long.",
   answerNotANumber: "Enter a whole number.",
   answerOutOfRange: "This number is outside the allowed range.",
   answerInvalidYear: "Enter a year between 1900 and this year.",
   answerInvalidUrl: "Enter a full link starting with http:// or https://.",
+  answerInvalidChoice: "Choose one of the options.",
+  choosePlaceholder: "Choose one",
 } as const;
 
 export type RegistrationText = { [Key in keyof typeof REGISTRATION_TEXT]: string };

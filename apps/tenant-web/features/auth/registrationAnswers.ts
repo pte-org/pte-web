@@ -1,4 +1,4 @@
-import type { PublicApplicationQuestion } from "@pte/api-client";
+import type { ApplicationQuestionType, PublicApplicationQuestion } from "@pte/api-client";
 import type { RegistrationText } from "./constants";
 
 /** Copy keys of the messages an answer can fail with. */
@@ -10,6 +10,7 @@ export type AnswerErrorKey = keyof Pick<
   | "answerOutOfRange"
   | "answerInvalidYear"
   | "answerInvalidUrl"
+  | "answerInvalidChoice"
 >;
 
 /** Same limits as the server, which stays the authority; the form only reports problems sooner. */
@@ -29,6 +30,20 @@ export const currentYearInVietnam = (now: Date = new Date()): number =>
 
 const WHITESPACE = /\s/;
 
+/**
+ * Keeps what is typed into a number or year box to digits (a number may also start with a minus), and a year to four
+ * of them, so a stray letter never reaches validation. Other kinds are left exactly as typed.
+ */
+export const filterAnswerInput = (type: ApplicationQuestionType, raw: string): string => {
+  if (type === "YEAR") return raw.replace(/\D/g, "").slice(0, 4);
+  if (type === "NUMBER") {
+    const negative = raw.trimStart().startsWith("-");
+    const digits = raw.replace(/\D/g, "").slice(0, 12);
+    return negative ? `-${digits}` : digits;
+  }
+  return raw;
+};
+
 /** Server reason code (APPLICATION_ANSWER_INVALID) to the message shown under the question. */
 const REASON_TO_KEY: Record<string, AnswerErrorKey> = {
   REQUIRED: "answerRequired",
@@ -37,6 +52,7 @@ const REASON_TO_KEY: Record<string, AnswerErrorKey> = {
   OUT_OF_RANGE: "answerOutOfRange",
   INVALID_YEAR: "answerInvalidYear",
   INVALID_URL: "answerInvalidUrl",
+  INVALID_CHOICE: "answerInvalidChoice",
 };
 
 export const answerErrorKeyForReason = (reason: string): AnswerErrorKey | null =>
@@ -82,6 +98,8 @@ export const validateAnswer = (
     }
     case "URL":
       return isWebUrl(value) ? null : "answerInvalidUrl";
+    case "SINGLE_CHOICE":
+      return question.options.some((option) => option.value === value) ? null : "answerInvalidChoice";
   }
 };
 
