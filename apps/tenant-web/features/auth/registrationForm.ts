@@ -83,6 +83,41 @@ export const validateRegistration = (
 export const hasRegistrationErrors = (errors: RegistrationErrors): boolean =>
   Object.keys(errors.fields).length > 0 || Object.keys(errors.answers).length > 0;
 
+/** The form is filled in over two steps: the organization and its address, then the screening questions. */
+export type RegistrationStep = 1 | 2;
+
+/** What pressing the primary button does at the current step. */
+export type StepAction =
+  | { kind: "advance" }
+  | { kind: "submit" }
+  | { kind: "invalid"; errors: RegistrationErrors; step: RegistrationStep };
+
+/**
+ * Decides what the primary button does: on the first step of a two-step form it checks only that step's fields and
+ * moves on; otherwise it checks everything and sends the application. A problem with a first-step field always
+ * takes the person back to the first step, so an error is never left on a page they cannot see.
+ */
+export const resolveStepAction = (
+  step: RegistrationStep,
+  hasQuestionStep: boolean,
+  values: RegistrationValues,
+  questions: readonly PublicApplicationQuestion[],
+  currentYear: number,
+): StepAction => {
+  if (step === 1 && hasQuestionStep) {
+    const fields = validateRegistration(values, [], currentYear).fields;
+    return Object.keys(fields).length > 0
+      ? { kind: "invalid", errors: { fields, answers: {} }, step: 1 }
+      : { kind: "advance" };
+  }
+  const errors = validateRegistration(values, questions, currentYear);
+  if (!hasRegistrationErrors(errors)) return { kind: "submit" };
+  return { kind: "invalid", errors, step: Object.keys(errors.fields).length > 0 ? 1 : 2 };
+};
+
+/** Where the server's refusal belongs: a field of the first step, or else the questions. */
+export const stepForFailure = (failure: SubmitFailure): RegistrationStep => (failure.field ? 1 : 2);
+
 /** The request the server expects: trimmed text, and one answer per question shown (blank when skipped). */
 export const toSubmitRequest = (
   values: RegistrationValues,
