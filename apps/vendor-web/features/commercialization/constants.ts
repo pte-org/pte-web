@@ -36,11 +36,21 @@ export interface PlatformSettingPresentation {
   label: string;
   description: string;
   unit: string;
-  /** A number of hours that reads better as days beside the field ("72 hours" is 3 days). */
-  hoursAsDays?: boolean;
+  /** What stops working while this switch is off. A switch with one asks for confirmation before being saved off. */
+  offWarning?: string;
   /** Mark as boolean for toggle/switch rendering. */
   isBoolean?: boolean;
 }
+
+/**
+ * What the number in a time field counts, so a chip can restate it in the next bigger unit ("72 hours" is 3 days).
+ * Kept apart from the presentation because that object is translated word for word and these are not words.
+ */
+export const PLATFORM_SETTING_TIME_UNITS: Partial<Record<PlatformSettingKey, "seconds" | "minutes" | "hours">> = {
+  [PLATFORM_SETTING_KEYS.APPLICATION_RESPONSE_SLA_HOURS]: "hours",
+  [PLATFORM_SETTING_KEYS.ORDER_PENDING_TTL_MINUTES]: "minutes",
+  [PLATFORM_SETTING_KEYS.EXAM_ANSWER_GRACE_SECONDS]: "seconds",
+};
 
 export const PLATFORM_SETTING_PRESENTATION: Record<
   PlatformSettingKey,
@@ -55,7 +65,6 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
     label: "Tenant application response time",
     description: "The response time promised to applicants in the application email.",
     unit: "hours",
-    hoursAsDays: true,
   },
   [PLATFORM_SETTING_KEYS.ORDER_PENDING_TTL_MINUTES]: {
     label: "Pending order expiry",
@@ -78,12 +87,14 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
     description: "Turn AI exam scoring on or off; when off, scoring fails and can be retried later.",
     unit: "",
     isBoolean: true,
+    offWarning: "Exam attempts cannot be scored by AI until it is turned back on.",
   },
   [PLATFORM_SETTING_KEYS.AI_PRACTICE_SCORING_ENABLED]: {
     label: "AI practice scoring",
     description: "Turn AI practice scoring on or off; when off, scoring fails and can be retried later.",
     unit: "",
     isBoolean: true,
+    offWarning: "Students' practice answers cannot be scored until it is turned back on.",
   },
   [PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED]: {
     label: "AI chat",
@@ -108,19 +119,32 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
     unit: "retries",
   },
 };
+export const PLATFORM_SETTINGS_TABS = {
+  PARAMETERS: "System parameters",
+} as const;
+
 export const PLATFORM_SETTINGS_TEXT = {
   TITLE: "Platform settings",
   DESCRIPTION: "Configure the default policies and operating parameters across the platform.",
   IMPACT_NOTE: "New values apply only to applications approved and notifications sent after you save.",
-  DAYS_APPROX: "≈ {days} days",
+  APPROX_DAYS: "≈ {value} days",
+  APPROX_HOURS: "≈ {value} hours",
+  APPROX_MINUTES: "≈ {value} minutes",
   LOADING: "Loading settings...",
   SAVE: "Save changes",
   SAVING: "Saving changes...",
   RESET: "Reset to defaults",
   NO_SETTINGS: "No editable platform settings are available.",
   RETRY: "Retry",
-  UNSAVED: "Unsaved changes",
-  UP_TO_DATE: "All changes are saved",
+  UNSAVED_COUNT: "You have {count} unsaved changes",
+  DISCARD: "Cancel",
+  RESET_TITLE: "Reset to default values?",
+  RESET_TEXT: "Every parameter will be filled with its default value. Nothing is saved until you press Save changes.",
+  RESET_CONFIRM: "Fill defaults",
+  CANCEL: "Keep editing",
+  DISABLE_TITLE: "Turn off AI features?",
+  DISABLE_TEXT: "Saving will switch off the following. It takes effect for everyone on the platform right away.",
+  DISABLE_CONFIRM: "Turn off and save",
   ERROR: "Settings could not be loaded or saved.",
   SAVED: "Platform settings saved.",
 } as const;
