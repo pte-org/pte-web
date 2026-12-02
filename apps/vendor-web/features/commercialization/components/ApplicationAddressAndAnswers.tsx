@@ -5,7 +5,7 @@ import type { ApplicationAnswer, TenantApplicationResponse } from "@pte/api-clie
 import { ClipboardIcon, useLocale } from "@pte/ui";
 import { useApplicationQuestionsCopy } from "../applicationQuestionsCopy";
 
-const LABEL_CLASS = "text-[11px] font-semibold uppercase tracking-wider text-slate-400";
+const LABEL_CLASS = "text-xs font-medium text-slate-500";
 
 /** "24 Hoàng Hữ Nam, Phường Hà Giang 1, Tỉnh Tuyên Quang", or null when the application has no address. */
 export const formatApplicationAddress = (
@@ -30,6 +30,9 @@ export const ApplicationAddress = ({ application }: { application: TenantApplica
     </div>
   );
 };
+
+/** Kinds of answer that run long and so take the whole row. */
+const FULL_ROW_TYPES: readonly ApplicationAnswer["questionType"][] = ["LONG_TEXT", "URL"];
 
 /** Only an http or https link is made clickable; anything else is shown as plain text. */
 const isWebLink = (value: string): boolean => /^https?:\/\//i.test(value);
@@ -72,12 +75,11 @@ export const ApplicationAnswers = ({ answers }: { answers: readonly ApplicationA
           <ClipboardIcon className="h-5 w-5 text-slate-500" />
           <span>{text.SCREENING_SECTION}</span>
         </h2>
-        <dl className="space-y-4">
+        {/* Short answers sit two to a row like the organization fields above; long text and links take the full row. */}
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
           {answers.map((item) => (
-            <div key={item.questionId}>
-              <dt className="text-xs font-semibold text-slate-500">
-                {locale === "vi" ? item.promptVi : item.promptEn}
-              </dt>
+            <div key={item.questionId} className={FULL_ROW_TYPES.includes(item.questionType) ? "sm:col-span-2" : undefined}>
+              <dt className={LABEL_CLASS}>{locale === "vi" ? item.promptVi : item.promptEn}</dt>
               <dd className="mt-1">
                 <AnswerValue item={item} notAnswered={text.NOT_ANSWERED} />
               </dd>

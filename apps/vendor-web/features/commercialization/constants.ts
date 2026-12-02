@@ -224,8 +224,7 @@ export const ADMIN_APPLICATION_DETAIL_TEXT = {
   TIMELINE_REJECTED: "Application rejected",
   COMPLIANCE_TITLE: "Verification & review",
   COMPLIANCE_CODE_VALID: "Valid tenant identifier format",
-  COMPLIANCE_TAX_VALID: "Valid tax code format",
-  COMPLIANCE_REVIEW_NOTE: "Cross-check tax code with national business registry",
+  COMPLIANCE_REVIEW_NOTE: "Look up the tax code to cross-check it",
 } as const;
 
 export const PLAN_CATALOG_TEXT = {
