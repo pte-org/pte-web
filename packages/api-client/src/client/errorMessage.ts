@@ -60,6 +60,9 @@ export const USER_FACING_ERROR_MESSAGES: Record<string, string> = {
   APPLICATION_EMAIL_ALREADY_PENDING:
     "An application from this email is already waiting for review.",
   REQUESTED_CODE_ALREADY_USED: "This organization code is already in use.",
+  APPLICATION_QUESTION_LIMIT_REACHED: "At most 10 application questions can be shown at once.",
+  APPLICATION_QUESTION_INVALID: "Check the minimum and maximum values of this question.",
+  APPLICATION_QUESTION_NOT_FOUND: "This question no longer exists. Reload the list and try again.",
   STUDENT_ALREADY_IN_CLASS: "This student is already enrolled in the selected class.",
   EMAIL_ALREADY_USED: "An account with this email already exists.",
   DUPLICATE_EMAIL_IN_BATCH: "Some email addresses appear more than once in the uploaded file.",
