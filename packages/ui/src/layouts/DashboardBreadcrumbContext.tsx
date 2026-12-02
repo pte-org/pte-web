@@ -17,11 +17,13 @@ interface RouteLabel {
   label: string;
   /** Levels between the section and this page, e.g. the version a task type was opened from. */
   trail: readonly BreadcrumbItem[];
+  /** Replaces the section's link, e.g. to return to the filtered list this page was opened from. */
+  parentHref?: string;
 }
 
 const DashboardBreadcrumbContext = createContext<{
   routeLabel: RouteLabel | null;
-  register: (pathname: string, label: string, trail: readonly BreadcrumbItem[]) => () => void;
+  register: (pathname: string, label: string, trail: readonly BreadcrumbItem[], parentHref?: string) => () => void;
 } | null>(null);
 
 export const DashboardBreadcrumbProvider = ({
@@ -30,8 +32,8 @@ export const DashboardBreadcrumbProvider = ({
   children: ReactNode;
 }): ReactElement => {
   const [routeLabel, setRouteLabel] = useState<RouteLabel | null>(null);
-  const register = useCallback((pathname: string, label: string, trail: readonly BreadcrumbItem[]) => {
-    const entry = { pathname, label, trail };
+  const register = useCallback((pathname: string, label: string, trail: readonly BreadcrumbItem[], parentHref?: string) => {
+    const entry = { pathname, label, trail, parentHref };
     setRouteLabel(entry);
     return () => setRouteLabel((current) => (current === entry ? null : current));
   }, []);
@@ -48,13 +50,14 @@ export function useDashboardBreadcrumbLabel(
   pathname: string,
   label?: string,
   trail?: readonly BreadcrumbItem[],
+  parentHref?: string,
 ): void {
   const register = useContext(DashboardBreadcrumbContext)?.register;
   // The trail is compared by content, so a page may pass a new array on every render.
   const trailKey = JSON.stringify(trail ?? []);
   useEffect(() => {
-    if (register && label) return register(pathname, label, JSON.parse(trailKey) as BreadcrumbItem[]);
-  }, [register, pathname, label, trailKey]);
+    if (register && label) return register(pathname, label, JSON.parse(trailKey) as BreadcrumbItem[], parentHref);
+  }, [register, pathname, label, trailKey, parentHref]);
 }
 
 export function useDashboardBreadcrumbItems(
@@ -69,5 +72,6 @@ export function useDashboardBreadcrumbItems(
   // Sidebar destinations already identify top-level pages: no Home or single-item trail.
   if (!currentPath || !parent || !parentPath || currentPath === parentPath) return [];
   const current = routeLabel?.pathname === pathname ? routeLabel : null;
-  return [parent, ...(current?.trail ?? []), { label: current?.label ?? fallbackLabel }];
+  const section = current?.parentHref ? { ...parent, href: current.parentHref } : parent;
+  return [section, ...(current?.trail ?? []), { label: current?.label ?? fallbackLabel }];
 }
