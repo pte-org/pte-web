@@ -26,6 +26,8 @@ export const ApplicationQuestionsSection = (): ReactElement => {
   const remove = useDeleteApplicationQuestion();
   const [drawer, setDrawer] = useState<DrawerTarget>(null);
   const [pendingDelete, setPendingDelete] = useState<ApplicationQuestion | null>(null);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
   const isBusy = save.isPending || move.isPending || remove.isPending;
 
   const fail = (error: unknown): void =>
@@ -40,6 +42,23 @@ export const ApplicationQuestionsSection = (): ReactElement => {
       { onError: fail },
     );
 
+  // The server moves a question one place at a time, so a drag from row 6 to row 2 is four moves in a row.
+  const dropOn = async (target: number): Promise<void> => {
+    const from = dragIndex;
+    setDragIndex(null);
+    setOverIndex(null);
+    if (from === null || from === target) return;
+    const moved = questions[from];
+    if (!moved) return;
+    try {
+      for (let step = 0; step < Math.abs(target - from); step += 1) {
+        await move.mutateAsync({ publicId: moved.publicId, direction: target < from ? "UP" : "DOWN" });
+      }
+    } catch (error) {
+      fail(error);
+    }
+  };
+
   const confirmDelete = (): void => {
     if (!pendingDelete) return;
     remove.mutate(pendingDelete.publicId, {
@@ -52,10 +71,7 @@ export const ApplicationQuestionsSection = (): ReactElement => {
   return (
     <DashboardCard className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h2 className="text-base font-semibold text-[var(--ink-primary)]">{text.TITLE}</h2>
-          <p className="max-w-2xl text-sm text-[var(--ink-secondary)]">{text.DESCRIPTION}</p>
-        </div>
+        <p className="min-w-0 max-w-2xl text-sm text-[var(--ink-secondary)]">{text.DESCRIPTION}</p>
         <Button onClick={() => setDrawer({})}>{text.ADD}</Button>
       </div>
       {isLoading && <LoadingState label={text.LOADING} rows={3} />}
@@ -80,6 +96,15 @@ export const ApplicationQuestionsSection = (): ReactElement => {
               isFirst={index === 0}
               isLast={index === questions.length - 1}
               isBusy={isBusy}
+              position={index + 1}
+              isDropTarget={dragIndex !== null && overIndex === index && dragIndex !== index}
+              onDragStart={() => setDragIndex(index)}
+              onDragOver={() => setOverIndex(index)}
+              onDrop={() => void dropOn(index)}
+              onDragEnd={() => {
+                setDragIndex(null);
+                setOverIndex(null);
+              }}
               onToggleActive={toggleActive}
               onEdit={(target) => setDrawer({ question: target })}
               onMove={(target, direction) =>
