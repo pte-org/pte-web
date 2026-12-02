@@ -75,7 +75,7 @@ export const PlatformSettingRow = ({ setting, presentation, text, value, tone, o
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">{presentation.description}</p>
         </div>
       </div>
-      <div className="w-full shrink-0 sm:w-60">
+      <div className={cn("w-full shrink-0 sm:w-60", isBoolean && "flex justify-end")}>
         {isBoolean ? (
           <button
             id={inputId}

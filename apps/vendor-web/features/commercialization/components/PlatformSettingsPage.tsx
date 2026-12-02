@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { PageHeader, Tabs, useRememberedState } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useApplicationQuestionsCopy } from "../applicationQuestionsCopy";
@@ -21,6 +21,7 @@ export const PlatformSettingsPage = (): ReactElement => {
   const T = useAdminCopy(RAW_PLATFORM_SETTINGS_TEXT);
   const tabText = useAdminCopy(PLATFORM_SETTINGS_TABS);
   const questionsText = useApplicationQuestionsCopy();
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
   const [activeTab, setActiveTab] = useRememberedState<string>("tab", PARAMETERS_TAB);
 
   const tabs = [
@@ -35,7 +36,10 @@ export const PlatformSettingsPage = (): ReactElement => {
         <PageHeader title={T.TITLE} />
         <p className="text-sm text-[var(--ink-secondary)]">{T.DESCRIPTION}</p>
       </div>
-      <Tabs id={TABS_ID} value={current} onChange={setActiveTab} variant="minimal" items={tabs} />
+      <div className="flex items-start justify-between gap-3">
+        <Tabs id={TABS_ID} value={current} onChange={setActiveTab} variant="minimal" items={tabs} className="min-w-0 flex-1" />
+        <div ref={setActionsSlot} className="shrink-0 pt-1" />
+      </div>
       {/* Both panels stay mounted: leaving the parameters tab must not throw away edits that are not saved yet. */}
       <div
         role="tabpanel"
@@ -43,7 +47,7 @@ export const PlatformSettingsPage = (): ReactElement => {
         aria-labelledby={`${TABS_ID}-tab-${PARAMETERS_TAB}`}
         hidden={current !== PARAMETERS_TAB}
       >
-        <PlatformSettingsView />
+        <PlatformSettingsView actionsSlot={current === PARAMETERS_TAB ? actionsSlot : null} />
       </div>
       <div
         role="tabpanel"

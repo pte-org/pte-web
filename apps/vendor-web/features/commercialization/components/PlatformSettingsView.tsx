@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   Alert,
@@ -33,7 +34,12 @@ type DraftValues = Record<string, string>;
 /** The note that belongs to the commercial group only, not to the AI or exam settings. */
 const COMMERCIAL_GROUP_ID = "commercial";
 
-export const PlatformSettingsView = (): ReactElement => {
+interface PlatformSettingsViewProps {
+  /** Where the reset button goes, beside the page tabs; without one the button is not shown. */
+  actionsSlot?: HTMLElement | null;
+}
+
+export const PlatformSettingsView = ({ actionsSlot = null }: PlatformSettingsViewProps): ReactElement => {
   const T = useAdminCopy(RAW_PLATFORM_SETTINGS_TEXT);
   const presentations = useAdminCopy(PLATFORM_SETTING_PRESENTATION);
   const groups = useAdminCopy(PLATFORM_SETTING_GROUPS);
@@ -143,20 +149,22 @@ export const PlatformSettingsView = (): ReactElement => {
   }
 
   return (
-    <div className="flex max-w-5xl flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {updateError && <Alert tone="error">{updateError}</Alert>}
-      {/* A risky action, so it sits away from Save and asks first. */}
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={update.isPending || atDefaults}
-          onClick={() => setResetOpen(true)}
-        >
-          {T.RESET}
-        </Button>
-      </div>
+      {/* A risky action, so it sits up with the tabs, away from Save, and asks first. */}
+      {actionsSlot &&
+        createPortal(
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={update.isPending || atDefaults}
+            onClick={() => setResetOpen(true)}
+          >
+            {T.RESET}
+          </Button>,
+          actionsSlot,
+        )}
       <form ref={formRef} className="flex flex-col gap-4" onSubmit={save}>
         {groups.map((group) => (
           <PlatformSettingGroupSection
