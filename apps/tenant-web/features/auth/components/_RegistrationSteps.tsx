@@ -9,7 +9,10 @@ interface RegistrationStepsProps {
 }
 
 const fill = (template: string, values: Record<string, number>): string =>
-  Object.entries(values).reduce((out, [key, value]) => out.replace(`{${key}}`, String(value)), template);
+  Object.entries(values).reduce(
+    (out, [key, value]) => out.replace(`{${key}}`, String(value)),
+    template,
+  );
 
 const TOTAL_STEPS = 2;
 
@@ -33,7 +36,10 @@ export const RegistrationSteps = ({ text, current }: RegistrationStepsProps): Re
             <li
               key={step}
               // Only the step followed by the connector stretches, so the line runs all the way to the last step.
-              className={cn("flex min-w-0 items-center gap-3", index < steps.length - 1 ? "flex-1" : "shrink-0")}
+              className={cn(
+                "flex min-w-0 items-center gap-3",
+                index < steps.length - 1 ? "flex-1" : "shrink-0",
+              )}
               aria-current={active ? "step" : undefined}
             >
               <span
@@ -45,11 +51,22 @@ export const RegistrationSteps = ({ text, current }: RegistrationStepsProps): Re
               >
                 {done ? "✓" : step}
               </span>
-              <span className={cn("truncate text-sm", active ? "font-semibold text-slate-950" : "text-slate-500")}>
+              <span
+                className={cn(
+                  "truncate text-sm",
+                  active ? "font-semibold text-slate-950" : "text-slate-500",
+                )}
+              >
                 {label}
               </span>
               {index < steps.length - 1 && (
-                <span aria-hidden="true" className={cn("hidden h-px flex-1 sm:block", done ? "bg-action" : "bg-slate-200")} />
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "hidden h-0.5 flex-1 rounded-full sm:block",
+                    done ? "bg-action" : "bg-[var(--control-border)]",
+                  )}
+                />
               )}
             </li>
           );
