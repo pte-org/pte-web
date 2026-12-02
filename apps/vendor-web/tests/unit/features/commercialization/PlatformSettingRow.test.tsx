@@ -33,6 +33,7 @@ const render = (value: string, key: PlatformSettingKey = AI_KEY): string => {
         presentation={presentation}
         text={PLATFORM_SETTINGS_TEXT}
         value={value}
+        tone="sky"
         onChange={() => undefined}
       />
     </LocaleProvider>,
@@ -60,5 +61,34 @@ describe("PlatformSettingRow for a boolean setting", () => {
 
   it("reports off when the value is false", () => {
     expect(render("false")).toContain('aria-checked="false"');
+  });
+});
+
+describe("PlatformSettingRow time chips", () => {
+  const chip = (key: PlatformSettingKey, value: string): string =>
+    render(value, key).match(/≈[^<]*/)?.[0] ?? "";
+
+  it("restates every time field in the next bigger unit", () => {
+    expect(chip(PLATFORM_SETTING_KEYS.APPLICATION_RESPONSE_SLA_HOURS, "72")).toBe("≈ 3 days");
+    expect(chip(PLATFORM_SETTING_KEYS.ORDER_PENDING_TTL_MINUTES, "1440")).toBe("≈ 24 hours");
+    expect(chip(PLATFORM_SETTING_KEYS.EXAM_ANSWER_GRACE_SECONDS, "120")).toBe("≈ 2 minutes");
+  });
+
+  it("shows no chip while the value is under one of the bigger unit", () => {
+    expect(chip(PLATFORM_SETTING_KEYS.EXAM_ANSWER_GRACE_SECONDS, "30")).toBe("");
+    expect(chip(PLATFORM_SETTING_KEYS.APPLICATION_RESPONSE_SLA_HOURS, "")).toBe("");
+  });
+});
+
+describe("PlatformSettingRow for a core AI switch", () => {
+  const key = PLATFORM_SETTING_KEYS.AI_EXAM_SCORING_ENABLED;
+
+  it("tints the row while the switch is off, and not while it is on", () => {
+    expect(render("false", key)).toContain("bg-amber-50/40");
+    expect(render("true", key)).not.toContain("bg-amber-50/40");
+  });
+
+  it("does not tint a switch that has nothing critical to lose", () => {
+    expect(render("false", PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED)).not.toContain("bg-amber-50/40");
   });
 });

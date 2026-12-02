@@ -29,6 +29,12 @@ const Row = ({ value, busy = false }: { value: ApplicationQuestion; busy?: boole
         isFirst
         isLast={false}
         isBusy={busy}
+        position={2}
+        isDropTarget={false}
+        onDragStart={vi.fn()}
+        onDragOver={vi.fn()}
+        onDrop={vi.fn()}
+        onDragEnd={vi.fn()}
         onToggleActive={vi.fn()}
         onEdit={vi.fn()}
         onMove={vi.fn()}
@@ -73,5 +79,20 @@ describe("ApplicationQuestionRow", () => {
   it("locks the switch while another change is being saved", () => {
     expect(render(question({}), true)).toMatch(/role="switch"[^>]*disabled=""/);
     expect(render(question({}), false)).not.toMatch(/role="switch"[^>]*disabled=""/);
+  });
+
+  it("numbers the question by its place on the form and gives it a handle to drag", () => {
+    const html = render(question({}));
+    expect(html).toContain(">02<");
+    expect(html).toContain('draggable="true"');
+  });
+
+  it("does not repeat that a question is shown, only that it is hidden", () => {
+    expect(render(question({ active: true }))).not.toContain("Đang hiện trên form");
+    expect(render(question({ active: true }))).not.toContain("Đang ẩn");
+  });
+
+  it("tags the second language so it is not mistaken for a note", () => {
+    expect(render(question({}))).toMatch(/>EN<\/span>What year was it founded\?/);
   });
 });

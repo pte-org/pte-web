@@ -321,6 +321,18 @@ export const ShieldIcon = ({ className }: IconProps): ReactElement => (
   </svg>
 );
 
+export const ArrowUpIcon = ({ className }: IconProps): ReactElement => (
+  <svg {...base} className={className}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </svg>
+);
+
+export const ArrowDownIcon = ({ className }: IconProps): ReactElement => (
+  <svg {...base} className={className}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </svg>
+);
+
 export const LockIcon = ({ className }: IconProps): ReactElement => (
   <svg {...base} className={className}>
     <rect x="5" y="11" width="14" height="10" rx="2" />
