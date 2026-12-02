@@ -39,6 +39,8 @@ interface QuestionTableProps {
   toolbarActions?: ReactNode;
   /** Hidden once the list is already narrowed to one skill, where every row would repeat it. */
   showSkillColumn?: boolean;
+  /** Names the table whose search and filters are kept while the user opens a question and comes back. */
+  rememberViewAs?: string;
 }
 
 import { useAdminCopy } from "@/features/i18n/adminCopy";
@@ -49,6 +51,7 @@ export const QuestionTable = ({
   isLoading = false,
   toolbarActions,
   showSkillColumn = true,
+  rememberViewAs,
 }: QuestionTableProps): ReactElement => {
   const T = useAdminCopy(RAW_QUESTIONBANK_TEXT);
   const H = useAdminCopy(RAW_QUESTION_TABLE_HEADERS);
@@ -212,6 +215,7 @@ export const QuestionTable = ({
         searchAriaLabel={searchText.ariaLabel}
         clientSidePagination
         initialPageSize={10}
+        rememberViewAs={rememberViewAs}
         tableClassName="min-w-[900px]"
         rowActionsHeader={H.ACTIONS}
         rowActions={(question) => <ActionMenu items={buildActions(question)} />}
