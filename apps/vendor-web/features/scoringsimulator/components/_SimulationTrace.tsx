@@ -19,6 +19,7 @@ import {
 import type { RubricSimulationResponse, TaskTypeRubricResponse } from "@pte/api-client";
 import { sectionTone } from "../../../lib/chipTones";
 import type { SimulatorText } from "../types";
+import { CalculationSteps } from "./_CalculationSteps";
 
 interface SimulationTraceProps {
   result: RubricSimulationResponse;
@@ -210,33 +211,7 @@ export const SimulationTrace = ({ result, rubric, text: T }: SimulationTraceProp
           </Button>
         }
       >
-        <div className="space-y-3 overflow-x-auto">
-          <p className="text-sm text-[var(--ink-secondary)]">
-            {T.raw}: {result.scoreTrace.rawPercent}
-          </p>
-          <TableRoot>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{T.trait}</TableHead>
-                <TableHead>{T.achieved}</TableHead>
-                <TableHead>{T.weight}</TableHead>
-                <TableHead>{T.contribution}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {result.scoreTrace.contributions.map((row) => (
-                <TableRow key={row.key}>
-                  <TableCell>{traitLabel(row.key)}</TableCell>
-                  <TableCell>
-                    {row.achieved} / {row.max}
-                  </TableCell>
-                  <TableCell>{row.effectiveWeight}</TableCell>
-                  <TableCell>{row.weightedContribution ?? T.noValue}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </TableRoot>
-        </div>
+        <CalculationSteps result={result} rubric={rubric} traitLabel={traitLabel} text={T} />
       </Modal>
     </div>
   );
