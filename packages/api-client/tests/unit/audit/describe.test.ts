@@ -71,7 +71,7 @@ describe("describeAuditSummary", () => {
     expect(vi("CREATED", "Created question draft")).toBe("Tạo bản nháp câu hỏi");
     expect(vi("PUBLISHED", "Published question")).toBe("Phát hành câu hỏi");
     expect(vi("CREATED", "Created host template from default version 2")).toBe(
-      "Tạo mẫu điểm cho tổ chức từ phiên bản mặc định 2",
+      "Tạo ma trận đề thi cho tổ chức từ phiên bản mặc định 2",
     );
   });
 

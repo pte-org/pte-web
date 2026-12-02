@@ -5,7 +5,7 @@ import { getExamMutationErrorMessage } from "../../../../../features/exams/utils
 const translate = (key: string, fallback?: string): string => {
   const messages: Record<string, string> = {
     "tenant.examDetails.templateNotActive":
-      "Mẫu đề đã chọn chưa hoạt động. Hãy chọn một mẫu đề đang hoạt động rồi thử lại.",
+      "Ma trận đề thi đã chọn chưa hoạt động. Hãy chọn một ma trận đề thi đang hoạt động rồi thử lại.",
     "tenant.examDetails.lockdownModeInvalid": "Chính sách bảo mật không tương thích.",
     "tenant.examDetails.saveFailed": "Không thể lưu thông tin kỳ thi.",
     "tenant.examConflict.audience": "Tất cả học viên đã chọn đều trùng lịch với kỳ thi khác.",
@@ -83,7 +83,7 @@ describe("getExamMutationErrorMessage", () => {
     );
 
     expect(getExamMutationErrorMessage(error, translate)).toBe(
-      "Mẫu đề đã chọn chưa hoạt động. Hãy chọn một mẫu đề đang hoạt động rồi thử lại.",
+      "Ma trận đề thi đã chọn chưa hoạt động. Hãy chọn một ma trận đề thi đang hoạt động rồi thử lại.",
     );
   });
 

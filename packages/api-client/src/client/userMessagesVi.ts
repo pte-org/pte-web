@@ -59,14 +59,14 @@ export const USER_FACING_ERROR_MESSAGES_VI: Record<string, string> = {
   LICENSE_CODE_REVOKE_LEGACY_ENDPOINT:
     "Liên kết thu hồi này đã cũ. Hãy mở mã giấy phép từ màn hình quản trị và xem trước lại.",
   EXAM_PREFLIGHT_FAILED:
-    "Kỳ thi này chưa sẵn sàng. Hãy kiểm tra lại mẫu bài thi, gói, lịch thi hoặc xung đột học viên.",
+    "Kỳ thi này chưa sẵn sàng. Hãy kiểm tra lại ma trận đề thi, gói, lịch thi hoặc xung đột học viên.",
   EXAM_DRAFT_NOT_EDITABLE:
     "Không thể sửa kỳ thi này nữa vì việc chuẩn bị hoặc phát hành đã bắt đầu.",
   EXAM_GENERATION_NOT_READY: "Câu hỏi của kỳ thi vẫn đang được chuẩn bị. Vui lòng đợi rồi thử lại.",
   EXAM_DRAFT_VERSION_CONFLICT:
     "Bản nháp kỳ thi này đã được thay đổi ở nơi khác. Hãy tải lại trang và xem lại thay đổi của bạn.",
   EXAM_DRAFT_CONFIGURATION_INVALID: "Một số cài đặt của kỳ thi không tương thích. Hãy kiểm tra lại chế độ và quy tắc dùng lại câu hỏi.",
-  TEMPLATE_NOT_ACTIVE: "Mẫu bài thi đã chọn chưa được kích hoạt. Hãy chọn một mẫu đang hoạt động rồi thử lại.",
+  TEMPLATE_NOT_ACTIVE: "Ma trận đề thi đã chọn chưa được kích hoạt. Hãy chọn một ma trận đang hoạt động rồi thử lại.",
   LOCKDOWN_MODE_INVALID_FOR_EXAM_MODE: "Chế độ khóa thiết bị đã chọn không phù hợp với chế độ thi này.",
   LOCKDOWN_MODE_REQUIRED: "Cần xác định chế độ khóa thiết bị trước khi mở kỳ thi.",
   AUDIENCE_SOURCE_NOT_FOUND: "Học viên, lớp hoặc chương trình đã chọn không có trong tổ chức này.",
@@ -77,7 +77,7 @@ export const USER_FACING_ERROR_MESSAGES_VI: Record<string, string> = {
   ENROLLED_STUDENT_ALREADY_STARTED: "Học viên này đã bắt đầu làm bài nên không thể gỡ khỏi kỳ thi.",
   AUDIENCE_SOURCE_ALREADY_COVERED: "Học viên hoặc lớp này đã nằm trong một lớp hoặc chương trình đã thêm vào kỳ thi.",
   LEGACY_SESSION_CREATE_REQUIRES_NEW_WORKFLOW:
-    "Biểu mẫu tạo kỳ thi này đã cũ. Hãy tạo kỳ thi bằng quy trình mới để mẫu bài thi, danh sách học viên và quy tắc được kiểm tra trước khi phát hành.",
+    "Biểu mẫu tạo kỳ thi này đã cũ. Hãy tạo kỳ thi bằng quy trình mới để ma trận đề thi, danh sách học viên và quy tắc được kiểm tra trước khi phát hành.",
   SESSION_SUBSCRIPTION_NOT_FOUND: "Không tìm thấy gói thuê bao đã chọn hoặc gói không còn hoạt động.",
   SESSION_SUBSCRIPTION_CHANGED: "Gói thuê bao của kỳ thi đã thay đổi trong lúc thao tác. Hãy tải lại và thử lại.",
   SUBSCRIPTION_REVOCATION_SCOPE_CONFLICT: "Gói thuê bao không còn sở hữu cùng phạm vi kỳ thi.",
