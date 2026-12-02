@@ -21,6 +21,58 @@ export interface TenantApplicationResponse {
   submittedAt: string;
   /** Set only while the application is pending: when its review SLA runs out. */
   responseDueAt: string | null;
+  /** Street address; null for applications submitted before addresses were collected. */
+  address: string | null;
+  provinceName: string | null;
+  wardName: string | null;
+  /** Screening answers with the questions as asked; empty when there are none. */
+  answers: ApplicationAnswer[];
+}
+
+export type ApplicationQuestionType = "TEXT" | "LONG_TEXT" | "NUMBER" | "YEAR" | "URL";
+
+/** An answer with the question as it read when the application was submitted; null answer = skipped. */
+export interface ApplicationAnswer {
+  questionId: string;
+  promptVi: string;
+  promptEn: string;
+  questionType: ApplicationQuestionType;
+  required: boolean;
+  answer: string | null;
+}
+
+/** A question as the public application form renders it. */
+export interface PublicApplicationQuestion {
+  publicId: string;
+  promptVi: string;
+  promptEn: string;
+  questionType: ApplicationQuestionType;
+  minValue: number | null;
+  maxValue: number | null;
+  required: boolean;
+}
+
+/** A question as the platform admin manages it. */
+export interface ApplicationQuestion extends PublicApplicationQuestion {
+  active: boolean;
+  sortOrder: number;
+}
+
+export interface ApplicationQuestionRequest {
+  promptVi: string;
+  promptEn: string;
+  questionType: ApplicationQuestionType;
+  minValue: number | null;
+  maxValue: number | null;
+  required: boolean;
+  active: boolean;
+}
+
+export type ApplicationQuestionDirection = "UP" | "DOWN";
+
+export interface ApplicationAnswerRequest {
+  questionId: string;
+  answer: string;
 }
 
 export interface SubmitApplicationRequest {
@@ -30,6 +82,10 @@ export interface SubmitApplicationRequest {
   contactEmail: string;
   contactPhone?: string;
   taxCode: string;
+  provinceCode: string;
+  wardCode: string;
+  address: string;
+  answers: ApplicationAnswerRequest[];
 }
 
 export interface RejectApplicationRequest {
