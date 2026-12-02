@@ -3,12 +3,10 @@
 import type { ReactElement, ReactNode } from "react";
 import { Button, ErrorState, LoadingState } from "@pte/ui";
 import { useCurrentUser } from "@/features/auth/api";
-import {
-  useProctorWorkspaceText,
-  type ProctorWorkspaceText,
-} from "../hooks/useProctorWorkspaceText";
+import { useStaffProfileText } from "../hooks/useStaffProfileText";
+import type { StaffProfileMessages } from "../messages/en";
 
-const roleLabel = (role: string, text: ProctorWorkspaceText): string => {
+const roleLabel = (role: string, text: StaffProfileMessages): string => {
   switch (role) {
     case "HOST_ADMIN":
       return text.accountRoleHostAdmin;
@@ -27,7 +25,7 @@ const roleLabel = (role: string, text: ProctorWorkspaceText): string => {
   }
 };
 
-const statusLabel = (status: string, text: ProctorWorkspaceText): string => {
+const statusLabel = (status: string, text: StaffProfileMessages): string => {
   switch (status) {
     case "ACTIVE":
       return text.accountStatusActive;
@@ -47,9 +45,10 @@ function Field({ label, children }: { label: string; children: ReactNode }): Rea
   );
 }
 
-export const ProctorProfileView = (): ReactElement => {
+/** The read-only account card exam staff (proctors and examiners) see as their profile. */
+export const StaffProfileView = (): ReactElement => {
   const user = useCurrentUser();
-  const text = useProctorWorkspaceText();
+  const text = useStaffProfileText();
 
   if (user.isLoading) {
     return (
@@ -84,7 +83,6 @@ export const ProctorProfileView = (): ReactElement => {
 
   return (
     <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
-
       <dl className="grid grid-cols-1 gap-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-default)] p-6 shadow-sm sm:grid-cols-2">
         <Field label={text.profileFullName}>{data.fullName || text.profileEmptyName}</Field>
         <Field label={text.profileEmail}>{data.email}</Field>

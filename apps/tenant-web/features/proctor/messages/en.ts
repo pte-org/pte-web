@@ -52,27 +52,6 @@ export const PROCTOR_WORKSPACE_EN = {
   sessionLoadError: "Could not open this assigned session. Check your assignment or try again.",
   sessionRefreshError:
     "Session information could not be refreshed. Your current work is preserved; updates will resume automatically.",
-  profileFullName: "Full name",
-  profileEmail: "Email",
-  profileRoles: "Roles",
-  profileStatus: "Status",
-  profileOrganization: "Organization",
-  profileLoading: "Loading profile…",
-  profileErrorTitle: "Could not load profile",
-  profileErrorDescription:
-    "Try refreshing the page. If the problem persists, contact your host admin.",
-  profileEmptyName: "(no name set)",
-  profileEmptyOrganization: "(no organization)",
-  profileEmptyRoles: "—",
-  profileRetry: "Retry",
-  accountRoleHostAdmin: "Host admin",
-  accountRoleAcademicManager: "Academic manager",
-  accountRoleAcademicStaff: "Academic staff",
-  accountRoleProctor: "Proctor",
-  accountRoleExaminer: "Examiner",
-  accountRoleStudent: "Student",
-  accountStatusActive: "Active",
-  accountStatusSuspended: "Suspended",
 };
 
 export type ProctorWorkspaceMessageKey = keyof typeof PROCTOR_WORKSPACE_EN;
