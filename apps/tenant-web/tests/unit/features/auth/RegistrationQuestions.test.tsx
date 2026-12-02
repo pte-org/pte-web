@@ -13,6 +13,7 @@ const question = (overrides: Partial<PublicApplicationQuestion>): PublicApplicat
   minValue: null,
   maxValue: null,
   required: true,
+  options: [],
   ...overrides,
 });
 
@@ -55,7 +56,8 @@ describe("RegistrationQuestions", () => {
     });
 
     expect(html).toContain("Tổ chức thành lập năm nào?");
-    expect(html).toContain("Website của bạn? (không bắt buộc)");
+    expect(html).toContain("Website của bạn?");
+    expect(html).toContain(REGISTRATION_TEXT_VI.optionalSuffix);
     expect(html).not.toContain("What year was it founded?");
   });
 
@@ -71,7 +73,9 @@ describe("RegistrationQuestions", () => {
 
     expect(html.match(/inputMode="numeric"/g)).toHaveLength(2);
     expect(html).toContain('inputMode="url"');
+    expect(html).toContain('type="url"');
     expect(html).toContain("<textarea");
+    expect(html).toContain('rows="4"');
     expect(html).toContain(REGISTRATION_TEXT_VI.yearPlaceholder);
     expect(html).toContain(REGISTRATION_TEXT_VI.urlPlaceholder);
   });
@@ -95,21 +99,41 @@ describe("RegistrationQuestions", () => {
     expect(failed).toContain(REGISTRATION_TEXT_VI.retry);
   });
 
-  it("gives free text no placeholder, since a generic one helps nobody", () => {
+  it("shows a standard hint inside each empty box, by kind", () => {
     const html = render({
-      questions: [question({ publicId: "t", questionType: "TEXT" }), question({ publicId: "l", questionType: "LONG_TEXT" })],
+      questions: [
+        question({ publicId: "a", questionType: "TEXT" }),
+        question({ publicId: "c", questionType: "LONG_TEXT" }),
+        question({ publicId: "d", questionType: "NUMBER" }),
+      ],
     });
 
-    expect(html).not.toContain("placeholder=");
+    expect(html).toContain(`placeholder="${REGISTRATION_TEXT_VI.textPlaceholder}"`);
+    expect(html).toContain(`placeholder="${REGISTRATION_TEXT_VI.longTextPlaceholder}"`);
+    expect(html).toContain(`placeholder="${REGISTRATION_TEXT_VI.numberPlaceholder}"`);
   });
 
-  it("lays short answers out two to a row and gives long text the full width", () => {
+  it("writes labels in sentence case with the optional note kept apart from the question", () => {
     const html = render({
-      questions: [question({ publicId: "year" }), question({ publicId: "long", questionType: "LONG_TEXT" })],
+      questions: [question({ publicId: "o", questionType: "TEXT", required: false, promptVi: "Số điện thoại (không bắt buộc)" })],
+    });
+
+    expect(html).not.toMatch(/<label[^>]*uppercase/);
+    expect(html.match(/không bắt buộc/g)).toHaveLength(1);
+  });
+
+  it("lays short answers out two to a row, keeps neighbours level, and gives a lone text box the whole row", () => {
+    const html = render({
+      questions: [
+        question({ publicId: "year" }),
+        question({ publicId: "count", questionType: "NUMBER" }),
+        question({ publicId: "role", questionType: "TEXT" }),
+      ],
     });
 
     expect(html).toContain("sm:grid-cols-2");
+    expect(html).toContain("items-start");
     expect(html.match(/sm:col-span-2/g)).toHaveLength(1);
-    expect(html.indexOf("sm:col-span-2")).toBeGreaterThan(html.indexOf("question-year"));
+    expect(html.indexOf("sm:col-span-2")).toBeGreaterThan(html.indexOf("question-count"));
   });
 });

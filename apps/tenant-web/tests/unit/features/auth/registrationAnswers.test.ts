@@ -3,6 +3,7 @@ import type { PublicApplicationQuestion } from "@pte/api-client";
 import {
   answerErrorKeyForReason,
   currentYearInVietnam,
+  filterAnswerInput,
   validateAnswer,
   validateAnswers,
 } from "@/features/auth/registrationAnswers";
@@ -17,6 +18,7 @@ const question = (overrides: Partial<PublicApplicationQuestion>): PublicApplicat
   minValue: null,
   maxValue: null,
   required: true,
+  options: [],
   ...overrides,
 });
 
@@ -95,5 +97,53 @@ describe("currentYearInVietnam", () => {
   it("is already the new year in Vietnam while UTC is still in the old one", () => {
     expect(currentYearInVietnam(new Date("2026-12-31T20:00:00Z"))).toBe(2027);
     expect(currentYearInVietnam(new Date("2026-12-31T16:59:00Z"))).toBe(2026);
+  });
+});
+
+describe("filterAnswerInput", () => {
+  it("keeps a year to four digits", () => {
+    expect(filterAnswerInput("YEAR", "20a15")).toBe("2015");
+    expect(filterAnswerInput("YEAR", "201599")).toBe("2015");
+    expect(filterAnswerInput("YEAR", "năm")).toBe("");
+  });
+
+  it("keeps a number to digits, allowing a leading minus", () => {
+    expect(filterAnswerInput("NUMBER", "2,5 0")).toBe("250");
+    expect(filterAnswerInput("NUMBER", "-12")).toBe("-12");
+    expect(filterAnswerInput("NUMBER", "1-2")).toBe("12");
+    expect(filterAnswerInput("NUMBER", "12.5")).toBe("125");
+  });
+
+  it("leaves every other kind exactly as typed", () => {
+    expect(filterAnswerInput("TEXT", " Trung tâm 123 ")).toBe(" Trung tâm 123 ");
+    expect(filterAnswerInput("URL", "https://a.vn")).toBe("https://a.vn");
+    expect(filterAnswerInput("LONG_TEXT", "a\nb")).toBe("a\nb");
+  });
+});
+
+describe("a single-choice answer", () => {
+  const choice = question({
+    questionType: "SINGLE_CHOICE",
+    options: [
+      { value: "small", labelVi: "Nhỏ", labelEn: "Small" },
+      { value: "large", labelVi: "Lớn", labelEn: "Large" },
+    ],
+  });
+
+  it("must be the value of one of the question's options", () => {
+    expect(validateAnswer(choice, "small", YEAR_NOW)).toBeNull();
+    expect(validateAnswer(choice, " large ", YEAR_NOW)).toBeNull();
+    expect(validateAnswer(choice, "huge", YEAR_NOW)).toBe("answerInvalidChoice");
+    expect(validateAnswer(choice, "Nhỏ", YEAR_NOW)).toBe("answerInvalidChoice");
+  });
+
+  it("is asked for when required and may stay empty when optional", () => {
+    expect(validateAnswer(choice, "", YEAR_NOW)).toBe("answerRequired");
+    expect(validateAnswer({ ...choice, required: false }, "", YEAR_NOW)).toBeNull();
+  });
+
+  it("is left exactly as chosen by the input filter, and the server's reason has its message", () => {
+    expect(filterAnswerInput("SINGLE_CHOICE", "large")).toBe("large");
+    expect(answerErrorKeyForReason("INVALID_CHOICE")).toBe("answerInvalidChoice");
   });
 });

@@ -22,6 +22,7 @@ const QUESTIONS: PublicApplicationQuestion[] = [
     minValue: null,
     maxValue: null,
     required: true,
+    options: [],
   },
   {
     publicId: "link",
@@ -31,6 +32,7 @@ const QUESTIONS: PublicApplicationQuestion[] = [
     minValue: null,
     maxValue: null,
     required: false,
+    options: [],
   },
 ];
 
