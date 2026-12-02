@@ -96,9 +96,9 @@ export const TenantDetailView = ({ tenantPublicId }: TenantDetailViewProps): Rea
           applicationRecord && (
             <Link
               href={applicationRecord.href}
-              className="inline-flex h-10 items-center rounded-lg border border-[var(--control-border)] bg-[var(--surface-card)] px-4 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--control-border)] bg-[var(--surface-card)] px-4 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
             >
-              {applicationCopy.VIEW_APPLICATION} <span aria-hidden="true">↗</span>
+              {applicationCopy.VIEW_APPLICATION}<span aria-hidden="true">↗</span>
             </Link>
           )
         }

@@ -931,6 +931,9 @@ const ADMIN_VI: Record<string, string> = {
   "First-login password change": "Đổi mật khẩu lần đầu đăng nhập",
   Required: "Bắt buộc",
   "Not required": "Không bắt buộc",
+  "Must change": "Bắt buộc đổi",
+  Completed: "Đã hoàn tất",
+  "Not updated": "Chưa cập nhật",
   "Password reset. Relay it to the Host directly — it won't be shown again.":
     "Đã đặt lại mật khẩu. Hãy gửi trực tiếp cho Host vì mật khẩu sẽ không hiển thị lại.",
   "The reset result could not be confirmed. Verify the target account manually before trying again.":
