@@ -75,7 +75,6 @@ export const EXAMINER_WORKSPACE_EN = {
   resetFilters: "Reset Filters",
   refreshing: "Refreshing…",
   backToOverview: "Back to overview",
-  searchPlaceholder: "Search by attempt or session ID…",
   sortLabel: "Sort order",
   sortAssignedAsc: "Oldest assigned",
   sortAssignedDesc: "Newest assigned",
@@ -85,6 +84,16 @@ export const EXAMINER_WORKSPACE_EN = {
   progressColumn: "Progress",
   assignedColumn: "Assigned",
   actionsLabel: "Actions",
+  sessionColumn: "Exam session",
+  sessionStatusAll: "All statuses",
+  sessionSearchPlaceholder: "Search by session name or ID…",
+  attemptSearchPlaceholder: "Search by attempt ID…",
+  emptySessionQueue: "No exam sessions in this queue.",
+  openSessionDetails: "View details",
+  sessionBreadcrumb: "{name} details",
+  attemptsCompleted: "{completed}/{total} attempts completed",
+  attemptsPendingCount: "{count} not started",
+  attemptsInProgressCount: "{count} in progress",
 };
 
 export type ExaminerWorkspaceMessageKey = keyof typeof EXAMINER_WORKSPACE_EN;

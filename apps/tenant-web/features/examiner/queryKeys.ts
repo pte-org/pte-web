@@ -40,6 +40,9 @@ export const EXAMINER_QUERY_KEYS = {
     params
       ? ([...EXAMINER_QUERY_KEYS.queuePrefix(tenantId, actorId), params] as const)
       : EXAMINER_QUERY_KEYS.queuePrefix(tenantId, actorId),
+  /** Under `queuePrefix`, so whatever refreshes the attempt queue refreshes the session totals too. */
+  sessionQueue: (tenantId: string, actorId: string, params: object) =>
+    [...EXAMINER_QUERY_KEYS.queuePrefix(tenantId, actorId), "sessions", params] as const,
   attemptPrefix: (tenantId: string, actorId: string) =>
     [...EXAMINER_QUERY_KEYS.actorScope(tenantId, actorId), "attempt"] as const,
   attempt: (tenantId: string, actorId: string, sessionPublicId: string, attemptPublicId: string) =>

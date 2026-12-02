@@ -2,10 +2,13 @@
 
 import { useMemo, type ReactElement } from "react";
 import type { ExaminerQueueItemResponse } from "@pte/api-client";
-import { Badge, Button, DataTable, Pagination, type DataTableColumn } from "@pte/ui";
+import { Button, DataTable, type DataTableColumn } from "@pte/ui";
 import type { ExaminerWorkspaceText } from "../hooks/useExaminerWorkspaceText";
-import { formatAttemptTitle } from "../utils/attemptLabels";
+import { formatAttemptNumber } from "../utils/attemptLabels";
 import { getWorkspaceBlockingText } from "../utils/blockingReason";
+import { formatAssignedAt } from "../utils/listParams";
+import { ExaminerListFooter } from "./ExaminerListFooter";
+import { ExaminerWorkStatusBadge } from "./ExaminerWorkStatusBadge";
 
 interface ExaminerQueueTableProps {
   items: ExaminerQueueItemResponse[];
@@ -25,16 +28,7 @@ interface ExaminerQueueTableProps {
   onPageChange: (page: number) => void;
 }
 
-function formatDate(value: string, locale: string): string {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-GB", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(date);
-}
-
+/** The attempts of one exam session. */
 export const ExaminerQueueTable = ({
   items,
   text,
@@ -58,14 +52,9 @@ export const ExaminerQueueTable = ({
         key: "attempt",
         header: text.attemptColumn,
         cell: (row) => (
-          <div className="min-w-56">
-            <p className="font-medium text-[var(--table-body-text)]">
-              {formatAttemptTitle(text.attemptLabel, row)}
-            </p>
-            <p className="mt-1 text-xs text-[var(--table-muted-text)]">
-              {text.sessionLabel}: {row.sessionPublicId}
-            </p>
-          </div>
+          <p className="min-w-40 font-medium text-[var(--table-body-text)]">
+            {formatAttemptNumber(text.attemptLabel, row)}
+          </p>
         ),
         sortable: false,
       },
@@ -86,21 +75,7 @@ export const ExaminerQueueTable = ({
           const blockingText = getWorkspaceBlockingText(text, row.blockingReason);
           return (
             <div>
-              <Badge
-                variant={
-                  row.status === "PENDING"
-                    ? "neutral"
-                    : row.status === "IN_PROGRESS"
-                      ? "warning"
-                      : "success"
-                }
-              >
-                {row.status === "PENDING"
-                  ? text.statusPending
-                  : row.status === "IN_PROGRESS"
-                    ? text.statusInProgress
-                    : text.statusCompleted}
-              </Badge>
+              <ExaminerWorkStatusBadge status={row.status} text={text} />
               {blockingText && (
                 <p className="mt-1 max-w-56 text-xs font-medium text-[var(--cream-action)]">
                   {blockingText}
@@ -114,7 +89,7 @@ export const ExaminerQueueTable = ({
       {
         key: "assignedAt",
         header: text.assignedColumn,
-        cell: (row) => formatDate(row.assignedAt, text.locale),
+        cell: (row) => formatAssignedAt(row.assignedAt, text.locale),
         sortable: false,
       },
     ],
@@ -171,25 +146,19 @@ export const ExaminerQueueTable = ({
       showSearch
       searchValue={search}
       onSearchChange={onSearchChange}
-      searchPlaceholder={text.searchPlaceholder}
-      searchAriaLabel={text.searchPlaceholder}
+      searchPlaceholder={text.attemptSearchPlaceholder}
+      searchAriaLabel={text.attemptSearchPlaceholder}
       clientSideFiltering={false}
       clientSideSorting={false}
       clientSidePagination={false}
       pagination={
-        <div className="flex flex-col gap-3 text-sm text-[var(--table-muted-text)] sm:flex-row sm:items-center sm:justify-between">
-          <span className="tabular-nums">{text.format("totalRecords", { total: totalItems })}</span>
-          {totalPages > 1 && (
-            <Pagination
-              currentPage={currentPage + 1}
-              totalPages={totalPages}
-              onPageChange={(page) => onPageChange(page - 1)}
-              sideLayout="icon"
-              grouped
-              className="!mx-0 !w-auto !justify-end gap-1"
-            />
-          )}
-        </div>
+        <ExaminerListFooter
+          text={text}
+          totalItems={totalItems}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+        />
       }
     />
   );

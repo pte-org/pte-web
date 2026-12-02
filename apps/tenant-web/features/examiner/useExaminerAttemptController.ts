@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { ExaminerAnswerDetailResponse } from "@pte/api-client";
 import { useToast } from "@pte/ui";
+import { examinerAttemptBackHref } from "./constants";
 import { useExaminerWorkText } from "./hooks/useExaminerWorkText";
 import { useExaminerAttempt, useReportExaminerIssue, useStartExaminerWork } from "./api";
 import type { MediaState } from "./components/AnswerContentRenderer";
@@ -26,8 +27,7 @@ export const useExaminerAttemptController = ({
   const { showToast } = useToast();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const fromStatus = searchParams?.get("fromStatus");
-  const fromPage = searchParams?.get("fromPage");
+  const listQuery = searchParams?.get("list");
 
   const query = useExaminerAttempt(sessionPublicId, attemptPublicId);
   const startMutation = useStartExaminerWork(sessionPublicId, attemptPublicId);
@@ -83,11 +83,7 @@ export const useExaminerAttemptController = ({
     if (onBack) {
       onBack();
     } else {
-      const params = new URLSearchParams();
-      if (fromStatus) params.set("status", fromStatus);
-      if (fromPage) params.set("page", fromPage);
-      const qs = params.toString();
-      router.push(qs ? `/examiner/work?${qs}` : "/examiner/work");
+      router.push(examinerAttemptBackHref(sessionPublicId, listQuery));
     }
   };
 

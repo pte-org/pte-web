@@ -9,6 +9,7 @@ import {
   getExaminerIssues,
   getExaminerReports,
   getExaminerWorkspaceOverview,
+  listExaminerSessions,
   listExaminerWork,
   reportExaminerIssue,
   saveExaminerDraft,
@@ -19,6 +20,7 @@ import {
   type ExaminerWorkspaceOverviewResponse,
   type FinalizeExaminerWorkRequest,
   type GetExaminerReportsParams,
+  type ListExaminerSessionsParams,
   type ReportGradingIssueRequest,
   type SaveExaminerDraftRequest,
   type StartExaminerWorkRequest,
@@ -111,6 +113,23 @@ export function useExaminerQueue(
       ? EXAMINER_QUERY_KEYS.queue(tenantId!, actorId!, params)
       : (["examiner", "unauthenticated", "queue"] as const),
     queryFn: () => listExaminerWork(apiClient, params),
+    enabled: isReady,
+    staleTime: 30_000,
+    retry: 1,
+  });
+}
+
+export function useExaminerSessionQueue(params: ListExaminerSessionsParams) {
+  const { session } = useSessionManager();
+  const tenantId = session?.tenantId;
+  const actorId = session ? decodeAccessTokenClaims(session.accessToken)?.sub : undefined;
+  const isReady = Boolean(tenantId && actorId);
+
+  return useQuery({
+    queryKey: isReady
+      ? EXAMINER_QUERY_KEYS.sessionQueue(tenantId!, actorId!, params)
+      : (["examiner", "unauthenticated", "session-queue"] as const),
+    queryFn: () => listExaminerSessions(apiClient, params),
     enabled: isReady,
     staleTime: 30_000,
     retry: 1,

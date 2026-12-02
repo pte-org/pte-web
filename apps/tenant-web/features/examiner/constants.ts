@@ -218,6 +218,23 @@ export function parseExaminerQueueStatus(val: string | null | undefined): Examin
   return "ALL";
 }
 
+function examinerListParams(
+  status: ExaminerQueueStatus,
+  page: number,
+  search: string,
+  sort: string,
+  fromDate: string,
+  toDate: string,
+): URLSearchParams {
+  const params = new URLSearchParams({ status });
+  if (page > 0) params.set("page", String(page));
+  if (search.trim()) params.set("search", search.trim());
+  if (sort && sort !== "ASSIGNED_ASC") params.set("sort", sort);
+  if (fromDate) params.set("fromDate", fromDate);
+  if (toDate) params.set("toDate", toDate);
+  return params;
+}
+
 /** Queue URL for a filter state; always carries `status` because the page falls back to the overview without it. */
 export function buildExaminerQueueHref(
   status: ExaminerQueueStatus,
@@ -227,13 +244,65 @@ export function buildExaminerQueueHref(
   fromDate = "",
   toDate = "",
 ): string {
-  const params = new URLSearchParams({ status });
-  if (page > 0) params.set("page", String(page));
-  if (search.trim()) params.set("search", search.trim());
-  if (sort && sort !== "ASSIGNED_ASC") params.set("sort", sort);
-  if (fromDate) params.set("fromDate", fromDate);
-  if (toDate) params.set("toDate", toDate);
-  return `/examiner/work?${params.toString()}`;
+  return `/examiner/work?${examinerListParams(status, page, search, sort, fromDate, toDate).toString()}`;
+}
+
+/** Filter state both the session queue and one session's attempt list keep in the URL. */
+export interface ExaminerListState {
+  status: ExaminerQueueStatus;
+  page: number;
+  search: string;
+  sort: string;
+  fromDate: string;
+  toDate: string;
+}
+
+/**
+ * URL of one session's attempt list. `queueQuery` is the query string of the queue it was opened from, kept so the way
+ * back restores that queue; `fromStatus` keeps the queue highlighted in the sidebar.
+ */
+export function buildExaminerSessionHref(
+  sessionPublicId: string,
+  queueQuery: string,
+  state: ExaminerListState,
+): string {
+  const { status, page, search, sort, fromDate, toDate } = state;
+  const params = examinerListParams(status, page, search, sort, fromDate, toDate);
+  params.set("fromStatus", parseExaminerQueueStatus(new URLSearchParams(queueQuery).get("status")));
+  params.set("from", queueQuery);
+  return `/examiner/work/${encodeURIComponent(sessionPublicId)}?${params.toString()}`;
+}
+
+/** URL of an attempt opened from a session's attempt list, which `sessionHref` identifies. */
+export function buildExaminerAttemptHref(
+  sessionPublicId: string,
+  attemptPublicId: string,
+  sessionHref: string,
+): string {
+  const list = sessionHref.slice(sessionHref.indexOf("?") + 1);
+  const params = new URLSearchParams({
+    fromStatus: parseExaminerQueueStatus(new URLSearchParams(list).get("status")),
+    list,
+  });
+  return `/examiner/work/${encodeURIComponent(sessionPublicId)}/${encodeURIComponent(attemptPublicId)}?${params.toString()}`;
+}
+
+/** The queue to return to from a session's attempt list. The path is fixed; only the query comes from the URL. */
+export function examinerQueueBackHref(queueQuery: string | null | undefined): string {
+  return queueQuery ? `/examiner/work?${queueQuery}` : buildExaminerQueueHref("ALL", 0, "", "ASSIGNED_ASC");
+}
+
+/** The session's attempt list an attempt returns to: as it was left, or unfiltered when opened from elsewhere. */
+export function examinerAttemptBackHref(sessionPublicId: string, listQuery: string | null | undefined): string {
+  if (listQuery) return `/examiner/work/${encodeURIComponent(sessionPublicId)}?${listQuery}`;
+  return buildExaminerSessionHref(sessionPublicId, "status=ALL", {
+    status: "ALL",
+    page: 0,
+    search: "",
+    sort: "ASSIGNED_ASC",
+    fromDate: "",
+    toDate: "",
+  });
 }
 
 export const EXAMINER_HISTORY_DIALOG_TEXT = {
