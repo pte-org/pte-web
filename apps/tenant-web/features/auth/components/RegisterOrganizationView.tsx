@@ -1,33 +1,40 @@
 "use client";
 
-import type { ReactElement, ReactNode } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import Link from "next/link";
-import { Button, Input, MailIcon, Select } from "@pte/ui";
+import { Button } from "@pte/ui";
 import { AUTH_ROUTES } from "../constants";
 import { useRegistrationCopy } from "../hooks/useRegistrationCopy";
 import { useRegistrationForm } from "../hooks/useRegistrationForm";
 import { usePublicApplicationQuestions } from "../registrationApi";
 import { PublicShell } from "@/features/public/components";
-import { RegistrationAddressFields } from "./_RegistrationAddressFields";
+import { FormSection, RegistrationOrganizationStep } from "./_RegistrationOrganizationStep";
 import { RegistrationQuestions } from "./_RegistrationQuestions";
+import { RegistrationSteps } from "./_RegistrationSteps";
 import { RegistrationSubmitted } from "./_RegistrationSubmitted";
 
-const FormSection = ({ title, hint, children }: { title: string; hint?: string; children: ReactNode }): ReactElement => (
-  <section className="space-y-4">
-    <div>
-      <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{title}</h3>
-      {hint && <p className="mt-1 text-sm text-slate-500">{hint}</p>}
-    </div>
-    {children}
-  </section>
-);
+const FOCUSABLE_FIRST = "input:not([type=hidden]), textarea, button[aria-haspopup]";
 
 export const RegisterOrganizationView = (): ReactElement => {
   const { text: T, organizationTypes } = useRegistrationCopy();
   const questionsQuery = usePublicApplicationQuestions();
   const questions = questionsQuery.data ?? [];
-  const form = useRegistrationForm(questions, () => void questionsQuery.refetch());
-  const { values, errors, updateField } = form;
+  // While the questions load the second step is assumed; once they arrive an empty list makes it one step.
+  const hasQuestionStep = questionsQuery.isLoading || questionsQuery.isError || questions.length > 0;
+  const form = useRegistrationForm(questions, () => void questionsQuery.refetch(), hasQuestionStep);
+  const { values, errors, step } = form;
+  const cardRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const previousStep = useRef(step);
+
+  // A new step starts at its first field, with the step indicator in view, instead of leaving focus on a button
+  // that has just disappeared.
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    cardRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+    formRef.current?.querySelector<HTMLElement>(FOCUSABLE_FIRST)?.focus({ preventScroll: true });
+  }, [step]);
 
   if (form.submitted) {
     return (
@@ -44,87 +51,32 @@ export const RegisterOrganizationView = (): ReactElement => {
   return (
     <PublicShell home>
       <section className="mx-auto max-w-4xl px-5 py-10 sm:py-14 lg:px-8 lg:py-18">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
-          <div className="border-b border-slate-100 pb-5">
-            <h2 className="text-xl font-bold text-slate-950">{T.detailsTitle}</h2>
-            <p className="mt-1 text-sm text-slate-500">{T.detailsSubtitle}</p>
+        <div ref={cardRef} className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
+          <div className="space-y-5 border-b border-slate-100 pb-5">
+            <div>
+              <h2 className="text-xl font-bold text-slate-950">{T.detailsTitle}</h2>
+              <p className="mt-1 text-sm text-slate-500">{T.detailsSubtitle}</p>
+            </div>
+            {hasQuestionStep && <RegistrationSteps text={T} current={step} />}
           </div>
           {submitError && (
             <div className="mt-5 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{submitError}</div>
           )}
-          <form className="mt-6 space-y-8" onSubmit={(event) => void form.handleSubmit(event)} noValidate>
-            <FormSection title={T.sectionOrganization}>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Input
-                  id="orgName"
-                  label={T.organizationNameLabel}
-                  placeholder={T.organizationNamePlaceholder}
-                  value={values.orgName}
-                  onChange={(event) => updateField("orgName", event.target.value)}
-                  error={errors.fields.orgName ? T[errors.fields.orgName] : undefined}
-                  required
-                />
-                <Select
-                  id="orgType"
-                  label={T.organizationTypeLabel}
-                  placeholder={T.organizationTypePlaceholder}
-                  options={organizationTypes}
-                  value={values.orgType}
-                  onChange={(event) => updateField("orgType", event.target.value)}
-                  error={errors.fields.orgType ? T[errors.fields.orgType] : undefined}
-                  required
-                />
-                <Input
-                  id="requestedCode"
-                  label={T.requestedCodeLabel}
-                  helperText={T.requestedCodeHint}
-                  placeholder={T.requestedCodePlaceholder}
-                  value={values.requestedCode}
-                  onChange={(event) => updateField("requestedCode", event.target.value.toLowerCase())}
-                  error={errors.fields.requestedCode ? T[errors.fields.requestedCode] : undefined}
-                  required
-                />
-                <Input
-                  id="contactPhone"
-                  label={T.phoneLabel}
-                  type="tel"
-                  placeholder={T.phonePlaceholder}
-                  value={values.contactPhone}
-                  onChange={(event) => updateField("contactPhone", event.target.value)}
-                />
-                <Input
-                  id="contactEmail"
-                  label={T.workEmailLabel}
-                  type="email"
-                  autoComplete="email"
-                  placeholder={T.workEmailPlaceholder}
-                  value={values.contactEmail}
-                  onChange={(event) => updateField("contactEmail", event.target.value)}
-                  error={errors.fields.contactEmail ? T[errors.fields.contactEmail] : undefined}
-                  leftIcon={<MailIcon className="h-4 w-4" />}
-                  required
-                />
-                <Input
-                  id="taxCode"
-                  label={T.taxCodeLabel}
-                  helperText={T.taxCodeHelper}
-                  placeholder={T.taxCodePlaceholder}
-                  value={values.taxCode}
-                  onChange={(event) => updateField("taxCode", event.target.value)}
-                  error={errors.fields.taxCode ? T[errors.fields.taxCode] : undefined}
-                  required
-                />
-              </div>
-            </FormSection>
-            <FormSection title={T.sectionAddress}>
-              <RegistrationAddressFields
+          <form
+            ref={formRef}
+            className="mt-6 space-y-8"
+            onSubmit={(event) => void form.handleSubmit(event)}
+            noValidate
+          >
+            {step === 1 ? (
+              <RegistrationOrganizationStep
                 text={T}
+                organizationTypes={organizationTypes}
                 values={values}
                 errors={errors.fields}
-                onChange={(field, value) => updateField(field, value)}
+                onChange={form.updateField}
               />
-            </FormSection>
-            {(questionsQuery.isLoading || questionsQuery.isError || questions.length > 0) && (
+            ) : (
               <FormSection title={T.sectionAbout} hint={T.sectionAboutHint}>
                 <RegistrationQuestions
                   text={T}
@@ -139,9 +91,9 @@ export const RegisterOrganizationView = (): ReactElement => {
                 />
               </FormSection>
             )}
-            <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1.5 text-xs text-slate-500">
-                <p>{T.submitNote}</p>
+                {form.isLastStep && <p>{T.submitNote}</p>}
                 <p>
                   {T.alreadyHaveAccount}{" "}
                   <Link href={AUTH_ROUTES.login} className="font-semibold text-action hover:underline">
@@ -149,16 +101,23 @@ export const RegisterOrganizationView = (): ReactElement => {
                   </Link>
                 </p>
               </div>
-              <Button
-                type="submit"
-                size="lg"
-                disabled={!questionsReady}
-                isLoading={form.isSubmitting}
-                loadingText={T.submitting}
-                rightIcon={<span aria-hidden="true">{T.submitIcon}</span>}
-              >
-                {T.submitApplication}
-              </Button>
+              <div className="flex flex-col-reverse gap-3 sm:flex-row">
+                {step === 2 && (
+                  <Button type="button" size="lg" variant="secondary" onClick={form.goBack} disabled={form.isSubmitting}>
+                    <span aria-hidden="true">←</span> {T.previousStep}
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={!questionsReady}
+                  isLoading={form.isSubmitting}
+                  loadingText={T.submitting}
+                  rightIcon={<span aria-hidden="true">{T.submitIcon}</span>}
+                >
+                  {form.isLastStep ? T.submitApplication : T.nextStep}
+                </Button>
+              </div>
             </div>
           </form>
         </div>

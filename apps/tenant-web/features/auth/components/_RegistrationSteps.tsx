@@ -1,0 +1,50 @@
+import type { ReactElement } from "react";
+import { cn } from "@pte/ui";
+import type { RegistrationText } from "../constants";
+import type { RegistrationStep } from "../registrationForm";
+
+interface RegistrationStepsProps {
+  text: RegistrationText;
+  current: RegistrationStep;
+}
+
+const fill = (template: string, values: Record<string, number>): string =>
+  Object.entries(values).reduce((out, [key, value]) => out.replace(`{${key}}`, String(value)), template);
+
+/** Where the applicant is in the two-step form: a numbered marker per step and a line saying "Step 1 of 2". */
+export const RegistrationSteps = ({ text, current }: RegistrationStepsProps): ReactElement => {
+  const steps: { step: RegistrationStep; label: string }[] = [
+    { step: 1, label: text.stepOrganization },
+    { step: 2, label: text.stepVerification },
+  ];
+  return (
+    <nav aria-label={text.stepsLabel} className="space-y-2">
+      <ol className="flex items-center gap-3">
+        {steps.map(({ step, label }, index) => {
+          const done = step < current;
+          const active = step === current;
+          return (
+            <li key={step} className="flex min-w-0 flex-1 items-center gap-3" aria-current={active ? "step" : undefined}>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold",
+                  active || done ? "bg-action text-white" : "bg-slate-100 text-slate-500",
+                )}
+              >
+                {done ? "✓" : step}
+              </span>
+              <span className={cn("truncate text-sm", active ? "font-semibold text-slate-950" : "text-slate-500")}>
+                {label}
+              </span>
+              {index < steps.length - 1 && (
+                <span aria-hidden="true" className={cn("hidden h-px flex-1 sm:block", done ? "bg-action" : "bg-slate-200")} />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-xs text-slate-500">{fill(text.stepProgress, { current, total: steps.length })}</p>
+    </nav>
+  );
+};

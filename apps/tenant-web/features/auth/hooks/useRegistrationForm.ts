@@ -8,14 +8,15 @@ import { currentYearInVietnam, validateAnswer } from "../registrationAnswers";
 import {
   INITIAL_REGISTRATION_VALUES,
   NO_REGISTRATION_ERRORS,
-  hasRegistrationErrors,
   interpretSubmitError,
   reconcileFailure,
+  resolveStepAction,
+  stepForFailure,
   suggestOrganizationCode,
   toSubmitRequest,
-  validateRegistration,
   type RegistrationErrors,
   type RegistrationField,
+  type RegistrationStep,
   type RegistrationValues,
 } from "../registrationForm";
 
@@ -27,6 +28,10 @@ export interface RegistrationForm {
   banner: MessageKey | "";
   submitted: boolean;
   isSubmitting: boolean;
+  step: RegistrationStep;
+  /** True when pressing the primary button sends the application (always, for a form without questions). */
+  isLastStep: boolean;
+  goBack: () => void;
   updateField: <K extends RegistrationField>(field: K, value: RegistrationValues[K]) => void;
   updateAnswer: (questionId: string, value: string) => void;
   /** Reports a problem with one answer as soon as the person leaves its input. */
@@ -39,6 +44,8 @@ export const useRegistrationForm = (
   questions: readonly PublicApplicationQuestion[],
   /** Called when the server refuses a question the form did not show, so the list can be fetched again. */
   onQuestionsStale: () => void,
+  /** False when no question is asked, so the whole form is one step. */
+  hasQuestionStep: boolean,
 ): RegistrationForm => {
   const [values, setValues] = useState<RegistrationValues>(INITIAL_REGISTRATION_VALUES);
   const [errors, setErrors] = useState<RegistrationErrors>(NO_REGISTRATION_ERRORS);
@@ -46,7 +53,10 @@ export const useRegistrationForm = (
   // Until the applicant types their own code, it follows the organization name.
   const [codeTyped, setCodeTyped] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [requestedStep, setRequestedStep] = useState<RegistrationStep>(1);
   const submit = useSubmitApplication();
+  // Questions that go away while the second step is open leave nothing to show there, so fall back to one step.
+  const step: RegistrationStep = hasQuestionStep ? requestedStep : 1;
 
   const updateField: RegistrationForm["updateField"] = (field, value) => {
     if (field === "requestedCode") setCodeTyped(value !== "");
@@ -85,16 +95,25 @@ export const useRegistrationForm = (
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
-    const nextErrors = validateRegistration(values, questions, currentYearInVietnam());
-    setErrors(nextErrors);
-    if (hasRegistrationErrors(nextErrors)) return;
+    const action = resolveStepAction(step, hasQuestionStep, values, questions, currentYearInVietnam());
+    if (action.kind === "invalid") {
+      setErrors(action.errors);
+      setRequestedStep(action.step);
+      return;
+    }
+    setErrors(NO_REGISTRATION_ERRORS);
     setBanner("");
+    if (action.kind === "advance") {
+      setRequestedStep(2);
+      return;
+    }
     try {
       await submit.mutateAsync(toSubmitRequest(values, questions));
       setSubmitted(true);
     } catch (error) {
       const { failure, questionsStale } = reconcileFailure(interpretSubmitError(error), questions);
       if (questionsStale) onQuestionsStale();
+      setRequestedStep(stepForFailure(failure));
       if (failure.field) {
         const { name, message } = failure.field;
         setErrors((current) => ({ ...current, fields: { ...current.fields, [name]: message } }));
@@ -113,6 +132,9 @@ export const useRegistrationForm = (
     banner,
     submitted,
     isSubmitting: submit.isPending,
+    step,
+    isLastStep: !hasQuestionStep || step === 2,
+    goBack: () => setRequestedStep(1),
     updateField,
     updateAnswer,
     checkAnswer,
