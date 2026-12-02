@@ -81,6 +81,7 @@ const EN = {
   SCREENING_SECTION: "Screening answers",
   NOT_PROVIDED: "Not provided",
   NOT_ANSWERED: "Not answered",
+  VIEW_APPLICATION: "View application record",
   OPEN_LINK: "Open link in a new tab",
   TYPE_LABELS: TYPE_LABELS_EN,
 };
@@ -147,6 +148,7 @@ const VI: ApplicationQuestionsText = {
   SCREENING_SECTION: "Câu trả lời sàng lọc",
   NOT_PROVIDED: "Chưa cung cấp",
   NOT_ANSWERED: "Chưa trả lời",
+  VIEW_APPLICATION: "Xem hồ sơ đăng ký",
   OPEN_LINK: "Mở đường dẫn trong tab mới",
   TYPE_LABELS: TYPE_LABELS_VI,
 };

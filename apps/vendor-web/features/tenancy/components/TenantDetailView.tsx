@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import type { ReactElement } from "react";
@@ -24,6 +25,9 @@ import {
   TENANT_STATUS_LABELS as RAW_TENANT_STATUS_LABELS,
   TENANT_STATUS_VARIANT,
 } from "../constants";
+import { useApplicationQuery } from "../../commercialization/api";
+import { useApplicationQuestionsCopy } from "../../commercialization/applicationQuestionsCopy";
+import { applicationRecordOf } from "../applicationRecord";
 import { useTenant } from "../api";
 import { TenantLoginAccountSection } from "./TenantLoginAccountSection";
 
@@ -40,6 +44,8 @@ export const TenantDetailView = ({ tenantPublicId }: TenantDetailViewProps): Rea
   const { data: currentUser } = useCurrentUser();
   const canManageTenantAccount = isPlatformAdmin(currentUser?.roles);
   const tenantQuery = useTenant(tenantPublicId);
+  const applicationCopy = useApplicationQuestionsCopy();
+  const applicationRecord = applicationRecordOf(useApplicationQuery(tenantPublicId).data);
   const { data: tenant, isLoading } = tenantQuery;
   const pathname = usePathname();
   useDashboardBreadcrumbLabel(pathname, tenant?.name);
@@ -95,7 +101,17 @@ export const TenantDetailView = ({ tenantPublicId }: TenantDetailViewProps): Rea
         {activeSection === "tenant" && (
           <>
             <section className="flex flex-col gap-4 rounded-lg border border-[var(--shell-border)] bg-[var(--surface-card)] p-5 shadow-card">
-              <h2 className="text-base font-semibold text-gray-900">{T.INFORMATION_TITLE}</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-semibold text-gray-900">{T.INFORMATION_TITLE}</h2>
+                {applicationRecord && (
+                  <Link
+                    href={applicationRecord.href}
+                    className="inline-flex h-8 items-center rounded-lg border border-[var(--control-border)] bg-[var(--surface-card)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+                  >
+                    {applicationCopy.VIEW_APPLICATION}
+                  </Link>
+                )}
+              </div>
               <DetailGroup
                 title={T.GROUP_IDENTITY}
                 items={[
@@ -124,6 +140,16 @@ export const TenantDetailView = ({ tenantPublicId }: TenantDetailViewProps): Rea
                     value: tenant.taxCode ?? T.EMPTY_VALUE,
                     fullWidth: true,
                   },
+                  // As sent with the application; shown only for an organization that has one.
+                  ...(applicationRecord
+                    ? [
+                        {
+                          label: applicationCopy.ADDRESS,
+                          value: applicationRecord.address ?? applicationCopy.NOT_PROVIDED,
+                          fullWidth: true,
+                        },
+                      ]
+                    : []),
                 ]}
               />
               <DetailGroup
