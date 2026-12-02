@@ -79,6 +79,25 @@ describe("ApplicationAnswers", () => {
     expect(renderAnswers([answer({ questionType: "SINGLE_CHOICE", answer: null })])).toContain("Chưa trả lời");
   });
 
+  it("lays short answers out two to a row and gives long text and links the whole row", () => {
+    const html = renderAnswers([
+      answer({ questionId: "a", questionType: "YEAR" }),
+      answer({ questionId: "b", questionType: "TEXT", answer: "x" }),
+      answer({ questionId: "c", questionType: "LONG_TEXT", answer: "long" }),
+      answer({ questionId: "d", questionType: "URL", answer: "https://a.vn" }),
+    ]);
+
+    expect(html).toContain("sm:grid-cols-2");
+    expect(html.match(/sm:col-span-2/g)).toHaveLength(2);
+  });
+
+  it("labels the questions in the same quiet style as the organization fields, not in capitals", () => {
+    const html = renderAnswers([answer({})]);
+
+    expect(html).toContain("text-xs font-medium text-slate-500");
+    expect(html).not.toContain("uppercase");
+  });
+
   it("does not render markup an applicant typed", () => {
     const html = renderAnswers([answer({ questionType: "TEXT", answer: "<img src=x onerror=alert(1)>" })]);
 

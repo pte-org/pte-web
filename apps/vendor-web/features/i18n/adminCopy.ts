@@ -270,9 +270,7 @@ const ADMIN_VI: Record<string, string> = {
   "Application rejected": "Đã từ chối",
   "Verification & review": "Kiểm tra thẩm định",
   "Valid tenant identifier format": "Mã tổ chức hợp lệ",
-  "Valid tax code format": "MST định dạng hợp lệ",
-  "Cross-check tax code with national business registry":
-    "Đối chiếu mã số thuế với Cổng thông tin doanh nghiệp quốc gia",
+  "Look up the tax code to cross-check it": "Tra cứu mã số thuế để đối chiếu",
 
   "Plan catalog": "Danh mục gói",
   "+ Add plan": "+ Thêm gói",
