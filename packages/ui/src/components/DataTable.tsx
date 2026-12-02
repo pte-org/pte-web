@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../utils/cn";
+import { useRememberedSnapshot } from "../hooks/useRememberedState";
 import { useLocale } from "../i18n";
 import { RowReorderProvider, SortableTableRow, type RowDropOut } from "./DataTableReorder";
 import { EmptyState } from "./EmptyState";
@@ -97,6 +98,11 @@ export interface DataTableProps<TRow> {
   /** Drops the table's own border and rounded corners, for a table placed straight on a surface that already frames it. */
   frameless?: boolean;
   initialPageSize?: number;
+  /**
+   * Keeps the search, column filters, sort and page size when the user leaves the page and comes back to it. The name
+   * tells apart the tables of one page. A search the caller controls through `searchValue` stays the caller's job.
+   */
+  rememberViewAs?: string;
   mobileToolbar?: ReactNode;
   pagination?: ReactNode;
   renderMobileRow?: (row: TRow) => ReactNode;
@@ -152,6 +158,7 @@ export function DataTable<TRow>({
   clientSidePagination = true,
   frameless = false,
   initialPageSize = 10,
+  rememberViewAs,
   mobileToolbar,
   pagination,
   renderMobileRow,
@@ -188,6 +195,16 @@ export function DataTable<TRow>({
   const [sort, setSort] = useState<DataTableSortState | null>(initialSort);
   const [pageSize, setPageSize] = useState(Math.max(initialPageSize, 1));
   const [currentPage, setCurrentPage] = useState(1);
+  const view = useMemo(
+    () => ({ search: globalSearch, filters: columnFilterValues, sort, pageSize }),
+    [columnFilterValues, globalSearch, pageSize, sort],
+  );
+  useRememberedSnapshot(rememberViewAs && `${rememberViewAs}:view`, view, (saved) => {
+    if (typeof saved.search === "string") setGlobalSearch(saved.search);
+    if (typeof saved.filters === "object" && saved.filters) setColumnFilterValues(saved.filters);
+    if (saved.sort === null || typeof saved.sort?.key === "string") setSort(saved.sort);
+    if (typeof saved.pageSize === "number" && saved.pageSize >= 1) setPageSize(saved.pageSize);
+  });
   const filterableColumns = columns.filter(
     (column) => column.filterable !== false && column.key.toLowerCase() !== "actions",
   );
