@@ -15,6 +15,7 @@ const question = (overrides: Partial<ApplicationQuestion>): ApplicationQuestion 
   required: true,
   active: true,
   sortOrder: 1,
+  options: [],
   ...overrides,
 });
 
@@ -55,6 +56,12 @@ describe("ApplicationQuestionRow", () => {
   it("shows the kind of answer and whether it is required", () => {
     expect(render(question({ questionType: "URL", required: false }))).toMatch(/Đường dẫn[\s\S]*Không bắt buộc/);
     expect(render(question({ questionType: "NUMBER", required: true }))).toMatch(/Số[\s\S]*Bắt buộc/);
+  });
+
+  it("names a single-choice question by its kind", () => {
+    expect(render(question({ questionType: "SINGLE_CHOICE", options: [{ value: "a", labelVi: "A", labelEn: "A" }] }))).toContain(
+      "Chọn một",
+    );
   });
 
   it("shows a switch that reflects whether the question is on the form", () => {

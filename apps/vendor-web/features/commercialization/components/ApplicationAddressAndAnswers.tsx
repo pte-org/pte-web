@@ -36,7 +36,13 @@ const isWebLink = (value: string): boolean => /^https?:\/\//i.test(value);
 
 const AnswerValue = ({ item, notAnswered }: { item: ApplicationAnswer; notAnswered: string }): ReactElement => {
   const text = useApplicationQuestionsCopy();
+  const { locale } = useLocale();
   if (!item.answer) return <span className="text-sm text-slate-400">{notAnswered}</span>;
+  if (item.questionType === "SINGLE_CHOICE") {
+    // The label as it read when the application was sent; the stored value is only a fallback.
+    const chosen = (locale === "vi" ? item.answerLabelVi : item.answerLabelEn) ?? item.answerLabelVi ?? item.answer;
+    return <p className="text-sm font-medium text-slate-900 [overflow-wrap:anywhere]">{chosen}</p>;
+  }
   if (item.questionType === "URL" && isWebLink(item.answer)) {
     return (
       <a

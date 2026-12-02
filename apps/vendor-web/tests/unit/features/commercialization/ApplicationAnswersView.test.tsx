@@ -14,6 +14,8 @@ const answer = (overrides: Partial<ApplicationAnswer>): ApplicationAnswer => ({
   questionType: "YEAR",
   required: true,
   answer: "2015",
+  answerLabelVi: null,
+  answerLabelEn: null,
   ...overrides,
 });
 
@@ -61,6 +63,20 @@ describe("ApplicationAnswers", () => {
 
     expect(html).not.toContain("<a ");
     expect(html).toContain("javascript:alert(1)");
+  });
+
+  it("shows the label of a chosen option as it was sent, not the stored value", () => {
+    const html = renderAnswers([
+      answer({ questionType: "SINGLE_CHOICE", answer: "gt500", answerLabelVi: "Trên 500", answerLabelEn: "Over 500" }),
+    ]);
+
+    expect(html).toContain("Trên 500");
+    expect(html).not.toContain("gt500");
+  });
+
+  it("falls back to the stored value when a choice has no label, and to not answered when skipped", () => {
+    expect(renderAnswers([answer({ questionType: "SINGLE_CHOICE", answer: "gt500" })])).toContain("gt500");
+    expect(renderAnswers([answer({ questionType: "SINGLE_CHOICE", answer: null })])).toContain("Chưa trả lời");
   });
 
   it("does not render markup an applicant typed", () => {
