@@ -9,6 +9,7 @@ import type {
   ExaminerQueueStatus,
   ExaminerReportsResponse,
   ExaminerScoreSubmissionResponse,
+  ExaminerSessionQueueResponse,
   ExaminerWorkspaceOverviewResponse,
   FinalizeExaminerWorkRequest,
   ReportGradingIssueRequest,
@@ -20,6 +21,7 @@ import type {
 
 export const EXAMINER_WORK_ENDPOINTS = {
   queue: "/api/v1/examiner/work",
+  sessions: "/api/v1/examiner/work/sessions",
   overview: "/api/v1/examiner/work/overview",
   reports: "/api/v1/examiner/work/reports",
   attempt: (sessionPublicId: string, attemptPublicId: string) =>
@@ -86,10 +88,7 @@ export interface ListExaminerWorkParams {
   size?: number;
 }
 
-export function listExaminerWork(
-  client: ApiClient,
-  params: ListExaminerWorkParams = {},
-): Promise<ExaminerQueueResponse> {
+function workListQueryString(params: ListExaminerWorkParams): string {
   const query = new URLSearchParams();
   if (params.status) query.set("status", params.status);
   if (params.sessionPublicId) query.set("sessionPublicId", params.sessionPublicId);
@@ -102,8 +101,27 @@ export function listExaminerWork(
     query.set("size", String(params.size ?? 20));
   }
   const qs = query.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export function listExaminerWork(
+  client: ApiClient,
+  params: ListExaminerWorkParams = {},
+): Promise<ExaminerQueueResponse> {
   return client.request<ExaminerQueueResponse>(
-    `${EXAMINER_WORK_ENDPOINTS.queue}${qs ? `?${qs}` : ""}`,
+    `${EXAMINER_WORK_ENDPOINTS.queue}${workListQueryString(params)}`,
+  );
+}
+
+export type ListExaminerSessionsParams = Omit<ListExaminerWorkParams, "sessionPublicId">;
+
+/** The queue with one entry per exam session; `listExaminerWork` then lists the attempts of one of them. */
+export function listExaminerSessions(
+  client: ApiClient,
+  params: ListExaminerSessionsParams = {},
+): Promise<ExaminerSessionQueueResponse> {
+  return client.request<ExaminerSessionQueueResponse>(
+    `${EXAMINER_WORK_ENDPOINTS.sessions}${workListQueryString(params)}`,
   );
 }
 
