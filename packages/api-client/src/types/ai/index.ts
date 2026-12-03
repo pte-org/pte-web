@@ -1,11 +1,13 @@
 /** Read-only AI administration (com.pte.itembank.internal.generation.controller.AiAdminController). */
 
 export interface AiStatusLimits {
-  maxItemsPerJob: number;
   maxItemsPerBatch: number;
   maxItemsPerUserPerDay: number;
   maxItemsPerDayGlobal: number;
+  /** Generation jobs running at once across the platform. */
   maxConcurrentJobs: number;
+  /** Jobs of one batch running at once (at most maxConcurrentJobs); each batch row is cut into that many jobs. */
+  maxConcurrentJobsPerBatch: number;
   maxCallsPerItem: number;
   /** Hours a paused generation batch is kept before it is cancelled; 0 keeps it. */
   pausedBatchExpiryHours: number;

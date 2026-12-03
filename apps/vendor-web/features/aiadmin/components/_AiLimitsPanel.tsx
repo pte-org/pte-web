@@ -8,7 +8,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useUpdateGenerationLimits } from "../api";
 import {
-  GENERATION_LIMITS, LIMIT_ZERO_LABEL, USAGE_WARNING_RATIO, type AiAdminCopy, type DailyUsage, type GenerationLimit,
+  GENERATION_LIMITS, LIMIT_HINTS, LIMIT_ZERO_LABEL, USAGE_WARNING_RATIO, type AiAdminCopy, type DailyUsage, type GenerationLimit,
 } from "../constants";
 import { useLimitsEditing } from "../hooks/useLimitsEditing";
 import { LimitEditor } from "./_LimitEditor";
@@ -72,6 +72,10 @@ const usedFor = (field: GenerationLimit["field"], usage: DailyUsage | undefined)
  */
 export const AiLimitsPanel = ({ limits, usage, copy }: AiLimitsPanelProps): ReactElement => {
   const edit = useLimitsEditing(limits);
+  const conflictOf = (limit: GenerationLimit): string | undefined => {
+    const pair = edit.aboveCeiling(limit);
+    return pair && copy[pair.message].replace("{ceiling}", edit.drafts[pair.ceiling] ?? String(limits[pair.ceiling]));
+  };
   const update = useUpdateGenerationLimits();
   const { showToast } = useToast();
   const [leaving, setLeaving] = useState(false);
@@ -121,8 +125,7 @@ export const AiLimitsPanel = ({ limits, usage, copy }: AiLimitsPanelProps): Reac
               {edit.editing ? (
                 <LimitEditor limit={limit} copy={copy} value={edit.drafts[limit.field] ?? String(limits[limit.field])}
                   invalid={edit.invalid(limit)} onChange={(value) => edit.setDraft(limit.field, value)}
-                  conflict={edit.aboveGlobal(limit) ? copy.LIMIT_USER_ABOVE_GLOBAL.replace("{global}",
-                    edit.drafts.maxItemsPerDayGlobal ?? String(limits.maxItemsPerDayGlobal)) : undefined} />
+                  conflict={conflictOf(limit)} />
               ) : (
                 <LimitValue limit={limit} value={limits[limit.field]} used={usedFor(limit.field, usage)} copy={copy} />
               )}
@@ -130,11 +133,10 @@ export const AiLimitsPanel = ({ limits, usage, copy }: AiLimitsPanelProps): Reac
           </div>
         ))}
       </dl>
-      {/* The allowance's explanation is one sentence for the whole strip, not for the one narrow cell it belongs to. */}
+      {/* The explanations are one sentence each for the whole strip, not for the one narrow cell they belong to. */}
       {edit.editing && (
         <div className="mt-4 space-y-1 text-xs text-[var(--ink-muted)]">
-          <p>{copy.MAX_CALLS_HINT}</p>
-          <p>{copy.PAUSED_EXPIRY_HINT}</p>
+          {LIMIT_HINTS.map((hint) => <p key={hint}>{copy[hint]}</p>)}
         </div>
       )}
       <UnsavedChangesDialog open={leaving} isSaving={update.isPending} onSaveAndLeave={save} onLeave={discard}
