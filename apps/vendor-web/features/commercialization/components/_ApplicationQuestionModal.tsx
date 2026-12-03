@@ -55,7 +55,7 @@ export const ApplicationQuestionModal = ({ text, question, onClose }: Applicatio
       { publicId: question?.publicId, payload: toQuestionRequest(draft) },
       {
         onSuccess: () => {
-          showToast(text.SAVED, { tone: "success" });
+          showToast(question ? text.SAVED : text.ADDED, { tone: "success" });
           onClose();
         },
       },
