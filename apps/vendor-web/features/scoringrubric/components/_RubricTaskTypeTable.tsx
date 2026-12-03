@@ -9,6 +9,7 @@ import type { TaskTypeRubricResponse } from "../types";
 import { useQuestionTypes } from "@/features/questiontemplate/api";
 import { taskTypeLabel, useRubricTaskTypeColumns } from "./_rubricTaskTypeColumns";
 import { RubricSkillTabs } from "./_RubricSkillTabs";
+import { ScoreGuideLink } from "./_ScoreGuideLink";
 
 export interface RubricTaskTypeTableProps {
   taskTypes: readonly TaskTypeRubricResponse[];
@@ -111,6 +112,9 @@ export const RubricTaskTypeTable = ({
               label={locale === "vi" ? "Chỉ hiện dạng bài có chặn điểm 0" : "Only task types with gate rule"}
               onChange={(event) => setOnlyGated(event.target.checked)}
             />
+            <div className="ml-auto">
+              <ScoreGuideLink />
+            </div>
           </div>
         }
         columns={columns}

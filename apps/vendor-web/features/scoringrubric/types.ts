@@ -9,7 +9,6 @@ export type {
   RubricObjectiveRuleResponse,
   RubricTraitDetailsResponse,
   RubricVersionResponse,
-  ScoreTemplateResponse,
   TaskTypeRubricResponse,
 } from "@pte/api-client";
 
@@ -19,13 +18,4 @@ export type RubricSkillFilter = typeof RUBRIC_SKILL_FILTER_ALL | RubricSkill;
 export interface RubricTaskTypeGroup {
   skill: RubricSkill;
   taskTypes: TaskTypeRubricResponse[];
-}
-
-/** One task type's weights as stored on an exam template item (never recomputed here). */
-export interface TemplateSkillWeights {
-  overall: number;
-  speaking: number;
-  writing: number;
-  reading: number;
-  listening: number;
 }

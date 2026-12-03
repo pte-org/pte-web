@@ -11,7 +11,7 @@ export {
   type OutcomeState,
   type SettleReason,
 } from "./outcome";
-export { clearPlayheads, loadPlayhead, playheadKey, samePlayhead, savePlayhead } from "./playheadStore";
+export { playheadKey, samePlayhead } from "./playhead";
 export { gateRankOf } from "./gateRank";
 export { haltRun } from "./resumedRun";
 export { nextReleased } from "./releaseGate";

@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { opensLive, replayingJobs } from "../../../../features/batchgeneration/utils/replayingJobs";
+import { opensLive } from "../../../../features/batchgeneration/utils/replayingJobs";
 
 describe("jobs held as running while their replay plays", () => {
-  it("holds a job opened while it ran until its replay has played to the end", () => {
+  it("watches a job opened while it ran", () => {
     expect(opensLive("RUNNING")).toBe(true);
     expect(opensLive("PENDING")).toBe(true);
-    expect([...replayingJobs(new Set(["a"]), new Set())]).toEqual(["a"]);
-    expect([...replayingJobs(new Set(["a"]), new Set(["a"]))]).toEqual([]);
   });
 
   it("never holds a job first opened after the server finished it, so it stays finished when opened", () => {

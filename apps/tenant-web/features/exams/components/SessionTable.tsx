@@ -27,6 +27,7 @@ import {
   EXAM_TABLE_HEADERS,
   EXAM_ROW_ACTIONS_TEXT,
   EXAMS_TEXT,
+  SESSION_STATUS_FILTER_KEYS,
   SESSION_STATUS_LABELS,
   SESSION_STATUS_TRANSITIONS,
   SESSION_STATUS_VARIANT,
@@ -158,7 +159,7 @@ export const SessionTable = ({
   };
   const statusFilterOptions = [
     { value: "", label: t("tenant.examList.allStatuses", "All statuses") },
-    ...Object.keys(SESSION_STATUS_LABELS).map((key) => ({
+    ...SESSION_STATUS_FILTER_KEYS.map((key) => ({
       value: key,
       label: statusLabel(key),
     })),

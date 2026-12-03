@@ -129,7 +129,7 @@ export const AUDIT_RESOURCE_LABELS: Record<string, AuditWord> = {
   PlatformUser: { en: "Platform user", vi: "Người dùng nền tảng" },
   ANNOUNCEMENT: { en: "Announcement", vi: "Thông báo" },
   EXAM_BLUEPRINT: { en: "Exam blueprint", vi: "Cấu trúc kỳ thi" },
-  SCORE_TEMPLATE: { en: "Score template", vi: "Mẫu điểm" },
+  SCORE_TEMPLATE: { en: "Score template", vi: "Ma trận đề thi" },
   Question: { en: "Question", vi: "Câu hỏi" },
   TASK_TYPE: { en: "Task type", vi: "Dạng bài" },
   SupportTicket: { en: "Support ticket", vi: "Yêu cầu hỗ trợ" },

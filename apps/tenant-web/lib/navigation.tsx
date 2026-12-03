@@ -133,6 +133,14 @@ export function buildExaminerNav(): NavItem[] {
       section: EXAMINER_NAV_TEXT.QUEUE_SECTION,
       sectionKey: "nav.markingQueue",
     },
+    {
+      label: EXAMINER_NAV_TEXT.PROFILE,
+      labelKey: "nav.examinerProfile",
+      href: "/examiner/profile",
+      icon: <NavUserIcon />,
+      section: EXAMINER_NAV_TEXT.ACCOUNT_SECTION,
+      sectionKey: "nav.account",
+    },
   ];
 }
 

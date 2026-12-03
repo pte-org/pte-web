@@ -21,6 +21,79 @@ export interface TenantApplicationResponse {
   submittedAt: string;
   /** Set only while the application is pending: when its review SLA runs out. */
   responseDueAt: string | null;
+  /** Street address; null for applications submitted before addresses were collected. */
+  address: string | null;
+  provinceName: string | null;
+  wardName: string | null;
+  /** Screening answers with the questions as asked; empty when there are none. */
+  answers: ApplicationAnswer[];
+}
+
+export type ApplicationQuestionType = "TEXT" | "LONG_TEXT" | "NUMBER" | "YEAR" | "URL" | "SINGLE_CHOICE";
+
+/** One option of a single-choice question, labelled in both languages; `value` is what an answer stores. */
+export interface ApplicationQuestionOption {
+  value: string;
+  labelVi: string;
+  labelEn: string;
+}
+
+/** An option as the admin edits it: a new one has no value yet and the server makes one up. */
+export interface ApplicationQuestionOptionInput {
+  value?: string | null;
+  labelVi: string;
+  labelEn: string;
+}
+
+/** An answer with the question as it read when the application was submitted; null answer = skipped. */
+export interface ApplicationAnswer {
+  questionId: string;
+  promptVi: string;
+  promptEn: string;
+  questionType: ApplicationQuestionType;
+  required: boolean;
+  answer: string | null;
+  /** For a single-choice answer: the chosen option's label as it read at submission. */
+  answerLabelVi: string | null;
+  answerLabelEn: string | null;
+}
+
+/** A question as the public application form renders it. */
+export interface PublicApplicationQuestion {
+  publicId: string;
+  promptVi: string;
+  promptEn: string;
+  questionType: ApplicationQuestionType;
+  minValue: number | null;
+  maxValue: number | null;
+  required: boolean;
+  /** The choices of a single-choice question; empty for every other kind. */
+  options: ApplicationQuestionOption[];
+}
+
+/** A question as the platform admin manages it. */
+export interface ApplicationQuestion extends PublicApplicationQuestion {
+  active: boolean;
+  sortOrder: number;
+}
+
+export interface ApplicationQuestionRequest {
+  promptVi: string;
+  promptEn: string;
+  questionType: ApplicationQuestionType;
+  minValue: number | null;
+  maxValue: number | null;
+  required: boolean;
+  active: boolean;
+  /** Sent only for a single-choice question. */
+  options: ApplicationQuestionOptionInput[];
+}
+
+export type ApplicationQuestionDirection = "UP" | "DOWN";
+
+export interface ApplicationAnswerRequest {
+  questionId: string;
+  answer: string;
 }
 
 export interface SubmitApplicationRequest {
@@ -30,6 +103,10 @@ export interface SubmitApplicationRequest {
   contactEmail: string;
   contactPhone?: string;
   taxCode: string;
+  provinceCode: string;
+  wardCode: string;
+  address: string;
+  answers: ApplicationAnswerRequest[];
 }
 
 export interface RejectApplicationRequest {

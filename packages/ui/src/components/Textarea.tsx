@@ -6,6 +6,9 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
   helperText?: string;
+  /** See FormField: sentence-case label and a quiet note after it. Off unless set. */
+  plainLabel?: boolean;
+  labelHint?: string;
 }
 
 export const Textarea = ({
@@ -13,11 +16,21 @@ export const Textarea = ({
   label,
   error,
   helperText,
+  plainLabel,
+  labelHint,
   className,
   required,
   ...props
 }: TextareaProps): ReactElement => (
-  <FormField id={id} label={label} error={error} helperText={helperText} required={required}>
+  <FormField
+    id={id}
+    label={label}
+    error={error}
+    helperText={helperText}
+    required={required}
+    plainLabel={plainLabel}
+    labelHint={labelHint}
+  >
     <textarea
       id={id}
       required={required}

@@ -4,8 +4,10 @@ import type { ReactElement } from "react";
 import { Badge, Button, Input, SortableList } from "@pte/ui";
 import type { PromptEditCopy } from "../promptEditConstants";
 import { newSectionId, removeAt, reorderByIds, replaceAt } from "../promptEditing";
+import { LEVELS_SECTION_ID, parseLevelSection } from "../promptLevels";
 import type { DocumentSection, PromptDocumentDraft } from "../promptText";
 import { AutoGrowTextarea } from "./_AutoGrowTextarea";
+import { PromptLevelsView } from "./_PromptLevelsView";
 import { PromptOutputEditor } from "./_PromptOutputEditor";
 import { SectionFold, isLongSection } from "./_SectionFold";
 
@@ -15,6 +17,8 @@ interface PromptDocumentEditorProps {
   readOnly: boolean;
   /** Sections the system depends on: shown, never edited, moved or removed. */
   lockedIds: readonly string[];
+  /** For a scoring prompt: its task type's scoring rubric page, linked from the level descriptions. */
+  rubricHref?: string;
   onChange: (draft: PromptDocumentDraft) => void;
 }
 
@@ -28,7 +32,7 @@ const isOutput = (section: DocumentSection): boolean => section.fields !== null;
  * shown: its field names are read by code.
  */
 export const PromptDocumentEditor = ({
-  draft, copy, readOnly, lockedIds, onChange,
+  draft, copy, readOnly, lockedIds, rubricHref, onChange,
 }: PromptDocumentEditorProps): ReactElement => {
   const isLocked = (section: DocumentSection): boolean => lockedIds.includes(section.id);
   return (
@@ -66,6 +70,17 @@ export const PromptDocumentEditor = ({
               header={<h3 className="px-1 text-sm font-semibold text-[var(--ink-primary)]">{section.title}</h3>}>
               <PromptOutputEditor text={section.text} rows={fields} copy={copy} readOnly={readOnly}
                 onRowsChange={(rows) => update({ ...section, fields: rows })} />
+            </SectionFold>
+          );
+        }
+        const levelSection = rubricHref && section.id === LEVELS_SECTION_ID ? parseLevelSection(section.text) : null;
+        if (isLocked(section) && levelSection && rubricHref) {
+          return (
+            <SectionFold long={isLongSection(section)} label={label} header={<>
+              <h3 className="px-1 text-sm font-semibold text-[var(--ink-primary)]">{section.title}</h3>
+              <Badge>{copy.LOCKED}</Badge>
+            </>}>
+              <PromptLevelsView section={levelSection} copy={copy} rubricHref={rubricHref} />
             </SectionFold>
           );
         }

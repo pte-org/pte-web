@@ -82,6 +82,8 @@ export const batchMessages: BatchMessages = {
   countCancelledShort: "Hủy {count}",
   lanesTitle: "{count} luồng chạy song song",
   laneLabel: "Luồng {n}",
+  laneWaiting: "Chờ Tiếp tục",
+  laneStage: "Phát lại: {stage}",
   noLanes: "Hiện không có luồng nào đang chạy.",
   jobsTitle: "Các lượt trong lô ({count})",
   focusEmpty: "Chọn một lượt bên trái để theo dõi.",

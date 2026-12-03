@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import type { QuestionGenerationJobResponse } from "@pte/api-client";
 import { STAGE_LABELS, type LiveText } from "../liveConstants";
-import type { FrameChip, Script } from "../replay";
+import { useReplayActions } from "../hooks/useReplayActions";
+import { useReplaySelector } from "../hooks/useReplayStore";
+import { openIndexOf, stageOfQuestion } from "../replay/store";
 import { ITEM_CHIP_TONES } from "../liveTones";
 import { followedIndex, type LiveItems } from "../utils/liveItems";
 import { itemStatus } from "../utils/stepPacing";
@@ -20,11 +22,15 @@ interface LiveJobItemListProps {
   /** Told whether the replay of the question shown open is over. */
   onReplayDone?: (done: boolean) => void;
   jobId: string;
-  /** The steps of the job's questions, in the order they ran. */
-  script: Script;
 }
 
-/** The questions of a job, each opening onto the steps its agents take; the one being made is open by default. */
+const sameStages = (left: (string | null)[], right: (string | null)[]): boolean =>
+  left.length === right.length && left.every((stage, at) => stage === right[at]);
+
+/**
+ * The questions of a job, each opening onto the steps its agents take. The one open by default is the first whose
+ * replay is still playing; every row shows where its replay is, since every question plays whether it is open or not.
+ */
 export const LiveJobItemList = ({
   job,
   items,
@@ -34,29 +40,27 @@ export const LiveJobItemList = ({
   needsImage,
   onReplayDone,
   jobId,
-  script,
 }: LiveJobItemListProps): ReactElement => {
   const [picked, setPicked] = useState<number | null>(null);
-  // What the replay shows for the open question; the list row follows it, not the server.
-  const [chips, setChips] = useState<Record<number, FrameChip>>({});
-  const chipOf = useCallback(
-    (index: number) => (chip: FrameChip): void =>
-      setChips((known) => (known[index]?.stage === chip.stage ? known : { ...known, [index]: chip })),
-    [],
-  );
+  const actions = useReplayActions();
   const records = job.items;
-  const stageOf = (index: number): string =>
+  const indexes = records.map((record) => record.index);
+  const replayed = useReplaySelector(`stages:${jobId}:${indexes.join(",")}`,
+    (state) => indexes.map((index) => stageOfQuestion(state, jobId, index)), sameStages);
+  const opening = useReplaySelector(`open:${jobId}`, (state) => openIndexOf(state, jobId));
+  // A question nothing has arrived of yet reads as the server says (waiting, or how it ended without being written).
+  const serverStage = (index: number): string =>
     records.find((record) => record.index === index)?.stage ?? items[index]?.stage ?? "QUEUED";
+  const stageOf = (index: number): string => replayed[indexes.indexOf(index)] ?? serverStage(index);
   const current =
-    picked ??
-    followedIndex(records.map((record) => ({ index: record.index, stage: stageOf(record.index) })));
+    picked ?? opening ?? followedIndex(records.map((record) => ({ index: record.index, stage: serverStage(record.index) })));
+  useEffect(() => actions.focus({ jobId, index: current }), [actions, jobId, current]);
   const stageLabel = (stage: string): string =>
     STAGE_LABELS[lang][stage as keyof typeof STAGE_LABELS.en] ?? stage;
   const panel = (record: (typeof records)[number], stageChip = false): ReactElement => (
     <ReplayItemPanel
       jobId={jobId}
       record={record}
-      item={script.items[record.index]}
       locale={lang}
       text={text}
       needsAudio={needsAudio}
@@ -64,7 +68,6 @@ export const LiveJobItemList = ({
       taskType={job.taskType}
       stageChip={stageChip}
       onReplayDone={record.index === current ? onReplayDone : undefined}
-      onChip={chipOf(record.index)}
     />
   );
 
@@ -80,11 +83,7 @@ export const LiveJobItemList = ({
       aria-label={text.items}
     >
       {records.map((record) => {
-        // The open question's row shows what the replay is at; the others show what the server says.
-        const stage =
-          record.index === current
-            ? (chips[record.index]?.stage ?? stageOf(record.index))
-            : stageOf(record.index);
+        const stage = stageOf(record.index);
         return (
           <PlanTaskRow
             key={record.index}

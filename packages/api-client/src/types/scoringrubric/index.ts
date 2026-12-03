@@ -23,6 +23,12 @@ export interface RubricSimulationResponse {
   rawScore: number;
   formBand: number | null;
   scoreTrace: import("../scoreexplanation").ScoreTraceResponse;
+  /**
+   * The two sums the percentage is divided from (Σ contributions, Σ effective weights). Null when a gate zeroed the
+   * item, since the scorer stops before adding up; absent from an older server.
+   */
+  totalContribution?: number | null;
+  totalWeight?: number | null;
 }
 export type RubricTraitSource = "AI_LLM" | "AZURE" | "MECHANICAL" | "OBJECTIVE";
 
@@ -42,8 +48,18 @@ export interface RubricTraitDetailsResponse {
   perWord: boolean;
   source: RubricTraitSource | string;
   weight: number;
+  /** The version's level texts; {@link pearsonLevels} are the Score Guide's. */
   levels: RubricLevelResponse[];
+  pearsonLevels?: RubricLevelResponse[];
+  /** Whether a version may change the number of levels. */
+  scaleEditable?: boolean;
+  thresholdKind?: RubricThresholdKind | string;
+  /** Minimum of levels 1..N (Azure score or % words in sequence); empty when no formula bands the trait. */
+  thresholds?: number[];
+  pearsonThresholds?: number[];
 }
+
+export type RubricThresholdKind = "NONE" | "AZURE_SCORE" | "SEQUENCE_PERCENT";
 
 /** A gate trait: when enabled, a 0 on this trait zeroes the whole item. */
 export interface RubricGateTraitResponse {
@@ -129,6 +145,10 @@ export interface RubricTaskParameters {
   traitScales: Record<string, number | "PER_WORD">;
   formBands: RubricFormBandResponse[] | null;
   gateEnabled: Record<string, boolean>;
+  /** Level texts per trait (index = level); omitted when the version keeps Pearson's. */
+  levelTexts?: Record<string, string[]>;
+  /** Thresholds of levels 1..N per trait; omitted when the version keeps the defaults. */
+  levelThresholds?: Record<string, number[]>;
 }
 export interface RubricParametersDocument {
   azureBandMappingVersion: number;

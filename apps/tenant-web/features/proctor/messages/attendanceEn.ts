@@ -88,10 +88,9 @@ export const ATTENDANCE_EN = {
   forceSubmitError: "Could not force submit. Please try again.",
 
   viewUpdatedPrefix: "Updated at: ",
-  viewWindowOpensPrefix: "Attendance opens at: ",
   viewErrorTitle: "Could not load the student list",
   viewErrorBody: "Something went wrong while fetching the data from the server.",
-  reasonPreOpen: "Attendance only opens 30 minutes before the exam.",
+  reasonPreOpen: "Attendance opens once the exam is open.",
   reasonClosed: "The attendance window for this exam has ended.",
   reasonCancelled: "This exam has been cancelled.",
   blockedGeneric: "Attendance cannot be edited right now.",

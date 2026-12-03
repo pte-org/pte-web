@@ -78,8 +78,9 @@ export const AiBackupCard = ({ feature, draft, providers, copy }: AiSideProps): 
       )}
       {TEXT_FEATURES.includes(feature) && !mainMissing ? (
         <div className="border-t border-[var(--shell-border)] pt-3">
-          <Checkbox label={copy.APPLY_TEXT_BACKUP} helperText={copy.APPLY_TEXT_BACKUP_HINT}
-            checked={draft.shareBackup} disabled={!draft.canShareBackup}
+          <Checkbox label={copy.APPLY_TEXT_BACKUP}
+            helperText={draft.backupSharedEverywhere ? copy.APPLY_TEXT_BACKUP_DONE : copy.APPLY_TEXT_BACKUP_HINT}
+            checked={draft.shareBackup} disabled={!draft.canShareBackup || draft.backupSharedEverywhere}
             onChange={(event) => draft.setShareBackup(event.target.checked)} />
         </div>
       ) : null}

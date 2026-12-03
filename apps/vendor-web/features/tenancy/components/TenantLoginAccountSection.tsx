@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import { ApiError, getUserFacingApiErrorMessage } from "@pte/api-client";
-import { Alert, Badge, Button, CopyableId, DetailGroup, LoadingState, useToast } from "@pte/ui";
+import { Alert, Button, KeyIcon, LoadingState, useToast } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import {
   CREATE_LOGIN_ACCOUNT_TEXT as RAW_CREATE_LOGIN_ACCOUNT_TEXT,
@@ -16,6 +16,7 @@ import type { CreateLoginAccountInput, ResetPasswordInput } from "../types";
 import { CreateLoginAccountModal } from "./CreateLoginAccountModal";
 import { ResetPasswordModal } from "./ResetPasswordModal";
 import { TenantEmptyState } from "./_TenantEmptyState";
+import { LoginAccountDetails } from "./_LoginAccountDetails";
 
 interface TenantLoginAccountSectionProps {
   tenantPublicId: string;
@@ -85,21 +86,7 @@ export const TenantLoginAccountSection = ({
 
   return (
     <>
-      <section className="flex flex-col gap-4 rounded-lg border border-[var(--shell-border)] bg-[var(--surface-card)] p-5 shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-gray-900">{T.TITLE}</h2>
-          {loginAccount && (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setResetPasswordOpen(true)}
-            >
-              {T.RESET_PASSWORD}
-            </Button>
-          )}
-        </div>
-
+      <section className="flex flex-col gap-4">
         {loginAccountQuery.isLoading ? (
           <LoadingState rows={4} label={T.LOADING} />
         ) : loginAccountQuery.error ? (
@@ -122,51 +109,24 @@ export const TenantLoginAccountSection = ({
         ) : isAmbiguousLoginAccount ? (
           <Alert tone="error">{T.AMBIGUOUS_TARGET}</Alert>
         ) : loginAccount ? (
-          <>
-            <DetailGroup
-              title={T.GROUP_ACCOUNT}
-              items={[
-                { label: T.FULL_NAME_LABEL, value: loginAccount.fullName },
-                { label: T.EMAIL_LABEL, value: loginAccount.email },
-                { label: T.USERNAME_LABEL, value: loginAccount.username },
-                {
-                  label: T.ROLES_LABEL,
-                  value:
-                    loginAccount.roles.length > 0
-                      ? loginAccount.roles
-                          .map(
-                            (role) => loginRoleLabels[role as keyof typeof loginRoleLabels] ?? role,
-                          )
-                          .join(", ")
-                      : T.EMPTY_VALUE,
-                },
-                {
-                  label: T.STATUS_LABEL,
-                  value: (
-                    <Badge variant={LOGIN_ACCOUNT_STATUS_VARIANT[loginAccount.status]}>
-                      {loginAccountStatusLabels[loginAccount.status]}
-                    </Badge>
-                  ),
-                },
-              ]}
-            />
-            <DetailGroup
-              title={T.GROUP_SECURITY}
-              items={[
-                {
-                  label: T.PASSWORD_STATE_LABEL,
-                  value: loginAccount.mustChangePassword
-                    ? T.PASSWORD_STATE_REQUIRED
-                    : T.PASSWORD_STATE_NOT_REQUIRED,
-                  fullWidth: true,
-                },
-              ]}
-            />
-            <DetailGroup
-              title={T.GROUP_TECHNICAL}
-              items={[{ label: T.USER_ID_LABEL, value: <CopyableId value={loginAccount.id} /> }]}
-            />
-          </>
+          <LoginAccountDetails
+            account={loginAccount}
+            text={T}
+            roleLabels={loginRoleLabels}
+            statusLabels={loginAccountStatusLabels}
+            statusVariant={LOGIN_ACCOUNT_STATUS_VARIANT}
+            resetAction={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                leftIcon={<KeyIcon className="h-4 w-4" />}
+                onClick={() => setResetPasswordOpen(true)}
+              >
+                {T.RESET_PASSWORD}
+              </Button>
+            }
+          />
         ) : (
           <TenantEmptyState
             onAdd={() => setCreateLoginOpen(true)}

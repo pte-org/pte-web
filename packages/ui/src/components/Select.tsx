@@ -22,6 +22,9 @@ export interface SelectProps {
   label?: string;
   error?: string;
   helperText?: string;
+  /** See FormField: sentence-case label and a quiet note after it. Off unless set. */
+  plainLabel?: boolean;
+  labelHint?: string;
   options: readonly SelectOption[];
   placeholder?: string;
   value?: string;
@@ -60,6 +63,8 @@ export const Select = ({
   label,
   error,
   helperText,
+  plainLabel,
+  labelHint,
   options,
   placeholder,
   value,
@@ -239,7 +244,15 @@ export const Select = ({
   };
 
   return (
-    <FormField id={id} label={label} error={error} helperText={helperText} required={required}>
+    <FormField
+      id={id}
+      label={label}
+      error={error}
+      helperText={helperText}
+      required={required}
+      plainLabel={plainLabel}
+      labelHint={labelHint}
+    >
       <button
         ref={buttonRef}
         type="button"

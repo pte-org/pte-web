@@ -55,12 +55,16 @@ export function frameViolations({ frame, item, previousStep }: FrameFacts): stri
   const stageRank = STAGE_RANK[frame.view.stage ?? "QUEUED"] ?? 0;
   if (stageRank > rank) problems.push(`I2 view stage ${frame.view.stage} is ahead of the step (rank ${rank})`);
   if (stageRank < rank - 1) problems.push(`I2 view stage ${frame.view.stage} is behind the step (rank ${rank})`);
+  // A question without a media box shows its media stage on the exam-screen box (it is part of putting it together).
+  const noMediaBox = !frame.steps.some((entry) => entry.id === "media");
+  const boxRank = (id: (typeof frame.steps)[number]["id"]): number =>
+    id === "assemble" && noMediaBox && frame.step?.kind === "media" ? rank : STEP_ID_RANK[id];
   const running = frame.steps.find((entry) => entry.status === "active");
-  if (running && STEP_ID_RANK[running.id] !== rank) {
+  if (running && boxRank(running.id) !== rank) {
     problems.push(`I2 the step bar runs ${running.id} but the playhead is on rank ${rank}`);
   }
   const furthest = frame.steps.filter((entry) => entry.status === "done" || entry.status === "active");
-  if (furthest.some((entry) => STEP_ID_RANK[entry.id] > rank && !(frame.outcome && entry.id === "assemble"))) {
+  if (furthest.some((entry) => boxRank(entry.id) > rank && !(frame.outcome && entry.id === "assemble"))) {
     problems.push(`I2 the step bar shows a step ahead of rank ${rank}`);
   }
   // I3: the outcome is only shown on the outcome step.

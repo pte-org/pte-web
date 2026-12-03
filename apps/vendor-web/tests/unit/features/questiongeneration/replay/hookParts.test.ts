@@ -1,12 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  clearPlayheads,
-  loadPlayhead,
   outcomeOfStage,
-  playheadKey,
   reasonFor,
   samePlayhead,
-  savePlayhead,
   START_PLAYHEAD,
 } from "../../../../../features/questiongeneration/replay";
 
@@ -34,37 +30,6 @@ describe("outcomeOfStage", () => {
     expect(outcomeOfStage("CANCELLED")).toBe("CANCELLED");
     expect(outcomeOfStage("GENERATING")).toBeNull();
     expect(outcomeOfStage("READY")).toBeNull();
-  });
-});
-
-describe("the playhead store", () => {
-  beforeEach(() => clearPlayheads(null));
-
-  it("gives back where a question was left", () => {
-    const key = playheadKey("job-1", 0);
-    const here = { ...START_PLAYHEAD, step: 3, charMilli: 4000 };
-    savePlayhead(key, here);
-
-    expect(loadPlayhead(key)).toEqual(here);
-    expect(loadPlayhead(playheadKey("job-1", 1))).toBeUndefined();
-  });
-
-  it("forgets the playheads of other jobs when another job is opened", () => {
-    savePlayhead(playheadKey("job-1", 0), { ...START_PLAYHEAD, step: 2 });
-    savePlayhead(playheadKey("job-2", 0), { ...START_PLAYHEAD, step: 5 });
-
-    clearPlayheads("job-2");
-
-    expect(loadPlayhead(playheadKey("job-1", 0))).toBeUndefined();
-    expect(loadPlayhead(playheadKey("job-2", 0))?.step).toBe(5);
-  });
-
-  it("does not take a job whose id only starts the same for the same job", () => {
-    savePlayhead(playheadKey("job-10", 0), { ...START_PLAYHEAD, step: 1 });
-
-    clearPlayheads("job-1");
-
-    expect(loadPlayhead(playheadKey("job-10", 0))).toBeUndefined();
   });
 });
 

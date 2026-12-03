@@ -9,6 +9,8 @@ export { Textarea } from "./Textarea";
 export { Select } from "./Select";
 export type { SelectOption, SelectProps } from "./Select";
 export { Checkbox } from "./Checkbox";
+export { SelectableCard } from "./SelectableCard";
+export type { SelectableCardProps } from "./SelectableCard";
 export { FileDropzone } from "./FileDropzone";
 export { FormActions } from "./FormActions";
 export { Skeleton } from "./Skeleton";

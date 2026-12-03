@@ -5,6 +5,7 @@ import type {
   AiFeature, AiFeatureBindingRequest, AiFeatureBindingResponse, AiProviderKind, AiProviderResponse, AiTextBackupRequest,
 } from "@pte/api-client";
 import {
+  acceptedKinds,
   CHAT_DAILY_LIMIT_KEY,
   CHAT_DAILY_LIMIT_MAX,
   CHAT_DAILY_LIMIT_MIN,
@@ -44,6 +45,8 @@ export interface CardDraft {
   /** Whether Save also puts this backup on every configured text feature; offered on text features only. */
   shareBackup: boolean;
   canShareBackup: boolean;
+  /** Every configured text feature already has this backup, so the box shows ticked and Save has nothing to share. */
+  backupSharedEverywhere: boolean;
   setShareBackup: (value: boolean) => void;
   chatLimit: string;
   setChatLimit: (value: string) => void;
@@ -62,7 +65,12 @@ type KindOf = (providerId: string) => AiProviderKind | undefined;
  * provider, and then without a backup too; the picture's main side is a model only.
  */
 export const draftValid = (feature: AiFeature, main: SlotDraft, backup: SlotDraft, kindOf: KindOf): boolean => {
-  const sideOk = (slot: SlotDraft): boolean => !takesModel(kindOf(slot.providerId)) || modelOk(slot.model);
+  // A binding saved before the feature's kinds narrowed (a model on practice speaking) must be changed before saving.
+  const kindOk = (slot: SlotDraft): boolean => {
+    const kind = kindOf(slot.providerId);
+    return kind === undefined || acceptedKinds(feature).includes(kind);
+  };
+  const sideOk = (slot: SlotDraft): boolean => kindOk(slot) && (!takesModel(kindOf(slot.providerId)) || modelOk(slot.model));
   const backupOk = backup.providerId === "" || sideOk(backup);
   if (feature === PICTURE_FEATURE) return modelOk(main.model) && backupOk;
   if (main.providerId === "") return OPTIONAL_FEATURES.includes(feature) && backup.providerId === "";
@@ -75,6 +83,12 @@ const chatLimitValid = (raw: string): boolean => {
 };
 
 const sameSlot = (a: SlotDraft, b: SlotDraft): boolean => a.providerId === b.providerId && a.model.trim() === b.model.trim();
+
+/** Every text feature with a provider of its own already backs up on `backup`. */
+export const sharedByEveryTextFeature = (bindings: readonly AiFeatureBindingResponse[], backup: SlotDraft): boolean =>
+  bindings.filter((binding) => TEXT_FEATURES.includes(binding.feature) && binding.providerId)
+    .every((binding) => binding.backupProviderId === backup.providerId
+      && (binding.backupModel ?? "").trim() === backup.model.trim());
 
 /** The model sent for one side: only an OpenAI-compatible provider (or the picture's main side) takes one. */
 const modelOf = (slot: SlotDraft, kindOf: KindOf, always = false): string | null =>
@@ -100,7 +114,8 @@ export function useCardDraft(row: AiRow, bindings: readonly AiFeatureBindingResp
   const chatChanged = row.extra === "chatLimit" && chatLimit.trim() !== String(settings.chatLimit);
   const picture = feature === PICTURE_FEATURE;
   const canShareBackup = TEXT_FEATURES.includes(feature) && backup.providerId !== "" && modelOk(backup.model);
-  const sharing = shareBackup && canShareBackup;
+  const backupSharedEverywhere = canShareBackup && sharedByEveryTextFeature(bindings, backup);
+  const sharing = shareBackup && canShareBackup && !backupSharedEverywhere;
 
   const plan = (): CardSavePlan => ({
     feature,
@@ -120,8 +135,9 @@ export function useCardDraft(row: AiRow, bindings: readonly AiFeatureBindingResp
     backup,
     setMain,
     setBackup,
-    shareBackup: sharing,
+    shareBackup: sharing || backupSharedEverywhere,
     canShareBackup,
+    backupSharedEverywhere,
     setShareBackup,
     chatLimit,
     setChatLimit,

@@ -28,6 +28,14 @@ export const SIMULATOR_TEXT = {
     trait: "Tiêu chí", achieved: "Đạt / tối đa", weight: "Trọng số hiệu lực", gate: "Điểm câu = 0 vì điều kiện chặn: ",
     close: "Đóng", pending: "Đang cập nhật kết quả…", empty: "Chọn đủ điểm tiêu chí bên phải để xem điểm câu và cách tính.",
     maxScore: "Điểm tối đa", gatedZero: "Bị chặn điểm 0", reset: "Đặt lại",
+    stepContribution: "Bước 1. Đóng góp của từng tiêu chí = trọng số × điểm đạt ÷ điểm tối đa",
+    stepPerWordWeight: "({weight} × {words} từ = {effective})",
+    stepSumContribution: "Bước 2. Cộng đóng góp của các tiêu chí",
+    stepSumWeight: "Bước 3. Cộng trọng số của các tiêu chí",
+    stepPercent: "Bước 4. Đổi ra thang 100 = tổng đóng góp ÷ tổng trọng số × 100",
+    stepRound: "Bước 5. Làm tròn đến số nguyên (phần lẻ từ 0,5 trở lên thì làm tròn lên)",
+    stepGate: "Bước 2. {trait} đạt 0 và là điều kiện chặn, nên điểm câu = 0; không cộng và làm tròn nữa.",
+    stepResult: "Điểm câu = {score} / 100",
   },
   en: {
     intro: "Change trait scores to explore how an item score is calculated.",
@@ -48,6 +56,14 @@ export const SIMULATOR_TEXT = {
     trait: "Trait", achieved: "Achieved / maximum", weight: "Effective weight", gate: "Item score = 0 because of gate: ",
     close: "Close", pending: "Updating result…", empty: "Select trait scores on the right to view the server trace.",
     maxScore: "Maximum score", gatedZero: "Trigger gate", reset: "Reset",
+    stepContribution: "Step 1. Each trait's contribution = weight × achieved ÷ maximum",
+    stepPerWordWeight: "({weight} × {words} words = {effective})",
+    stepSumContribution: "Step 2. Add up the contributions",
+    stepSumWeight: "Step 3. Add up the weights",
+    stepPercent: "Step 4. Scale to 100 = total contribution ÷ total weight × 100",
+    stepRound: "Step 5. Round to a whole number (a fraction of .5 or more rounds up)",
+    stepGate: "Step 2. {trait} is 0 and is a gate, so the item score is 0; nothing is added up or rounded.",
+    stepResult: "Item score = {score} / 100",
   },
 } as const;
 
@@ -56,3 +72,55 @@ export const SIMULATOR_STATUS_LABELS: Record<string, { vi: string; en: string }>
   ACTIVE: { vi: "Đang hiệu lực", en: "Active" }, REJECTED: { vi: "Bị từ chối", en: "Rejected" },
   RETIRED: { vi: "Ngừng áp dụng", en: "Retired" },
 };
+
+/** The skill and Overall simulator: typed task-type averages through a platform template's weights. */
+export const SKILL_SIMULATOR_TEXT = {
+  vi: {
+    tabItem: "Một câu", tabSkill: "Kỹ năng & điểm tổng", tabsLabel: "Loại mô phỏng",
+    template: "Ma trận đề thi", templateOption: "{name} v{version} ({status})",
+    inputsTitle: "Điểm từng dạng bài",
+    inputsHint: "Nhập điểm trung bình các câu của mỗi dạng bài (0–100). Để trống nếu dạng bài chưa có điểm: nó bị bỏ qua, giống bài thi thật.",
+    countsToward: "Tính vào", average: "Điểm dạng bài", invalid: "Nhập số từ 0 đến 100.",
+    example: "Điền ví dụ", reset: "Đặt lại", result: "Điểm kỹ năng & điểm tổng", scale: "/ 90",
+    empty: "Nhập điểm ít nhất một dạng bài để xem điểm kỹ năng.", pending: "Đang cập nhật kết quả…",
+    error: "Không thể mô phỏng với đầu vào này.", loadError: "Không tải được ma trận đề thi.",
+    insufficient: "Chưa đủ dữ liệu", noOverall: "Ma trận này không có đủ 4 kỹ năng nên không có điểm tổng.",
+    details: "Xem cách tính", close: "Đóng", OVERALL: "Điểm tổng",
+    SPEAKING: "Nói", WRITING: "Viết", READING: "Đọc", LISTENING: "Nghe",
+    stepTerms: "Bước 1. Mỗi dạng bài góp = trọng số × điểm dạng bài ÷ 100",
+    stepExcluded: "chưa có điểm, bỏ qua",
+    stepSum: "Bước 2. Cộng phần góp của các dạng bài", stepWeight: "Bước 3. Cộng trọng số của các dạng bài có điểm",
+    stepRatio: "Bước 4. Tỉ lệ = tổng phần góp ÷ tổng trọng số",
+    stepScale: "Bước 5. Đổi sang thang 10–90 = 10 + 80 × tỉ lệ",
+    stepRound: "Bước 6. Làm tròn đến số nguyên (phần lẻ từ 0,5 trở lên thì làm tròn lên)",
+    stepInsufficient: "Không dạng bài nào của kỹ năng này có điểm (tổng trọng số = 0), nên chưa tính được.",
+    stepResult: "{skill} = {score} / 90",
+  },
+  en: {
+    tabItem: "One item", tabSkill: "Skills & Overall", tabsLabel: "Simulation type",
+    template: "Exam template", templateOption: "{name} v{version} ({status})",
+    inputsTitle: "Task-type scores",
+    inputsHint: "Enter the average item score of each task type (0–100). Leave it empty if the task type has no score yet: it is left out, as in a real exam.",
+    countsToward: "Counts toward", average: "Task-type score", invalid: "Enter a number from 0 to 100.",
+    example: "Fill an example", reset: "Reset", result: "Skill and Overall scores", scale: "/ 90",
+    empty: "Enter at least one task-type score to see the skill scores.", pending: "Updating result…",
+    error: "Cannot simulate these inputs.", loadError: "Exam templates could not be loaded.",
+    insufficient: "Not enough data", noOverall: "This template does not weigh all four skills, so there is no Overall.",
+    details: "View calculation", close: "Close", OVERALL: "Overall",
+    SPEAKING: "Speaking", WRITING: "Writing", READING: "Reading", LISTENING: "Listening",
+    stepTerms: "Step 1. Each task type adds weight × task-type score ÷ 100",
+    stepExcluded: "no score yet, left out",
+    stepSum: "Step 2. Add up what the task types add", stepWeight: "Step 3. Add up the weights of the scored task types",
+    stepRatio: "Step 4. Ratio = total added ÷ total weight",
+    stepScale: "Step 5. Scale to 10–90 = 10 + 80 × ratio",
+    stepRound: "Step 6. Round to a whole number (a fraction of .5 or more rounds up)",
+    stepInsufficient: "No task type of this skill has a score (total weight = 0), so it cannot be worked out yet.",
+    stepResult: "{skill} = {score} / 90",
+  },
+} as const;
+
+export type SkillSimulatorText = { [K in keyof typeof SKILL_SIMULATOR_TEXT.en]: string };
+
+/** The example fills every task type with this average. */
+export const SKILL_EXAMPLE_AVERAGE = 70;
+export const TASK_TYPE_AVERAGE_MAX = 100;

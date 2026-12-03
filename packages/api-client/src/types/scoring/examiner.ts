@@ -96,6 +96,30 @@ export interface ExaminerQueueResponse {
   totalPages: number;
 }
 
+/** One exam session in the Examiner queue, totalling the Examiner's assigned attempts in it. */
+export interface ExaminerSessionQueueItemResponse {
+  sessionPublicId: string;
+  sessionName: string | null;
+  /** When the earliest of the counted attempts was assigned. */
+  assignedAt: string;
+  attemptCount: number;
+  pendingAttemptCount: number;
+  inProgressAttemptCount: number;
+  completedAttemptCount: number;
+  eligibleAnswerCount: number;
+  savedAnswerCount: number;
+  /** Set only when every attempt of the session is blocked for this same reason. */
+  blockingReason: string | null;
+}
+
+export interface ExaminerSessionQueueResponse {
+  items: ExaminerSessionQueueItemResponse[];
+  page: number;
+  size: number;
+  totalItems: number;
+  totalPages: number;
+}
+
 export interface ExaminerPromptOptionResponse {
   orderIndex: number;
   text: string;

@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { QuestionGenerationBatchResponse } from "@pte/api-client";
 import { TERMINAL_BATCH_STATUSES } from "../constants";
-import { opensLive, replayingJobs } from "../utils/replayingJobs";
-import { focusedJobId, nextJobId, previousJobId, unseenJobIds } from "../utils/jobExpansion";
+import { opensLive } from "../utils/replayingJobs";
+import { focusedJobId, nextJobId, previousJobId, runningJobs, unseenJobIds } from "../utils/jobExpansion";
 
 export interface BatchFocus {
   finished: boolean;
@@ -15,13 +15,11 @@ export interface BatchFocus {
   nextId: string | null;
   previousId: string | null;
   unseen: ReadonlySet<string>;
-  replayDone: boolean;
-  setReplayDone: (done: boolean) => void;
   /**
-   * Jobs opened while they still ran whose replay has not played to the end: only these read as running ahead of the
-   * server. A job first opened after the server finished it reads as finished and opens on its result.
+   * The jobs seen running while the page was open (or opened while they ran), in run order: the page replays these. A
+   * job first opened after the server finished it is not among them, and opens on its result.
    */
-  replaying: ReadonlySet<string>;
+  watched: readonly string[];
 }
 
 /**
@@ -35,7 +33,6 @@ export function useBatchFocus(batch: QuestionGenerationBatchResponse): BatchFocu
   // only follow the server's current job again.
   const [showingAll, setShowingAll] = useState(false);
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
-  const [played, setPlayed] = useState<ReadonlySet<string>>(new Set());
   const [watchedLive, setWatchedLive] = useState<ReadonlySet<string>>(new Set());
   const finished = TERMINAL_BATCH_STATUSES.includes(batch.status);
   const jobs = batch.children;
@@ -43,21 +40,19 @@ export function useBatchFocus(batch: QuestionGenerationBatchResponse): BatchFocu
   const followed = finished ? picked : focusedJobId(jobs, picked, batch.currentJobPublicId);
   if (!finished && !showingAll && picked === null && followed !== null) setPicked(followed);
   const focusedId = showingAll ? null : followed;
+  // Every lane seen running is replayed (on screen or in the background), so each one reads as running until its
+  // replay is over, not only the one opened.
+  const runningNow = runningJobs(jobs).map((job) => job.jobPublicId).filter((jobId) => !watchedLive.has(jobId));
+  if (runningNow.length > 0) setWatchedLive(new Set([...watchedLive, ...runningNow]));
   if (focusedId !== null && !seen.has(focusedId)) {
     setSeen(new Set(seen).add(focusedId));
     if (opensLive(jobs.find((job) => job.jobPublicId === focusedId)?.status)) setWatchedLive(new Set(watchedLive).add(focusedId));
   }
   const focused = jobs.some((job) => job.jobPublicId === focusedId);
-  // Stable per job: the live panel reports through it from an effect.
-  const setReplayDone = useCallback(
-    (done: boolean) => {
-      // A replay that reached its end stays done; going back to it later replays nothing more.
-      if (!done || focusedId === null) return;
-      setPlayed((current) => (current.has(focusedId) ? current : new Set(current).add(focusedId)));
-    },
-    [focusedId],
-  );
-  const replaying = replayingJobs(watchedLive, played);
+  const watchedKey = jobs.filter((job) => watchedLive.has(job.jobPublicId))
+    .sort((left, right) => left.batchSeq - right.batchSeq).map((job) => job.jobPublicId).join(",");
+  // Stable while the same jobs are watched, so the replay store is told only when the list changes.
+  const watched = useMemo(() => (watchedKey === "" ? [] : watchedKey.split(",")), [watchedKey]);
   // A job picked shows that job; none picked shows every result, whatever the batch is doing.
   const focus = useCallback((jobId: string | null): void => {
     setShowingAll(jobId === null);
@@ -72,8 +67,6 @@ export function useBatchFocus(batch: QuestionGenerationBatchResponse): BatchFocu
     nextId: nextJobId(jobs, focusedId, seen),
     previousId: previousJobId(jobs, focusedId),
     unseen: unseenJobIds(jobs, seen),
-    replayDone: focusedId !== null && played.has(focusedId),
-    setReplayDone,
-    replaying,
+    watched,
   };
 }

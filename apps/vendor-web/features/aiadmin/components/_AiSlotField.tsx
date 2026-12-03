@@ -24,12 +24,8 @@ interface AiSlotFieldProps {
 
 const HINT = "text-xs text-[var(--ink-muted)]";
 
-/** The picture is tried by drawing, practice speaking on a model by listening, everything else by a short chat. */
-const testMode = (feature: AiFeature, provider: AiProviderResponse | undefined): AiTestMode => {
-  if (feature === PICTURE_FEATURE) return "picture";
-  if (feature === "PRACTICE_SCORING_AUDIO" && provider?.kind === "OPENAI_COMPATIBLE") return "audio";
-  return "chat";
-};
+/** The picture is tried by drawing, everything else (practice speaking's model only reads text) by a short chat. */
+const testMode = (feature: AiFeature): AiTestMode => (feature === PICTURE_FEATURE ? "picture" : "chat");
 
 const ProviderSummary = ({ provider, copy }: { provider: AiProviderResponse; copy: AiConfigCopy }): ReactElement => (
   <div className="flex items-center justify-between gap-3 text-xs text-[var(--ink-muted)]">
@@ -102,7 +98,7 @@ export const AiSlotField = ({ feature, side, slot, sourceProviderId, providers, 
       ) : null}
       {provider ? (
         <AiSlotTest providerId={provider.id} model={takesModel(provider.kind) ? slot.model : null}
-          mode={testMode(feature, provider)} copy={copy} />
+          mode={testMode(feature)} copy={copy} />
       ) : null}
     </div>
   );

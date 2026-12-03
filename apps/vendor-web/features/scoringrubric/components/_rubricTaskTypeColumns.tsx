@@ -7,12 +7,11 @@ import {
   Chip,
   EyeIcon,
   InfoIcon,
-  useLocale,
   type DataTableColumn,
 } from "@pte/ui";
-import { PER_WORD_MAX_SYMBOL, scoringRubricDetailHref } from "../constants";
+import { PER_WORD_MAX_SYMBOL, SCORING_METHOD_TONES, scoringRubricDetailHref } from "../constants";
 import { useScoringRubricText } from "../hooks/useScoringRubricText";
-import { formatRubricMaxTotal, hasEnabledGate } from "../rubricView";
+import { formatRubricMaxTotal, hasEnabledGate, scoringMethods } from "../rubricView";
 import type { TaskTypeRubricResponse } from "../types";
 import { useQuestionTypes } from "@/features/questiontemplate/api";
 import { sectionTone } from "@/lib/chipTones";
@@ -35,7 +34,6 @@ export const useRubricTaskTypeColumns = (
   versionId?: string,
 ): DataTableColumn<TaskTypeRubricResponse>[] => {
   const { messages: M, codeLabel } = useScoringRubricText();
-  const { locale } = useLocale();
   const { data: dbQuestionTypes = [] } = useQuestionTypes(false);
 
   const taskTypeMap = useMemo(() => {
@@ -96,17 +94,25 @@ export const useRubricTaskTypeColumns = (
       headerClassName: "text-center",
       cellClassName: "text-center",
       className: "text-center",
+      cell: (rubric: TaskTypeRubricResponse): ReactElement =>
+        rubric.traits.length > 0 ? (
+          <span className="text-sm font-semibold text-[var(--ink-primary)]">{rubric.traits.length}</span>
+        ) : (
+          <span className="select-none font-medium text-[var(--ink-tertiary)]">—</span>
+        ),
+    },
+    {
+      key: "method",
+      header: M.columnMethod,
+      sortable: false,
       cell: (rubric: TaskTypeRubricResponse): ReactElement => (
-        <div className="flex flex-col items-center justify-center gap-0.5">
-          {rubric.traits.length > 0 ? (
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-semibold text-[var(--ink-primary)]">{rubric.traits.length}</span>
-              <span className="text-xs text-[var(--ink-secondary)]">({locale === "vi" ? "Chấm AI" : "AI Rubric"})</span>
-            </div>
-          ) : (
-            <span className="text-xs text-[var(--ink-secondary)]">{M.answerKey}</span>
-          )}
-        </div>
+        <span className="flex flex-wrap items-center gap-1.5">
+          {scoringMethods(rubric).map((source) => (
+            <Chip key={source} outlined tone={SCORING_METHOD_TONES[source] ?? "neutral"}>
+              {codeLabel("source", source)}
+            </Chip>
+          ))}
+        </span>
       ),
     },
     {
@@ -119,16 +125,8 @@ export const useRubricTaskTypeColumns = (
       cell: (rubric: TaskTypeRubricResponse): ReactElement => (
         <div className="flex justify-center">
           {hasEnabledGate(rubric) ? (
-            <span
-              title={
-                locale === "vi"
-                  ? "Nếu tiêu chí chặn bị 0 điểm thì cả câu bị 0 điểm (chặn điểm bài thi)"
-                  : "Scores 0 on the whole item if this gate trait scores 0"
-              }
-            >
-              <Badge variant="warning">
-                {locale === "vi" ? "Chặn điểm 0" : M.gateBadge}
-              </Badge>
+            <span title={M.gateTooltip}>
+              <Badge variant="warning">{M.gateBadge}</Badge>
             </span>
           ) : (
             <span className="text-[var(--ink-tertiary)] font-medium select-none">—</span>
@@ -158,7 +156,7 @@ export const useRubricTaskTypeColumns = (
             <div className="flex items-center justify-center gap-1">
               <span className="text-sm font-medium text-[var(--ink-primary)]">{formatted}</span>
               <span
-                title={locale === "vi" ? "N = tổng số từ trong đoạn văn" : "N = total word count in passage"}
+                title={M.perWordTooltip}
                 className="inline-flex cursor-help items-center text-[var(--ink-tertiary)] hover:text-[var(--action)]"
               >
                 <InfoIcon className="h-3.5 w-3.5" />

@@ -129,6 +129,7 @@ const ADMIN_VI: Record<string, string> = {
   Actions: "Thao tác",
 
   "Platform settings": "Cài đặt nền tảng",
+  "System parameters": "Tham số hệ thống",
   "Commercial and approvals": "Thương mại và phê duyệt",
   "AI features": "Tính năng AI",
   "Turn each AI capability on or off and limit how often practice answers are scored.":
@@ -147,6 +148,19 @@ const ADMIN_VI: Record<string, string> = {
   "New values apply only to applications approved and notifications sent after you save.":
     "Giá trị mới chỉ áp dụng cho đơn đăng ký được duyệt và thông báo hồ sơ được gửi sau khi bạn lưu.",
   "≈ {days} days": "≈ {days} ngày",
+  "≈ {value} days": "≈ {value} ngày",
+  "≈ {value} hours": "≈ {value} giờ",
+  "≈ {value} minutes": "≈ {value} phút",
+  "You have {count} unsaved changes": "Bạn có {count} thay đổi chưa lưu",
+  "Reset to default values?": "Khôi phục về giá trị mặc định?",
+  "Every parameter will be filled with its default value. Nothing is saved until you press Save changes.": "Mọi tham số sẽ được điền lại bằng giá trị mặc định. Chưa có gì được lưu cho đến khi bạn bấm Lưu thay đổi.",
+  "Fill defaults": "Điền mặc định",
+  "Keep editing": "Tiếp tục chỉnh sửa",
+  "Turn off AI features?": "Tắt tính năng AI?",
+  "Saving will switch off the following. It takes effect for everyone on the platform right away.": "Khi lưu, các mục sau sẽ bị tắt và có hiệu lực ngay với toàn bộ nền tảng.",
+  "Turn off and save": "Tắt và lưu",
+  "Exam attempts cannot be scored by AI until it is turned back on.": "Các bài thi sẽ không được AI chấm cho đến khi bật lại.",
+  "Students' practice answers cannot be scored until it is turned back on.": "Bài luyện tập của học viên sẽ không được chấm cho đến khi bật lại.",
   "No editable platform settings are available.":
     "Hiện chưa có cài đặt nền tảng nào có thể chỉnh sửa.",
   "Unsaved changes": "Có thay đổi chưa lưu",
@@ -270,9 +284,7 @@ const ADMIN_VI: Record<string, string> = {
   "Application rejected": "Đã từ chối",
   "Verification & review": "Kiểm tra thẩm định",
   "Valid tenant identifier format": "Mã tổ chức hợp lệ",
-  "Valid tax code format": "MST định dạng hợp lệ",
-  "Cross-check tax code with national business registry":
-    "Đối chiếu mã số thuế với Cổng thông tin doanh nghiệp quốc gia",
+  "Look up the tax code to cross-check it": "Tra cứu mã số thuế để đối chiếu",
 
   "Plan catalog": "Danh mục gói",
   "+ Add plan": "+ Thêm gói",
@@ -666,21 +678,21 @@ const ADMIN_VI: Record<string, string> = {
     "Không thể cập nhật trạng thái câu hỏi. Vui lòng thử lại.",
   "Cloudinary upload failed": "Tải lên Cloudinary thất bại",
 
-  "Exam Templates": "Mẫu bài thi",
+  "Exam Templates": "Ma trận đề thi",
   "Clone to new draft": "Tạo bản nháp mới",
-  "Create template": "Tạo mẫu",
+  "Create template": "Tạo ma trận",
   Delete: "Xóa",
-  "Create exam template": "Tạo mẫu bài thi",
+  "Create exam template": "Tạo ma trận đề thi",
   Code: "Mã",
   Name: "Tên",
-  "Template policy": "Chính sách mẫu",
-  "Template information": "Thông tin mẫu",
+  "Template policy": "Chính sách ma trận",
+  "Template information": "Thông tin ma trận",
   "Created by": "Người tạo",
   "Time frame": "Khung thời gian",
   "CEFR mix": "Tỉ lệ CEFR",
   "Not set": "Chưa đặt",
   "The minutes each part of the test may take, and the most the whole test may take. Exams built from this template are planned to fit.":
-    "Số phút mỗi phần của bài thi được dùng và tổng tối đa của cả bài. Đề tạo từ mẫu này được lập kế hoạch để nằm trong khung.",
+    "Số phút mỗi phần của bài thi được dùng và tổng tối đa của cả bài. Đề tạo từ ma trận này được lập kế hoạch để nằm trong khung.",
   "Speaking & Writing": "Nói & Viết",
   "Minimum (min)": "Tối thiểu (phút)",
   "Maximum (min)": "Tối đa (phút)",
@@ -694,7 +706,7 @@ const ADMIN_VI: Record<string, string> = {
   "Time frame saved": "Đã lưu khung thời gian",
   "Could not save the time frame.": "Không thể lưu khung thời gian.",
   "The share of questions of each CEFR level that exams built from this template aim for. The percentages must add up to 100.":
-    "Tỉ lệ câu hỏi theo từng mức CEFR mà đề tạo từ mẫu này hướng tới. Tổng các phần trăm phải bằng 100.",
+    "Tỉ lệ câu hỏi theo từng mức CEFR mà đề tạo từ ma trận này hướng tới. Tổng các phần trăm phải bằng 100.",
   Total: "Tổng",
   "Use whole numbers from 0 to 100 that add up to 100.":
     "Dùng số nguyên từ 0 đến 100 và cộng lại bằng 100.",
@@ -719,13 +731,13 @@ const ADMIN_VI: Record<string, string> = {
   CEFR: "CEFR",
   Created: "Ngày tạo",
   Unknown: "Không rõ",
-  "Template actions": "Thao tác mẫu",
+  "Template actions": "Thao tác ma trận",
   "Table view": "Chế độ xem bảng",
   "Questions & timing": "Số câu & thời gian",
   Weights: "Trọng số",
   "Leave without saving?": "Rời đi mà không lưu?",
   "You have unsaved changes to this template. If you leave now, they will be lost.":
-    "Bạn có thay đổi chưa lưu trong mẫu này. Nếu rời đi bây giờ, các thay đổi sẽ bị mất.",
+    "Bạn có thay đổi chưa lưu trong ma trận này. Nếu rời đi bây giờ, các thay đổi sẽ bị mất.",
   "Stay on this page": "Ở lại trang này",
   "This question has changes that are not saved. If you leave now, they will be lost.":
     "Câu hỏi có thay đổi chưa lưu. Nếu rời đi bây giờ, các thay đổi sẽ bị mất.",
@@ -734,14 +746,14 @@ const ADMIN_VI: Record<string, string> = {
   "Standard PTE": "PTE tiêu chuẩn",
   "Custom task set": "Bộ dạng bài tùy chỉnh",
   "Custom templates may use selected task types without requiring the complete standard PTE catalog.":
-    "Mẫu tùy chỉnh có thể dùng các dạng bài đã chọn mà không cần toàn bộ danh mục PTE tiêu chuẩn.",
-  "Could not create this exam template.": "Không thể tạo mẫu bài thi này.",
-  "Could not delete this exam template.": "Không thể xóa mẫu bài thi này.",
-  "Delete this exam template?": "Xóa mẫu bài thi này?",
+    "Ma trận tùy chỉnh có thể dùng các dạng bài đã chọn mà không cần toàn bộ danh mục PTE tiêu chuẩn.",
+  "Could not create this exam template.": "Không thể tạo ma trận đề thi này.",
+  "Could not delete this exam template.": "Không thể xóa ma trận đề thi này.",
+  "Delete this exam template?": "Xóa ma trận đề thi này?",
   "This DRAFT exam template will be permanently deleted. This cannot be undone.":
-    "Mẫu bài thi ở trạng thái BẢN NHÁP này sẽ bị xóa vĩnh viễn. Thao tác này không thể hoàn tác.",
+    "Ma trận đề thi ở trạng thái BẢN NHÁP này sẽ bị xóa vĩnh viễn. Thao tác này không thể hoàn tác.",
   "Delete this DRAFT exam template? This cannot be undone.":
-    "Xóa mẫu bài thi BẢN NHÁP này? Thao tác không thể hoàn tác.",
+    "Xóa ma trận đề thi BẢN NHÁP này? Thao tác không thể hoàn tác.",
   "Back to list": "Quay lại danh sách",
   View: "Xem",
   "Add task type": "Thêm dạng bài",
@@ -751,72 +763,72 @@ const ADMIN_VI: Record<string, string> = {
   "No active task types are available in this section.":
     "Không có dạng bài đang hoạt động trong phần thi này.",
   "No active task types are available in the platform catalog. Ask a platform administrator to enable the standard catalog before editing this template.":
-    "Không có dạng bài đang hoạt động trong danh mục nền tảng. Hãy nhờ quản trị viên bật danh mục tiêu chuẩn trước khi chỉnh sửa mẫu này.",
+    "Không có dạng bài đang hoạt động trong danh mục nền tảng. Hãy nhờ quản trị viên bật danh mục tiêu chuẩn trước khi chỉnh sửa ma trận này.",
   "All active task types in this section are already in the template. Choose another section or remove one before adding it again.":
-    "Tất cả dạng bài đang hoạt động trong phần thi này đã có trong mẫu. Hãy chọn phần thi khác hoặc xóa một dạng bài trước khi thêm lại.",
+    "Tất cả dạng bài đang hoạt động trong phần thi này đã có trong ma trận. Hãy chọn phần thi khác hoặc xóa một dạng bài trước khi thêm lại.",
   "The available task types in this section are not compatible with the current app runtime. Ask the platform team to release support before using them.":
     "Các dạng bài khả dụng trong phần thi này không tương thích với runtime hiện tại. Hãy nhờ đội nền tảng phát hành hỗ trợ trước khi sử dụng.",
   "Could not load the active task type catalog. Please refresh before editing.":
     "Không thể tải danh mục dạng bài đang hoạt động. Vui lòng làm mới trước khi chỉnh sửa.",
   "This template cannot be activated until every selected task type has a supported active runtime profile. Review the task type catalog and try again.":
-    "Không thể kích hoạt mẫu cho đến khi mọi dạng bài đã chọn có runtime profile đang hoạt động và được hỗ trợ. Hãy kiểm tra danh mục dạng bài rồi thử lại.",
+    "Không thể kích hoạt ma trận cho đến khi mọi dạng bài đã chọn có runtime profile đang hoạt động và được hỗ trợ. Hãy kiểm tra danh mục dạng bài rồi thử lại.",
   "This template cannot be activated until the question bank contains enough approved questions for every selected task type.":
-    "Không thể kích hoạt mẫu cho đến khi ngân hàng câu hỏi có đủ câu hỏi đã duyệt cho mọi dạng bài đã chọn.",
+    "Không thể kích hoạt ma trận cho đến khi ngân hàng câu hỏi có đủ câu hỏi đã duyệt cho mọi dạng bài đã chọn.",
   "The readiness check could not be completed. Refresh before activating this template.":
-    "Không thể hoàn tất kiểm tra khả năng sẵn sàng. Vui lòng làm mới trước khi kích hoạt mẫu.",
+    "Không thể hoàn tất kiểm tra khả năng sẵn sàng. Vui lòng làm mới trước khi kích hoạt ma trận.",
   "Submit for review": "Gửi xét duyệt",
   Approve: "Duyệt",
   "Return for changes": "Yêu cầu chỉnh sửa",
-  "Return template for changes": "Trả mẫu để chỉnh sửa",
+  "Return template for changes": "Trả ma trận để chỉnh sửa",
   "Reason for returning": "Lý do yêu cầu chỉnh sửa",
   "Explain what the author should update.": "Giải thích nội dung tác giả cần cập nhật.",
   "Add a short reason before returning this template.":
-    "Hãy thêm lý do ngắn trước khi trả mẫu để chỉnh sửa.",
+    "Hãy thêm lý do ngắn trước khi trả ma trận để chỉnh sửa.",
   "Template submitted for platform admin review.":
-    "Đã gửi mẫu để quản trị viên nền tảng xét duyệt.",
+    "Đã gửi ma trận để quản trị viên nền tảng xét duyệt.",
   "Template approved and returned to draft for activation.":
-    "Mẫu đã được duyệt và chuyển về bản nháp để kích hoạt.",
+    "Ma trận đã được duyệt và chuyển về bản nháp để kích hoạt.",
   "Template returned to the author with your feedback.":
-    "Mẫu đã được trả lại cho tác giả kèm phản hồi của bạn.",
+    "Ma trận đã được trả lại cho tác giả kèm phản hồi của bạn.",
   "Review feedback": "Phản hồi xét duyệt",
-  "Activate this template?": "Kích hoạt mẫu này?",
+  "Activate this template?": "Kích hoạt ma trận này?",
   "The current ACTIVE template will be retired immediately. Every new exam published from now on uses this template's weights and timing — exams already published keep the template they were published with.":
-    "Mẫu ĐANG HOẠT ĐỘNG hiện tại sẽ bị ngừng sử dụng ngay lập tức. Mọi kỳ thi phát hành sau thời điểm này sẽ dùng trọng số và thời lượng của mẫu này; các kỳ thi đã phát hành vẫn giữ mẫu cũ.",
+    "Ma trận ĐANG HOẠT ĐỘNG hiện tại sẽ bị ngừng sử dụng ngay lập tức. Mọi kỳ thi phát hành sau thời điểm này sẽ dùng trọng số và thời lượng của ma trận này; các kỳ thi đã phát hành vẫn giữ ma trận cũ.",
   "This template is no longer editable — it stopped being a DRAFT (e.g. someone else activated a newer version). Reload the list to see the current state.":
-    "Mẫu này không còn chỉnh sửa được vì không còn ở trạng thái BẢN NHÁP (ví dụ một người khác đã kích hoạt phiên bản mới hơn). Hãy làm mới danh sách để xem trạng thái hiện tại.",
+    "Ma trận này không còn chỉnh sửa được vì không còn ở trạng thái BẢN NHÁP (ví dụ một người khác đã kích hoạt phiên bản mới hơn). Hãy làm mới danh sách để xem trạng thái hiện tại.",
   "Another admin changed this template's family at the same moment. Reload and try again.":
-    "Một quản trị viên khác vừa thay đổi nhóm mẫu này. Hãy làm mới và thử lại.",
-  "Could not load exam templates. Please refresh.": "Không thể tải mẫu bài thi. Vui lòng làm mới.",
+    "Một quản trị viên khác vừa thay đổi nhóm ma trận này. Hãy làm mới và thử lại.",
+  "Could not load exam templates. Please refresh.": "Không thể tải ma trận đề thi. Vui lòng làm mới.",
   "Could not clone this template. Please try again.":
-    "Không thể nhân bản mẫu này. Vui lòng thử lại.",
+    "Không thể nhân bản ma trận này. Vui lòng thử lại.",
   "This exam template could not be found. Refresh the list and try again.":
-    "Không tìm thấy mẫu bài thi. Hãy làm mới danh sách và thử lại.",
+    "Không tìm thấy ma trận đề thi. Hãy làm mới danh sách và thử lại.",
   "This template version is locked. Clone it to create a new editable version.":
-    "Phiên bản mẫu này đã bị khóa. Hãy nhân bản để tạo phiên bản mới có thể chỉnh sửa.",
+    "Phiên bản ma trận này đã bị khóa. Hãy nhân bản để tạo phiên bản mới có thể chỉnh sửa.",
   "Another platform user changed this template. Refresh the page and review your changes again.":
-    "Một người dùng nền tảng khác đã thay đổi mẫu này. Hãy làm mới trang và kiểm tra lại thay đổi.",
+    "Một người dùng nền tảng khác đã thay đổi ma trận này. Hãy làm mới trang và kiểm tra lại thay đổi.",
   "This template is already awaiting platform admin review.":
-    "Mẫu này đang chờ quản trị viên nền tảng xét duyệt.",
+    "Ma trận này đang chờ quản trị viên nền tảng xét duyệt.",
   "This template is not ready yet. Review the selected task types, counts, timing, and skill weights.":
-    "Mẫu chưa sẵn sàng. Hãy kiểm tra dạng bài, số lượng, thời lượng và trọng số kỹ năng đã chọn.",
+    "Ma trận chưa sẵn sàng. Hãy kiểm tra dạng bài, số lượng, thời lượng và trọng số kỹ năng đã chọn.",
   "Could not save: each skill's weight column (Speaking, Writing, Reading, Listening) must total exactly 100. Adjust the weights and save again.":
     "Không lưu được: tổng trọng số của mỗi kỹ năng (Nói, Viết, Đọc, Nghe) phải đúng bằng 100. Hãy chỉnh lại trọng số rồi lưu lại.",
   "One selected task type has no runtime profile. Ask the platform team to enable it before activating this template.":
-    "Một dạng bài đã chọn chưa có runtime profile. Hãy nhờ đội nền tảng bật profile trước khi kích hoạt mẫu.",
+    "Một dạng bài đã chọn chưa có runtime profile. Hãy nhờ đội nền tảng bật profile trước khi kích hoạt ma trận.",
   "One selected task type is retired for new templates. Choose an active standard task type.":
-    "Một dạng bài đã chọn đã ngừng dùng cho mẫu mới. Hãy chọn dạng bài tiêu chuẩn đang hoạt động.",
+    "Một dạng bài đã chọn đã ngừng dùng cho ma trận mới. Hãy chọn dạng bài tiêu chuẩn đang hoạt động.",
   "One selected task type uses a runtime profile that the platform no longer supports. Ask the platform team to release support.":
     "Một dạng bài đã chọn dùng runtime profile không còn được nền tảng hỗ trợ. Hãy nhờ đội nền tảng phát hành hỗ trợ.",
   "This template is missing runtime information for one task type. Save it again or ask the platform team to repair the template.":
-    "Mẫu đang thiếu thông tin runtime cho một dạng bài. Hãy lưu lại hoặc nhờ đội nền tảng sửa mẫu.",
+    "Ma trận đang thiếu thông tin runtime cho một dạng bài. Hãy lưu lại hoặc nhờ đội nền tảng sửa ma trận.",
   "One task type has an invalid runtime configuration. Ask the platform team to repair the catalog before activating this template.":
-    "Một dạng bài có cấu hình runtime không hợp lệ. Hãy nhờ đội nền tảng sửa danh mục trước khi kích hoạt mẫu.",
+    "Một dạng bài có cấu hình runtime không hợp lệ. Hãy nhờ đội nền tảng sửa danh mục trước khi kích hoạt ma trận.",
   "One task type has an incompatible scoring configuration. Ask the platform team to publish a compatible template.":
-    "Một dạng bài có cấu hình tính điểm không tương thích. Hãy nhờ đội nền tảng phát hành mẫu tương thích.",
+    "Một dạng bài có cấu hình tính điểm không tương thích. Hãy nhờ đội nền tảng phát hành ma trận tương thích.",
   "This template contains a task type the platform no longer recognizes. Refresh the catalog before continuing.":
-    "Mẫu chứa dạng bài mà nền tảng không còn nhận diện. Hãy làm mới danh mục trước khi tiếp tục.",
+    "Ma trận chứa dạng bài mà nền tảng không còn nhận diện. Hãy làm mới danh mục trước khi tiếp tục.",
   "You do not have permission to perform this template action.":
-    "Bạn không có quyền thực hiện thao tác này với mẫu.",
+    "Bạn không có quyền thực hiện thao tác này với ma trận.",
   Min: "Tối thiểu",
   "Prep (s)": "Chuẩn bị (giây)",
   "Response (s)": "Trả lời (giây)",
@@ -933,6 +945,9 @@ const ADMIN_VI: Record<string, string> = {
   "First-login password change": "Đổi mật khẩu lần đầu đăng nhập",
   Required: "Bắt buộc",
   "Not required": "Không bắt buộc",
+  "Must change": "Bắt buộc đổi",
+  Completed: "Đã hoàn tất",
+  "Not updated": "Chưa cập nhật",
   "Password reset. Relay it to the Host directly — it won't be shown again.":
     "Đã đặt lại mật khẩu. Hãy gửi trực tiếp cho Host vì mật khẩu sẽ không hiển thị lại.",
   "The reset result could not be confirmed. Verify the target account manually before trying again.":
@@ -1014,7 +1029,7 @@ const ADMIN_VI: Record<string, string> = {
     "Tên tổ chức đã tồn tại. Hãy kiểm tra thông tin và thử lại.",
   "Enter a valid email address.": "Nhập địa chỉ email hợp lệ.",
   "Enter at least 8 characters.": "Nhập ít nhất 8 ký tự.",
-  "No score template items": "Chưa có mục nào trong mẫu chấm điểm",
+  "No score template items": "Chưa có mục nào trong ma trận đề thi",
   Notifications: "Thông báo",
   "Notification filter": "Bộ lọc thông báo",
   "Notification category": "Danh mục thông báo",
@@ -1138,7 +1153,7 @@ const ADMIN_VI: Record<string, string> = {
   Public: "Công khai",
   Private: "Riêng tư",
   "All policies": "Tất cả chính sách",
-  "No exam templates found": "Không tìm thấy mẫu bài thi",
+  "No exam templates found": "Không tìm thấy ma trận đề thi",
   "Back to Tenants": "Quay lại danh sách tổ chức",
   "Tenant details could not be loaded. Retry before changing access.":
     "Không thể tải chi tiết tổ chức. Hãy thử lại trước khi thay đổi quyền truy cập.",
@@ -1259,7 +1274,7 @@ const ADMIN_VI: Record<string, string> = {
   "Enter a unique task type key and choose a released screen contract. The platform derives runtime behavior from that contract.":
     "Nhập khóa dạng bài duy nhất và chọn hợp đồng màn hình đã phát hành. Nền tảng sẽ suy ra hành vi chạy từ hợp đồng đó.",
   "Remove this task type from the active catalog? Existing questions remain available, but new questions and templates cannot use it.":
-    "Xóa dạng bài này khỏi danh mục đang hoạt động? Câu hỏi hiện tại vẫn khả dụng nhưng câu hỏi và mẫu mới không thể dùng dạng bài này.",
+    "Xóa dạng bài này khỏi danh mục đang hoạt động? Câu hỏi hiện tại vẫn khả dụng nhưng câu hỏi và ma trận mới không thể dùng dạng bài này.",
   "Task type approved and activated.": "Dạng bài đã được duyệt và kích hoạt.",
   "Task type submitted for academic review.": "Đã gửi dạng bài để nhân sự học thuật duyệt.",
   "That task type is already in the catalog. Refresh the page to see the current entry.":
@@ -1273,9 +1288,9 @@ const ADMIN_VI: Record<string, string> = {
   "This task type is no longer available. Refresh the catalog and try again.":
     "Dạng bài này không còn khả dụng. Hãy tải lại danh mục và thử lại.",
   "This task type is temporarily unavailable for new authoring or templates.":
-    "Dạng bài này tạm thời không khả dụng cho việc biên soạn hoặc tạo mẫu mới.",
+    "Dạng bài này tạm thời không khả dụng cho việc biên soạn hoặc tạo ma trận mới.",
   "This task type is used by a published template. Its screen, contract, and section are locked; only display metadata can be changed.":
-    "Dạng bài này đang được mẫu đã phát hành sử dụng. Màn hình, hợp đồng và khu vực đã bị khóa; chỉ có thể thay đổi siêu dữ liệu hiển thị.",
+    "Dạng bài này đang được ma trận đã phát hành sử dụng. Màn hình, hợp đồng và khu vực đã bị khóa; chỉ có thể thay đổi siêu dữ liệu hiển thị.",
   "This task type key is already used. Choose a different key.":
     "Khóa dạng bài này đã được sử dụng. Hãy chọn khóa khác.",
   "This task type uses a runtime profile that the platform no longer supports. Contact the platform administrator.":
@@ -1283,7 +1298,7 @@ const ADMIN_VI: Record<string, string> = {
   "Use 2–64 characters: start with A–Z, then use only A–Z, 0–9, or underscore.":
     "Dùng 2–64 ký tự: bắt đầu bằng A–Z, sau đó chỉ dùng A–Z, 0–9 hoặc dấu gạch dưới.",
   "You can update the display metadata and runtime binding while this task type has not been used by a published template.":
-    "Bạn có thể cập nhật siêu dữ liệu hiển thị và liên kết chạy khi dạng bài này chưa được mẫu đã phát hành sử dụng.",
+    "Bạn có thể cập nhật siêu dữ liệu hiển thị và liên kết chạy khi dạng bài này chưa được ma trận đã phát hành sử dụng.",
   "Delete draft?": "Xóa bản nháp?",
   "Edit draft": "Chỉnh sửa bản nháp",
   "Publish now": "Phát hành ngay",
@@ -1382,8 +1397,8 @@ const ADMIN_VI: Record<string, string> = {
   "Search tenants by name, code, or tax code": "Tìm tổ chức theo tên, mã hoặc mã số thuế",
   "Search by tenant name": "Tìm theo tên tổ chức",
   "Search recent tenants by name": "Tìm tổ chức gần đây theo tên",
-  "Search by template name, code, or version": "Tìm theo tên, mã hoặc phiên bản mẫu",
-  "Search score templates by name, code, or version": "Tìm mẫu điểm theo tên, mã hoặc phiên bản",
+  "Search by template name, code, or version": "Tìm theo tên, mã hoặc phiên bản ma trận",
+  "Search score templates by name, code, or version": "Tìm ma trận đề thi theo tên, mã hoặc phiên bản",
   "Search by question content": "Tìm theo nội dung câu hỏi",
   "Search questions by content": "Tìm câu hỏi theo nội dung",
   "Question bank": "Ngân hàng câu hỏi",
@@ -1392,7 +1407,7 @@ const ADMIN_VI: Record<string, string> = {
   "Could not load the question board.": "Không thể tải bảng câu hỏi.",
   "Question saved as a draft": "Đã lưu câu hỏi thành bản nháp",
   "Add this task type to the template to see its timing.":
-    "Thêm dạng bài này vào mẫu để xem thời gian.",
+    "Thêm dạng bài này vào ma trận để xem thời gian.",
   "Only an academic manager can approve": "Chỉ quản lý học thuật mới duyệt được",
   "Updated {time}": "Cập nhật {time}",
   "{count} questions are waiting for your review": "Có {count} câu hỏi đang chờ bạn duyệt",
@@ -1400,24 +1415,24 @@ const ADMIN_VI: Record<string, string> = {
   "Task types to add": "Dạng bài có thể thêm",
   "Drag one into the table, or press +. Drag a row back here to remove it.":
     "Kéo một dạng bài vào bảng, hoặc bấm +. Kéo một dòng về đây để bỏ nó.",
-  "Every task type is already in the template.": "Mọi dạng bài đã có trong mẫu.",
+  "Every task type is already in the template.": "Mọi dạng bài đã có trong ma trận.",
   "Drag a task type from the left into this table.": "Kéo một dạng bài từ bên trái vào bảng này.",
-  "Template version": "Phiên bản mẫu",
+  "Template version": "Phiên bản ma trận",
   "Write the missing questions": "Soạn câu còn thiếu",
-  "Activate on the template page": "Kích hoạt ở trang mẫu bài thi",
+  "Activate on the template page": "Kích hoạt ở trang ma trận đề thi",
   "Switch to the draft": "Chuyển sang bản nháp",
   "This version is in effect and locked. Make changes in the draft.":
     "Phiên bản này đang áp dụng và đã khóa. Hãy thay đổi trong bản nháp.",
   "Content Hub views": "Các góc nhìn của Trung tâm nội dung",
-  "Choose templates": "Chọn mẫu",
+  "Choose templates": "Chọn ma trận",
   "Search by name, code or version": "Tìm theo tên, mã hoặc phiên bản",
   "Pick the template to look at: the active one or a draft.":
-    "Chọn mẫu để xem: mẫu đang hoạt động hoặc một bản nháp.",
+    "Chọn ma trận để xem: ma trận đang hoạt động hoặc một bản nháp.",
   "task types": "dạng bài",
-  "No template matches.": "Không có mẫu nào khớp.",
+  "No template matches.": "Không có ma trận nào khớp.",
   "Board of": "Bảng của",
   "Task types": "Dạng bài",
-  "Exam templates": "Mẫu bài thi",
+  "Exam templates": "Ma trận đề thi",
   "Search by name or code": "Tìm theo tên hoặc mã",
   "Could not load the board.": "Không tải được bảng.",
   "{count} task types": "{count} dạng bài",
@@ -1455,39 +1470,39 @@ const ADMIN_VI: Record<string, string> = {
   "Preparation: {seconds}s": "Chuẩn bị: {seconds}s",
   "Response: {seconds}s": "Trả lời: {seconds}s",
   "Where this task type stands in the template, and its questions":
-    "Tình trạng của dạng bài này trong mẫu bài thi và các câu hỏi của nó",
-  "Working template": "Mẫu đang làm việc",
-  "No platform template yet": "Chưa có mẫu bài thi nền tảng",
+    "Tình trạng của dạng bài này trong ma trận đề thi và các câu hỏi của nó",
+  "Working template": "Ma trận đang làm việc",
+  "No platform template yet": "Chưa có ma trận đề thi nền tảng",
   "Create a draft from the exam template page to start.":
-    "Hãy tạo bản nháp từ trang mẫu bài thi để bắt đầu.",
+    "Hãy tạo bản nháp từ trang ma trận đề thi để bắt đầu.",
   "This version is locked. Create a new draft to change it.":
     "Phiên bản này đã khóa. Hãy tạo bản nháp mới để chỉnh sửa.",
   "Create a new draft": "Tạo bản nháp mới",
-  "Could not create a draft from this template.": "Không thể tạo bản nháp từ mẫu này.",
+  "Could not create a draft from this template.": "Không thể tạo bản nháp từ ma trận này.",
   "{ready} of {total} task types are ready": "{ready}/{total} dạng bài đã sẵn sàng",
-  "The template is ready to activate": "Mẫu bài thi đã sẵn sàng để kích hoạt",
+  "The template is ready to activate": "Ma trận đề thi đã sẵn sàng để kích hoạt",
   "{count} approved questions are still missing": "Còn thiếu {count} câu hỏi đã duyệt",
-  "{count} task types are not in the template yet": "{count} dạng bài chưa có trong mẫu",
+  "{count} task types are not in the template yet": "{count} dạng bài chưa có trong ma trận",
   "Every task type has enough approved questions.": "Mọi dạng bài đều đủ câu hỏi đã duyệt.",
-  "Open the template page": "Mở trang mẫu bài thi",
+  "Open the template page": "Mở trang ma trận đề thi",
   "Enough approved questions": "Đủ câu hỏi đã duyệt",
   "A few short": "Thiếu một ít",
   "Many missing": "Thiếu nhiều",
-  "Not in the template": "Chưa có trong mẫu",
-  "not in template": "ngoài mẫu",
+  "Not in the template": "Chưa có trong ma trận",
+  "not in template": "ngoài ma trận",
   "Could not load the studio data.": "Không thể tải dữ liệu Trung tâm nội dung.",
   "Template, questions and catalog entry of this task type":
-    "Mẫu bài thi, câu hỏi và mục danh mục của dạng bài này",
-  Template: "Mẫu bài thi",
+    "Ma trận đề thi, câu hỏi và mục danh mục của dạng bài này",
+  Template: "Ma trận đề thi",
   "Task type sections": "Các mục của dạng bài",
-  "In the template": "Có trong mẫu",
-  "Part of this template version": "Thuộc phiên bản mẫu này",
+  "In the template": "Có trong ma trận",
+  "Part of this template version": "Thuộc phiên bản ma trận này",
   "This task type is not in the template yet. Add it on the template page.":
-    "Dạng bài này chưa có trong mẫu. Hãy thêm nó ở trang mẫu bài thi.",
-  "Add to the template": "Thêm vào mẫu",
-  "Remove from the template": "Bỏ khỏi mẫu",
+    "Dạng bài này chưa có trong ma trận. Hãy thêm nó ở trang ma trận đề thi.",
+  "Add to the template": "Thêm vào ma trận",
+  "Remove from the template": "Bỏ khỏi ma trận",
   "This task type carries skill weight. Rebalance the weights on the template page before removing it.":
-    "Dạng bài này đang góp trọng số kỹ năng. Hãy chia lại trọng số ở trang mẫu bài thi trước khi bỏ.",
+    "Dạng bài này đang góp trọng số kỹ năng. Hãy chia lại trọng số ở trang ma trận đề thi trước khi bỏ.",
   "Questions per exam": "Số câu mỗi đề",
   "Minimum {count}": "Tối thiểu {count}",
   "Preparation time": "Thời gian chuẩn bị",
@@ -1495,7 +1510,7 @@ const ADMIN_VI: Record<string, string> = {
   "Enough approved questions: {available} available.": "Đủ câu hỏi đã duyệt: có {available} câu.",
   "Only {available} approved questions, {missing} more needed. Open the Questions tab.":
     "Chỉ có {available} câu đã duyệt, cần thêm {missing} câu. Hãy mở tab Câu hỏi.",
-  "Could not save the template.": "Không thể lưu mẫu bài thi.",
+  "Could not save the template.": "Không thể lưu ma trận đề thi.",
   "{approved} approved, {pending} not yet": "{approved} đã duyệt, {pending} chưa duyệt",
   "Compose a question": "Soạn câu hỏi mới",
   "No questions yet for this task type.": "Dạng bài này chưa có câu hỏi nào.",
@@ -1575,11 +1590,11 @@ export function translateAdminText(value: string, locale: Locale): string {
 
 const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "Could not save this exam template. Your changes are preserved. Please try again.":
-    "Không thể lưu mẫu đề. Dữ liệu bạn nhập vẫn được giữ nguyên. Vui lòng thử lại.",
-  "Enter a template name.": "Vui lòng nhập tên mẫu đề.",
+    "Không thể lưu ma trận đề thi. Dữ liệu bạn nhập vẫn được giữ nguyên. Vui lòng thử lại.",
+  "Enter a template name.": "Vui lòng nhập tên ma trận đề thi.",
   "Cannot activate yet": "Chưa thể kích hoạt",
   "Question availability is checked against the last saved template. Save your changes to check again.":
-    "Số câu hỏi được kiểm tra theo mẫu đã lưu gần nhất. Hãy lưu thay đổi để kiểm tra lại.",
+    "Số câu hỏi được kiểm tra theo ma trận đã lưu gần nhất. Hãy lưu thay đổi để kiểm tra lại.",
   "Checking question availability...": "Đang kiểm tra số câu hỏi...",
   "Add at least one task type.": "Hãy thêm ít nhất một dạng bài.",
   "Unavailable task types or runtime profiles": "Dạng bài hoặc cấu hình thực thi chưa sẵn sàng",
