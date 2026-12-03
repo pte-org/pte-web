@@ -22,7 +22,8 @@ export const PublicShell = ({ children, home = false, stickyHeader = true }: Pub
   const { t } = useLocale();
   return (
     <div
-      className={home ? `${styles.page} min-h-screen` : "min-h-screen bg-[#f2f6fa] text-slate-900"}
+      // A column, so a short page (the application received) still keeps the footer at the bottom of the screen.
+      className={home ? `${styles.page} flex min-h-screen flex-col` : "flex min-h-screen flex-col bg-[#f2f6fa] text-slate-900"}
     >
       <a
         href="#main-content"
@@ -31,7 +32,7 @@ export const PublicShell = ({ children, home = false, stickyHeader = true }: Pub
         {HOME_TEXT.skipContent}
       </a>
       <PublicHeader home={home} stickyHeader={stickyHeader} />
-      <main id="main-content">{children}</main>
+      <main id="main-content" className="flex-1">{children}</main>
       {home ? (
         <HomeFooter />
       ) : (
