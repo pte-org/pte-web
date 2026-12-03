@@ -129,12 +129,29 @@ export const AttemptsSection = ({ sessionPublicId }: AttemptsSectionProps): Reac
           </span>
         ) : (
           <span className="flex flex-wrap items-center gap-2">
-            <span>{T.PROGRESS(row.scoredCount, row.answerCount)}</span>
-            {row.failedCount > 0 && <Badge variant="danger">{T.FAILED(row.failedCount)}</Badge>}
-            {row.aiScoringCount > 0 && (
-              <Badge variant="info">{T.IN_PROGRESS(row.aiScoringCount)}</Badge>
+            <span>
+              {t("tenant.attempts.progress", T.PROGRESS(row.scoredCount, row.answerCount), {
+                scored: row.scoredCount,
+                total: row.answerCount,
+              })}
+            </span>
+            {row.failedCount > 0 && (
+              <Badge variant="danger">
+                {t("tenant.attempts.failed", T.FAILED(row.failedCount), { count: row.failedCount })}
+              </Badge>
             )}
-            {row.pendingCount > 0 && <Badge variant="neutral">{T.WAITING(row.pendingCount)}</Badge>}
+            {row.aiScoringCount > 0 && (
+              <Badge variant="info">
+                {t("tenant.attempts.inProgress", T.IN_PROGRESS(row.aiScoringCount), {
+                  count: row.aiScoringCount,
+                })}
+              </Badge>
+            )}
+            {row.pendingCount > 0 && (
+              <Badge variant="neutral">
+                {t("tenant.attempts.waiting", T.WAITING(row.pendingCount), { count: row.pendingCount })}
+              </Badge>
+            )}
           </span>
         ),
     },

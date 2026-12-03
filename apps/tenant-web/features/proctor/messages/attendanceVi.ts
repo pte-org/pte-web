@@ -90,10 +90,9 @@ export const ATTENDANCE_VI: AttendanceMessages = {
   forceSubmitError: "Không thể buộc nộp bài. Vui lòng thử lại.",
 
   viewUpdatedPrefix: "Cập nhật lúc: ",
-  viewWindowOpensPrefix: "Thời gian mở điểm danh: ",
   viewErrorTitle: "Không thể tải danh sách thí sinh",
   viewErrorBody: "Đã có lỗi xảy ra khi truy vấn dữ liệu từ máy chủ.",
-  reasonPreOpen: "Điểm danh chỉ mở trước giờ thi 30 phút.",
+  reasonPreOpen: "Điểm danh chỉ mở khi kỳ thi đã mở.",
   reasonClosed: "Ca thi đã kết thúc thời gian điểm danh.",
   reasonCancelled: "Ca thi đã bị hủy bỏ.",
   blockedGeneric: "Hiện không thể chỉnh sửa điểm danh.",

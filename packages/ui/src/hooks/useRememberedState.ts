@@ -24,6 +24,45 @@ function write(name: string, value: string): void {
 }
 
 /**
+ * Like `useRememberedState`, for several pieces of state the caller already holds: the remembered snapshot is handed
+ * to `restore` once, and every later change is written back. Without a `name` nothing is read or written.
+ *
+ * `restore` receives whatever was parsed from storage, so it has to check each value before using it. `snapshot` must
+ * keep its identity until one of its values changes.
+ */
+export function useRememberedSnapshot<T extends object>(
+  name: string | undefined,
+  snapshot: T,
+  restore: (saved: Partial<T>) => void,
+): void {
+  // Writing waits until the stored snapshot was applied; otherwise the first render's defaults would replace it.
+  const [restoredName, setRestoredName] = useState<string>();
+
+  useEffect(() => {
+    if (!name) return;
+    const saved = parseObject(read(name));
+    if (saved) restore(saved as Partial<T>);
+    setRestoredName(name);
+    // `restore` is a new function on every render; only another `name` means there is something else to restore.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name]);
+
+  useEffect(() => {
+    if (name && restoredName === name) write(name, JSON.stringify(snapshot));
+  }, [name, restoredName, snapshot]);
+}
+
+function parseObject(text: string | null): object | null {
+  if (text === null) return null;
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === "object" && value !== null ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * A choice on a screen (a tab, a section filter) that survives leaving the screen and coming back to it. It is kept
  * for this browser tab and for this page, so the same tab of another page, or of another record, is not touched.
  *

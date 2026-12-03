@@ -22,6 +22,8 @@ export const EXAMINER_NAV_TEXT = {
   HOME_SECTION: "Home",
   QUEUE_SECTION: "Marking queue",
   REPORTS_SECTION: "Reports",
+  PROFILE: "Profile",
+  ACCOUNT_SECTION: "Account",
   SECTION: "Examiner",
 } as const;
 

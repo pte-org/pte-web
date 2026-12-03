@@ -88,15 +88,16 @@ export const SESSION_STATUS_TRANSITIONS = {
   CANCELLED: ["CANCELLED"],
 } as const satisfies Record<SessionStatus, readonly SessionStatus[]>;
 
-export const SESSION_STATUS_FILTER_OPTIONS = [
-  { value: "", label: "All statuses" },
-  { value: "DRAFT", label: SESSION_STATUS_LABELS.DRAFT },
-  { value: "READY", label: SESSION_STATUS_LABELS.READY },
-  { value: "SCHEDULED", label: SESSION_STATUS_LABELS.SCHEDULED },
-  { value: "OPEN", label: SESSION_STATUS_LABELS.OPEN },
-  { value: "CLOSED", label: SESSION_STATUS_LABELS.CLOSED },
-  { value: "CANCELLED", label: SESSION_STATUS_LABELS.CANCELLED },
-] as const;
+/**
+ * Statuses the exam list can be filtered by. DRAFT and READY are left out: "create exam" passes through them
+ * in one run, so they are not states a host works with. Such a leftover still shows under "all statuses".
+ */
+export const SESSION_STATUS_FILTER_KEYS = [
+  "SCHEDULED",
+  "OPEN",
+  "CLOSED",
+  "CANCELLED",
+] as const satisfies readonly SessionStatus[];
 
 export const SESSION_STATUS_VARIANT = {
   DRAFT: "warning",

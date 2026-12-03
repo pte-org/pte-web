@@ -2,13 +2,11 @@
 
 import { useCallback, useMemo, type ReactElement } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { AssignedProctorSessionResponse } from "@pte/api-client";
 import {
   Button,
   DataTable,
   ErrorState,
-  PaginationControls,
   StatusBadge,
   type DataTableColumn,
 } from "@pte/ui";
@@ -16,9 +14,19 @@ import { useAssignedProctorSessions } from "../api";
 import { useClientTimezone } from "../hooks/useClientTimezone";
 import { useProctorWorkspaceText } from "../hooks/useProctorWorkspaceText";
 
+const ASSIGNED_SESSIONS_FETCH_SIZE = 100;
+
 interface AssignedSessionPickerProps {
   mode: "attendance" | "incidents";
 }
+
+/** Sort order of the status column: what the proctor can act on first. */
+const SESSION_STATUS_RANK: Record<string, number> = {
+  OPEN: 0,
+  SCHEDULED: 1,
+  CLOSED: 2,
+  CANCELLED: 3,
+};
 
 function getStatusBadgeVariant(status: string): "success" | "info" | "neutral" | "danger" {
   switch (status) {
@@ -37,39 +45,17 @@ function getStatusBadgeVariant(status: string): "success" | "info" | "neutral" |
 export function AssignedSessionPicker({
   mode,
 }: AssignedSessionPickerProps): ReactElement {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const text = useProctorWorkspaceText();
   const { timezone, isResolved } = useClientTimezone();
-
-  const rawPage = parseInt(searchParams.get("page") ?? "0", 10);
-  const page = Number.isInteger(rawPage) && rawPage >= 0 ? rawPage : 0;
-  const pageSize = 20;
-
-  const setPage = useCallback(
-    (newPage: number) => {
-      const params = new URLSearchParams(searchParams.toString());
-      if (newPage === 0) {
-        params.delete("page");
-      } else {
-        params.set("page", String(newPage));
-      }
-      const qs = params.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname);
-    },
-    [pathname, router, searchParams],
-  );
 
   const { data, isLoading, isError, refetch } = useAssignedProctorSessions({
     scope: "ALL",
     timezone: isResolved ? timezone : undefined,
-    page,
-    size: pageSize,
+    page: 0,
+    size: ASSIGNED_SESSIONS_FETCH_SIZE, // the whole list, so a column sort orders every session
   });
 
   const sessions = data?.data ?? [];
-  const meta = data?.meta;
 
   const getStatusLabel = useCallback(
     (status: string): string => {
@@ -119,6 +105,7 @@ export function AssignedSessionPicker({
     () => [
       {
         key: "name",
+        sortAccessor: (row) => row.name,
         header: text.tableColName,
         cell: (row) => {
           const sessionId = row.sessionPublicId ?? row.examSessionPublicId ?? "";
@@ -134,6 +121,7 @@ export function AssignedSessionPicker({
       },
       {
         key: "status",
+        sortAccessor: (row) => SESSION_STATUS_RANK[row.status] ?? Number.MAX_SAFE_INTEGER,
         header: text.tableColStatus,
         cell: (row) => (
           <StatusBadge
@@ -144,6 +132,7 @@ export function AssignedSessionPicker({
       },
       {
         key: "opensAt",
+        sortAccessor: (row) => new Date(row.opensAt),
         header: text.tableColOpensAt,
         cell: (row) => (
           <span className="text-xs text-[var(--ink-secondary)]">{formatDateTime(row.opensAt)}</span>
@@ -151,6 +140,7 @@ export function AssignedSessionPicker({
       },
       {
         key: "closesAt",
+        sortAccessor: (row) => new Date(row.closesAt),
         header: text.tableColClosesAt,
         cell: (row) => (
           <span className="text-xs text-[var(--ink-secondary)]">{formatDateTime(row.closesAt)}</span>
@@ -197,18 +187,7 @@ export function AssignedSessionPicker({
           emptyTitle={text.empty}
           rowActions={renderRowActions}
           clientSideFiltering={false}
-          clientSideSorting={false}
-          clientSidePagination={false}
           showSearch={false}
-          pagination={
-            meta && meta.totalPages > 1 ? (
-              <PaginationControls
-                meta={meta}
-                onPageChange={setPage}
-                disabled={isLoading}
-              />
-            ) : null
-          }
         />
       )}
     </div>

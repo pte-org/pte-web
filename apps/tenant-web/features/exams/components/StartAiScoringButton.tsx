@@ -2,8 +2,8 @@
 
 import { useState, type ReactElement } from "react";
 import { Alert, Button, ConfirmDialog } from "@pte/ui";
-import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useRescoreSession } from "../api/rescore";
+import { useAiScoringGate } from "../hooks/useAiScoringGate";
 import { useScoringActionText } from "../hooks/useScoringActionText";
 
 interface StartAiScoringButtonProps {
@@ -17,6 +17,7 @@ export const StartAiScoringButton = ({
   const text = useScoringActionText();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const scoring = useRescoreSession(sessionPublicId);
+  const gate = useAiScoringGate(sessionPublicId);
 
   const confirm = (): void => {
     setConfirmOpen(false);
@@ -26,12 +27,19 @@ export const StartAiScoringButton = ({
   return (
     <div className="flex flex-col items-end gap-2">
       {scoring.isSuccess && <Alert tone="success">{text.startQueued}</Alert>}
-      {scoring.isError && <Alert tone="error">{errorMessage(scoring.error)}</Alert>}
+      {scoring.isError && <Alert tone="error">{gate.scoringErrorMessage(scoring.error)}</Alert>}
       <div>
-        <Button type="button" onClick={() => setConfirmOpen(true)} disabled={scoring.isPending}>
+        <Button
+          type="button"
+          onClick={() => setConfirmOpen(true)}
+          disabled={!gate.canScore || scoring.isPending}
+        >
           {scoring.isPending ? text.startSubmitting : text.startButton}
         </Button>
       </div>
+      {gate.blockedHint && (
+        <p className="text-xs text-[var(--ink-secondary)]">{gate.blockedHint}</p>
+      )}
       <ConfirmDialog
         open={confirmOpen}
         title={text.startConfirmTitle}

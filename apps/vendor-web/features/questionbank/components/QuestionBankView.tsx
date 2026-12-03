@@ -245,6 +245,7 @@ export const QuestionBankView = (): ReactElement => {
 
       <QuestionTable
         key={activeTab}
+        rememberViewAs={`questions-${activeTab}`}
         questions={questions}
         isLoading={isLoading || isPlaceholderData}
         showSkillColumn={section === SCORE_TEMPLATE_ALL_TAB}

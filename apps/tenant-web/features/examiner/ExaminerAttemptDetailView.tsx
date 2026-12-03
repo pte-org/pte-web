@@ -8,10 +8,12 @@ import { ExaminerAttemptContent } from "./components/ExaminerAttemptContent";
 import { ExaminerAttemptDialogs } from "./components/ExaminerAttemptDialogs";
 import { QuestionListButton } from "./components/QuestionListButton";
 import { useExaminerAttemptController } from "./useExaminerAttemptController";
+import { useExaminerAttemptBreadcrumb } from "./hooks/useExaminerAttemptBreadcrumb";
 export const ExaminerAttemptDetailView = (props: { sessionPublicId: string; attemptPublicId: string; onBack?: () => void }): ReactElement => {
   const state = useExaminerAttemptController(props);
   const { T, query, attemptTitle, workflowStatus, setReportIssueOpen, workflow, isFinalizing, hasUnsaved,
     isSavingDraft } = state;
+  useExaminerAttemptBreadcrumb(props.sessionPublicId, props.attemptPublicId, query.data);
   const [activeTab, setActiveTab] = useState("marking");
   const [historyVisited, setHistoryVisited] = useState(false);
   return (
