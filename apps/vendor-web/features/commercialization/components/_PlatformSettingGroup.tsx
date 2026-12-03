@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactElement, ReactNode } from "react";
+import { CollapsibleSection } from "@pte/ui";
 import type { PlatformSettingResponse } from "@pte/api-client";
 import type {
   PlatformSettingKey,
@@ -21,7 +22,10 @@ interface PlatformSettingGroupSectionProps {
   note?: ReactNode;
 }
 
-/** One card per group of settings; a group none of whose settings the API returned is not shown. */
+/**
+ * One card per group of settings, folded or opened from its title; a group none of whose settings the API returned is
+ * not shown. A folded group keeps its unsaved values, which live in the form around it.
+ */
 export const PlatformSettingGroupSection = ({
   group,
   settings,
@@ -39,15 +43,13 @@ export const PlatformSettingGroupSection = ({
   if (rows.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby={`platform-settings-${group.id}`}
+    <CollapsibleSection
+      title={group.title}
+      subtitle={group.description}
+      chevronAtEnd
       className="rounded-xl border border-[var(--shell-border)] bg-[var(--surface-card)] p-5 shadow-card"
     >
-      <h3 id={`platform-settings-${group.id}`} className="text-base font-semibold text-[var(--ink-primary)]">
-        {group.title}
-      </h3>
-      <p className="mt-0.5 text-sm text-[var(--ink-secondary)]">{group.description}</p>
-      <div className="mt-3 divide-y divide-[var(--shell-border)]">
+      <div className="divide-y divide-[var(--shell-border)]">
         {rows.map(({ setting, presentation }) => (
           <PlatformSettingRow
             key={setting.key}
@@ -61,6 +63,6 @@ export const PlatformSettingGroupSection = ({
         ))}
       </div>
       {note}
-    </section>
+    </CollapsibleSection>
   );
 };
