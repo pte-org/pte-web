@@ -143,3 +143,20 @@ describe("frameOf: one source for every part of the screen", () => {
     expect(frame.done).toBe(false);
   });
 });
+
+// Bug 2026-12-03: a question without media still gets a media stage from the server; while the replay stood on it
+// every box of the step bar read "waiting" (back to 0) until the exam screen was put together.
+describe("frameOf: a media stage of a question without media", () => {
+  it("is shown as putting the exam screen together, the boxes before it staying done", () => {
+    const item = scriptOf([...oneRound, stage("RENDERING_MEDIA")], false);
+    const at = item.steps.findIndex((step) => step.kind === "media");
+    expect(at).toBeGreaterThan(0);
+
+    const steps = frameOf(item, { ...START_PLAYHEAD, step: at, released: at + 1 }, SETTINGS, CONTEXT).steps;
+
+    expect(steps.map((view) => view.id)).not.toContain("media");
+    expect(steps.find((view) => view.id === "assemble")?.status).toBe("active");
+    expect(steps.filter((view) => ["prompt", "write", "validate", "review"].includes(view.id))
+      .every((view) => view.status === "done")).toBe(true);
+  });
+});
