@@ -1,12 +1,14 @@
 import type { ReactElement, ReactNode } from "react";
 import type { QuestionGenerationBatchResponse } from "@pte/api-client";
-import { DashboardCard, ProgressBar, cn } from "@pte/ui";
+import { DashboardCard, ProgressBar, cn, useLocale } from "@pte/ui";
+import type { LaneView } from "../../questiongeneration/replay/store";
 import type { BatchMessages } from "../messages/en";
 import { jobLabel } from "../utils/jobLabel";
 import { runningJobs } from "../utils/jobExpansion";
 import type { JobFilter } from "../utils/jobFilter";
 import { BatchStatusBadge, JobStatusBadge } from "./_BatchStatusBadge";
 import { BatchJobPicker } from "./_BatchJobPicker";
+import { LaneReplayLine } from "./_LaneReplayLine";
 
 interface BatchSidebarProps {
   batch: QuestionGenerationBatchResponse;
@@ -19,6 +21,8 @@ interface BatchSidebarProps {
   onFilter: (filter: JobFilter) => void;
   /** Jobs whose replay was started and is not done; they are listed as running. */
   replaying: ReadonlySet<string>;
+  /** Where each lane's replay stands (every lane replays at once); absent until the lane's replay has begun. */
+  laneStates?: Readonly<Record<string, LaneView>>;
   /** Pause, resume and cancel, shown at the foot of the progress card. */
   actions?: ReactNode;
 }
@@ -35,8 +39,11 @@ export const BatchSidebar = ({
   filter,
   onFilter,
   replaying,
+  laneStates = {},
   actions,
 }: BatchSidebarProps): ReactElement => {
+  const { locale } = useLocale();
+  const lang = locale === "vi" ? "vi" : "en";
   const done = batch.succeededCount + batch.failedCount + batch.cancelledCount;
   const lanes = runningJobs(batch.children);
   // Each counter filters the job list below; clicking it again shows every job.
@@ -101,9 +108,11 @@ export const BatchSidebar = ({
                 onClick={() => onFocus(job.jobPublicId)}
                 aria-pressed={job.jobPublicId === focusedId}
                 className={cn(
-                  "w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 text-left shadow-card transition-colors hover:border-[var(--action)]/50",
-                  job.jobPublicId === focusedId &&
-                    "border-[var(--action)] ring-2 ring-[var(--action-tint)]",
+                  "w-full rounded-xl border p-3 text-left shadow-card transition-colors",
+                  // cn does not drop conflicting utilities, so each state sets its own border and background.
+                  job.jobPublicId === focusedId
+                    ? "border-[var(--action)] bg-[var(--action-tint)] ring-2 ring-[var(--action)]/40"
+                    : "border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--action)]/50",
                 )}
               >
                 <span className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
@@ -113,6 +122,9 @@ export const BatchSidebar = ({
                 <span className="mt-1 block text-sm font-semibold">
                   {`#${job.batchSeq + 1} · ${jobLabel(job.taskType, batch.rows[job.rowIndex]?.cefrLevel)}`}
                 </span>
+                {laneStates[job.jobPublicId] && (
+                  <LaneReplayLine state={laneStates[job.jobPublicId]} locale={lang} messages={messages} />
+                )}
                 <span className="mt-1 block text-xs text-[var(--ink-muted)]">
                   {messages.laneProgress
                     .replace("{done}", String(job.succeededCount + job.failedCount))

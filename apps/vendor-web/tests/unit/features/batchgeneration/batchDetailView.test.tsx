@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { LocaleProvider, ToastProvider } from "@pte/ui";
 import type { QuestionGenerationBatchResponse } from "@pte/api-client";
@@ -77,6 +78,23 @@ vi.mock("../../../../features/batchgeneration/components/_BatchResults", () => (
 vi.mock("../../../../features/questiongeneration/components/LiveJobPanel", () => ({
   LiveJobPanel: ({ jobId }: { jobId: string }) => <div data-live-job={jobId} />,
 }));
+// Every job watched running is fed into the page's replay store; here only which jobs get a feed matters.
+vi.mock("../../../../features/questiongeneration/components/JobFeed", () => ({
+  JobFeed: ({ jobId }: { jobId: string }) => <i data-job-feed={jobId} />,
+}));
+vi.mock("../../../../features/aiadmin/api", () => ({ useAiStatus: () => ({ data: undefined }) }));
+// The real provider also starts the clock and the streams; a static render needs only the store.
+vi.mock("../../../../features/questiongeneration/components/ReplayStoreProvider", async () => {
+  const { ReplayStoreContext } = await import("../../../../features/questiongeneration/hooks/useReplayStore");
+  const { createReplayStore } = await import("../../../../features/questiongeneration/replay/runtime");
+  const { initialReplayState } = await import("../../../../features/questiongeneration/replay/store");
+  const store = createReplayStore(initialReplayState({ charsPerSecond: 30, pauseEachStep: false }, 3));
+  return {
+    ReplayStoreProvider: ({ children }: { children: ReactNode }) => (
+      <ReplayStoreContext.Provider value={store}>{children}</ReplayStoreContext.Provider>
+    ),
+  };
+});
 
 import { BatchDetailView } from "../../../../features/batchgeneration/components/BatchDetailView";
 import { batchMessages as vi_ } from "../../../../features/batchgeneration/messages/vi";
@@ -108,6 +126,8 @@ describe("BatchDetailView", () => {
     const html = render();
     expect(html).toContain('data-live-job="job-2"');
     expect(html).not.toContain('data-live-job="job-1"');
+    // The open lane plays on screen, so it gets no background replay of its own.
+    expect(html).toContain('data-job-feed="job-2"');
     expect(html).toContain(vi_.lanesTitle.replace("{count}", "1"));
     expect(html.match(/aria-current="true"/g)).toHaveLength(1);
   });
