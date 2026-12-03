@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AiFeature, AiFeatureBindingResponse, AiProviderResponse } from "@pte/api-client";
 import { LocaleProvider, ToastProvider } from "@pte/ui";
 import { AI_CONFIG_COPY, AI_FEATURE_GROUPS, acceptedKinds, takesModel } from "../../../../features/aiadmin/aiConfigConstants";
-import { draftValid } from "../../../../features/aiadmin/hooks/useCardDraft";
+import { draftValid, sharedByEveryTextFeature } from "../../../../features/aiadmin/hooks/useCardDraft";
 import { callReason, probeReason } from "../../../../features/aiadmin/aiConfigReasons";
 import { modelsFor, presetOf, suggestedModel } from "../../../../features/aiadmin/aiProviderPresets";
 import { AiHealthBanner } from "../../../../features/aiadmin/components/_AiHealthBanner";
@@ -58,6 +58,16 @@ describe("AI configuration constants", () => {
     expect(draftValid("PRACTICE_SCORING_AUDIO", { providerId: "p1", model: "audio" }, { providerId: "az", model: "" }, kindOf))
       .toBe(false);
     expect(draftValid("GENERATION_PICTURE", { providerId: "", model: "gpt-image-1" }, NONE, kindOf)).toBe(true);
+  });
+
+  it("sees a text backup as shared once every configured text feature already uses it", () => {
+    const spare = { backupProviderId: "p2", backupModel: "spare-model" };
+    const all = ["GENERATION_GENERATOR", "GENERATION_REVIEWER", "CHAT", "SCORING_TEXT"] as const;
+    const shared = [...all.map((feature) => binding(feature, spare)), binding("PRACTICE_SCORING_TEXT", { providerId: null })];
+    expect(sharedByEveryTextFeature(shared, { providerId: "p2", model: "spare-model" })).toBe(true);
+    expect(sharedByEveryTextFeature(shared, { providerId: "p2", model: "other" })).toBe(false);
+    const oneDiffers = [...all.slice(1).map((feature) => binding(feature, spare)), binding("GENERATION_GENERATOR")];
+    expect(sharedByEveryTextFeature(oneDiffers, { providerId: "p2", model: "spare-model" })).toBe(false);
   });
 
   it("accepts the server's provider kinds per feature and asks a model only for OpenAI-compatible ones", () => {
