@@ -129,6 +129,7 @@ const ADMIN_VI: Record<string, string> = {
   Actions: "Thao tác",
 
   "Platform settings": "Cài đặt nền tảng",
+  "System parameters": "Tham số hệ thống",
   "Commercial and approvals": "Thương mại và phê duyệt",
   "AI features": "Tính năng AI",
   "Turn each AI capability on or off and limit how often practice answers are scored.":
@@ -147,6 +148,19 @@ const ADMIN_VI: Record<string, string> = {
   "New values apply only to applications approved and notifications sent after you save.":
     "Giá trị mới chỉ áp dụng cho đơn đăng ký được duyệt và thông báo hồ sơ được gửi sau khi bạn lưu.",
   "≈ {days} days": "≈ {days} ngày",
+  "≈ {value} days": "≈ {value} ngày",
+  "≈ {value} hours": "≈ {value} giờ",
+  "≈ {value} minutes": "≈ {value} phút",
+  "You have {count} unsaved changes": "Bạn có {count} thay đổi chưa lưu",
+  "Reset to default values?": "Khôi phục về giá trị mặc định?",
+  "Every parameter will be filled with its default value. Nothing is saved until you press Save changes.": "Mọi tham số sẽ được điền lại bằng giá trị mặc định. Chưa có gì được lưu cho đến khi bạn bấm Lưu thay đổi.",
+  "Fill defaults": "Điền mặc định",
+  "Keep editing": "Tiếp tục chỉnh sửa",
+  "Turn off AI features?": "Tắt tính năng AI?",
+  "Saving will switch off the following. It takes effect for everyone on the platform right away.": "Khi lưu, các mục sau sẽ bị tắt và có hiệu lực ngay với toàn bộ nền tảng.",
+  "Turn off and save": "Tắt và lưu",
+  "Exam attempts cannot be scored by AI until it is turned back on.": "Các bài thi sẽ không được AI chấm cho đến khi bật lại.",
+  "Students' practice answers cannot be scored until it is turned back on.": "Bài luyện tập của học viên sẽ không được chấm cho đến khi bật lại.",
   "No editable platform settings are available.":
     "Hiện chưa có cài đặt nền tảng nào có thể chỉnh sửa.",
   "Unsaved changes": "Có thay đổi chưa lưu",
@@ -270,9 +284,7 @@ const ADMIN_VI: Record<string, string> = {
   "Application rejected": "Đã từ chối",
   "Verification & review": "Kiểm tra thẩm định",
   "Valid tenant identifier format": "Mã tổ chức hợp lệ",
-  "Valid tax code format": "MST định dạng hợp lệ",
-  "Cross-check tax code with national business registry":
-    "Đối chiếu mã số thuế với Cổng thông tin doanh nghiệp quốc gia",
+  "Look up the tax code to cross-check it": "Tra cứu mã số thuế để đối chiếu",
 
   "Plan catalog": "Danh mục gói",
   "+ Add plan": "+ Thêm gói",
@@ -933,6 +945,9 @@ const ADMIN_VI: Record<string, string> = {
   "First-login password change": "Đổi mật khẩu lần đầu đăng nhập",
   Required: "Bắt buộc",
   "Not required": "Không bắt buộc",
+  "Must change": "Bắt buộc đổi",
+  Completed: "Đã hoàn tất",
+  "Not updated": "Chưa cập nhật",
   "Password reset. Relay it to the Host directly — it won't be shown again.":
     "Đã đặt lại mật khẩu. Hãy gửi trực tiếp cho Host vì mật khẩu sẽ không hiển thị lại.",
   "The reset result could not be confirmed. Verify the target account manually before trying again.":

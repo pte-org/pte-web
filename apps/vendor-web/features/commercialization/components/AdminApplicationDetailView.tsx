@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactElement } from "react";
 import {
   Alert,
+  Button,
   CheckIcon,
-  DashboardCard,
   LoadingState,
   useDashboardBreadcrumbLabel,
   useLocale,
@@ -150,9 +150,9 @@ const AdminApplicationDetailContent = ({
   };
 
   return (
-    <DashboardCard className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-      {/* Page Header */}
-      <div className="flex flex-col gap-4 border-b border-slate-200/80 pb-5 sm:flex-row sm:items-center sm:justify-between">
+    // No card around the page: the header and the two columns sit straight on the page, in line with the breadcrumb.
+    <div className="flex w-full flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3.5">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -173,24 +173,24 @@ const AdminApplicationDetailContent = ({
 
         {canReview && (
           <div className="flex items-center gap-2.5 self-start sm:self-center">
-            <button
-              type="button"
+            <Button
+              variant="danger"
+              appearance="outline"
+              leftIcon={<XIcon className="h-3.5 w-3.5" />}
               onClick={() => setIsRejectOpen(true)}
               disabled={isReviewing}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 shadow-xs transition-colors hover:border-red-300 hover:bg-red-50 disabled:opacity-50"
             >
-              <XIcon className="h-3.5 w-3.5" />
-              <span>{T.REJECT_ACTION}</span>
-            </button>
-            <button
-              type="button"
+              {T.REJECT_ACTION}
+            </Button>
+            <Button
+              leftIcon={<CheckIcon className="h-4 w-4 stroke-[2.5]" />}
               onClick={approveApplication}
               disabled={isReviewing}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-blue-700 disabled:opacity-50"
+              isLoading={approve.isPending}
+              loadingText={T.APPROVING}
             >
-              <CheckIcon className="h-4 w-4 stroke-[2.5]" />
-              <span>{approve.isPending ? T.APPROVING : T.APPROVE_ACTION}</span>
-            </button>
+              {T.APPROVE_ACTION}
+            </Button>
           </div>
         )}
       </div>
@@ -218,7 +218,7 @@ const AdminApplicationDetailContent = ({
         onConfirm={rejectApplication}
         onClose={() => setIsRejectOpen(false)}
       />
-    </DashboardCard>
+    </div>
   );
 };
 

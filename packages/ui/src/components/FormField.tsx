@@ -7,6 +7,10 @@ interface FormFieldProps {
   error?: string;
   helperText?: string;
   required?: boolean;
+  /** Label in ordinary sentence case instead of small capitals; for forms whose labels are whole phrases. */
+  plainLabel?: boolean;
+  /** A quieter note after the label, such as "(optional)". */
+  labelHint?: string;
   children: ReactNode;
   className?: string;
 }
@@ -17,6 +21,8 @@ export const FormField = ({
   error,
   helperText,
   required = false,
+  plainLabel = false,
+  labelHint,
   children,
   className,
 }: FormFieldProps): ReactElement => (
@@ -24,12 +30,21 @@ export const FormField = ({
     {label && (
       <label
         htmlFor={id}
-        className="text-xs font-medium uppercase tracking-wide text-[var(--ink-secondary)]"
+        className={
+          plainLabel
+            ? "text-sm font-medium text-[var(--ink-primary)]"
+            : "text-xs font-medium uppercase tracking-wide text-[var(--ink-secondary)]"
+        }
       >
         {label}
         {required && (
           <span aria-hidden="true" className="ml-1 text-[var(--blush-action)]">
             *
+          </span>
+        )}
+        {labelHint && (
+          <span className="ml-1.5 text-xs font-normal normal-case tracking-normal text-[var(--ink-muted)]">
+            {labelHint}
           </span>
         )}
       </label>

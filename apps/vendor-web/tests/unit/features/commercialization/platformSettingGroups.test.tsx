@@ -55,7 +55,7 @@ describe("platform setting groups", () => {
   it("shows a group with its title and only the settings the API returned", () => {
     const html = render("ai", [setting(PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED, "true")]);
     expect(html).toContain("AI features");
-    expect(html).toContain('aria-expanded="true"');
+    expect(html).not.toContain("aria-expanded");
     expect(html).toContain(PLATFORM_SETTING_PRESENTATION[PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED].label);
     expect(html).not.toContain(PLATFORM_SETTING_PRESENTATION[PLATFORM_SETTING_KEYS.AI_EXAM_SCORING_ENABLED].label);
   });
