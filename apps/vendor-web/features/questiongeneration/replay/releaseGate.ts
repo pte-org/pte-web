@@ -1,5 +1,16 @@
+import { stageOfStep } from "./chip";
 import type { Playhead } from "./frameTypes";
 import type { ItemScript } from "./scriptTypes";
+
+/**
+ * Whether the step at `index` is the last of its stage, where "pause after each step" stops. A stage is what the pause
+ * bar names (Writing, Checks, Review, Media); its small steps (each check of the Checks) play on without a stop, so
+ * the bar never says a stage is done while the stage is still running. At the live edge nothing is known yet: false.
+ */
+export function endsStage(item: ItemScript, index: number): boolean {
+  const next = item.steps[index + 1];
+  return next !== undefined && stageOfStep(next) !== stageOfStep(item.steps[index] ?? null);
+}
 
 /**
  * What `released` becomes when the person presses Continue: the playhead may leave the step it is on. At the last step

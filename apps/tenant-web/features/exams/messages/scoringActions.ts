@@ -15,6 +15,8 @@ export const SCORING_ACTION_EN = {
   startConfirmLabel: "Score",
   startCancel: "Cancel",
   startQueued: "Submissions received and queued for scoring. Results will update in a few minutes.",
+
+  requiresClosedExam: "AI scoring is available once the exam is closed.",
 } as const;
 
 export type ScoringActionMessageKey = keyof typeof SCORING_ACTION_EN;
@@ -36,4 +38,6 @@ export const SCORING_ACTION_VI: ScoringActionMessages = {
   startConfirmLabel: "Chấm điểm",
   startCancel: "Hủy",
   startQueued: "Đã nhận bài và đưa vào hàng đợi chấm. Kết quả sẽ cập nhật sau ít phút.",
+
+  requiresClosedExam: "Chỉ chấm điểm AI được sau khi kỳ thi đã đóng.",
 };

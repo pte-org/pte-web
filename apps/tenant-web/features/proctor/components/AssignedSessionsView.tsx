@@ -1,28 +1,33 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, type ReactElement } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useMemo, useState, type ReactElement } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ProctorScope } from "@pte/api-client";
-import { Button, DataTable, ErrorState, PaginationControls, Select } from "@pte/ui";
+import { Button, DataTable, ErrorState, Select } from "@pte/ui";
 import { useAssignedProctorSessions } from "../api";
 import { useClientTimezone, useMidnightBoundaryRefresh } from "../hooks/useClientTimezone";
 import { useAssignedSessionTable } from "../hooks/useAssignedSessionTable";
 import { useProctorWorkspaceText } from "../hooks/useProctorWorkspaceText";
 import { PROCTOR_QUERY_KEYS } from "../queryKeys";
 
+const ASSIGNED_SESSIONS_FETCH_SIZE = 100;
+
 const VALID_SCOPES: ProctorScope[] = ["ALL", "ACCESSIBLE", "UPCOMING", "TODAY"];
 
+/** Session statuses the list can be narrowed to, in the order the status column ranks them. */
+const STATUS_FILTERS = ["OPEN", "SCHEDULED", "CLOSED", "CANCELLED"] as const;
+type StatusFilter = "ALL" | (typeof STATUS_FILTERS)[number];
+
+/** The overview cards deep-link here with a scope; without one the whole list is shown. */
 function parseScope(value: string | null): ProctorScope {
   if (value && VALID_SCOPES.includes(value as ProctorScope)) {
     return value as ProctorScope;
   }
-  return "ACCESSIBLE";
+  return "ALL";
 }
 
 export const AssignedSessionsView = (): ReactElement => {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const text = useProctorWorkspaceText();
@@ -30,28 +35,12 @@ export const AssignedSessionsView = (): ReactElement => {
   const { timezone, isResolved: isTimezoneResolved } = useClientTimezone();
 
   const scope = parseScope(searchParams.get("scope"));
-  const rawPage = parseInt(searchParams.get("page") ?? "0", 10);
-  const page = Number.isInteger(rawPage) && rawPage >= 0 ? rawPage : 0;
-  const pageSize = 20;
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
 
-  const updateUrl = useCallback(
-    (newScope: ProctorScope, newPage = 0) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("scope", newScope);
-      if (newPage === 0) {
-        params.delete("page");
-      } else {
-        params.set("page", String(newPage));
-      }
-      const qs = params.toString();
-      router.push(qs ? `${pathname}?${qs}` : pathname);
-    },
-    [pathname, router, searchParams],
-  );
-
+  // The whole list is loaded (the API's largest page) so a column sort orders every session, not one page of them.
   const listQuery = useAssignedProctorSessions({
-    page,
-    size: pageSize,
+    page: 0,
+    size: ASSIGNED_SESSIONS_FETCH_SIZE,
     scope,
     timezone,
   });
@@ -67,29 +56,20 @@ export const AssignedSessionsView = (): ReactElement => {
     onMidnight: handleMidnight,
   });
 
-  const sessions = listQuery.data?.data ?? [];
-  const meta = listQuery.data?.meta;
-  const totalPages = meta?.totalPages ?? 1;
-  const totalElements = meta?.totalElements ?? 0;
-  const isOutOfRange = Boolean(meta && totalElements > 0 && page >= totalPages);
+  const loadedSessions = listQuery.data?.data;
+  const sessions = useMemo(() => {
+    const all = loadedSessions ?? [];
+    return statusFilter === "ALL" ? all : all.filter((session) => session.status === statusFilter);
+  }, [loadedSessions, statusFilter]);
 
-  useEffect(() => {
-    if (isOutOfRange) {
-      updateUrl(scope, Math.max(0, totalPages - 1));
-    }
-  }, [isOutOfRange, page, scope, totalPages, updateUrl]);
-
-  const scopeTabs: Array<{ id: ProctorScope; label: string }> = useMemo(
+  const { columns, renderRowActions, getStatusLabel } = useAssignedSessionTable();
+  const statusOptions = useMemo(
     () => [
-      { id: "ALL", label: text.filterAll },
-      { id: "ACCESSIBLE", label: text.filterAccessible },
-      { id: "UPCOMING", label: text.filterUpcoming },
-      { id: "TODAY", label: text.filterToday },
+      { value: "ALL", label: text.filterAllStatuses },
+      ...STATUS_FILTERS.map((status) => ({ value: status, label: getStatusLabel(status) })),
     ],
-    [text],
+    [getStatusLabel, text.filterAllStatuses],
   );
-
-  const { columns, renderRowActions } = useAssignedSessionTable();
 
   return (
     <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
@@ -108,32 +88,20 @@ export const AssignedSessionsView = (): ReactElement => {
           rows={sessions}
           getRowKey={(row) => row.assignmentPublicId || row.examSessionPublicId || ""}
           isLoading={listQuery.isLoading || (scope === "TODAY" && !isTimezoneResolved)}
-          emptyTitle={scope === "ALL" ? text.empty : text.emptyInScope}
+          emptyTitle={scope === "ALL" && statusFilter === "ALL" ? text.empty : text.emptyInScope}
           rowActions={renderRowActions}
           clientSideFiltering={false}
-          clientSideSorting={false}
-          clientSidePagination={false}
           showSearch={false}
           filters={
             <Select
-              aria-label={text.filterScopeLabel}
-              value={scope}
-              options={scopeTabs.map((tab) => ({ value: tab.id, label: tab.label }))}
+              aria-label={text.filterStatusLabel}
+              value={statusFilter}
+              options={statusOptions}
               onChange={(event) => {
                 const value = event.target.value;
-                const selected = VALID_SCOPES.find((entry) => entry === value);
-                if (selected) updateUrl(selected, 0);
+                setStatusFilter(STATUS_FILTERS.find((entry) => entry === value) ?? "ALL");
               }}
             />
-          }
-          pagination={
-            meta && meta.totalPages > 1 ? (
-              <PaginationControls
-                meta={meta}
-                onPageChange={(nextPage) => updateUrl(scope, nextPage)}
-                disabled={listQuery.isLoading}
-              />
-            ) : null
           }
         />
       )}

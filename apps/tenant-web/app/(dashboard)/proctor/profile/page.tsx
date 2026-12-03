@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
-import { ProctorProfileView } from "@/features/proctor/components/ProctorProfileView";
+import { StaffProfileView } from "@/features/profile/components";
 
 export default function ProctorProfilePage(): ReactElement {
-  return <ProctorProfileView />;
+  return <StaffProfileView />;
 }

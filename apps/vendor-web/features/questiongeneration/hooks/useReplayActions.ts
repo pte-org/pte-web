@@ -1,0 +1,49 @@
+"use client";
+
+import { useMemo } from "react";
+import type { QuestionGenerationJobResponse } from "@pte/api-client";
+import type { FrameContext } from "../replay";
+import {
+  applyRecord,
+  follow,
+  release,
+  setCapacity,
+  setContext,
+  setFocus,
+  setPace,
+  type FocusedQuestion,
+} from "../replay/store";
+import { storePauseEachStep } from "./usePauseEachStep";
+import { useReplayStoreInstance } from "./useReplayStore";
+
+export interface ReplayActions {
+  /** Continue: the question may leave the step it waits at. */
+  release: (jobId: string, index: number) => void;
+  /** Pause after each step, for every question of the page; remembered in this browser. */
+  setPauseEachStep: (on: boolean) => void;
+  setCharsPerSecond: (charsPerSecond: number) => void;
+  focus: (question: FocusedQuestion | null) => void;
+  /** The jobs the page replays, in run order. */
+  follow: (jobIds: readonly string[]) => void;
+  setCapacity: (capacity: number) => void;
+  applyRecord: (jobId: string, record: QuestionGenerationJobResponse) => void;
+  setContext: (jobId: string, context: FrameContext) => void;
+}
+
+/** Everything the screen may change in the replay; each one is a pure update of the store. */
+export function useReplayActions(): ReplayActions {
+  const store = useReplayStoreInstance();
+  return useMemo<ReplayActions>(() => ({
+    release: (jobId, index) => store.dispatch((state) => release(state, jobId, index)),
+    setPauseEachStep: (on) => {
+      storePauseEachStep(on);
+      store.dispatch((state) => setPace(state, { pauseEachStep: on }));
+    },
+    setCharsPerSecond: (charsPerSecond) => store.dispatch((state) => setPace(state, { charsPerSecond })),
+    focus: (question) => store.dispatch((state) => setFocus(state, question)),
+    follow: (jobIds) => store.dispatch((state) => follow(state, jobIds)),
+    setCapacity: (capacity) => store.dispatch((state) => setCapacity(state, capacity)),
+    applyRecord: (jobId, record) => store.dispatch((state) => applyRecord(state, jobId, record)),
+    setContext: (jobId, context) => store.dispatch((state) => setContext(state, jobId, context)),
+  }), [store]);
+}

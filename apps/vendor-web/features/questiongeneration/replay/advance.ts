@@ -2,6 +2,7 @@ import { PIECE_FLY_MS, PIECE_GAP_MS, PIECE_SETTLE_MS, STEP_DWELL_MS } from "../a
 import { MS_PER_SECOND } from "../typingConstants";
 import type { FrameContext, Playhead, ReplaySettings } from "./frameTypes";
 import { readyKeysAtAssemble } from "./piecesOf";
+import { endsStage } from "./releaseGate";
 import type { ItemScript, ScriptStep } from "./scriptTypes";
 import { mediaDwellMs, typedChars } from "./viewOf";
 
@@ -62,9 +63,12 @@ function assembleRemainingMs(playhead: Playhead, pieceCount: number): number {
   return own + Math.max(0, pieceCount - placedNow) * (PIECE_GAP_MS + PIECE_FLY_MS + PIECE_SETTLE_MS);
 }
 
-/** Whether the playhead is allowed to leave the step: not while the replay pauses after each step and it is not released. */
-const mayLeave = (playhead: Playhead, settings: ReplaySettings): boolean =>
-  !settings.pauseEachStep || playhead.released > playhead.step;
+/**
+ * Whether the playhead is allowed to leave the step: not at the end of a stage while the replay pauses after each step
+ * and it is not released.
+ */
+const mayLeave = (playhead: Playhead, settings: ReplaySettings, item: ItemScript): boolean =>
+  !settings.pauseEachStep || playhead.released > playhead.step || !endsStage(item, playhead.step);
 
 /** The step is shown in full (all its text typed, its time spent, its pieces placed). */
 export function isStepComplete(
@@ -154,7 +158,7 @@ export function advance(
     }
     const finished = remainingMs(step, current, settings, context, pieceCount) === 0;
     const hasNext = current.step + 1 < item.steps.length;
-    if (!(finished && hasNext && mayLeave(current, settings))) return current;
+    if (!(finished && hasNext && mayLeave(current, settings, item))) return current;
     current = leave(current);
   }
   return current;

@@ -23,6 +23,9 @@ export const BATCH_TOPIC_HINT_MAX_LENGTH = 500;
 export const BATCH_TOPIC_HINT_PATTERN = /^[\p{L}\p{N} ,.;:'?!&()/-]+$/u;
 
 
+/** Jobs one batch runs at once, used until the platform setting is read (the default of that setting). */
+export const DEFAULT_BATCH_LANES = 3;
+
 export const TERMINAL_BATCH_STATUSES: readonly QuestionGenerationBatchStatus[] = [
   "COMPLETED",
   "PARTIALLY_COMPLETED",

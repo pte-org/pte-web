@@ -11,7 +11,7 @@ interface ProctorSessionInfoCardProps {
   session: Pick<AssignedProctorSessionResponse, "name" | "status" | "opensAt" | "closesAt">;
   attendance?: Pick<
     AttendancePageResponse,
-    "canEditSession" | "sessionBlockingReason" | "attendanceWindowOpensAt"
+    "canEditSession" | "sessionBlockingReason"
   >;
 }
 
@@ -62,12 +62,6 @@ export const ProctorSessionInfoCard = ({
           <div className="border-t border-[var(--divider)] pt-4">
             <Alert tone="warning">
               {getAttendanceBlockingMessage(attendance.sessionBlockingReason, attendanceText)}
-              {attendance.attendanceWindowOpensAt && (
-                <p className="mt-1 text-xs">
-                  {attendanceText.viewWindowOpensPrefix}
-                  {formatter.format(new Date(attendance.attendanceWindowOpensAt))}
-                </p>
-              )}
             </Alert>
           </div>
         )}

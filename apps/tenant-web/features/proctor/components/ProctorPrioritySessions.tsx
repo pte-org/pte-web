@@ -2,21 +2,33 @@
 
 import type { ReactElement } from "react";
 import { useRouter } from "next/navigation";
-import type { ProctorWorkspaceSessionResponse } from "@pte/api-client";
+import type { AssignedProctorSessionResponse, ProctorWorkspaceSessionResponse } from "@pte/api-client";
 import { Button, DashboardPanel, StatusBadge } from "@pte/ui";
 import { useProctorWorkspaceText } from "../hooks/useProctorWorkspaceText";
 
-interface ProctorPrioritySessionsProps {
-  sessions: ProctorWorkspaceSessionResponse[];
-  timezone?: string;
+type ProctorOverviewSession = ProctorWorkspaceSessionResponse | AssignedProctorSessionResponse;
+
+interface ProctorSessionPanelState<T extends ProctorOverviewSession> {
+  sessions: T[];
   isLoading: boolean;
-  onViewToday: () => void;
+  isError: boolean;
+  onRetry: () => void;
+}
+
+interface ProctorPrioritySessionsProps {
+  /** Sessions needing attention now or next; only those no longer waiting to open are listed. */
+  priority: ProctorSessionPanelState<ProctorWorkspaceSessionResponse>;
+  today: ProctorSessionPanelState<AssignedProctorSessionResponse>;
+  timezone?: string;
 }
 
 const PRIORITY_SESSION_LIMIT = 5;
 
+/** Reasons the status badge or opening time already tells, so repeating them under the row adds nothing. */
+const SELF_EXPLANATORY_REASONS = ["WINDOW_NOT_OPENED", "SESSION_CLOSED"];
+
 interface ProctorPrioritySessionRowProps {
-  session: ProctorWorkspaceSessionResponse;
+  session: ProctorOverviewSession;
   timezone?: string;
 }
 
@@ -33,7 +45,7 @@ const ProctorPrioritySessionRow = ({
     hour: "2-digit",
     minute: "2-digit",
   });
-  const blockingLabel = (session: ProctorWorkspaceSessionResponse): string => {
+  const blockingLabel = (session: ProctorOverviewSession): string => {
     switch (session.monitoringBlockingReason) {
       case "WINDOW_CLOSED":
         return text.monitoringWindowClosed;
@@ -82,8 +94,7 @@ const ProctorPrioritySessionRow = ({
             {text.tableColClosesAt}: {dateTime.format(new Date(session.closesAt))}
           </span>
         </div>
-        {/* Attendance opens before the exam does, so "not opened yet" is not a blocker worth showing. */}
-        {!session.canMonitor && session.monitoringBlockingReason !== "WINDOW_NOT_OPENED" && (
+        {!session.canMonitor && !SELF_EXPLANATORY_REASONS.includes(session.monitoringBlockingReason ?? "") && (
           <p className="text-xs text-[var(--ink-secondary)]">{blockingLabel(session)}</p>
         )}
       </div>
@@ -101,43 +112,47 @@ const ProctorPrioritySessionRow = ({
 };
 
 export const ProctorPrioritySessions = ({
-  sessions,
+  priority,
+  today,
   timezone,
-  isLoading,
-  onViewToday,
 }: ProctorPrioritySessionsProps): ReactElement => {
   const text = useProctorWorkspaceText();
-  const priority = sessions.slice(0, PRIORITY_SESSION_LIMIT);
-  const isUpcoming = (session: ProctorWorkspaceSessionResponse): boolean =>
-    !session.canMonitor && session.monitoringBlockingReason === "WINDOW_NOT_OPENED";
   const groups = [
     {
       title: text.runningTitle,
-      sessions: priority.filter((session) => !isUpcoming(session)),
+      state: priority,
+      sessions: priority.sessions
+        .slice(0, PRIORITY_SESSION_LIMIT)
+        .filter((session) => session.monitoringBlockingReason !== "WINDOW_NOT_OPENED"),
       empty: text.runningEmpty,
+      error: text.overviewError,
     },
     {
-      title: text.cardUpcomingTitle,
-      sessions: priority.filter(isUpcoming),
-      empty: text.upcomingEmpty,
+      title: text.todayTitle,
+      state: today,
+      sessions: today.sessions,
+      empty: text.todayEmpty,
+      error: text.error,
     },
   ];
 
   return (
     <div className="space-y-6">
-      {groups.map((group, index) => (
+      {groups.map((group) => (
         <DashboardPanel
           key={group.title}
           title={group.title}
-          actions={
-            index === 0 ? (
-              <Button variant="secondary" appearance="ghost" size="sm" onClick={onViewToday}>
-                {text.viewTodaySchedule}
-              </Button>
-            ) : undefined
+          status={
+            group.state.isLoading
+              ? "loading"
+              : group.state.isError
+                ? "error"
+                : group.sessions.length === 0
+                  ? "empty"
+                  : "content"
           }
-          status={isLoading ? "loading" : group.sessions.length === 0 ? "empty" : "content"}
           loadingLabel={text.loading}
+          error={{ title: group.error, retryLabel: text.retry, onRetry: group.state.onRetry }}
           empty={{ title: group.empty }}
         >
           <div className="divide-y divide-[var(--divider)]">

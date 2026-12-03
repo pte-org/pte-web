@@ -7,12 +7,32 @@ import { AzureBandMapping } from "../../../../features/scoringrubric/components/
 import { FormBandTable } from "../../../../features/scoringrubric/components/_FormBandTable";
 import { GateList } from "../../../../features/scoringrubric/components/_GateList";
 import { ObjectiveRuleCard } from "../../../../features/scoringrubric/components/_ObjectiveRuleCard";
-import { SkillWeightPanel } from "../../../../features/scoringrubric/components/_SkillWeightPanel";
+import { TraitCards } from "../../../../features/scoringrubric/components/_TraitCards";
 import { TraitTable } from "../../../../features/scoringrubric/components/_TraitTable";
-import { trait } from "./fixtures";
+import { rubric, trait } from "./fixtures";
 
 const render = (element: ReactElement): string =>
   renderToStaticMarkup(createElement(LocaleProvider, null, element));
+
+describe("TraitCards", () => {
+  it("renders a distinct icon for each writing criterion", () => {
+    const traits = [
+      trait("CONTENT", 4),
+      trait("FORM", 1, false, { source: "MECHANICAL" }),
+      trait("GRAMMAR", 2),
+      trait("VOCABULARY", 2),
+    ];
+    const html = render(createElement(TraitCards, {
+      rubric: rubric("SWT", ["WRITING"], { traits }),
+      selectedKey: undefined,
+      onSelect: () => undefined,
+    }));
+    const icons = html.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/g) ?? [];
+
+    expect(icons).toHaveLength(traits.length);
+    expect(new Set(icons).size).toBe(traits.length);
+  });
+});
 
 const mapping = (overrides: Partial<AzureMappingResponse> = {}): AzureMappingResponse => ({
   version: "1",
@@ -95,7 +115,7 @@ describe("AzureBandMapping", () => {
   });
 });
 
-describe("gates, form, objective rule and weights", () => {
+describe("gates, form and objective rule", () => {
   it("marks each gate on or off", () => {
     const html = render(
       createElement(GateList, {
@@ -133,16 +153,5 @@ describe("gates, form, objective rule and weights", () => {
     );
     expect(html).toContain("+1 mỗi đáp án đúng");
     expect(html).toContain("PLUS_MINUS");
-  });
-
-  it("shows the stored template weights, or why there are none", () => {
-    const weights = { overall: 8.17, speaking: 15.84, writing: 0, reading: 0, listening: 16.83 };
-    expect(render(createElement(SkillWeightPanel, { weights }))).toContain("15.84");
-    expect(render(createElement(SkillWeightPanel, { weights: null }))).toContain(
-      "không có trong mẫu đề",
-    );
-    expect(render(createElement(SkillWeightPanel, { weights: undefined }))).toContain(
-      "Chọn một mẫu đề",
-    );
   });
 });

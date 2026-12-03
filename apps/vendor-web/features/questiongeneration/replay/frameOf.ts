@@ -3,6 +3,7 @@ import { isStepComplete } from "./advance";
 import { chipOfStep } from "./chip";
 import type { Frame, FrameContext, Playhead, ReplaySettings } from "./frameTypes";
 import { piecesOf } from "./piecesOf";
+import { endsStage } from "./releaseGate";
 import type { ItemScript } from "./scriptTypes";
 import { stepsOf } from "./stepsOf";
 import { typedChars, viewOf } from "./viewOf";
@@ -56,16 +57,17 @@ export function frameOf(
   const hasNext = playhead.step + 1 < item.steps.length;
   const text = step && (step.kind === "write" || step.kind === "review") ? step.text : null;
   const halted = item.halted === true && !item.ended && !hasNext;
+  const held = settings.pauseEachStep && complete && endsStage(item, playhead.step) && playhead.released <= playhead.step;
   return {
     stepIndex: playhead.step,
     step,
-    steps: stepsOf(item, playhead, context, halted),
+    steps: stepsOf(item, playhead, context, halted, held),
     view,
     ...pieces,
     chip: chipOfStep(step),
     outcome: step?.kind === "outcome" ? step.outcome : null,
     stepComplete: complete,
-    held: settings.pauseEachStep && complete && hasNext && playhead.released <= playhead.step,
+    held,
     atLiveEdge: !hasNext && !item.ended,
     done: step?.kind === "outcome",
     typing: !halted && text !== null && typedChars(playhead) < text.length,

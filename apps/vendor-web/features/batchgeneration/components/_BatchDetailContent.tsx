@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
 import type {
   QuestionGenerationBatchQuestion,
   QuestionGenerationBatchResponse,
@@ -15,7 +15,11 @@ import { batchErrorMessage } from "../utils/batchError";
 import { nextJobFilter, type JobFilter } from "../utils/jobFilter";
 import { failureLabel } from "../../questiongeneration/utils/failureLabel";
 import { TERMINAL_JOB_STATUSES } from "../../questiongeneration/liveConstants";
+import { JobFeed } from "../../questiongeneration/components/JobFeed";
 import { LiveJobPanel, type LiveJobView } from "../../questiongeneration/components/LiveJobPanel";
+import { useReplayActions } from "../../questiongeneration/hooks/useReplayActions";
+import { useReplayLanes, useReplaySelector } from "../../questiongeneration/hooks/useReplayStore";
+import { isReplaying } from "../../questiongeneration/replay/store";
 import { BatchActions } from "./_BatchActions";
 import { BatchFocusNav } from "./_BatchFocusNav";
 import { BatchResults } from "./_BatchResults";
@@ -48,14 +52,24 @@ export const BatchDetailContent = ({
   const focusedId = focus.focusedId;
   const onView = useCallback((view: LiveJobView): void => setPanel({ jobId: focusedId, view }), [focusedId]);
   const focused = batch.children.find((job) => job.jobPublicId === focus.focusedId);
-  // What the sidebar and the notice say follows the replay on screen, not the server running ahead of it.
-  const shown = batchAsWatched(batch, focus.replaying);
+  // The page's replay store plays every job watched running, as many at once as the batch runs.
+  const replayActions = useReplayActions();
+  const { watched } = focus;
+  useEffect(() => replayActions.follow(watched), [replayActions, watched]);
+  const lanes = useReplayLanes();
+  const replayingKey = useReplaySelector(`replaying:${watched.join(",")}`,
+    (state) => watched.filter((jobId) => isReplaying(state, jobId)).join(","));
+  const replaying = useMemo(() => new Set(replayingKey === "" ? [] : replayingKey.split(",")), [replayingKey]);
+  const laneIds = useMemo(() => new Set(lanes.map((lane) => lane.jobId)), [lanes]);
+  const laneStates = useMemo(() => Object.fromEntries(lanes.map((lane) => [lane.jobId, lane])), [lanes]);
+  // What the sidebar and the notice say follows the replay, not the server running ahead of it.
+  const shown = batchAsWatched(batch, replaying, laneIds);
   const shownFinished = TERMINAL_BATCH_STATUSES.includes(shown.status);
 
   const gridOnly = focus.showResults;
   const focusedEnded = focused !== undefined && TERMINAL_JOB_STATUSES.includes(focused.status);
   const panelView = panel.jobId === focusedId ? panel.view : "pending";
-  const replayingFocused = focused !== undefined && focus.replaying.has(focused.jobPublicId);
+  const replayingFocused = focused !== undefined && replaying.has(focused.jobPublicId);
   const inGrid = !gridOnly && focusedEnded && (!replayingFocused || panelView !== "live");
 
   const handleCancel = (): void =>
@@ -85,7 +99,8 @@ export const BatchDetailContent = ({
             unseen={focus.unseen}
             filter={jobFilter}
             onFilter={(clicked) => setJobFilter((current) => nextJobFilter(current, clicked))}
-            replaying={focus.replaying}
+            replaying={replaying}
+            laneStates={laneStates}
             actions={actions}
           />
         </aside>
@@ -107,7 +122,6 @@ export const BatchDetailContent = ({
               <LiveJobPanel
                 key={focused.jobPublicId}
                 jobId={focused.jobPublicId}
-                onReplayDone={focus.setReplayDone}
                 onView={onView}
               />
             </div>
@@ -116,6 +130,7 @@ export const BatchDetailContent = ({
           )}
         </DashboardCard>
       </div>
+      {watched.map((jobId) => <JobFeed key={jobId} jobId={jobId} />)}
       <ConfirmDialog
         open={confirmingCancel}
         title={messages.cancelTitle}

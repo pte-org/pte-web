@@ -7,6 +7,7 @@ import { PLATFORM_SETTING_KEYS } from "./constants";
 export const PLATFORM_SETTING_GROUPS = [
   {
     id: "ai",
+    tone: "sky",
     title: "AI features",
     description: "Turn each AI capability on or off and limit how often practice answers are scored.",
     keys: [
@@ -21,12 +22,14 @@ export const PLATFORM_SETTING_GROUPS = [
   },
   {
     id: "exams",
+    tone: "mint",
     title: "Exams",
     description: "Rules applied while students take an exam.",
     keys: [PLATFORM_SETTING_KEYS.EXAM_ANSWER_GRACE_SECONDS],
   },
   {
     id: "commercial",
+    tone: "cream",
     title: "Commercial and approvals",
     description: "Policies used for new tenant applications and orders.",
     keys: [

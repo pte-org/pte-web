@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -16,18 +16,26 @@ import {
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { QUESTIONS_QUERY_KEY } from "@/features/questionbank/constants";
 import { useCancelQuestionGenerationJob, useQuestionGenerationTaskTypes } from "../api";
-import { useLiveJob } from "../hooks/useLiveJob";
+import { useStoreJob } from "../hooks/useJobFeed";
+import { useReplayActions } from "../hooks/useReplayActions";
 import { isWaiting, LIVE_TEXT, formFillHref, TERMINAL_JOB_STATUSES } from "../liveConstants";
 import { generatedValues, storeGeneratedFill } from "../utils/generatedFill";
 import { ImageFallbackDialog } from "./_ImageFallbackDialog";
 import { LiveJobItemList } from "./_LiveJobItemList";
+import { ReplayStoreProvider } from "./ReplayStoreProvider";
 
 interface LiveGenerationViewProps {
   jobId: string;
 }
 
 /** Follows one generation job: the questions as chips, and the one picked as its agents write it. */
-export const LiveGenerationView = ({ jobId }: LiveGenerationViewProps): ReactElement => {
+export const LiveGenerationView = ({ jobId }: LiveGenerationViewProps): ReactElement => (
+  <ReplayStoreProvider capacity={1}>
+    <LiveGenerationContent jobId={jobId} />
+  </ReplayStoreProvider>
+);
+
+const LiveGenerationContent = ({ jobId }: LiveGenerationViewProps): ReactElement => {
   const { locale } = useLocale();
   const lang = locale === "vi" ? "vi" : "en";
   const text = LIVE_TEXT[lang];
@@ -35,7 +43,9 @@ export const LiveGenerationView = ({ jobId }: LiveGenerationViewProps): ReactEle
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const { showToast } = useToast();
-  const { job: jobQuery, items, script, connection } = useLiveJob(jobId);
+  const { job: jobQuery, items, connection } = useStoreJob(jobId);
+  const replayActions = useReplayActions();
+  useEffect(() => replayActions.follow([jobId]), [replayActions, jobId]);
   const { data: taskTypes = [] } = useQuestionGenerationTaskTypes();
   const cancel = useCancelQuestionGenerationJob();
   const [confirmingCancel, setConfirmingCancel] = useState(false);
@@ -119,7 +129,6 @@ export const LiveGenerationView = ({ jobId }: LiveGenerationViewProps): ReactEle
         needsAudio={taskType?.needsAudio ?? false}
         needsImage={taskType?.needsImage ?? false}
         jobId={jobId}
-        script={script}
       />
       <ImageFallbackDialog job={job} finished={finished} text={text} />
       <ConfirmDialog

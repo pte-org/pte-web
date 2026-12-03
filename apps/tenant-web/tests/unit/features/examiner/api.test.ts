@@ -62,7 +62,6 @@ beforeEach(() => {
 
 describe("readiness gating", () => {
   const readOnlyHooks: Array<[string, () => unknown, string]> = [
-    ["overview", () => examinerApi.useExaminerOverview(), "overview"],
     ["reports", () => examinerApi.useExaminerReports(), "reports"],
     ["queue", () => examinerApi.useExaminerQueue("PENDING"), "queue"],
     ["history", () => examinerApi.useExaminerHistory("s1", "a1"), "history"],
@@ -109,10 +108,6 @@ describe("readiness gating", () => {
 
 describe("query functions", () => {
   it("call the matching api with the ids they were given", async () => {
-    examinerApi.useExaminerOverview();
-    await opts().queryFn?.();
-    expect(api.getExaminerWorkspaceOverview).toHaveBeenCalledWith(hoisted.apiClient);
-
     examinerApi.useExaminerReports({ from: "2026-01-01" } as never);
     await opts().queryFn?.();
     expect(api.getExaminerReports).toHaveBeenCalledWith(hoisted.apiClient, { from: "2026-01-01" });
@@ -135,7 +130,7 @@ describe("query functions", () => {
   });
 
   it("use the cache freshness each screen needs", () => {
-    examinerApi.useExaminerOverview();
+    examinerApi.useExaminerReports();
     expect(opts().staleTime).toBe(30_000);
     examinerApi.useExaminerHistory("s1", "a1");
     expect(opts().staleTime).toBe(10_000);
@@ -191,7 +186,7 @@ describe("useExaminerQueue", () => {
 });
 
 describe("mutations", () => {
-  it("start work sends the payload and refreshes attempt, queue and overview", async () => {
+  it("start work sends the payload and refreshes the attempt and the queue", async () => {
     api.startExaminerWork.mockResolvedValue({});
     examinerApi.useStartExaminerWork("s1", "a1");
 
@@ -202,7 +197,6 @@ describe("mutations", () => {
     expect(invalidatedKeys()).toEqual([
       ["examiner", "t1", "u1", "attempt", "s1", "a1"],
       ["examiner", "t1", "u1", "queue"],
-      ["examiner", "t1", "u1", "overview"],
     ]);
   });
 
@@ -217,7 +211,7 @@ describe("mutations", () => {
     expect(invalidatedKeys()).toEqual([["examiner", "t1", "u1", "attempt", "s1", "a1"]]);
   });
 
-  it("finalizing refreshes attempt, queue and overview", async () => {
+  it("finalizing refreshes the attempt and the queue", async () => {
     api.finalizeExaminerWork.mockResolvedValue({});
     examinerApi.useFinalizeExaminerWork("s1", "a1");
 
@@ -225,7 +219,7 @@ describe("mutations", () => {
     await opts().onSuccess?.();
 
     expect(api.finalizeExaminerWork).toHaveBeenCalledWith(hoisted.apiClient, "s1", "a1", { overall: 80 });
-    expect(invalidatedKeys()).toHaveLength(3);
+    expect(invalidatedKeys()).toHaveLength(2);
   });
 
   it("reporting an issue refreshes the issue list and the attempt", async () => {

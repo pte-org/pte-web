@@ -13,6 +13,7 @@ import {
   nextReleased,
   START_PLAYHEAD,
 } from "../../../../../features/questiongeneration/replay";
+import { endsStage } from "../../../../../features/questiongeneration/replay/releaseGate";
 import { begin, check, draft, end, stage, thinking, token, verdict } from "./helpers";
 import { CONTEXT, SETTINGS, play, scriptOf } from "./playHelpers";
 
@@ -110,15 +111,34 @@ describe("advance: pause after each step", () => {
   const item = scriptOf(full);
   const pausing = { ...SETTINGS, pauseEachStep: true };
 
-  it("stays at the end of a step until it is released, then goes one step and stops again", () => {
+  it("stays at the end of a stage until it is released, then plays the next stage and stops again", () => {
+    const stageEnd = item.steps.findIndex((_, index) => endsStage(item, index));
     const stuck = play(item, 30_000, 250, pausing);
-    expect(stuck.step).toBe(0);
-    expect(frameOf(item, stuck, pausing, CONTEXT).held).toBe(true);
+    expect(stuck.step).toBe(stageEnd);
+    const waiting = frameOf(item, stuck, pausing, CONTEXT);
+    expect(waiting.held).toBe(true);
+    // The stage it waits after is finished: its bar reads done, not still running.
+    expect(waiting.steps.find((view) => view.id === "write")?.status).toBe("done");
+    expect(waiting.steps.some((view) => view.status === "active")).toBe(false);
 
     const released = { ...stuck, released: nextReleased(stuck, item) };
     const next = play(item, 30_000, 250, pausing, released);
 
-    expect(next.step).toBe(1);
+    expect(next.step).toBeGreaterThan(stageEnd);
+    expect(frameOf(item, next, pausing, CONTEXT).held).toBe(true);
+  });
+
+  // Bug 2026-12-03: "Checks finished" showed after the first check, and Continue played one more check.
+  it("plays every check of the Checks stage before it stops", () => {
+    const checks = scriptOf([...writing, check("WRITE"), draft(1), check("JSON"), check("RULES"), check("DUPLICATE"),
+      begin("REVIEWER"), token("REVIEWER", "fine"), verdict(true)]);
+    const kinds = checks.steps.map((step) => step.kind);
+    const lastCheck = kinds.lastIndexOf("check");
+    expect(kinds.filter((kind) => kind === "check").length).toBeGreaterThan(1);
+    for (let index = kinds.indexOf("check"); index < lastCheck; index++) {
+      expect(endsStage(checks, index), `step ${index}`).toBe(false);
+    }
+    expect(endsStage(checks, lastCheck)).toBe(true);
   });
 
   it("does not release steps that have not been written yet", () => {

@@ -37,7 +37,7 @@ const SERVER_STATE_ALLOWLIST: Readonly<Record<string, string>> = {
     "whether the job is finished decides if the live view or the outcome list is shown, not a step",
   "features/questiongeneration/components/_LiveJobItemList.tsx":
     "the chips of the questions that are not open (the open one follows its frame) and the question opened by default",
-  "features/questiongeneration/hooks/useLiveJob.ts":
+  "features/questiongeneration/hooks/useJobFeed.ts":
     "the job poll and the outcome the job record reports, which enters the script only through settleOutcome",
   "features/batchgeneration/components/_BatchJobPicker.tsx":
     "the chip of each job in the list; the open job is adjusted by jobChipStatus from the replay",

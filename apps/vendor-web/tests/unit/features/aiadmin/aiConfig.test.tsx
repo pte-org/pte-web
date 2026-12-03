@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AiFeature, AiFeatureBindingResponse, AiProviderResponse } from "@pte/api-client";
 import { LocaleProvider, ToastProvider } from "@pte/ui";
 import { AI_CONFIG_COPY, AI_FEATURE_GROUPS, acceptedKinds, takesModel } from "../../../../features/aiadmin/aiConfigConstants";
-import { draftValid } from "../../../../features/aiadmin/hooks/useCardDraft";
+import { draftValid, sharedByEveryTextFeature } from "../../../../features/aiadmin/hooks/useCardDraft";
 import { callReason, probeReason } from "../../../../features/aiadmin/aiConfigReasons";
 import { modelsFor, presetOf, suggestedModel } from "../../../../features/aiadmin/aiProviderPresets";
 import { AiHealthBanner } from "../../../../features/aiadmin/components/_AiHealthBanner";
@@ -53,16 +53,27 @@ describe("AI configuration constants", () => {
     expect(draftValid("CHAT", { providerId: "p1", model: "bad model" }, NONE, kindOf)).toBe(false);
     expect(draftValid("CHAT", { providerId: "p1", model: "gpt-4.1" }, { providerId: "p1", model: "" }, kindOf)).toBe(false);
     expect(draftValid("CHAT", { providerId: "p1", model: "gpt-4.1" }, { providerId: "p1", model: "mini" }, kindOf)).toBe(true);
-    // Practice speaking mixes an audio model with an Azure backup, which takes no model.
+    // Practice speaking is heard by Azure only, which takes no model.
+    expect(draftValid("PRACTICE_SCORING_AUDIO", { providerId: "az", model: "" }, NONE, kindOf)).toBe(true);
     expect(draftValid("PRACTICE_SCORING_AUDIO", { providerId: "p1", model: "audio" }, { providerId: "az", model: "" }, kindOf))
-      .toBe(true);
+      .toBe(false);
     expect(draftValid("GENERATION_PICTURE", { providerId: "", model: "gpt-image-1" }, NONE, kindOf)).toBe(true);
+  });
+
+  it("sees a text backup as shared once every configured text feature already uses it", () => {
+    const spare = { backupProviderId: "p2", backupModel: "spare-model" };
+    const all = ["GENERATION_GENERATOR", "GENERATION_REVIEWER", "CHAT", "SCORING_TEXT"] as const;
+    const shared = [...all.map((feature) => binding(feature, spare)), binding("PRACTICE_SCORING_TEXT", { providerId: null })];
+    expect(sharedByEveryTextFeature(shared, { providerId: "p2", model: "spare-model" })).toBe(true);
+    expect(sharedByEveryTextFeature(shared, { providerId: "p2", model: "other" })).toBe(false);
+    const oneDiffers = [...all.slice(1).map((feature) => binding(feature, spare)), binding("GENERATION_GENERATOR")];
+    expect(sharedByEveryTextFeature(oneDiffers, { providerId: "p2", model: "spare-model" })).toBe(false);
   });
 
   it("accepts the server's provider kinds per feature and asks a model only for OpenAI-compatible ones", () => {
     expect(acceptedKinds("SPEECH_SYNTHESIS")).toEqual(["KOKORO"]);
     expect(acceptedKinds("SCORING_AUDIO")).toEqual(["AZURE_SPEECH"]);
-    expect(acceptedKinds("PRACTICE_SCORING_AUDIO")).toEqual(["AZURE_SPEECH", "OPENAI_COMPATIBLE"]);
+    expect(acceptedKinds("PRACTICE_SCORING_AUDIO")).toEqual(["AZURE_SPEECH"]);
     expect(takesModel("AZURE_SPEECH")).toBe(false);
     expect(takesModel("OPENAI_COMPATIBLE")).toBe(true);
   });

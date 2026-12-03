@@ -7,6 +7,9 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   helperText?: string;
+  /** See FormField: sentence-case label and a quiet note after it. Off unless set. */
+  plainLabel?: boolean;
+  labelHint?: string;
   leftIcon?: ReactNode;
   rightAction?: ReactNode;
 }
@@ -16,6 +19,8 @@ export const Input = ({
   label,
   error,
   helperText,
+  plainLabel,
+  labelHint,
   leftIcon,
   rightAction,
   className,
@@ -31,6 +36,8 @@ export const Input = ({
       error={error}
       helperText={helperText}
       required={required}
+      plainLabel={plainLabel}
+      labelHint={labelHint}
     >
       <div
         className={cn(

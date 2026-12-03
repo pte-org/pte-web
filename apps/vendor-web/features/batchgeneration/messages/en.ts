@@ -81,6 +81,8 @@ export const batchMessages = {
   countCancelledShort: "Cancelled {count}",
   lanesTitle: "{count} lanes running in parallel",
   laneLabel: "Lane {n}",
+  laneWaiting: "Waiting for Continue",
+  laneStage: "Replay: {stage}",
   noLanes: "No lane is running right now.",
   jobsTitle: "Jobs in this batch ({count})",
   focusEmpty: "Pick a job on the left to follow it.",

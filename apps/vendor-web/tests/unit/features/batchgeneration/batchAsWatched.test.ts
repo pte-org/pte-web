@@ -75,34 +75,24 @@ describe("batchAsWatched", () => {
     expect(shown.status).toBe("RUNNING");
   });
 
-  it("hands the lane of a held job's replay over to the job the server started in it, which waits on screen", () => {
-    const at = (minute: number): string => `2026-11-27T10:0${minute}:00Z`;
+  it("shows a job waiting for a lane of the page while other replays hold every lane", () => {
     const running = {
       ...BATCH,
       status: "RUNNING" as const,
-      children: [
-        { ...job("job-1", 0, 1), startedAt: at(0), finishedAt: at(2) },
-        { ...job("job-2", 1, 0), status: "RUNNING" as const, startedAt: at(0) },
-        { ...job("job-3", 2, 0), status: "RUNNING" as const, startedAt: at(3) },
-      ],
+      children: [job("job-1", 0, 1), { ...job("job-2", 1, 0), status: "RUNNING" as const }],
     };
 
-    const shown = batchAsWatched(running, new Set(["job-1"]));
+    const shown = batchAsWatched(running, new Set(["job-1", "job-2"]), new Set(["job-1"]));
 
-    expect(shown.children.map((child) => child.status)).toEqual(["RUNNING", "RUNNING", "PENDING"]);
+    expect(shown.children.map((child) => child.status)).toEqual(["RUNNING", "PENDING"]);
+    expect(shown.succeededCount).toBe(BATCH.succeededCount - 1);
   });
 
-  it("takes no lane when no job started after the held job ended (the end of the batch)", () => {
-    const at = (minute: number): string => `2026-11-27T10:0${minute}:00Z`;
-    const tail = {
-      ...BATCH,
-      status: "RUNNING" as const,
-      children: [
-        { ...job("job-1", 0, 1), startedAt: at(0), finishedAt: at(4) },
-        { ...job("job-2", 1, 0), status: "RUNNING" as const, startedAt: at(1) },
-      ],
-    };
+  it("shows a finished job whose replay waits for a lane as waiting, its questions not yet counted", () => {
+    const shown = batchAsWatched(BATCH, new Set(["job-1", "job-2"]), new Set(["job-1"]));
 
-    expect(batchAsWatched(tail, new Set(["job-1"])).children.map((child) => child.status)).toEqual(["RUNNING", "RUNNING"]);
+    expect(shown.children.map((child) => child.status)).toEqual(["RUNNING", "PENDING"]);
+    expect(shown.openCount).toBe(2);
+    expect(shown.status).toBe("RUNNING");
   });
 });

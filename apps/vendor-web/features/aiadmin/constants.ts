@@ -80,15 +80,15 @@ export const AI_ADMIN_COPY = {
     UNIT_QUESTIONS: "{count} questions",
     USED_TODAY: "Used today: {count}",
     USED_OF_LIMIT: "Used today out of the daily limit",
-    UNIT_JOBS: "{count} jobs",
+    UNIT_LANES: "{count} lanes",
     UNIT_CALLS: "{count} calls",
     UNIT_HOURS: "{count} hours",
     KEEP_PAUSED: "Never",
     LIMITS_PANEL: "Limits",
-    MAX_PER_JOB: "Per run",
     MAX_PER_USER_DAY: "Per admin per day",
     MAX_PER_DAY: "Whole platform per day",
-    MAX_JOBS: "Concurrent jobs",
+    MAX_JOBS: "Platform concurrency",
+    MAX_JOBS_PER_BATCH: "Concurrency per batch",
     MAX_CALLS: "AI calls per question",
     PAUSED_EXPIRY: "Cancel a paused batch after",
     LIMIT_EDIT: "Edit",
@@ -96,8 +96,11 @@ export const AI_ADMIN_COPY = {
     LIMIT_SAVE: "Save",
     LIMIT_SAVED: "The limits were saved. They apply to jobs started from now on.",
     LIMIT_INVALID: "Enter a whole number from {min} to {max}.",
-    LIMIT_USER_ABOVE_GLOBAL: "Not above the platform's daily limit ({global}).",
+    LIMIT_USER_ABOVE_GLOBAL: "Not above the platform's daily limit ({ceiling}).",
+    LIMIT_BATCH_ABOVE_PLATFORM: "Not above the platform concurrency ({ceiling}).",
     LIMIT_ERROR: "The limits could not be saved. Please try again.",
+    MAX_JOBS_HINT: "Platform concurrency: generation jobs running at once across the platform. Set it to what the AI provider's rate limit allows.",
+    MAX_JOBS_PER_BATCH_HINT: "Concurrency per batch: jobs of one batch running at once; each row is cut into that many jobs. When several batches run, free lanes are shared out evenly.",
     MAX_CALLS_HINT: "Writing, review and media all count. When a question runs out, it stops rewriting.",
     PAUSED_EXPIRY_HINT: "A paused batch is cancelled after this many hours (0 = never); batches already paused follow the new value.",
     LOAD_ERROR_TITLE: "Could not load the AI settings",
@@ -167,15 +170,15 @@ export const AI_ADMIN_COPY = {
     UNIT_QUESTIONS: "{count} câu",
     USED_TODAY: "Hôm nay đã dùng: {count}",
     USED_OF_LIMIT: "Số câu đã dùng hôm nay trên giới hạn ngày",
-    UNIT_JOBS: "{count} tác vụ",
+    UNIT_LANES: "{count} luồng",
     UNIT_CALLS: "{count} lượt",
     UNIT_HOURS: "{count} giờ",
     KEEP_PAUSED: "Không tự hủy",
     LIMITS_PANEL: "Giới hạn",
-    MAX_PER_JOB: "Mỗi lần tạo",
     MAX_PER_USER_DAY: "Mỗi QTV / ngày",
     MAX_PER_DAY: "Toàn hệ thống / ngày",
-    MAX_JOBS: "Chạy đồng thời",
+    MAX_JOBS: "Luồng song song toàn hệ thống",
+    MAX_JOBS_PER_BATCH: "Luồng song song mỗi lô",
     MAX_CALLS: "Gọi AI / câu",
     PAUSED_EXPIRY: "Tự hủy lô tạm dừng sau",
     LIMIT_EDIT: "Chỉnh sửa",
@@ -183,8 +186,11 @@ export const AI_ADMIN_COPY = {
     LIMIT_SAVE: "Lưu",
     LIMIT_SAVED: "Đã lưu giới hạn. Áp dụng cho các lần sinh đề bắt đầu từ bây giờ.",
     LIMIT_INVALID: "Nhập số nguyên từ {min} đến {max}.",
-    LIMIT_USER_ABOVE_GLOBAL: "Không được lớn hơn giới hạn toàn hệ thống ({global}).",
+    LIMIT_USER_ABOVE_GLOBAL: "Không được lớn hơn giới hạn toàn hệ thống ({ceiling}).",
+    LIMIT_BATCH_ABOVE_PLATFORM: "Không được lớn hơn luồng song song toàn hệ thống ({ceiling}).",
     LIMIT_ERROR: "Không lưu được giới hạn. Vui lòng thử lại.",
+    MAX_JOBS_HINT: "Luồng song song toàn hệ thống: tổng số tác vụ sinh đề chạy cùng lúc. Đặt theo giới hạn tốc độ của nhà cung cấp AI.",
+    MAX_JOBS_PER_BATCH_HINT: "Luồng song song mỗi lô: số tác vụ của một lô chạy cùng lúc; mỗi dòng của lô được chia thành ngần ấy tác vụ. Khi nhiều lô cùng chạy, luồng trống được chia đều cho các lô.",
     MAX_CALLS_HINT: "Tính cả lần viết, duyệt và tạo media. Hết lượt thì câu đó dừng viết lại.",
     PAUSED_EXPIRY_HINT: "Lô tạm dừng quá số giờ này sẽ tự hủy (0 = không tự hủy); áp dụng cả cho lô đang dừng.",
     LOAD_ERROR_TITLE: "Không tải được cấu hình AI",
@@ -244,10 +250,10 @@ export const AI_ADMIN_COPY = {
  * accepts (an AI call allowance below 5 would allow no write-review round at all). A daily limit of 0 is unlimited.
  */
 export const GENERATION_LIMITS = [
-  { field: "maxItemsPerJob", settingKey: "question_generation_max_items_per_job", label: "MAX_PER_JOB", unit: "UNIT_QUESTIONS", min: 1, max: 50 },
   { field: "maxItemsPerUserPerDay", settingKey: "question_generation_max_items_per_user_per_day", label: "MAX_PER_USER_DAY", unit: "UNIT_QUESTIONS", min: 0, max: 10_000 },
   { field: "maxItemsPerDayGlobal", settingKey: "question_generation_max_items_per_day", label: "MAX_PER_DAY", unit: "UNIT_QUESTIONS", min: 0, max: 100_000 },
-  { field: "maxConcurrentJobs", settingKey: "question_generation_max_concurrent_jobs", label: "MAX_JOBS", unit: "UNIT_JOBS", min: 1, max: 20 },
+  { field: "maxConcurrentJobs", settingKey: "question_generation_max_concurrent_jobs", label: "MAX_JOBS", unit: "UNIT_LANES", min: 1, max: 20 },
+  { field: "maxConcurrentJobsPerBatch", settingKey: "question_generation_max_concurrent_jobs_per_batch", label: "MAX_JOBS_PER_BATCH", unit: "UNIT_LANES", min: 1, max: 20 },
   { field: "maxCallsPerItem", settingKey: "question_generation_max_calls_per_item", label: "MAX_CALLS", unit: "UNIT_CALLS", min: 5, max: 200 },
   { field: "pausedBatchExpiryHours", settingKey: "question_generation_paused_batch_expiry_hours", label: "PAUSED_EXPIRY", unit: "UNIT_HOURS", min: 0, max: 168 },
 ] as const;
@@ -268,10 +274,18 @@ export const LIMIT_ZERO_LABEL: Partial<Record<GenerationLimit["field"], "KEEP_PA
 
 export type GenerationLimit = (typeof GENERATION_LIMITS)[number];
 
-/** The limits whose meaning is not obvious from the label get a line of help under the field. */
-export const GENERATION_LIMIT_HINTS: Partial<Record<GenerationLimit["field"], "MAX_JOBS_HINT" | "MAX_CALLS_HINT">> = {
-  maxConcurrentJobs: "MAX_JOBS_HINT",
-  maxCallsPerItem: "MAX_CALLS_HINT",
-};
+/**
+ * The server's pair rules: each of these limits may not exceed its ceiling (0 = no limit on either side), and the
+ * field shows the message with the ceiling's value.
+ */
+export const LIMIT_CEILINGS = [
+  { field: "maxItemsPerUserPerDay", ceiling: "maxItemsPerDayGlobal", message: "LIMIT_USER_ABOVE_GLOBAL" },
+  { field: "maxConcurrentJobsPerBatch", ceiling: "maxConcurrentJobs", message: "LIMIT_BATCH_ABOVE_PLATFORM" },
+] as const satisfies readonly { field: GenerationLimit["field"]; ceiling: GenerationLimit["field"]; message: string }[];
+
+export type LimitCeiling = (typeof LIMIT_CEILINGS)[number];
+
+/** The help lines under the limits while they are edited, in the order of the fields. */
+export const LIMIT_HINTS = ["MAX_JOBS_HINT", "MAX_JOBS_PER_BATCH_HINT", "MAX_CALLS_HINT", "PAUSED_EXPIRY_HINT"] as const;
 
 export type AiAdminCopy = { readonly [K in keyof (typeof AI_ADMIN_COPY)["en"]]: string };

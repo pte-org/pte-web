@@ -118,8 +118,8 @@ export function useCheckConnections(): UseMutationResult<ConnectionCheck[], Erro
         const picture = binding.feature === PICTURE_FEATURE;
         const owner = picture ? bindings.find((candidate) => candidate.feature === PICTURE_SOURCE) : binding;
         if (!owner?.providerId || (picture && !binding.model)) continue;
-        const audio = binding.feature === "PRACTICE_SCORING_AUDIO" && binding.providerKind === "OPENAI_COMPATIBLE";
-        const result = await testAiProvider(apiClient, { providerId: owner.providerId, model: binding.model, picture, audio })
+        // Practice speaking is heard by Azure; a model bound to it only reads the transcript, so a chat test is enough.
+        const result = await testAiProvider(apiClient, { providerId: owner.providerId, model: binding.model, picture })
           .catch((): AiProbeResponse => ({ ok: false, latencyMs: 0, failureCode: null, servedModel: null }));
         checks.push({ feature: binding.feature, providerName: owner.providerName, result });
       }

@@ -184,7 +184,7 @@ const RULES: readonly Rule[] = [
     actions: ["CREATED"],
     pattern: /^Created host template from default version (\d+)$/,
     render: (m) => ({
-      vi: `Tạo mẫu điểm cho tổ chức từ phiên bản mặc định ${m[1]}`,
+      vi: `Tạo ma trận đề thi cho tổ chức từ phiên bản mặc định ${m[1]}`,
       en: `Created an organization template from default version ${m[1]}`,
     }),
   },

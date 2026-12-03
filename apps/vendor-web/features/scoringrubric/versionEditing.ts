@@ -1,6 +1,7 @@
-import type { RubricParametersDocument, TaskTypeRubricResponse } from "@pte/api-client";
+import type { RubricParametersDocument, RubricTaskParameters, TaskTypeRubricResponse } from "@pte/api-client";
 import type { VersionActions } from "./versionTypes";
 import { RUBRIC_EDIT_CONFIG } from "./versionConstants";
+import { levelsLookValid, storedLevels } from "./levelEditing";
 
 export function versionActions(status: string, roles: readonly string[], own: boolean): VersionActions {
   const author = roles.some((role) => ["PLATFORM_ADMIN", "ACADEMIC_MANAGER", "ACADEMIC_STAFF", "PLATFORM_AUTHOR"].includes(role));
@@ -23,13 +24,24 @@ export function parametersFromRubrics(rubrics: TaskTypeRubricResponse[]): Rubric
   const mapping = rubrics.find((task) => task.azureMapping !== null)?.azureMapping;
   return {
     azureBandMappingVersion: Number(mapping?.version),
-    taskTypes: Object.fromEntries(rubrics.map((task) => [task.taskType, {
-      traitWeights: Object.fromEntries(task.traits.map((trait) => [trait.key, trait.weight])),
-      traitScales: Object.fromEntries(task.traits.map((trait) => [trait.key, trait.perWord ? "PER_WORD" : trait.maxScore ?? 0])),
-      formBands: task.formBands?.map((band) => ({ ...band })) ?? null,
-      gateEnabled: Object.fromEntries(task.gates.map((gate) => [gate.traitKey, gate.enabled])),
-    }])),
+    taskTypes: Object.fromEntries(rubrics.map((task) => [task.taskType, taskParameters(task)])),
   };
+}
+
+/** Level texts and thresholds are sent only for traits that differ from the Score Guide. */
+function taskParameters(task: TaskTypeRubricResponse): RubricTaskParameters {
+  const value: RubricTaskParameters = {
+    traitWeights: Object.fromEntries(task.traits.map((trait) => [trait.key, trait.weight])),
+    traitScales: Object.fromEntries(task.traits.map((trait) => [trait.key, trait.perWord ? "PER_WORD" : trait.maxScore ?? 0])),
+    formBands: task.formBands?.map((band) => ({ ...band })) ?? null,
+    gateEnabled: Object.fromEntries(task.gates.map((gate) => [gate.traitKey, gate.enabled])),
+  };
+  const stored = task.traits.map((trait) => ({ key: trait.key, ...storedLevels(trait) }));
+  const texts = stored.flatMap(({ key, texts: own }) => (own ? [[key, own] as const] : []));
+  const thresholds = stored.flatMap(({ key, thresholds: own }) => (own ? [[key, own] as const] : []));
+  if (texts.length) value.levelTexts = Object.fromEntries(texts);
+  if (thresholds.length) value.levelThresholds = Object.fromEntries(thresholds);
+  return value;
 }
 
 /** Early editor feedback only; backend validation owns every write and scoring decision. */
@@ -41,6 +53,7 @@ export function parametersLookValid(parameters: RubricParametersDocument, rubric
     if (weights.some(([key, weight]) => !Number.isInteger(weight) || weight < RUBRIC_EDIT_CONFIG.minWeight
       || weight > RUBRIC_EDIT_CONFIG.maxWeight || (task.gates.some((gate) => gate.traitKey === key) && weight === 0))) return false;
     if (task.traits.length && !weights.some(([, weight]) => weight > 0)) return false;
+    if (!task.traits.every((trait) => levelsLookValid(trait, value))) return false;
     const bands = value.formBands;
     if (!bands) return task.formBands === null;
     const max = task.traits.find((trait) => trait.key === "FORM")?.maxScore;

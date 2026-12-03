@@ -1,52 +1,24 @@
 "use client";
 
-import { useCallback, type ReactElement } from "react";
-import { useRouter } from "next/navigation";
-import type { ExaminerQueueStatus } from "@pte/api-client";
-import { useExaminerOverview } from "./api";
-import { ExaminerPriorityWork } from "./components/ExaminerPriorityWork";
-import { ExaminerWorkspaceOverview } from "./components/ExaminerWorkspaceOverview";
-import { ExaminerOverviewStatistics } from "./components/ExaminerOverviewStatistics";
+import type { ReactElement } from "react";
+import { PageHeader } from "@pte/ui";
+import { useExaminerQueue } from "./api";
+import { ExaminerOverviewPanel } from "./components/ExaminerOverviewPanel";
+import { OVERVIEW_ATTEMPT_LIMIT } from "./constants";
+import { useExaminerWorkspaceText } from "./hooks/useExaminerWorkspaceText";
+
+const OVERVIEW_LIST = { page: 0, size: OVERVIEW_ATTEMPT_LIMIT, sort: "ASSIGNED_ASC" } as const;
 
 export const ExaminerOverviewView = (): ReactElement => {
-  const router = useRouter();
-  const overview = useExaminerOverview();
-
-  const handleSelectStatus = useCallback(
-    (status: ExaminerQueueStatus): void => {
-      router.push(`/examiner/work?status=${status}`);
-    },
-    [router],
-  );
-
-  const handleOpenAttempt = useCallback(
-    (sessionPublicId: string, attemptPublicId: string): void => {
-      router.push(`/examiner/work/${sessionPublicId}/${attemptPublicId}`);
-    },
-    [router],
-  );
+  const text = useExaminerWorkspaceText();
+  const inProgress = useExaminerQueue({ status: "IN_PROGRESS", ...OVERVIEW_LIST });
+  const pending = useExaminerQueue({ status: "PENDING", ...OVERVIEW_LIST });
 
   return (
     <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
-
-      <ExaminerWorkspaceOverview
-        counts={overview.data?.counts}
-        progress={overview.data?.progress}
-        asOf={overview.data?.asOf}
-        isLoading={overview.isLoading}
-        isError={overview.isError}
-        error={overview.error}
-        onRetry={() => void overview.refetch()}
-        selectedStatus="ALL"
-        onSelectStatus={handleSelectStatus}
-      />
-
-      <ExaminerPriorityWork
-        items={overview.data?.priorityItems ?? overview.data?.priorityQueue ?? []}
-        isLoading={overview.isLoading}
-        onOpenAttempt={handleOpenAttempt}
-      />
-      <ExaminerOverviewStatistics />
+      <PageHeader title={text.overviewTitle} />
+      <ExaminerOverviewPanel title={text.overviewInProgressTitle} empty={text.overviewInProgressEmpty} query={inProgress} />
+      <ExaminerOverviewPanel title={text.overviewPendingTitle} empty={text.overviewPendingEmpty} query={pending} />
     </div>
   );
 };

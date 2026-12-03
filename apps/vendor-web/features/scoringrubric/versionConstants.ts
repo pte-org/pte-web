@@ -1,5 +1,6 @@
 export const RUBRIC_EDIT_CONFIG = { basePath: "/admin/scoring-rubric/versions", minWeight: 0, maxWeight: 10,
-  maxWords: 600, maxReason: 1000 } as const;
+  maxWords: 600, maxReason: 1000,
+  minTopLevel: 1, maxTopLevel: 10, maxLevelText: 1000, maxThreshold: 100 } as const;
 /** The version states in which the numbers can still be changed. */
 export const EDITABLE_STATUSES: readonly string[] = ["DRAFT", "REJECTED"];
 /** One version: its task types to read. */
@@ -29,9 +30,16 @@ export const RUBRIC_EDIT_TEXT = {
     bigSwing: "Điểm mẫu lệch tới {points} điểm trên thang 100. Hãy ghi lý do để người sau hiểu vì sao đổi.",
     changeWeight: "trọng số", changeScale: "thang điểm", changeGate: "điều kiện chặn", changeForm: "Band Form, khoảng số từ",
     on: "Bật", off: "Tắt", change: "Thay đổi", taskTypeColumn: "Dạng bài", empty: "Không có phiên bản rubric.",
-    total: "Tổng trọng số", points: "điểm", matchesPearson: "Khớp chuẩn Pearson", resetPearson: "Đặt lại chuẩn Pearson",
-    pearsonShort: "Chuẩn Pearson", versionInfo: "Thông tin phiên bản", author: "Tác giả", createdAt: "Ngày tạo", updatedAt: "Cập nhật lần cuối",
+    matchesPearson: "Khớp chuẩn Pearson", resetPearson: "Đặt lại chuẩn Pearson",
+    pearsonShort: "Chuẩn Pearson", levelsToggle: "Mô tả từng mức ({count} mức)", weightInvalid: "Nhập số nguyên từ {min} đến {max}.", versionInfo: "Thông tin phiên bản", author: "Tác giả", createdAt: "Ngày tạo", updatedAt: "Cập nhật lần cuối",
     lastUpdated: "Cập nhật lần cuối", by: "bởi", historyHint: "Phiên bản này chưa từng được kích hoạt.",
+    topLevel: "Mức cao nhất (thang 0–N)", topLevelLocked: "Số mức của tiêu chí này cố định theo cách chấm.", topLevelInvalid: "Nhập số nguyên từ {min} đến {max}.",
+    levelEdited: "Đã sửa so với Pearson", levelNew: "Mức mới", levelRestore: "Khôi phục nguyên văn", traitRestore: "Khôi phục tiêu chí theo Pearson",
+    levelTextInvalid: "Nhập mô tả (tối đa {max} ký tự).", levelsEdit: "Mô tả mức của {trait}", levelPlaceholder: "Mô tả mức này",
+    thresholdAZURE_SCORE: "Điểm Azure ≥", thresholdSEQUENCE_PERCENT: "% từ đúng thứ tự ≥", thresholdInvalid: "Ngưỡng là số nguyên 0–100, mức sau lớn hơn mức trước.",
+    levelsInvalid: "Còn mức trống hoặc ngưỡng chưa hợp lệ",
+    perWordScale: "Số từ",
+    criteria: "Tiêu chí, mức và trọng số", tabInfo: "Thông tin & lịch sử", tabsLabel: "Phần của phiên bản",
   },
   en: {
     title: "Rubric versions", create: "Draft from the active version", clone: "Create a new version from this one", open: "Open",
@@ -55,8 +63,15 @@ export const RUBRIC_EDIT_TEXT = {
     bigSwing: "A sample score moves by up to {points} points out of 100. Please give a reason so others understand the change.",
     changeWeight: "weight", changeScale: "scale", changeGate: "gate", changeForm: "Form band, word range",
     on: "On", off: "Off", change: "Change", taskTypeColumn: "Task type", empty: "No rubric versions.",
-    total: "Total weight", points: "points", matchesPearson: "Matches Pearson", resetPearson: "Reset to Pearson",
-    pearsonShort: "Pearson", versionInfo: "Version details", author: "Author", createdAt: "Created", updatedAt: "Last updated",
+    matchesPearson: "Matches Pearson", resetPearson: "Reset to Pearson",
+    pearsonShort: "Pearson", levelsToggle: "Level descriptions ({count} levels)", weightInvalid: "Enter a whole number from {min} to {max}.", versionInfo: "Version details", author: "Author", createdAt: "Created", updatedAt: "Last updated",
     lastUpdated: "Last updated", by: "by", historyHint: "This version has never been activated.",
+    topLevel: "Top level (scale 0–N)", topLevelLocked: "This trait's number of levels is fixed by how it is scored.", topLevelInvalid: "Enter a whole number from {min} to {max}.",
+    levelEdited: "Edited from Pearson", levelNew: "New level", levelRestore: "Restore original", traitRestore: "Restore trait to Pearson",
+    levelTextInvalid: "Enter a description (at most {max} characters).", levelsEdit: "Levels of {trait}", levelPlaceholder: "Describe this level",
+    thresholdAZURE_SCORE: "Azure score ≥", thresholdSEQUENCE_PERCENT: "% words in sequence ≥", thresholdInvalid: "Thresholds are whole numbers 0–100, each above the one before.",
+    levelsInvalid: "A level is empty or a threshold is invalid",
+    perWordScale: "Word count",
+    criteria: "Traits, levels and weights", tabInfo: "Details & history", tabsLabel: "Version sections",
   },
 } as const;

@@ -1,6 +1,7 @@
 import type { ApiClient } from "../../client/client";
 import type { RubricVersionResponse, TaskTypeRubricResponse } from "../../types/scoringrubric";
 import type { RubricSimulationRequest, RubricSimulationResponse } from "../../types/scoringrubric";
+import type { ScoreSimulationRequest, ScoreSimulationResponse } from "../../types/scoreexplanation";
 import type { RubricWriteRequest, RubricStatusRequest, RubricDiffResponse, RubricActivationAuditResponse } from "../../types/scoringrubric";
 
 /**
@@ -20,6 +21,13 @@ export const SCORING_RUBRIC_ENDPOINTS = {
   status: (publicId: string) => `/api/v1/scoring-rubrics/versions/${encodeURIComponent(publicId)}/status`,
   activations: (publicId: string) => `/api/v1/scoring-rubrics/versions/${encodeURIComponent(publicId)}/activations`,
 } as const;
+
+/** Matches `ScoreSimulationController`: the skill and Overall step of the simulator, same vendor roles. */
+export const SCORE_SIMULATION_ENDPOINT = "/api/v1/reports/score-simulations";
+
+export function simulateSkillScores(client: ApiClient, body: ScoreSimulationRequest): Promise<ScoreSimulationResponse> {
+  return client.request<ScoreSimulationResponse>(SCORE_SIMULATION_ENDPOINT, { method: "POST", body });
+}
 
 export function simulateScore(client: ApiClient, body: RubricSimulationRequest): Promise<RubricSimulationResponse> {
   return client.request<RubricSimulationResponse>(SCORING_RUBRIC_ENDPOINTS.simulations, { method: "POST", body });

@@ -1,5 +1,6 @@
 "use client";
 import { useState, type ReactElement } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ActionMenu, Badge, Button, CheckCircleIcon, ConfirmDialog, CopyIcon, DashboardCard, DataTable, ErrorState, EyeIcon, PencilIcon, TrashIcon, UploadIcon,
@@ -10,9 +11,16 @@ import { useCurrentUser } from "@/features/auth/api";
 import { useRubricTaskTypes, useRubricVersions } from "../api";
 import { useCloneRubricVersion, useCreateRubricVersion, useRubricVersionStatusById } from "../versionApi";
 import { RUBRIC_EDIT_TEXT, versionDetailHref, versionEditHref } from "../versionConstants";
-import { versionRowActions, type VersionRowAction } from "../versionRowActions";
+import { versionMenuActions, type VersionMenuAction } from "../versionRowActions";
 import { STATUS_VARIANTS, statusLabel, statusVariant } from "../versionStatus";
 import { parametersFromRubrics, versionActions } from "../versionEditing";
+
+/** The same look as the task-type list's "View" link, as tall as the row menu's button; both end at the column's edge. */
+const OPEN_LINK_CLASS = "inline-flex h-10 items-center whitespace-nowrap gap-1.5 rounded-lg px-2.5 text-sm font-medium text-[var(--ink-secondary)] "
+  + "transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--action)]";
+
+/** A draft is worked on in the editor (its menu's "Edit"), so it has no read-only "View". */
+const DRAFT_STATUS = "DRAFT";
 
 const DATE_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
 
@@ -55,10 +63,8 @@ export const RubricVersionListView = (): ReactElement => {
         return when ? new Intl.DateTimeFormat(locale, DATE_OPTIONS).format(new Date(when)) : "—";
       } },
   ];
-  const itemFor = (action: VersionRowAction, version: RubricVersionResponse): ActionMenuItem => {
+  const itemFor = (action: VersionMenuAction, version: RubricVersionResponse): ActionMenuItem => {
     switch (action) {
-      case "VIEW":
-        return { label: T.view, icon: EyeIcon, href: versionDetailHref(version.publicId) };
       case "EDIT":
         return { label: T.editVersion, icon: PencilIcon, href: versionEditHref(version.publicId) };
       case "REVIEW":
@@ -73,8 +79,15 @@ export const RubricVersionListView = (): ReactElement => {
         return { label: T.discard, icon: TrashIcon, danger: true, onSelect: () => setDiscarding(version) };
     }
   };
-  const rowActions = (version: RubricVersionResponse): ReactElement =>
-    <ActionMenu items={versionRowActions(version.status, roles).map((action) => itemFor(action, version))} label={T.rowActions} />;
+  const rowActions = (version: RubricVersionResponse): ReactElement => {
+    const menu = versionMenuActions(version.status, roles).map((action) => itemFor(action, version));
+    return <div className="flex items-center justify-end gap-1">
+      {version.status !== DRAFT_STATUS && <Link href={versionDetailHref(version.publicId)} className={OPEN_LINK_CLASS}>
+        <EyeIcon className="h-4 w-4" />{T.view}
+      </Link>}
+      {menu.length > 0 && <ActionMenu items={menu} label={T.rowActions} />}
+    </div>;
+  };
 
   return <DashboardCard className="space-y-4">
     {(versions.isError || active.isError || create.isError || clone.isError || statusChange.isError) && <ErrorState title={T.error} />}
