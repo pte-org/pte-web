@@ -1,8 +1,8 @@
 /** The id of a scoring prompt's level-description section (pte-api ScoringPromptConstants.SECTION_LEVELS_ID). */
 export const LEVELS_SECTION_ID = "levels";
 
-/** A practice audio prompt is keyed by its task type behind this prefix (pte-api PRACTICE_AUDIO_KEY_PREFIX). */
-const PRACTICE_AUDIO_PREFIX = "PRACTICE_AUDIO_";
+/** A practice feedback prompt is keyed by its task type behind this prefix (pte-api PRACTICE_FEEDBACK_KEY_PREFIX). */
+const PRACTICE_FEEDBACK_PREFIX = "PRACTICE_FEEDBACK_";
 
 const LEVEL_LINE = /^- (\d+): (.*)$/;
 
@@ -17,9 +17,9 @@ export interface PromptLevelGroup {
   levels: PromptLevel[];
 }
 
-/** The task type a scoring prompt is for: its key, without the practice-audio prefix. */
+/** The task type a scoring prompt is for: its key, without the practice-feedback prefix. */
 export function scoringPromptTaskType(promptKey: string): string {
-  return promptKey.startsWith(PRACTICE_AUDIO_PREFIX) ? promptKey.slice(PRACTICE_AUDIO_PREFIX.length) : promptKey;
+  return promptKey.startsWith(PRACTICE_FEEDBACK_PREFIX) ? promptKey.slice(PRACTICE_FEEDBACK_PREFIX.length) : promptKey;
 }
 
 /** A level-description section read back: the instructions around the levels, then each trait's levels. */

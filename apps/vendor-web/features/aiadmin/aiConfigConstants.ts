@@ -16,13 +16,13 @@ export const NAME_TAKEN_CODE = "AI_PROVIDER_NAME_TAKEN";
 export const MODEL_NAME_PATTERN = /^[A-Za-z0-9._:/@+-]{1,100}$/;
 
 /**
- * The provider kinds a feature (and its backup) may use, the same rule the server applies. Exam speech backs up only
- * with its own kind; practice speaking takes Azure or a model that hears audio, for the main and the backup alike.
+ * The provider kinds a feature (and its backup) may use, the same rule the server applies. Speech backs up only with
+ * its own kind; practice speaking, like exam speaking, is heard by Azure only (its transcript is read by the practice
+ * scoring model).
  */
 export const acceptedKinds = (feature: AiFeature): readonly AiProviderKind[] => {
   if (feature === "SPEECH_SYNTHESIS") return ["KOKORO"];
-  if (feature === "SCORING_AUDIO") return ["AZURE_SPEECH"];
-  if (feature === "PRACTICE_SCORING_AUDIO") return ["AZURE_SPEECH", "OPENAI_COMPATIBLE"];
+  if (feature === "SCORING_AUDIO" || feature === "PRACTICE_SCORING_AUDIO") return ["AZURE_SPEECH"];
   return ["OPENAI_COMPATIBLE"];
 };
 

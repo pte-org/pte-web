@@ -36,7 +36,7 @@ describe("parseLevelSection", () => {
 describe("scoringPromptTaskType", () => {
   it("takes the task type out of a scoring prompt key", () => {
     expect(scoringPromptTaskType("WRITE_ESSAY")).toBe("WRITE_ESSAY");
-    expect(scoringPromptTaskType("PRACTICE_AUDIO_READ_ALOUD")).toBe("READ_ALOUD");
+    expect(scoringPromptTaskType("PRACTICE_FEEDBACK_READ_ALOUD")).toBe("READ_ALOUD");
   });
 });
 

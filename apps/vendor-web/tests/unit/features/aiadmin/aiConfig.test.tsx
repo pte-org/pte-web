@@ -53,16 +53,17 @@ describe("AI configuration constants", () => {
     expect(draftValid("CHAT", { providerId: "p1", model: "bad model" }, NONE, kindOf)).toBe(false);
     expect(draftValid("CHAT", { providerId: "p1", model: "gpt-4.1" }, { providerId: "p1", model: "" }, kindOf)).toBe(false);
     expect(draftValid("CHAT", { providerId: "p1", model: "gpt-4.1" }, { providerId: "p1", model: "mini" }, kindOf)).toBe(true);
-    // Practice speaking mixes an audio model with an Azure backup, which takes no model.
+    // Practice speaking is heard by Azure only, which takes no model.
+    expect(draftValid("PRACTICE_SCORING_AUDIO", { providerId: "az", model: "" }, NONE, kindOf)).toBe(true);
     expect(draftValid("PRACTICE_SCORING_AUDIO", { providerId: "p1", model: "audio" }, { providerId: "az", model: "" }, kindOf))
-      .toBe(true);
+      .toBe(false);
     expect(draftValid("GENERATION_PICTURE", { providerId: "", model: "gpt-image-1" }, NONE, kindOf)).toBe(true);
   });
 
   it("accepts the server's provider kinds per feature and asks a model only for OpenAI-compatible ones", () => {
     expect(acceptedKinds("SPEECH_SYNTHESIS")).toEqual(["KOKORO"]);
     expect(acceptedKinds("SCORING_AUDIO")).toEqual(["AZURE_SPEECH"]);
-    expect(acceptedKinds("PRACTICE_SCORING_AUDIO")).toEqual(["AZURE_SPEECH", "OPENAI_COMPATIBLE"]);
+    expect(acceptedKinds("PRACTICE_SCORING_AUDIO")).toEqual(["AZURE_SPEECH"]);
     expect(takesModel("AZURE_SPEECH")).toBe(false);
     expect(takesModel("OPENAI_COMPATIBLE")).toBe(true);
   });

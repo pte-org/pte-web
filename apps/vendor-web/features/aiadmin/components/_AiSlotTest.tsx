@@ -7,7 +7,7 @@ import { fill, type AiConfigCopy } from "../aiConfigConstants";
 import { probeReason } from "../aiConfigReasons";
 
 /** What the test asks of the model: a short chat, one drawing, or writing down a short recording. */
-export type AiTestMode = "chat" | "picture" | "audio";
+export type AiTestMode = "chat" | "picture";
 
 interface AiSlotTestProps {
   /** The provider the side calls; null when none is chosen yet. */
@@ -26,11 +26,10 @@ const FAILED = "text-xs text-[var(--blush-action)]";
 const LABELS = (copy: AiConfigCopy): Record<AiTestMode, { idle: string; busy: string; ok: string }> => ({
   chat: { idle: copy.TEST_CONNECTION, busy: copy.TEST_CONNECTION, ok: copy.TEST_OK },
   picture: { idle: copy.PICTURE_TEST, busy: copy.PICTURE_TESTING, ok: copy.PICTURE_OK },
-  audio: { idle: copy.AUDIO_TEST, busy: copy.AUDIO_TESTING, ok: copy.AUDIO_OK },
 });
 
 /**
- * Tries one side of a feature before or after saving. A drawing or a listening test is a real (paid) call that takes
+ * Tries one side of a feature before or after saving. A drawing test is a real (paid) call that takes
  * several seconds, so every test runs only on the button, never on its own.
  */
 export const AiSlotTest = ({ providerId, model, mode, copy }: AiSlotTestProps): ReactElement | null => {
@@ -40,7 +39,7 @@ export const AiSlotTest = ({ providerId, model, mode, copy }: AiSlotTestProps): 
   const labels = LABELS(copy)[mode];
   const result = test.data;
   const run = (): void => test.mutate({
-    providerId: providerId ?? "", model: model?.trim() ?? null, picture: mode === "picture", audio: mode === "audio",
+    providerId: providerId ?? "", model: model?.trim() ?? null, picture: mode === "picture",
   });
   return (
     <div className="flex items-center justify-between gap-3">
