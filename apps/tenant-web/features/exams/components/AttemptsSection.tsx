@@ -13,6 +13,7 @@ import {
   type DataTableColumn,
 } from "@pte/ui";
 import { useAttemptReviews } from "../api/attemptReviews";
+import { useRefreshOnScoringProgress } from "../hooks/useRefreshOnScoringProgress";
 import { ATTEMPT_TABLE_HEADERS, ATTEMPTS_SECTION_TEXT as T } from "../constants/attemptReviews";
 import { AnswersSection } from "./AnswersSection";
 import { StartAiScoringButton } from "./StartAiScoringButton";
@@ -37,6 +38,7 @@ export const AttemptsSection = ({ sessionPublicId }: AttemptsSectionProps): Reac
   const { locale, t } = useLocale();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { data: attempts, isLoading } = useAttemptReviews(sessionPublicId);
+  useRefreshOnScoringProgress(sessionPublicId, attempts);
 
   const studentName = (row: AttemptReviewItemResponse): string =>
     row.studentName ?? t("tenant.attempts.unknownStudent", T.UNKNOWN_STUDENT);

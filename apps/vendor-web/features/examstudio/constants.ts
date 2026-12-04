@@ -163,9 +163,9 @@ export const EXAM_STUDIO_TEXT = {
   APPROVE_ALL: "Approve all",
   APPROVE_ALL_TITLE: "Approve every waiting question?",
   APPROVE_ALL_BODY:
-    "All {count} questions waiting for approval are approved and can be drawn into exams. Your own questions and incomplete ones stay waiting.",
+    "All {count} questions waiting for approval are approved and can be drawn into exams. Incomplete ones stay waiting, and so do your own unless you are a platform admin.",
   BULK_APPROVE_DONE: "{done} approved.",
-  BULK_APPROVE_SKIPPED: "{skipped} still waiting (your own question, or missing content).",
+  BULK_APPROVE_SKIPPED: "{skipped} still waiting (missing content, or your own question if you are not a platform admin).",
   BULK_APPROVE_REMAINING: "{remaining} more are waiting: approve again.",
   BULK_APPROVE_ERROR: "Could not approve the questions.",
   QUICK_ARCHIVE: "Archive",

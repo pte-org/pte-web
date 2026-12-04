@@ -5,12 +5,14 @@ import { levelsLookValid, storedLevels } from "./levelEditing";
 
 export function versionActions(status: string, roles: readonly string[], own: boolean): VersionActions {
   const author = roles.some((role) => ["PLATFORM_ADMIN", "ACADEMIC_MANAGER", "ACADEMIC_STAFF", "PLATFORM_AUTHOR"].includes(role));
-  const reviewer = roles.includes("PLATFORM_ADMIN") || roles.includes("ACADEMIC_MANAGER");
+  const admin = roles.includes("PLATFORM_ADMIN");
+  // Below the platform admin nobody signs off their own version; the API applies the same rule.
+  const reviewer = admin || (roles.includes("ACADEMIC_MANAGER") && !own);
   return {
     edit: author && ["DRAFT", "REJECTED"].includes(status),
     submit: author && status === "DRAFT",
-    activate: reviewer && status === "PENDING" && !own,
-    reject: reviewer && status === "PENDING" && !own,
+    activate: reviewer && status === "PENDING",
+    reject: reviewer && status === "PENDING",
     discard: author && status === "DRAFT",
   };
 }

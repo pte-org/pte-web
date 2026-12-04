@@ -6,13 +6,13 @@ import { RUBRIC_EDIT_TEXT } from "../../../../features/scoringrubric/versionCons
 it("staff can submit drafts but cannot activate", () => {
   expect(versionActions("DRAFT", ["ACADEMIC_STAFF"], false)).toEqual({ edit: true, submit: true, activate: false, reject: false, discard: true });
 });
-it("manager and admin cannot self-approve a pending submission", () => {
+it("a manager cannot activate or reject their own pending submission", () => {
   expect(versionActions("PENDING", ["ACADEMIC_MANAGER"], true).activate).toBe(false);
-  expect(versionActions("PENDING", ["PLATFORM_ADMIN"], true).activate).toBe(false);
-});
-it("manager and admin cannot reject their own pending submission", () => {
   expect(versionActions("PENDING", ["ACADEMIC_MANAGER"], true).reject).toBe(false);
-  expect(versionActions("PENDING", ["PLATFORM_ADMIN"], true).reject).toBe(false);
+});
+it("a platform admin may activate or reject their own pending submission", () => {
+  expect(versionActions("PENDING", ["PLATFORM_ADMIN"], true).activate).toBe(true);
+  expect(versionActions("PENDING", ["PLATFORM_ADMIN"], true).reject).toBe(true);
 });
 it("activation confirmation always requires a loaded digest and an explicit check", () => {
   expect(canConfirmActivation(false, "digest", false)).toBe(false);
