@@ -77,13 +77,15 @@ export const QuestionTable = ({
     unarchiveMutation.isPending ||
     deleteMutation.isPending;
   const [questionToReject, setQuestionToReject] = useState<Question | null>(null);
-  const hasMutationError =
-    submitMutation.isError ||
-    approveMutation.isError ||
-    rejectMutation.isError ||
-    archiveMutation.isError ||
-    deleteMutation.isError ||
-    unarchiveMutation.isError;
+  // Only the latest action speaks, so an older failure does not outlive a later success.
+  const latestMutation = [
+    submitMutation,
+    approveMutation,
+    rejectMutation,
+    archiveMutation,
+    deleteMutation,
+    unarchiveMutation,
+  ].sort((a, b) => b.submittedAt - a.submittedAt)[0];
 
   const buildActions = (question: Question): ActionMenuItem[] => {
     const actions: ActionMenuItem[] = [
@@ -202,7 +204,11 @@ export const QuestionTable = ({
 
   return (
     <div className="space-y-4">
-      {hasMutationError && <Alert tone="error">{T.STATUS_UPDATE_ERROR}</Alert>}
+      {latestMutation?.isError && (
+        <Alert tone="error">
+          {getUserFacingApiErrorMessage(latestMutation.error, T.STATUS_UPDATE_ERROR)}
+        </Alert>
+      )}
       <DataTable
         toolbarActions={toolbarActions}
         columns={columns}

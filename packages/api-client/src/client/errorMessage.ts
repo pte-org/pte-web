@@ -190,6 +190,19 @@ export const USER_FACING_ERROR_MESSAGES: Record<string, string> = {
   GENERATION_MEDIA_FAILED: "The audio could not be generated. Try again in a moment.",
   GENERATION_AUDIO_DURATION_OUT_OF_RANGE:
     "This voice reads the text too fast or too slow for the task. Pick another voice.",
+  CEFR_LEVEL_REQUIRED: "A question used in exams needs a CEFR level. Edit the question, pick a level and save it.",
+  INVALID_QUESTION_FIELDS: "Some question details are missing or not valid. Edit the question and check them.",
+  AUDIO_PROMPT_REQUIRED: "This question needs an audio prompt.",
+  IMAGE_PROMPT_REQUIRED: "This question needs an image.",
+  PROMPT_TEXT_REQUIRED: "This question needs its prompt text.",
+  WORD_COUNT_REQUIRED: "This question needs its word limits.",
+  OPTIONS_REQUIRED: "This question does not have enough options.",
+  CORRECT_OPTION_REQUIRED: "Mark the correct option of this question.",
+  CORRECT_ANSWER_REQUIRED: "This question needs a correct answer.",
+  INVALID_CORRECT_ANSWER_FORMAT: "The correct answer of this question is not in the expected format.",
+  REFERENCE_ANSWER_REQUIRED: "This question needs a reference answer.",
+  INVALID_QUESTION_STATUS_TRANSITION: "The question's status has changed. Reload the list and try again.",
+  QUESTION_NOT_FOUND: "This question no longer exists. Reload the list and try again.",
 };
 
 const KIND_FALLBACKS: Record<UserMessageLanguage, Record<ApiErrorKind, string>> = {

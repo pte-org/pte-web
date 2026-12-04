@@ -2,6 +2,8 @@ import { ANSWER_TABLE_HEADERS } from "./answers";
 
 export const ATTEMPT_REVIEWS_QUERY_KEY = ["attemptReviews"] as const;
 export const ATTEMPT_REPORT_QUERY_KEY = ["attemptReport"] as const;
+/** How often the submissions are re-read while AI is still marking an answer. */
+export const AI_SCORING_POLL_MS = 5_000;
 
 export const ATTEMPTS_SECTION_TEXT = {
   EMPTY_TITLE: "No submissions yet",
