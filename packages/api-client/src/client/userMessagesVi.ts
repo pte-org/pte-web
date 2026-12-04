@@ -144,4 +144,17 @@ export const USER_FACING_ERROR_MESSAGES_VI: Record<string, string> = {
   GENERATION_MEDIA_FAILED: "Không tạo được âm thanh. Vui lòng thử lại sau giây lát.",
   GENERATION_AUDIO_DURATION_OUT_OF_RANGE:
     "Giọng này đọc văn bản quá nhanh hoặc quá chậm so với dạng bài. Hãy chọn giọng khác.",
+  CEFR_LEVEL_REQUIRED: "Câu dùng cho đề thi cần có trình độ CEFR. Hãy sửa câu hỏi, chọn trình độ rồi lưu lại.",
+  INVALID_QUESTION_FIELDS: "Câu hỏi còn thiếu hoặc sai thông tin. Hãy mở phần sửa câu hỏi để kiểm tra.",
+  AUDIO_PROMPT_REQUIRED: "Câu hỏi này cần có file âm thanh đề bài.",
+  IMAGE_PROMPT_REQUIRED: "Câu hỏi này cần có hình ảnh.",
+  PROMPT_TEXT_REQUIRED: "Câu hỏi này cần có nội dung đề bài.",
+  WORD_COUNT_REQUIRED: "Câu hỏi này cần có giới hạn số từ.",
+  OPTIONS_REQUIRED: "Câu hỏi này chưa đủ phương án lựa chọn.",
+  CORRECT_OPTION_REQUIRED: "Hãy đánh dấu phương án đúng của câu hỏi.",
+  CORRECT_ANSWER_REQUIRED: "Câu hỏi này cần có đáp án đúng.",
+  INVALID_CORRECT_ANSWER_FORMAT: "Đáp án đúng của câu hỏi chưa đúng định dạng.",
+  REFERENCE_ANSWER_REQUIRED: "Câu hỏi này cần có câu trả lời tham khảo.",
+  INVALID_QUESTION_STATUS_TRANSITION: "Trạng thái câu hỏi đã thay đổi. Hãy tải lại danh sách rồi thử lại.",
+  QUESTION_NOT_FOUND: "Câu hỏi này không còn tồn tại. Hãy tải lại danh sách rồi thử lại.",
 };
