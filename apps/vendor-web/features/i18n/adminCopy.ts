@@ -1637,11 +1637,11 @@ const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "Could not submit the drafts.": "Không gửi duyệt được.",
   "Approve all": "Duyệt tất cả",
   "Approve every waiting question?": "Duyệt mọi câu đang chờ duyệt?",
-  "All {count} questions waiting for approval are approved and can be drawn into exams. Your own questions and incomplete ones stay waiting.":
-    "Cả {count} câu đang chờ sẽ được duyệt và có thể được rút vào đề thi. Câu do chính bạn soạn và câu còn thiếu nội dung sẽ được giữ lại chờ duyệt.",
+  "All {count} questions waiting for approval are approved and can be drawn into exams. Incomplete ones stay waiting, and so do your own unless you are a platform admin.":
+    "Cả {count} câu đang chờ sẽ được duyệt và có thể được rút vào đề thi. Câu còn thiếu nội dung được giữ lại chờ duyệt; câu do chính bạn soạn cũng vậy, trừ khi bạn là quản trị viên nền tảng.",
   "{done} approved.": "Đã duyệt {done} câu.",
-  "{skipped} still waiting (your own question, or missing content).":
-    "{skipped} câu vẫn chờ duyệt (câu do chính bạn soạn hoặc còn thiếu nội dung).",
+  "{skipped} still waiting (missing content, or your own question if you are not a platform admin).":
+    "{skipped} câu vẫn chờ duyệt (còn thiếu nội dung, hoặc là câu do chính bạn soạn nếu bạn không phải quản trị viên nền tảng).",
   "{remaining} more are waiting: approve again.": "Còn {remaining} câu nữa đang chờ, hãy duyệt thêm lần nữa.",
   "Could not approve the questions.": "Không duyệt được.",
 };
