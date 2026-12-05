@@ -88,16 +88,17 @@ export const AnswersSection = ({
     ]),
   );
 
-  /** The score this answer counts for: its own for objective items, the chosen source for AI-scored ones. */
+  /**
+   * The score this answer counts for: its own for objective items; for AI-scored ones the examiner's once submitted,
+   * else the AI score as provisional.
+   */
   const answerScore = (
     row: AnswerListItemResponse,
   ): { value: number | null; provisional: boolean } => {
     if (!row.aiScored) return { value: row.unscored ? null : row.rawScore, provisional: false };
-    const view = reviewByAnswer.get(row.answerPublicId);
-    if (view?.selectedScoreSource === "EXAMINER") {
+    if (reviewByAnswer.get(row.answerPublicId)?.selectedScoreSource === "EXAMINER") {
       return { value: examinerScoreByAnswer.get(row.answerPublicId) ?? null, provisional: false };
     }
-    if (view?.selectedScoreSource === "AI") return { value: row.rawScore, provisional: false };
     return { value: row.rawScore, provisional: row.rawScore !== null };
   };
 
