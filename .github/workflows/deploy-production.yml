@@ -17,7 +17,7 @@ jobs:
   validate:
     name: Validate web apps
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -40,6 +40,15 @@ jobs:
         run: |
           pnpm --filter tenant-web lint
           pnpm --filter vendor-web lint
+
+      # Unit tests of the shared packages and both apps; a failure stops the
+      # deploy job below because it `needs: validate`.
+      - name: Unit tests
+        run: |
+          pnpm --filter @pte/api-client test
+          pnpm --filter @pte/ui test
+          pnpm --filter tenant-web test
+          pnpm --filter vendor-web test
 
       - name: Build tenant and vendor apps
         run: |

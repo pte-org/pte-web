@@ -22,7 +22,6 @@ export const EXAMINER_DIRECTORY_QUERY_KEY = ["examinerAssignmentDirectory"] as c
 export const SINGLE_SITTING_RETRIES = 0;
 
 export const HOST_SCORE_REVIEW_QUERY_KEY = ["hostScoreReview"] as const;
-export const SCORE_SOURCE_AUDIT_QUERY_KEY = ["scoreSourceAuditHistory"] as const;
 export const REPORT_PUBLICATION_READINESS_QUERY_KEY = ["reportPublicationReadiness"] as const;
 export const REPORT_PUBLICATION_SUMMARY_QUERY_KEY = ["reportPublicationSummary"] as const;
 
