@@ -4,6 +4,7 @@ import {
   columnOf,
   moveVerdict,
   needsReviewerRole,
+  type KanbanActor,
 } from "../../../../features/examstudio/kanbanTransitions";
 import type { Question, QuestionStatus } from "../../../../features/questionbank/types";
 
@@ -49,19 +50,35 @@ describe("kanban lifecycle", () => {
   });
 });
 
+const staff: KanbanActor = { userId: "staff", isAdmin: false, canReview: false, isStaff: true };
+const manager: KanbanActor = { userId: "manager", isAdmin: false, canReview: true, isStaff: false };
+const admin: KanbanActor = { userId: "admin", isAdmin: true, canReview: true, isStaff: false };
+
 describe("moveVerdict", () => {
-  it("lets anyone submit a draft for review", () => {
-    expect(moveVerdict(question("draft"), "pending", false)).toBe("allowed");
+  it("lets only the author submit their draft", () => {
+    expect(moveVerdict(question("draft", { authorId: "staff" }), "pending", staff)).toBe("allowed");
+    expect(moveVerdict(question("draft", { authorId: "admin" }), "pending", staff)).toBe("not-owner");
+    expect(moveVerdict(question("draft", { authorId: "staff" }), "pending", manager)).toBe("not-owner");
   });
 
-  it("lets only a reviewer approve", () => {
-    expect(moveVerdict(question("pending_approval"), "approved", false)).toBe("needs-reviewer");
-    expect(moveVerdict(question("pending_approval"), "approved", true)).toBe("allowed");
+  it("lets academic staff submit an ownerless legacy draft, but not a manager", () => {
+    expect(moveVerdict(question("draft"), "pending", staff)).toBe("allowed");
+    expect(moveVerdict(question("draft"), "pending", manager)).toBe("not-owner");
+  });
+
+  it("lets only a reviewer approve, and never their own question", () => {
+    expect(moveVerdict(question("pending_approval", { authorId: "admin" }), "approved", staff)).toBe("needs-reviewer");
+    expect(moveVerdict(question("pending_approval", { authorId: "staff" }), "approved", manager)).toBe("allowed");
+    expect(moveVerdict(question("pending_approval", { authorId: "manager" }), "approved", manager)).toBe("not-owner");
+  });
+
+  it("lets the platform admin take every step, their own work included", () => {
+    expect(moveVerdict(question("draft", { authorId: "staff" }), "pending", admin)).toBe("allowed");
+    expect(moveVerdict(question("pending_approval", { authorId: "admin" }), "approved", admin)).toBe("allowed");
   });
 
   it("says a move is not a step whatever the role", () => {
-    expect(moveVerdict(question("draft"), "approved", true)).toBe("not-a-step");
-    expect(moveVerdict(question("archived"), "approved", true)).toBe("not-a-step");
+    expect(moveVerdict(question("draft"), "approved", admin)).toBe("not-a-step");
+    expect(moveVerdict(question("archived"), "approved", admin)).toBe("not-a-step");
   });
 });
-

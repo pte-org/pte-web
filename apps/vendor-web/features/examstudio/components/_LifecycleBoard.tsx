@@ -96,7 +96,7 @@ export const LifecycleBoard = <TItem,>({
               BOARD_TONE[column.tone].column,
               verdict === "allowed" && "outline-[var(--brand)]/40",
               overColumn === column.id && accepts && dragged !== null && "outline-[var(--brand)]",
-              (verdict === "needs-reviewer" || verdict === "not-a-step") && "opacity-60",
+              verdict !== null && verdict !== "allowed" && "opacity-60",
             )}
           >
             <h3 className={BOARD_HEADER_CLASS}>

@@ -2,13 +2,12 @@
 
 import { useState, type ReactElement, type ReactNode } from "react";
 import { Select, useLocale } from "@pte/ui";
-import { useCurrentUser } from "@/features/auth/api";
-import { canReviewAcademic } from "@/features/auth/permissions";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useAdminSearchText } from "@/features/i18n/adminSearchCopy";
 import type { Question } from "@/features/questionbank/types";
 import { EXAM_STUDIO_TEXT, KANBAN_COLUMN_MAX_SIZE } from "../constants";
 import { KanbanCardActions } from "./_KanbanCardActions";
+import { useKanbanActor } from "../hooks/useKanbanActor";
 import { useKanbanMoves } from "../hooks/useKanbanMoves";
 import { useStudioLocation } from "../hooks/useStudioLocation";
 import { useUrlSearch } from "../hooks/useUrlSearch";
@@ -38,10 +37,10 @@ export const KanbanTab = ({ tiles, templatePublicId, leading }: KanbanTabProps):
   const { input: search, setInput: setSearch, settled: query } = useUrlSearch("kq");
   // The card being dragged is kept whole: it may come from a column the others do not load.
   const [dragged, setDragged] = useState<Question | null>(null);
-  const { move, isMoving } = useKanbanMoves(templatePublicId);
   const { locale } = useLocale();
-  const { data: currentUser } = useCurrentUser();
-  const canReview = canReviewAcademic(currentUser?.roles);
+  const actor = useKanbanActor();
+  const canReview = actor.canReview;
+  const { move, movingId } = useKanbanMoves(templatePublicId, actor);
 
   const titles: Record<KanbanColumn, string> = {
     draft: text.STATUS_DRAFT,
@@ -58,7 +57,7 @@ export const KanbanTab = ({ tiles, templatePublicId, leading }: KanbanTabProps):
   const dropOn = (column: KanbanColumn): void => {
     const card = dragged;
     setDragged(null);
-    if (card && !isMoving && columnOf(card) !== column) move(card, column);
+    if (card && movingId !== card.id && columnOf(card) !== column) move(card, column);
   };
 
   return (
@@ -110,7 +109,7 @@ export const KanbanTab = ({ tiles, templatePublicId, leading }: KanbanTabProps):
             draggingId={dragged?.id ?? null}
             verdict={
               dragged && columnOf(dragged) !== column
-                ? moveVerdict(dragged, column, canReview)
+                ? moveVerdict(dragged, column, actor)
                 : null
             }
             lockedLabel={text.LOCKED_NEEDS_REVIEWER}
@@ -124,7 +123,12 @@ export const KanbanTab = ({ tiles, templatePublicId, leading }: KanbanTabProps):
             onDragEnd={() => setDragged(null)}
             onDropOn={dropOn}
             cardActions={(question) => (
-              <KanbanCardActions question={question} canReview={canReview} isMoving={isMoving} onMove={move} />
+              <KanbanCardActions
+                question={question}
+                actor={actor}
+                isMoving={movingId === question.id}
+                onMove={move}
+              />
             )}
             headerAction={(total) => {
               const step = bulkStep[column];
