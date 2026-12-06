@@ -258,6 +258,8 @@ export const QuestionEditorForm = ({
     event.preventDefault();
     setError(null);
     if (!questionType) return setError(E.QUESTION_TYPES_UNAVAILABLE);
+    // The server refuses to submit an exam question without one, so say so here rather than at submission.
+    if (pool === "EXAM" && !cefrLevel) return setError(E.CEFR_REQUIRED_FOR_EXAM);
     if (questionType.requiresPromptText && !promptText.trim()) return setError(E.PROMPT_REQUIRED);
     if (questionType.requiresAudioPrompt && !audioPromptRef) return setError(E.AUDIO_REQUIRED);
     if (questionType.requiresImagePrompt && !imagePromptRef) return setError(E.IMAGE_REQUIRED);

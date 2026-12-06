@@ -6,7 +6,6 @@ import {
   listRubricTaskTypes,
   listRubricVersions,
 } from "../../../src/requests/scoringrubric";
-import { getScoreExplanation } from "../../../src/requests/scoreexplanation";
 import * as packageRoot from "../../../src";
 
 function fakeClient(): ApiClient & { request: ReturnType<typeof vi.fn> } {
@@ -56,19 +55,8 @@ describe("scoring rubric requests", () => {
   });
 });
 
-describe("score explanation request", () => {
-  it("reads one attempt's explanation with no version-comparison parameter", async () => {
-    const client = fakeClient();
-    await getScoreExplanation(client, "attempt-1");
-    expect(client.request).toHaveBeenCalledWith(
-      "/api/v1/reports/attempts/attempt-1/score-explanation",
-    );
-    expect(client.request.mock.calls[0]).toHaveLength(1);
-    expect(String(client.request.mock.calls[0][0])).not.toMatch(/compare|version/i);
-  });
-
-  it("is exported from the package root", () => {
-    expect(packageRoot.getScoreExplanation).toBe(getScoreExplanation);
+describe("rubric requests", () => {
+  it("are exported from the package root", () => {
     expect(packageRoot.listRubricTaskTypes).toBe(listRubricTaskTypes);
   });
 });

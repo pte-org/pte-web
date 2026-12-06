@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type MouseEvent, type ReactElement } from "react";
+import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { Button, ConfirmDialog, useToast } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useDeleteQuestion } from "@/features/questionbank/api";
 import type { Question } from "@/features/questionbank/types";
 import { EXAM_STUDIO_TEXT } from "../constants";
-import { nextQuickStep, type KanbanActor, type KanbanColumn } from "../kanbanTransitions";
+import { nextQuickStep, ownershipVerdict, type KanbanActor, type KanbanColumn } from "../kanbanTransitions";
 
 interface KanbanCardActionsProps {
   question: Question;
@@ -26,7 +27,11 @@ export const KanbanCardActions = ({ question, actor, isMoving, onMove }: KanbanC
   const remove = useDeleteQuestion();
   const [confirming, setConfirming] = useState(false);
   const step = nextQuickStep(question, actor);
-  const canDelete = question.status === "draft" && question.canDeleteDraft === true;
+  // The server deletes only the author's own draft, so the button is not offered on anyone else's.
+  const canDelete =
+    question.status === "draft" &&
+    question.canDeleteDraft === true &&
+    ownershipVerdict("author", question.authorId, actor) === "allowed";
   if (!step && !canDelete) return null;
   const stepLabel = { pending: text.SUBMIT_APPROVAL, approved: text.APPROVE, archived: text.QUICK_ARCHIVE, draft: "" }[
     step ?? "draft"
@@ -38,7 +43,7 @@ export const KanbanCardActions = ({ question, actor, isMoving, onMove }: KanbanC
         setConfirming(false);
         showToast(text.QUICK_DELETE_DONE, { tone: "success" });
       },
-      onError: () => showToast(text.ACTION_ERROR, { tone: "error" }),
+      onError: (error) => showToast(getUserFacingApiErrorMessage(error, text.ACTION_ERROR), { tone: "error" }),
     });
 
   return (
