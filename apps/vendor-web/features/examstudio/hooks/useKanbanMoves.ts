@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { useToast } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import {
@@ -52,7 +53,8 @@ export function useKanbanMoves(templatePublicId: string, actor: KanbanActor): Ka
           queryKey: [...SCORE_TEMPLATE_QUERY_KEY, templatePublicId, "feasibility"],
         });
       },
-      onError: () => showToast(text.ACTION_ERROR, { tone: "error" }),
+      // The server says why, e.g. an exam question still needs its CEFR level; a bare "could not update" does not.
+      onError: (error) => showToast(getUserFacingApiErrorMessage(error, text.ACTION_ERROR), { tone: "error" }),
     });
   };
 
