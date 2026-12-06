@@ -82,6 +82,8 @@ export interface QuestionTypeResponse {
   instruction?: string | null;
   /** When the task type last changed (ISO 8601). */
   updatedAt?: string | null;
+  /** Who drafted the task type; null for legacy catalog rows. */
+  authorUserPublicId?: string | null;
 }
 
 /** Terminology aliases for the catalog migration; old names remain valid. */
