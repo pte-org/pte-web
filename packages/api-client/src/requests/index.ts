@@ -88,6 +88,7 @@ export {
   getPromptDocument,
   getGenerationStats,
   getPromptWorkspace,
+  listPromptProposals,
   savePromptProposal,
   getPromptVersion,
   testPromptVersion,

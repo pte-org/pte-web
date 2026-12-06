@@ -20,6 +20,7 @@ import type {
   PromptTestResponse,
   PromptVersionResponse,
   PromptProposalRequest,
+  PromptProposalStatus,
   PromptWorkspaceResponse,
 } from "../types/ai";
 
@@ -35,6 +36,7 @@ export const AI_ADMIN_ENDPOINTS = {
   textBackup: "/api/v1/ai/features/text-backup",
   prompts: "/api/v1/ai/prompts",
   generationStats: "/api/v1/ai/question-generation/stats",
+  promptProposals: "/api/v1/ai/prompt-proposals",
   promptWorkspace: (category: string, key: string) =>
     `/api/v1/ai/prompts/${encodeURIComponent(category)}/${encodeURIComponent(key)}/workspace`,
   promptProposal: (category: string, key: string) =>
@@ -65,6 +67,11 @@ export function getGenerationStats(
 ): Promise<GenerationStatsResponse> {
   const query = range === undefined ? "" : `?from=${range.from}&to=${range.to}`;
   return client.request<GenerationStatsResponse>(`${AI_ADMIN_ENDPOINTS.generationStats}${query}`);
+}
+
+/** The open proposal of every prompt that has one: what the prompt list shows as each prompt's status. */
+export function listPromptProposals(client: ApiClient): Promise<PromptProposalStatus[]> {
+  return client.request<PromptProposalStatus[]>(AI_ADMIN_ENDPOINTS.promptProposals);
 }
 
 export function getPromptWorkspace(client: ApiClient, category: PromptCategory, key: string): Promise<PromptWorkspaceResponse> {
