@@ -79,6 +79,11 @@ export const AttemptScoreSummary = ({
           ))}
         </div>
       )}
+      {report && (
+        <p className="text-xs text-[var(--ink-secondary)]">
+          {t("tenant.attemptScore.scaleNote", T.SCALE_NOTE)}
+        </p>
+      )}
       {report?.includesUnselectedAiScores && (
         <p className="text-xs text-[var(--ink-secondary)]">
           {t("tenant.attemptScore.unselectedAiNote", T.UNSELECTED_AI_NOTE)}

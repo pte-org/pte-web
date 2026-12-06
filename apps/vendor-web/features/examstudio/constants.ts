@@ -111,6 +111,7 @@ export const EXAM_STUDIO_TEXT = {
   EMPTY_COLUMN: "Nothing here",
   MOVE_NOT_ALLOWED: "A question moves one step at a time: draft, awaiting approval, approved.",
   MOVE_NEEDS_REVIEWER: "Only an academic manager can approve a question.",
+  MOVE_NOT_OWNER: "Only the author submits a draft, and nobody but the platform admin approves their own question.",
   LOCKED_NEEDS_REVIEWER: "Only an academic manager can approve",
   UPDATED: "Updated {time}",
   PENDING_REVIEW: "{count} questions are waiting for your review",

@@ -133,7 +133,7 @@ export const KanbanColumnView = ({
         tone.column,
         verdict === "allowed" && "outline-[var(--brand)]/40",
         isOver && "bg-[var(--action-tint)] outline-[var(--brand)]",
-        (verdict === "needs-reviewer" || verdict === "not-a-step") && "opacity-60",
+        verdict !== null && verdict !== "allowed" && "opacity-60",
       )}
     >
       <h3 className={BOARD_HEADER_CLASS}>

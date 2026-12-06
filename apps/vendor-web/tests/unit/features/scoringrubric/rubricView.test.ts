@@ -68,14 +68,12 @@ describe("gates and totals", () => {
 });
 
 describe("labels", () => {
-  it("shows the API's uncalibrated label, falls back when it is blank, and shows nothing when calibrated", () => {
-    expect(uncalibratedLabel({ calibrated: false, label: "chưa hiệu chỉnh với dữ liệu người chấm" }, "fb")).toBe(
-      "chưa hiệu chỉnh với dữ liệu người chấm",
+  it("shows the page-language notice while uncalibrated, whatever label the API sent, and nothing once calibrated", () => {
+    expect(uncalibratedLabel({ calibrated: false }, "not calibrated against human-rater data")).toBe(
+      "not calibrated against human-rater data",
     );
-    expect(uncalibratedLabel({ calibrated: false, label: "  " }, "fallback")).toBe("fallback");
-    expect(uncalibratedLabel({ calibrated: false, label: null }, "fallback")).toBe("fallback");
-    expect(uncalibratedLabel({ calibrated: true, label: null }, "fallback")).toBeNull();
-    expect(uncalibratedLabel(null, "fallback")).toBeNull();
+    expect(uncalibratedLabel({ calibrated: true }, "notice")).toBeNull();
+    expect(uncalibratedLabel(null, "notice")).toBeNull();
   });
 
   it("picks the trait name for the locale", () => {

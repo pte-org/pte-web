@@ -112,16 +112,14 @@ describe("display values", () => {
     expect(shouldShowNoTraceNotice(explanation({ traceAvailable: true }))).toBe(false);
   });
 
-  it("labels an uncalibrated Azure mapping with the API's text, falling back only when it is blank", () => {
-    const label = "chưa hiệu chỉnh với dữ liệu người chấm";
-    expect(uncalibratedAzureLabel(parameters({ azureMappingCalibrated: false, azureMappingLabel: label }), "fb")).toBe(
-      label,
-    );
-    expect(uncalibratedAzureLabel(parameters({ azureMappingCalibrated: false, azureMappingLabel: " " }), "fb")).toBe(
-      "fb",
-    );
-    expect(uncalibratedAzureLabel(parameters({ azureMappingCalibrated: true }), "fb")).toBeNull();
-    expect(uncalibratedAzureLabel(parameters({ azureMappingCalibrated: null }), "fb")).toBeNull();
+  it("labels an uncalibrated Azure mapping in the page's language, never with the API's fixed Vietnamese text", () => {
+    const english = "not calibrated against human-rater data";
+    const vietnamese = "chưa hiệu chỉnh với dữ liệu người chấm";
+    expect(
+      uncalibratedAzureLabel(parameters({ azureMappingCalibrated: false, azureMappingLabel: vietnamese }), english),
+    ).toBe(english);
+    expect(uncalibratedAzureLabel(parameters({ azureMappingCalibrated: true }), english)).toBeNull();
+    expect(uncalibratedAzureLabel(parameters({ azureMappingCalibrated: null }), english)).toBeNull();
   });
 
   it("fills message placeholders", () => {

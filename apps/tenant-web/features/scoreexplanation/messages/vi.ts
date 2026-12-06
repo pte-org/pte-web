@@ -16,7 +16,7 @@ export const SCORE_EXPLANATION_VI: ScoreExplanationMessages = {
   publishedAt: "Phát hành lúc {date}",
   provisionalNote:
     "Chưa phát hành: các con số được tính lại từ điểm tiêu chí đã lưu và vẫn có thể thay đổi.",
-  unselectedAiNote: "Câu chưa chọn nguồn điểm đang được tính theo điểm AI.",
+  unselectedAiNote: "Câu giám khảo chưa chấm đang tạm tính theo điểm AI. Điểm giám khảo là điểm chính thức và sẽ thay thế điểm này.",
   examTemplate: "Ma trận đề thi",
   examTemplateValue: "{name} · phiên bản {version}",
   rubricVersion: "Phiên bản rubric ghim",

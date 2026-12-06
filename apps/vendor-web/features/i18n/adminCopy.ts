@@ -1462,6 +1462,8 @@ const ADMIN_VI: Record<string, string> = {
     "Câu hỏi chỉ đi từng bước: bản nháp, chờ duyệt, đã duyệt.",
   "Only an academic manager can approve a question.":
     "Chỉ quản lý học thuật mới duyệt được câu hỏi.",
+  "Only the author submits a draft, and nobody but the platform admin approves their own question.":
+    "Chỉ tác giả mới gửi duyệt được bản nháp, và chỉ quản trị viên nền tảng mới được tự duyệt câu hỏi của mình.",
   "Question updated": "Đã cập nhật câu hỏi",
   "Fill in the form; the preview shows what the student will see.":
     "Điền thông tin câu hỏi bên trái; khung xem trước bên phải cập nhật trực tiếp theo giao diện học viên.",

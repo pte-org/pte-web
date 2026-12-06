@@ -109,12 +109,13 @@ export function storedTraitEntries(item: ItemExplanationResponse): [string, numb
   return Object.entries(item.traitScores);
 }
 
-/** The API's uncalibrated label for an Azure-scored task type; null when calibrated or not Azure-scored. */
+/**
+ * The uncalibrated notice for an Azure-scored task type, in the page's language; null when calibrated or not
+ * Azure-scored. The API's label is one fixed Vietnamese sentence, so only its flag is read.
+ */
 export function uncalibratedAzureLabel(
-  parameters: Pick<TaskTypeParametersResponse, "azureMappingCalibrated" | "azureMappingLabel">,
-  fallback: string,
+  parameters: Pick<TaskTypeParametersResponse, "azureMappingCalibrated">,
+  localized: string,
 ): string | null {
-  if (parameters.azureMappingCalibrated !== false) return null;
-  const label = parameters.azureMappingLabel?.trim();
-  return label ? label : fallback;
+  return parameters.azureMappingCalibrated === false ? localized : null;
 }
