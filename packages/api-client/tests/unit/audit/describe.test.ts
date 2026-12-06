@@ -157,3 +157,32 @@ describe("audit helpers", () => {
     expect(shortAuditId("3350e0ee-d75f-4b67")).toBe("#3350E0EE");
   });
 });
+
+describe("examiner grading log", () => {
+  const words = { program: "Program", class: "Class" };
+  const en = (action: string, summary: string): string | null => describeAuditSummary(action, summary, null, "en", words);
+  const id = "8768a4bf-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
+
+  it("words a saved draft without the examiner or answer ids", () => {
+    expect(en("SAVE_DRAFT", `Examiner ${id} SAVE_DRAFT for answer ${id}: score=3 (prev=null)`)).toBe(
+      "Saved a draft score of 3 for an answer",
+    );
+    expect(en("SAVE_DRAFT", `Examiner ${id} SAVE_DRAFT for answer ${id}: score=null (prev=null)`)).toBe(
+      "Saved a draft grade for an answer",
+    );
+  });
+
+  it("words a score change with both scores", () => {
+    expect(en("SCORE_CHANGE", `Examiner ${id} SCORE_CHANGE for answer ${id}: score=4 (prev=2)`)).toBe(
+      "Changed an answer's score from 2 to 4",
+    );
+  });
+
+  it("words starting and finalizing grading without the attempt id", () => {
+    expect(en("START", `Grading started on attempt ${id}`)).toBe("Started grading the attempt");
+    expect(en("FINALIZE", `Finalized grading for attempt ${id} (10 answers)`)).toBe("Finalized grading of 10 answers");
+    expect(describeAuditSummary("FINALIZE", `Finalized grading for attempt ${id} (1 answers)`, null, "vi", words)).toBe(
+      "Hoàn tất chấm 1 câu trả lời",
+    );
+  });
+});
