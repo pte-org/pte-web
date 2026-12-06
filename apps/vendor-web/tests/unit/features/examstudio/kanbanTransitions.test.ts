@@ -77,6 +77,15 @@ describe("moveVerdict", () => {
     expect(moveVerdict(question("pending_approval", { authorId: "admin" }), "approved", admin)).toBe("allowed");
   });
 
+  it("archives a published question for a manager unless it is theirs, and for staff only when ownerless", () => {
+    const published = (authorId?: string): Question => question("published", { authorId, canArchive: true });
+    expect(moveVerdict(published("admin"), "archived", manager)).toBe("allowed");
+    expect(moveVerdict(published("manager"), "archived", manager)).toBe("not-owner");
+    expect(moveVerdict(published("admin"), "archived", staff)).toBe("needs-reviewer");
+    expect(moveVerdict(published(), "archived", staff)).toBe("allowed");
+    expect(moveVerdict(published("admin"), "archived", admin)).toBe("allowed");
+  });
+
   it("says a move is not a step whatever the role", () => {
     expect(moveVerdict(question("draft"), "approved", admin)).toBe("not-a-step");
     expect(moveVerdict(question("archived"), "approved", admin)).toBe("not-a-step");

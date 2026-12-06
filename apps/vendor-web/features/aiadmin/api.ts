@@ -4,6 +4,7 @@ import {
   changePromptVersionStatus,
   getPromptVersion,
   getPromptWorkspace,
+  listPromptProposals,
   savePromptProposal,
   testPromptVersion,
   getAiStatus,
@@ -20,6 +21,7 @@ import {
   type PromptCategory,
   type PromptDocument,
   type PromptProposalRequest,
+  type PromptProposalStatus,
   type PromptStatusRequest,
   type PromptTestResponse,
   type PromptVersionResponse,
@@ -85,6 +87,14 @@ export function useBatchHistory(): UseQueryResult<PagedResult<QuestionGeneration
     queryKey: [...AI_ADMIN_QUERY_KEY, "batch-history"],
     queryFn: () => listQuestionGenerationBatches(apiClient, { page: 0, size: BATCH_HISTORY_FETCH_SIZE, mine: false }),
     refetchInterval: (query) => (hasOpenBatch(query.state.data?.data ?? []) ? BATCH_HISTORY_POLL_MS : false),
+  });
+}
+
+/** Which prompts have a change in progress and at what step; reloaded with the other prompt queries. */
+export function usePromptProposals(): UseQueryResult<PromptProposalStatus[]> {
+  return useQuery({
+    queryKey: [...PROMPT_VERSIONS_QUERY_KEY, "proposals"],
+    queryFn: () => listPromptProposals(apiClient),
   });
 }
 

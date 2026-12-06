@@ -665,6 +665,8 @@ const ADMIN_VI: Record<string, string> = {
   "Select at least one correct option.": "Hãy chọn ít nhất một lựa chọn đúng.",
   "Single-choice tasks require exactly one correct option.":
     "Dạng bài một đáp án yêu cầu chính xác một lựa chọn đúng.",
+  "A question used in exams needs a CEFR level. Pick one before saving.":
+    "Câu dùng cho đề thi cần có trình độ CEFR. Hãy chọn trình độ trước khi lưu.",
   "Could not load task types. Please refresh.": "Không thể tải dạng bài. Vui lòng làm mới.",
   "Could not save the question. Check the required fields and try again.":
     "Không thể lưu câu hỏi. Hãy kiểm tra các trường bắt buộc và thử lại.",
@@ -726,8 +728,8 @@ const ADMIN_VI: Record<string, string> = {
   min: "phút",
   "CEFR level": "Mức CEFR",
   "Not classified": "Chưa phân loại",
-  "Required before an exam question is submitted for approval.":
-    "Bắt buộc trước khi gửi duyệt câu hỏi thi.",
+  "Required for an exam question.":
+    "Bắt buộc với câu hỏi dùng cho đề thi.",
   CEFR: "CEFR",
   Created: "Ngày tạo",
   Unknown: "Không rõ",
