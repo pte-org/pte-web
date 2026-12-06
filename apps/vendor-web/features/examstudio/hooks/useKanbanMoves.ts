@@ -1,9 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@pte/ui";
-import { useCurrentUser } from "@/features/auth/api";
-import { canReviewAcademic } from "@/features/auth/permissions";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import {
   useApproveQuestion,
@@ -13,23 +12,23 @@ import {
 import type { Question } from "@/features/questionbank/types";
 import { SCORE_TEMPLATE_QUERY_KEY } from "@/features/scoretemplate/constants";
 import { EXAM_STUDIO_TEXT } from "../constants";
-import { actionFor, needsReviewerRole, type KanbanColumn } from "../kanbanTransitions";
+import { actionFor, moveVerdict, type KanbanActor, type KanbanColumn } from "../kanbanTransitions";
 
 interface KanbanMoves {
   move: (question: Question, target: KanbanColumn) => void;
-  isMoving: boolean;
+  /** The question whose move is in flight, so only its card waits; null when none is. */
+  movingId: string | null;
 }
 
 /** Moving a card is one API call; the board refreshes from the question list, the coverage from here. */
-export function useKanbanMoves(templatePublicId: string): KanbanMoves {
+export function useKanbanMoves(templatePublicId: string, actor: KanbanActor): KanbanMoves {
   const text = useAdminCopy(EXAM_STUDIO_TEXT);
   const { showToast } = useToast();
   const queryClient = useQueryClient();
-  const { data: currentUser } = useCurrentUser();
   const submit = useSubmitQuestionApproval();
   const approve = useApproveQuestion();
   const archive = useArchiveQuestion();
-  const isMoving = submit.isPending || approve.isPending || archive.isPending;
+  const [movingId, setMovingId] = useState<string | null>(null);
 
   const move: KanbanMoves["move"] = (question, target) => {
     const action = actionFor(question, target);
@@ -37,12 +36,15 @@ export function useKanbanMoves(templatePublicId: string): KanbanMoves {
       if (target !== "draft") showToast(text.MOVE_NOT_ALLOWED, { tone: "error" });
       return;
     }
-    if (needsReviewerRole(action) && !canReviewAcademic(currentUser?.roles)) {
-      showToast(text.MOVE_NEEDS_REVIEWER, { tone: "error" });
+    const verdict = moveVerdict(question, target, actor);
+    if (verdict !== "allowed") {
+      showToast(verdict === "needs-reviewer" ? text.MOVE_NEEDS_REVIEWER : text.MOVE_NOT_OWNER, { tone: "error" });
       return;
     }
     const mutation = { submit, approve, archive }[action];
+    setMovingId(question.id);
     mutation.mutate(question.id, {
+      onSettled: () => setMovingId((current) => (current === question.id ? null : current)),
       onSuccess: () => {
         showToast(text.MOVE_DONE, { tone: "success" });
         // Approving or archiving changes how many questions a template can draw.
@@ -54,5 +56,5 @@ export function useKanbanMoves(templatePublicId: string): KanbanMoves {
     });
   };
 
-  return { move, isMoving };
+  return { move, movingId };
 }

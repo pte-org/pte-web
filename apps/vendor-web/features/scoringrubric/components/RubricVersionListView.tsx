@@ -81,11 +81,18 @@ export const RubricVersionListView = (): ReactElement => {
   };
   const rowActions = (version: RubricVersionResponse): ReactElement => {
     const menu = versionMenuActions(version.status, roles).map((action) => itemFor(action, version));
-    return <div className="flex items-center justify-end gap-1">
-      {version.status !== DRAFT_STATUS && <Link href={versionDetailHref(version.publicId)} className={OPEN_LINK_CLASS}>
+    const canView = version.status !== DRAFT_STATUS;
+    // A row with a menu keeps "View" inside it, so the row shows one control, not a link beside a menu.
+    if (menu.length > 0) {
+      const view: ActionMenuItem[] = canView
+        ? [{ label: T.view, icon: EyeIcon, href: versionDetailHref(version.publicId) }]
+        : [];
+      return <div className="flex items-center justify-end"><ActionMenu items={[...view, ...menu]} label={T.rowActions} /></div>;
+    }
+    return <div className="flex items-center justify-end">
+      {canView && <Link href={versionDetailHref(version.publicId)} className={OPEN_LINK_CLASS}>
         <EyeIcon className="h-4 w-4" />{T.view}
       </Link>}
-      {menu.length > 0 && <ActionMenu items={menu} label={T.rowActions} />}
     </div>;
   };
 

@@ -6,11 +6,12 @@ import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useDeleteQuestion } from "@/features/questionbank/api";
 import type { Question } from "@/features/questionbank/types";
 import { EXAM_STUDIO_TEXT } from "../constants";
-import { nextQuickStep, type KanbanColumn } from "../kanbanTransitions";
+import { nextQuickStep, type KanbanActor, type KanbanColumn } from "../kanbanTransitions";
 
 interface KanbanCardActionsProps {
   question: Question;
-  canReview: boolean;
+  actor: KanbanActor;
+  /** This card's own move is in flight; other cards stay usable. */
   isMoving: boolean;
   onMove: (question: Question, target: KanbanColumn) => void;
 }
@@ -19,12 +20,12 @@ interface KanbanCardActionsProps {
 const stop = (event: MouseEvent): void => event.stopPropagation();
 
 /** One-click versions of the board's drags: the card's next lifecycle step, and deleting a draft. */
-export const KanbanCardActions = ({ question, canReview, isMoving, onMove }: KanbanCardActionsProps): ReactElement | null => {
+export const KanbanCardActions = ({ question, actor, isMoving, onMove }: KanbanCardActionsProps): ReactElement | null => {
   const text = useAdminCopy(EXAM_STUDIO_TEXT);
   const { showToast } = useToast();
   const remove = useDeleteQuestion();
   const [confirming, setConfirming] = useState(false);
-  const step = nextQuickStep(question, canReview);
+  const step = nextQuickStep(question, actor);
   const canDelete = question.status === "draft" && question.canDeleteDraft === true;
   if (!step && !canDelete) return null;
   const stepLabel = { pending: text.SUBMIT_APPROVAL, approved: text.APPROVE, archived: text.QUICK_ARCHIVE, draft: "" }[
@@ -43,7 +44,7 @@ export const KanbanCardActions = ({ question, canReview, isMoving, onMove }: Kan
   return (
     <div className="flex w-full gap-2" onClick={stop} onDragStart={(event) => event.preventDefault()}>
       {step && (
-        <Button size="sm" disabled={isMoving} onClick={() => onMove(question, step)}>
+        <Button size="sm" isLoading={isMoving} disabled={isMoving} onClick={() => onMove(question, step)}>
           {stepLabel}
         </Button>
       )}

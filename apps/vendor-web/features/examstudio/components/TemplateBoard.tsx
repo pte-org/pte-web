@@ -4,8 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactElement, type ReactNode } from "react";
 import type { ScoreTemplateResponse } from "@pte/api-client";
 import { Alert, Button, Chip, EyeIcon, Input, LoadingState, Modal, useToast } from "@pte/ui";
-import { useCurrentUser } from "@/features/auth/api";
-import { canReviewAcademic } from "@/features/auth/permissions";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useAdminSearchText } from "@/features/i18n/adminSearchCopy";
 import {
@@ -23,6 +21,7 @@ import {
 } from "@/features/scoretemplate/constants";
 import { EXAM_STUDIO_TEXT } from "../constants";
 import { useAuthorNames } from "../hooks/useAuthorNames";
+import { useKanbanActor } from "../hooks/useKanbanActor";
 import { useStudioLocation } from "../hooks/useStudioLocation";
 import { useUpdatedLabel } from "../hooks/useUpdatedLabel";
 import { templateMove, templateVerdict, type TemplateMove } from "../lifecycleMoves";
@@ -48,8 +47,7 @@ export const TemplateBoard = ({ leading }: BoardProps): ReactElement => {
   const viewLabel = useAdminCopy("View");
   const authorName = useAuthorNames();
   const { showToast } = useToast();
-  const { data: currentUser } = useCurrentUser();
-  const canReview = canReviewAcademic(currentUser?.roles);
+  const actor = useKanbanActor();
   const templates = useScoreTemplates();
   const submit = useSubmitScoreTemplateApproval();
   const approve = useApproveScoreTemplate();
@@ -61,7 +59,9 @@ export const TemplateBoard = ({ leading }: BoardProps): ReactElement => {
   const [rejecting, setRejecting] = useState<ScoreTemplateResponse | null>(null);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
-  const busy = submit.isPending || approve.isPending || reject.isPending || activate.isPending;
+  const isMoving = (id: string): boolean => submit.isPending && submit.variables === id;
+  const can = (template: ScoreTemplateResponse, target: string): boolean =>
+    templateVerdict(template.status, target, template.authorUserPublicId, actor) === "allowed";
 
   if (templates.isLoading) return <LoadingState />;
   if (templates.isError) return <Alert tone="error">{text.BOARD_LOAD_ERROR}</Alert>;
@@ -152,10 +152,10 @@ export const TemplateBoard = ({ leading }: BoardProps): ReactElement => {
         keyOf={(template) => template.publicId}
         emptyLabel={text.EMPTY_COLUMN}
         lockedLabel={text.LOCKED_NEEDS_REVIEWER}
-        verdictOf={(template, target) => templateVerdict(template.status, target, canReview)}
+        verdictOf={(template, target) => templateVerdict(template.status, target, template.authorUserPublicId, actor)}
         onMove={(template, target) => {
           const move = templateMove(template.status, target);
-          if (move && !busy) run(template, move);
+          if (move && !isMoving(template.publicId)) run(template, move);
         }}
         renderCard={(template, drag) => (
           <BoardCard
@@ -201,11 +201,12 @@ export const TemplateBoard = ({ leading }: BoardProps): ReactElement => {
             authorName={authorName(template.authorUserPublicId)}
             actions={
               <>
-                {template.status === "DRAFT" && (
+                {template.status === "DRAFT" && can(template, "PENDING_APPROVAL") && (
                   <Button
                     size="sm"
                     variant="secondary"
-                    disabled={busy}
+                    isLoading={isMoving(template.publicId)}
+                    disabled={isMoving(template.publicId)}
                     onClick={(event) => {
                       event.stopPropagation();
                       submit.mutate(template.publicId, options);
@@ -214,11 +215,10 @@ export const TemplateBoard = ({ leading }: BoardProps): ReactElement => {
                     {text.SUBMIT_APPROVAL}
                   </Button>
                 )}
-                {template.status === "PENDING_APPROVAL" && canReview && (
+                {template.status === "PENDING_APPROVAL" && can(template, "ACTIVE") && (
                   <>
                     <Button
                       size="sm"
-                      disabled={busy}
                       onClick={(event) => {
                         event.stopPropagation();
                         run(template, "approve-activate");
@@ -230,7 +230,6 @@ export const TemplateBoard = ({ leading }: BoardProps): ReactElement => {
                       size="sm"
                       variant="danger"
                       appearance="ghost"
-                      disabled={busy}
                       onClick={(event) => {
                         event.stopPropagation();
                         run(template, "return");
@@ -240,11 +239,10 @@ export const TemplateBoard = ({ leading }: BoardProps): ReactElement => {
                     </Button>
                   </>
                 )}
-                {template.status === "RETIRED" && canReview && (
+                {template.status === "RETIRED" && can(template, "ACTIVE") && (
                   <Button
                     size="sm"
                     variant="secondary"
-                    disabled={busy}
                     onClick={(event) => {
                       event.stopPropagation();
                       run(template, "activate");

@@ -5,6 +5,11 @@ import {
   templateMove,
   templateVerdict,
 } from "../../../../features/examstudio/lifecycleMoves";
+import type { KanbanActor } from "../../../../features/examstudio/kanbanTransitions";
+
+const staff: KanbanActor = { userId: "staff", isAdmin: false, canReview: false, isStaff: true };
+const manager: KanbanActor = { userId: "manager", isAdmin: false, canReview: true, isStaff: false };
+const admin: KanbanActor = { userId: "admin", isAdmin: true, canReview: true, isStaff: false };
 
 describe("templateMove", () => {
   it("lets a draft go to review and nowhere else", () => {
@@ -31,15 +36,22 @@ describe("templateMove", () => {
 });
 
 describe("templateVerdict", () => {
-  it("lets anyone submit a draft but keeps the other steps to reviewers", () => {
-    expect(templateVerdict("DRAFT", "PENDING_APPROVAL", false)).toBe("allowed");
-    expect(templateVerdict("PENDING_APPROVAL", "ACTIVE", false)).toBe("needs-reviewer");
-    expect(templateVerdict("PENDING_APPROVAL", "ACTIVE", true)).toBe("allowed");
-    expect(templateVerdict("RETIRED", "ACTIVE", false)).toBe("needs-reviewer");
+  it("lets only the author submit their draft", () => {
+    expect(templateVerdict("DRAFT", "PENDING_APPROVAL", "staff", staff)).toBe("allowed");
+    expect(templateVerdict("DRAFT", "PENDING_APPROVAL", "admin", staff)).toBe("not-owner");
+    expect(templateVerdict("DRAFT", "PENDING_APPROVAL", "staff", manager)).toBe("not-owner");
+  });
+
+  it("keeps the other steps to a reviewer who did not write the template", () => {
+    expect(templateVerdict("PENDING_APPROVAL", "ACTIVE", "admin", staff)).toBe("needs-reviewer");
+    expect(templateVerdict("PENDING_APPROVAL", "ACTIVE", "admin", manager)).toBe("allowed");
+    expect(templateVerdict("PENDING_APPROVAL", "DRAFT", "manager", manager)).toBe("not-owner");
+    expect(templateVerdict("RETIRED", "ACTIVE", "staff", manager)).toBe("allowed");
+    expect(templateVerdict("PENDING_APPROVAL", "ACTIVE", "admin", admin)).toBe("allowed");
   });
 
   it("calls a move that has no step not-a-step whatever the role", () => {
-    expect(templateVerdict("DRAFT", "ACTIVE", true)).toBe("not-a-step");
+    expect(templateVerdict("DRAFT", "ACTIVE", "admin", admin)).toBe("not-a-step");
   });
 });
 
@@ -58,9 +70,15 @@ describe("taskTypeMove", () => {
 });
 
 describe("taskTypeVerdict", () => {
-  it("lets anyone submit, but approving and retiring need a reviewer", () => {
-    expect(taskTypeVerdict("DRAFT", "PENDING_APPROVAL", false)).toBe("allowed");
-    expect(taskTypeVerdict("PENDING_APPROVAL", "ACTIVE", false)).toBe("needs-reviewer");
-    expect(taskTypeVerdict("ACTIVE", "RETIRED", true)).toBe("allowed");
+  it("lets only the author submit a draft task type", () => {
+    expect(taskTypeVerdict("DRAFT", "PENDING_APPROVAL", "staff", staff)).toBe("allowed");
+    expect(taskTypeVerdict("DRAFT", "PENDING_APPROVAL", "someone", staff)).toBe("not-owner");
+  });
+
+  it("needs a reviewer who did not write it to approve or retire", () => {
+    expect(taskTypeVerdict("PENDING_APPROVAL", "ACTIVE", "staff", staff)).toBe("needs-reviewer");
+    expect(taskTypeVerdict("PENDING_APPROVAL", "ACTIVE", "staff", manager)).toBe("allowed");
+    expect(taskTypeVerdict("PENDING_APPROVAL", "ACTIVE", "manager", manager)).toBe("not-owner");
+    expect(taskTypeVerdict("ACTIVE", "RETIRED", null, manager)).toBe("allowed");
   });
 });
