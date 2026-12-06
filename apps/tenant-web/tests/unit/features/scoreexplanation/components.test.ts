@@ -40,7 +40,7 @@ describe("header and notices", () => {
       }),
     );
     expect(html).toContain("Chưa phát hành");
-    expect(html).toContain("Câu chưa chọn nguồn điểm");
+    expect(html).toContain("Câu giám khảo chưa chấm");
   });
 
   it("explains a report without a trace", () => {

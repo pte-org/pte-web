@@ -26,8 +26,9 @@ export const ATTEMPT_SCORE_TEXT = {
   TITLE: "Score summary",
   PROVISIONAL: "Not yet published to the student",
   UNSELECTED_AI_NOTE:
-    "Answers with no chosen score source are counted by their AI score. Totals may change once you choose.",
+    "Answers an examiner has not scored yet are counted by their AI score for now. The examiner's score is the official one and replaces it.",
   OVERALL_NOTE: "Overall is only calculated when the exam covers all 4 skills.",
+  SCALE_NOTE: "Skill scores use the PTE scale of 10 to 90: answers that all score 0 still give 10.",
   OVERALL: "Overall",
   INSUFFICIENT: "Insufficient data",
   ERROR: "Unable to load this student's score summary.",

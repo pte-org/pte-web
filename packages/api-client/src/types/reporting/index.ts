@@ -14,7 +14,7 @@ export interface ReportResponse {
   immutableSnapshot: boolean;
   overall: SkillScoreResponse | null;
   communicativeSkills: SkillScoreResponse[];
-  /** True only on a host's unpublished view: answers with no chosen score source were counted by their AI score. */
+  /** True only on a host's unpublished view: answers an examiner has not scored yet were counted by their AI score. */
   includesUnselectedAiScores: boolean;
 }
 

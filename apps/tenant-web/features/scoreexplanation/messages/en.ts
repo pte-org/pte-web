@@ -14,7 +14,7 @@ export const SCORE_EXPLANATION_EN = {
   publishedAt: "Published {date}",
   provisionalNote:
     "Not published yet: the numbers are recalculated from the stored trait scores and may still change.",
-  unselectedAiNote: "Answers with no chosen score source are counted by their AI score.",
+  unselectedAiNote: "Answers an examiner has not scored yet are counted by their AI score for now. The examiner's score is the official one and replaces it.",
   examTemplate: "Exam template",
   examTemplateValue: "{name} · version {version}",
   rubricVersion: "Pinned rubric version",

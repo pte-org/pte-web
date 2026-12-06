@@ -8,7 +8,7 @@ export const ANSWERS_SECTION_TEXT = {
   STATUS_FILTER_LABEL: "Status",
   STATUS_FILTER_ALL: "All statuses",
   VIEW: "View",
-  FINAL_SCORE_PROVISIONAL: "Provisional: AI score, no score source chosen yet",
+  FINAL_SCORE_PROVISIONAL: "Provisional: AI score until an examiner scores this answer",
   COVERAGE: "The student answered {answered}/{expected} questions, {blank} left blank",
 } as const;
 
