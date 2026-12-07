@@ -50,6 +50,7 @@ export const PromptTestPanel = ({
       )}
     </div>
     <p className="text-sm text-[var(--ink-secondary)]">{copy.TEST_HELP}</p>
+    {stored?.passed && <Alert tone="warning">{copy.TEST_SCOPE}</Alert>}
     {!stored && !running && (
       <p className="text-sm text-[var(--ink-secondary)]">{copy.TEST_NEVER}</p>
     )}
