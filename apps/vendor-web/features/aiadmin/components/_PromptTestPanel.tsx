@@ -28,13 +28,17 @@ export const PromptTestPanel = ({
   running,
   error,
   onRun,
-}: PromptTestPanelProps): ReactElement => (
+}: PromptTestPanelProps): ReactElement => {
+  // A result for content that has changed since says nothing about the current content: show it as not tested.
+  const result = stored?.current ? stored : null;
+  const sample = result ? latest?.sampleOutput : null;
+  return (
   <section className="space-y-3 rounded-xl border border-[var(--shell-border)] p-5">
     <div className="flex flex-wrap items-center gap-3">
       <h2 className="text-base font-semibold text-[var(--ink-primary)]">{copy.TEST_TITLE}</h2>
-      {stored && (
-        <Badge variant={stored.passed ? "success" : "danger"}>
-          {stored.passed ? copy.TEST_PASSED : copy.TEST_FAILED}
+      {result && (
+        <Badge variant={result.passed ? "success" : "danger"}>
+          {result.passed ? copy.TEST_PASSED : copy.TEST_FAILED}
         </Badge>
       )}
       {canTest && (
@@ -50,30 +54,30 @@ export const PromptTestPanel = ({
       )}
     </div>
     <p className="text-sm text-[var(--ink-secondary)]">{copy.TEST_HELP}</p>
-    {stored?.passed && <Alert tone="warning">{copy.TEST_SCOPE}</Alert>}
-    {!stored && !running && (
+    {result?.passed && <Alert tone="warning">{copy.TEST_SCOPE}</Alert>}
+    {!result && !running && (
       <p className="text-sm text-[var(--ink-secondary)]">{copy.TEST_NEVER}</p>
     )}
-    {stored && (
+    {result && (
       <div className="space-y-1 text-sm">
-        {stored.note && <p className="text-[var(--ink-primary)]">{stored.note}</p>}
+        {result.note && <p className="text-[var(--ink-primary)]">{result.note}</p>}
         <p className="text-xs text-[var(--ink-secondary)]">
-          {stored.testedByName ? fill(copy.TEST_BY, { name: stored.testedByName }) : null}{" "}
-          {new Date(stored.testedAt).toLocaleString()}
+          {result.testedByName ? fill(copy.TEST_BY, { name: result.testedByName }) : null}{" "}
+          {new Date(result.testedAt).toLocaleString()}
         </p>
-        {!stored.current && <Alert tone="warning">{copy.TEST_STALE}</Alert>}
       </div>
     )}
     {error && <Alert tone="error">{error}</Alert>}
-    {latest?.sampleOutput && (
+    {sample && (
       <Disclosure
         title={copy.TEST_SAMPLE}
         className="rounded-md border border-[var(--shell-border)] p-3"
       >
         <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap text-sm text-[var(--ink-secondary)]">
-          {answerText(latest.sampleOutput)}
+          {answerText(sample)}
         </pre>
       </Disclosure>
     )}
   </section>
-);
+  );
+};
