@@ -1176,6 +1176,10 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.SELECT_ALL_FILTERED": "Chọn tất cả học viên trong danh sách này",
     "tenant.createExam.SELECT_STUDENT": "Chọn học viên",
     "tenant.createExam.NO_CLASS_BADGE": "Chưa có lớp",
+    "tenant.createExam.BUSY_REASON":
+      "Trùng giờ: {exam}",
+    "tenant.createExam.BUSY_SELECTED":
+      "{count} học viên đã chọn đang thi kỳ thi khác cùng giờ. Hãy bỏ chọn hoặc đổi giờ thi.",
     "tenant.createExam.CLEAR_SELECTION": "Bỏ chọn tất cả",
     "tenant.createExam.SELECTED_TOTAL": "Đã chọn {count} học viên",
     "tenant.createExam.AUDIENCE_OVER_DETAIL":
@@ -2635,6 +2639,10 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.SELECT_ALL_FILTERED": "Select all students in this list",
     "tenant.createExam.SELECT_STUDENT": "Select student",
     "tenant.createExam.NO_CLASS_BADGE": "No class",
+    "tenant.createExam.BUSY_REASON":
+      "Busy: {exam}",
+    "tenant.createExam.BUSY_SELECTED":
+      "{count} picked student(s) already sit another exam at this time. Untick them or change the exam time.",
     "tenant.createExam.CLEAR_SELECTION": "Clear selection",
     "tenant.createExam.SELECTED_TOTAL": "{count} students selected",
     "tenant.createExam.AUDIENCE_OVER_DETAIL":

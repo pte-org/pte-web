@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { AudienceSourceRequest } from "@pte/api-client";
+import type { AudienceSourceRequest, BusyMember } from "@pte/api-client";
 import { useAllTenantClasses } from "@/features/classes/api";
 import { useTenantStudents } from "@/features/examoperations/api";
 import { useMyOrganizations, usePrograms } from "@/features/programs/api";
@@ -20,6 +20,8 @@ export interface AudienceStudent {
   contact: string;
   /** Program and class, or `undefined` when the student has no class yet. */
   group?: { className: string; programName: string };
+  /** The overlapping exam that already takes the student; they cannot be picked while it does. */
+  busy?: BusyMember;
 }
 
 export interface UseAudienceStudentPickerOptions {
@@ -30,6 +32,8 @@ export interface UseAudienceStudentPickerOptions {
   excludedStudentIds?: ReadonlySet<string>;
   /** When set, only these students are listed, e.g. those enrolled in the exam. */
   allowedStudentIds?: ReadonlySet<string>;
+  /** Students another exam takes during this exam's window: listed but not pickable, with the reason. */
+  busyStudents?: ReadonlyMap<string, BusyMember>;
 }
 
 export interface UseAudienceStudentPickerResult {
@@ -43,6 +47,10 @@ export interface UseAudienceStudentPickerResult {
   selectedIds: ReadonlySet<string>;
   /** How many of the filtered students are currently selected. */
   selectedInFilterCount: number;
+  /** Filtered students that can be ticked: free ones, plus busy ones already picked so they can be unticked. */
+  selectableInFilterCount: number;
+  /** Picked students another exam takes during this window; the exam cannot be created while any remain. */
+  busySelectedCount: number;
   loading: boolean;
   onSearchChange: (search: string) => void;
   onProgramFilterChange: (programPublicId: string) => void;
@@ -59,6 +67,7 @@ export function useAudienceStudentPicker({
   onSourcesChange,
   excludedStudentIds,
   allowedStudentIds,
+  busyStudents,
 }: UseAudienceStudentPickerOptions): UseAudienceStudentPickerResult {
   const [search, setSearch] = useState("");
   const [programFilter, setProgramFilter] = useState(AUDIENCE_FILTER_ALL);
@@ -147,12 +156,14 @@ export function useAudienceStudentPicker({
               group: membership
                 ? { className: membership.className, programName: membership.programName }
                 : undefined,
+              busy: busyStudents?.get(student.publicId),
             },
           ];
         })
         .sort((left, right) => left.fullName.localeCompare(right.fullName)),
     [
       allowedStudentIds,
+      busyStudents,
       classFilter,
       excludedStudentIds,
       membershipByStudent,
@@ -175,6 +186,15 @@ export function useAudienceStudentPicker({
     () => students.filter((student) => selectedIds.has(student.publicId)).length,
     [selectedIds, students],
   );
+  // A busy student stays tickable only to be unticked; select-all never adds one.
+  const selectableStudents = useMemo(
+    () => students.filter((student) => !student.busy || selectedIds.has(student.publicId)),
+    [selectedIds, students],
+  );
+  const busySelectedCount = useMemo(
+    () => [...selectedIds].filter((studentPublicId) => busyStudents?.has(studentPublicId)).length,
+    [busyStudents, selectedIds],
+  );
 
   const onSearchChange = useCallback((nextSearch: string): void => setSearch(nextSearch), []);
   const onProgramFilterChange = useCallback((programPublicId: string): void => {
@@ -189,6 +209,7 @@ export function useAudienceStudentPicker({
 
   const toggleStudent = useCallback(
     (studentPublicId: string): void => {
+      if (!selectedIds.has(studentPublicId) && busyStudents?.has(studentPublicId)) return;
       onSourcesChange(
         selectedIds.has(studentPublicId)
           ? sources.filter(
@@ -198,13 +219,13 @@ export function useAudienceStudentPicker({
           : [...sources, { sourceType: "STUDENT", sourcePublicId: studentPublicId }],
       );
     },
-    [onSourcesChange, selectedIds, sources],
+    [busyStudents, onSourcesChange, selectedIds, sources],
   );
 
   const toggleAllFiltered = useCallback((): void => {
-    if (students.length === 0) return;
-    const filteredIds = new Set(students.map((student) => student.publicId));
-    if (selectedInFilterCount === students.length) {
+    if (selectableStudents.length === 0) return;
+    const filteredIds = new Set(selectableStudents.map((student) => student.publicId));
+    if (selectedInFilterCount === selectableStudents.length) {
       onSourcesChange(
         sources.filter(
           (source) => !(source.sourceType === "STUDENT" && filteredIds.has(source.sourcePublicId)),
@@ -214,11 +235,11 @@ export function useAudienceStudentPicker({
     }
     onSourcesChange([
       ...sources,
-      ...students
+      ...selectableStudents
         .filter((student) => !selectedIds.has(student.publicId))
         .map((student) => ({ sourceType: "STUDENT" as const, sourcePublicId: student.publicId })),
     ]);
-  }, [onSourcesChange, selectedIds, selectedInFilterCount, sources, students]);
+  }, [onSourcesChange, selectableStudents, selectedIds, selectedInFilterCount, sources]);
 
   const clearSelection = useCallback((): void => onSourcesChange([]), [onSourcesChange]);
 
@@ -231,6 +252,8 @@ export function useAudienceStudentPicker({
     students,
     selectedIds,
     selectedInFilterCount,
+    selectableInFilterCount: selectableStudents.length,
+    busySelectedCount,
     loading: studentsLoading || classesLoading || programsLoading || membershipsLoading,
     onSearchChange,
     onProgramFilterChange,

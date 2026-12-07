@@ -62,6 +62,46 @@ describe("features/exams/hooks - Audience & Timing", () => {
   });
 
   describe("useAudienceStudentPicker", () => {
+    it("lists a busy student with the clash but keeps them out of a tick and of select-all", () => {
+      let picker!: ReturnType<typeof useAudienceStudentPicker>;
+      const onSourcesChange = vi.fn();
+      const busyStudents = new Map([
+        ["stu-2", { memberPublicId: "stu-2", sessionPublicId: "a", sessionName: "Exam A",
+          opensAt: "2027-01-10T02:00:00Z", closesAt: "2027-01-10T04:00:00Z" }],
+      ]);
+
+      renderToStaticMarkup(createElement(() => {
+        picker = useAudienceStudentPicker({ open: true, sources: [], onSourcesChange, busyStudents });
+        return null;
+      }));
+
+      expect(picker.students.find((student) => student.publicId === "stu-2")?.busy?.sessionName).toBe("Exam A");
+      expect(picker.selectableInFilterCount).toBe(1);
+      picker.toggleStudent("stu-2");
+      expect(onSourcesChange).not.toHaveBeenCalled();
+      picker.toggleAllFiltered();
+      expect(onSourcesChange).toHaveBeenCalledWith([{ sourceType: "STUDENT", sourcePublicId: "stu-1" }]);
+    });
+
+    it("counts a busy student picked before the time changed, and still lets them be unticked", () => {
+      let picker!: ReturnType<typeof useAudienceStudentPicker>;
+      const onSourcesChange = vi.fn();
+      const busyStudents = new Map([
+        ["stu-2", { memberPublicId: "stu-2", sessionPublicId: "a", sessionName: "Exam A",
+          opensAt: "2027-01-10T02:00:00Z", closesAt: "2027-01-10T04:00:00Z" }],
+      ]);
+      const sources: AudienceSourceRequest[] = [{ sourceType: "STUDENT", sourcePublicId: "stu-2" }];
+
+      renderToStaticMarkup(createElement(() => {
+        picker = useAudienceStudentPicker({ open: true, sources, onSourcesChange, busyStudents });
+        return null;
+      }));
+
+      expect(picker.busySelectedCount).toBe(1);
+      picker.toggleStudent("stu-2");
+      expect(onSourcesChange).toHaveBeenCalledWith([]);
+    });
+
     it("filters active students and computes program and class options", () => {
       let picker!: ReturnType<typeof useAudienceStudentPicker>;
       const onSourcesChange = vi.fn();
