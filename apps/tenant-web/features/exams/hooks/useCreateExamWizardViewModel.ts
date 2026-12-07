@@ -171,17 +171,7 @@ export function useCreateExamWizardViewModel({
       : (getExamConflictErrorMessage(error, t) ?? errorMessage(error));
   const submitMessage =
     error instanceof ExamPreflightBlockedError
-      ? [
-          summary,
-          formatExamConflictNames(error.conflicts, t),
-          ...error.shortages.map((slot) =>
-            wizardText.PREFLIGHT_SHORTAGE_DETAILS.replace("{taskType}", slot.taskType)
-              .replace("{required}", String(slot.required))
-              .replace("{available}", String(slot.available)),
-          ),
-        ]
-          .filter(Boolean)
-          .join(" ")
+      ? [summary, formatExamConflictNames(error.conflicts, t)].filter(Boolean).join(" ")
       : summary;
   const lastReportedError = useRef<unknown>(null);
   useEffect(() => {
