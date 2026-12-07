@@ -49,7 +49,7 @@ export const VersionStatusBar = ({ version, actions, dirty, busy, valid, text: T
         actions={
           <>
             {actions.edit && (
-              <Button variant="secondary" onClick={onSave} disabled={busy || !valid || (!dirty && version.status !== "REJECTED")}>
+              <Button variant="secondary" onClick={onSave} disabled={busy || !valid || !dirty}>
                 {T.save}
               </Button>
             )}

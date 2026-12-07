@@ -65,9 +65,16 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
     setDialog(null);
     if (request.action === "DISCARD") router.push(SCORING_RUBRIC_BASE_PATH);
   } });
+  // Saving a rejected version reopens it as a draft on the server; only then can it be submitted again.
+  const resubmit = (): void => update.mutate({ parameters, expectedLockVersion }, { onSuccess: (saved) => {
+    setExpectedLockVersion(saved.lockVersion ?? expectedLockVersion);
+    setBaseline(JSON.stringify(parameters));
+    change({ action: "SUBMIT" });
+  } });
   const action = (action: RubricStatusRequest["action"]): void => {
     status.reset();
     if (action === "ACTIVATE" || action === "REJECT") setDialog(action);
+    else if (action === "SUBMIT" && version.status === "REJECTED") resubmit();
     else change({ action });
   };
   return <div className="space-y-5">

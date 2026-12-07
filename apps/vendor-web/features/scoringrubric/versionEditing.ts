@@ -10,7 +10,8 @@ export function versionActions(status: string, roles: readonly string[], own: bo
   const reviewer = admin || (roles.includes("ACADEMIC_MANAGER") && !own);
   return {
     edit: author && ["DRAFT", "REJECTED"].includes(status),
-    submit: author && status === "DRAFT",
+    // A rejected version goes back to review in one step: the editor saves it (which reopens it as a draft) and submits.
+    submit: author && ["DRAFT", "REJECTED"].includes(status),
     activate: reviewer && status === "PENDING",
     reject: reviewer && status === "PENDING",
     discard: author && status === "DRAFT",
