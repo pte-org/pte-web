@@ -7,6 +7,7 @@ import { PROMPT_GUIDE_COPY } from "../promptGuide";
 import {
   getUserFacingApiErrorMessage,
   type CurrentUser,
+  type PromptContent,
   type PromptCategory,
   type PromptTestResponse,
   type PromptWorkspaceResponse,
@@ -63,6 +64,18 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
   const complete = draftIsComplete(draft);
   const busy = save.isPending || test.isPending || change.isPending;
   const failure = (cause: unknown): void => setError(getUserFacingApiErrorMessage(cause, copy.SAVE_ERROR));
+
+  // An older version comes back as a proposal, so it is tested and accepted like any other change.
+  const restore = (content: PromptContent): void => {
+    setError(null);
+    save.mutate({ content, expectedLockVersion: proposal?.lockVersion }, {
+      onSuccess: () => {
+        setDraft(toDraft(content));
+        setTab("content");
+      },
+      onError: failure,
+    });
+  };
 
   const move = (action: "SUBMIT" | "APPROVE" | "DISCARD" | "REJECT", reason?: string): void => {
     setError(null);
@@ -134,7 +147,9 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
           ) : (
             <p className="text-sm text-[var(--ink-secondary)]">{copy.CHANGES_NONE}</p>
           ))}
-        {tab === "history" && <PromptHistoryTab history={history} copy={copy} />}
+        {tab === "history" && (
+          <PromptHistoryTab history={history} copy={copy} onRestore={canEdit ? restore : undefined} restoring={save.isPending} />
+        )}
       </DashboardCard>
       {hasSidePanel && (
       <div className="space-y-6">

@@ -1,15 +1,20 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Badge, DisclosureChevron, LoadingState } from "@pte/ui";
-import type { PromptVersionSummary } from "@pte/api-client";
+import { Badge, Button, ConfirmDialog, DisclosureChevron, LoadingState } from "@pte/ui";
+import type { PromptContent, PromptVersionSummary } from "@pte/api-client";
 import { usePromptVersion } from "../api";
 import { fill, type PromptEditCopy } from "../promptEditConstants";
 import { PromptDiffView } from "./_PromptDiffView";
 
+/** Puts an older version's content back as the proposal; absent when the caller may not propose now. */
+type RestoreHandler = (content: PromptContent) => void;
+
 interface PromptHistoryTabProps {
   history: PromptVersionSummary[];
   copy: PromptEditCopy;
+  onRestore?: RestoreHandler;
+  restoring?: boolean;
 }
 
 interface EntryProps {
@@ -17,11 +22,14 @@ interface EntryProps {
   /** The accepted version before this one, if any. */
   previous: PromptVersionSummary | undefined;
   copy: PromptEditCopy;
+  onRestore?: RestoreHandler;
+  restoring: boolean;
 }
 
 /** One accepted change; opened, it shows what it changed against the version before it. */
-const HistoryEntry = ({ entry, previous, copy }: EntryProps): ReactElement => {
+const HistoryEntry = ({ entry, previous, copy, onRestore, restoring }: EntryProps): ReactElement => {
   const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const after = usePromptVersion(open ? entry.publicId : undefined);
   const before = usePromptVersion(open ? previous?.publicId : undefined);
   const loading = open && (after.isLoading || before.isLoading);
@@ -48,19 +56,40 @@ const HistoryEntry = ({ entry, previous, copy }: EntryProps): ReactElement => {
           {!loading && previous && after.data && before.data && (
             <PromptDiffView before={before.data.assembledText} after={after.data.assembledText} copy={copy} />
           )}
+          {!loading && after.data && onRestore && entry.status !== "ACTIVE" && (
+            <div className="mt-3 flex justify-end">
+              <Button variant="secondary" size="sm" disabled={restoring} onClick={() => setConfirming(true)}>
+                {copy.RESTORE}
+              </Button>
+            </div>
+          )}
         </div>
       )}
+      <ConfirmDialog
+        open={confirming}
+        title={fill(copy.RESTORE_TITLE, { n: entry.versionNo })}
+        description={fill(copy.RESTORE_BODY, { n: entry.versionNo })}
+        confirmLabel={copy.RESTORE}
+        cancelLabel={copy.CANCEL}
+        isConfirming={restoring}
+        onConfirm={() => {
+          if (after.data && onRestore) onRestore(after.data.content);
+          setConfirming(false);
+        }}
+        onClose={() => setConfirming(false)}
+      />
     </li>
   );
 };
 
 /** The changes that were accepted, newest first: a log of who changed the prompt, when, and what they changed. */
-export const PromptHistoryTab = ({ history, copy }: PromptHistoryTabProps): ReactElement => {
+export const PromptHistoryTab = ({ history, copy, onRestore, restoring = false }: PromptHistoryTabProps): ReactElement => {
   if (history.length === 0) return <p className="text-sm text-[var(--ink-secondary)]">{copy.HISTORY_EMPTY}</p>;
   return (
     <ul className="space-y-2">
       {history.map((entry, index) => (
-        <HistoryEntry key={entry.publicId} entry={entry} previous={history[index + 1]} copy={copy} />
+        <HistoryEntry key={entry.publicId} entry={entry} previous={history[index + 1]} copy={copy}
+          onRestore={onRestore} restoring={restoring} />
       ))}
     </ul>
   );
