@@ -19,6 +19,7 @@ import { useActiveScoreTemplate } from "@/features/exams/api";
 import {
   useActivateHostTemplate,
   useHostTemplate,
+  useHostActiveTaskTypes,
   useHostTemplateFeasibility,
   useReplaceHostTemplateItems,
 } from "../api";
@@ -101,6 +102,7 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
   const activate = useActivateHostTemplate();
   // Only the host's own templates have a tenant-scoped feasibility route; the platform default does not.
   const feasibility = useHostTemplateFeasibility(template.publicId, !isDefault);
+  const activeTaskTypes = useHostActiveTaskTypes(!isDefault);
   // Keep every bank count the server has reported (React's "adjust state when a prop changes" pattern),
   // then judge the rows as they are being edited.
   // Start from what is already known: a coverage answer cached from an earlier visit is not a change, so it
@@ -209,7 +211,7 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
       )}
 
       <TemplateItemsEditor
-        addable={isDefault || !baseItems ? undefined : findAddableItems(baseItems, items)}
+        addable={isDefault || !baseItems ? undefined : findAddableItems(baseItems, items, activeTaskTypes.data)}
         onAdd={
           isDefault || !baseItems
             ? undefined

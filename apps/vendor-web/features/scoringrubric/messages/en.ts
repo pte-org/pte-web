@@ -68,7 +68,6 @@ export const SCORING_RUBRIC_EN = {
   objectiveCode: "Rule",
   azureTitle: "Azure to Pearson band mapping",
   azureVersion: "Mapping version {version}",
-  azureUncalibrated: "not calibrated against human-rater data",
   azurePronunciation: "Pronunciation",
   azureOralFluency: "Oral fluency",
   azureBand: "Band",

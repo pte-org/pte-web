@@ -15,6 +15,8 @@ interface TemplateToolbarActionsProps {
   /** False until the template is ready to go live; the menu entry is then disabled. */
   isActivatable: boolean;
   onActivate: () => void;
+  /** Saves, then sends the draft for review; activation needs that approval first. */
+  onSubmitApproval: () => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export const TemplateToolbarActions = ({
   canActivate,
   isActivatable,
   onActivate,
+  onSubmitApproval,
 }: TemplateToolbarActionsProps): ReactElement => {
   const T = useAdminCopy(RAW_SCORE_TEMPLATE_TEXT);
 
@@ -44,6 +47,7 @@ export const TemplateToolbarActions = ({
         items={[
           { label: T.MENU_TIME_FRAME, onSelect: onOpenTimeFrame },
           { label: T.MENU_CEFR_MIX, onSelect: onOpenCefrMix },
+          { label: T.SUBMIT_APPROVAL_ACTION, onSelect: onSubmitApproval, disabled: isSaving },
           ...(canActivate
             ? [{ label: T.ACTIVATE_ACTION, onSelect: onActivate, disabled: !isActivatable }]
             : []),

@@ -91,8 +91,11 @@ export const QuestionTypeEditorModal = ({
     }
   };
 
-  const availabilityKeyConflict = availability.data?.taskTypeKey.available === false;
-  const availabilityNameConflict = availability.data?.displayName.available === false;
+  // An empty field cannot clash; only warn about what has actually been typed.
+  const availabilityKeyConflict =
+    draft.taskTypeKey.trim() !== "" && availability.data?.taskTypeKey.available === false;
+  const availabilityNameConflict =
+    draft.displayName.trim() !== "" && availability.data?.displayName.available === false;
   const invalidKey = mode === "create" && !KEY_PATTERN.test(draft.taskTypeKey);
   const isSaving = createMutation.isPending || updateMutation.isPending;
   const mutationError = createMutation.isError ? createMutation.error : updateMutation.error;

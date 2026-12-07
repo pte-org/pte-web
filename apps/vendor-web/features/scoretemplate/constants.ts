@@ -155,6 +155,8 @@ export const SCORE_TEMPLATE_ERROR_MESSAGES: Record<string, string> = {
   SCORE_TEMPLATE_CONCURRENT_MODIFICATION:
     "Another platform user changed this template. Refresh the page and review your changes again.",
   SCORE_TEMPLATE_PENDING_APPROVAL: "This template is already awaiting platform admin review.",
+  SCORE_TEMPLATE_NOT_APPROVED:
+    "This template must be submitted and approved before it can be activated. Use Submit for review in the actions menu.",
   SCORE_TEMPLATE_VALIDATION_FAILED:
     "This template is not ready yet. Review the selected task types, counts, timing, and skill weights.",
   SKILL_WEIGHT_TOTAL_NOT_100:

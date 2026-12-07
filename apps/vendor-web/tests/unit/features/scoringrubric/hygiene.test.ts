@@ -68,12 +68,11 @@ describe("vendor rubric feature hygiene", () => {
     }
   });
 
-  it("has the same message keys in en and vi, with the exact uncalibrated wording in vi", () => {
+  it("has the same message keys in en and vi, none of them empty", () => {
     expect(Object.keys(SCORING_RUBRIC_VI).sort()).toEqual(Object.keys(SCORING_RUBRIC_EN).sort());
     for (const [key, value] of Object.entries(SCORING_RUBRIC_VI)) {
       expect(value.trim(), key).not.toBe("");
     }
-    expect(SCORING_RUBRIC_VI.azureUncalibrated).toBe("chưa hiệu chỉnh với dữ liệu người chấm");
   });
 });
 

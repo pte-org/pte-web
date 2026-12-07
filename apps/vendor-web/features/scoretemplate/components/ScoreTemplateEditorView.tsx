@@ -22,6 +22,7 @@ import { translateAdminText, useAdminCopy } from "@/features/i18n/adminCopy";
 import { sectionTone } from "@/lib/chipTones";
 import {
   useActivateScoreTemplate,
+  useSubmitScoreTemplateApproval,
   useReplaceScoreTemplateItems,
   useScoreTemplate,
   useScoreTemplateFeasibility,
@@ -184,6 +185,7 @@ const ScoreTemplateEditorForm = ({
   const { data: currentUser } = useCurrentUser();
   const replaceItemsMutation = useReplaceScoreTemplateItems();
   const activateMutation = useActivateScoreTemplate();
+  const submitMutation = useSubmitScoreTemplateApproval();
   const canActivate = canReviewAcademic(currentUser?.roles);
   const leaveAfterSave = useLeaveAfterSave();
   const [name, setName] = useState(template.name);
@@ -296,6 +298,23 @@ const ScoreTemplateEditorForm = ({
     );
   };
 
+  // Saves what is on screen first, so the reviewed version is exactly what the author sees.
+  const handleSubmitApproval = (): void => {
+    replaceItemsMutation.mutate(savePayload(), {
+      onSuccess: (saved) => {
+        applySavedTemplate(saved);
+        submitMutation.mutate(template.publicId, {
+          onSuccess: () => {
+            showToast(SCORE_TEMPLATE_TEXT.APPROVAL_SUBMITTED, { tone: "success" });
+            router.push(`${EXAM_TEMPLATE_BASE_PATH}/${template.publicId}`);
+          },
+          onError: reportError,
+        });
+      },
+      onError: reportError,
+    });
+  };
+
   const handleAddType = (type: QuestionTypeResponse): void => {
     setItems((current) =>
       current.some((item) => item.taskTypeKey === taskTypeKey(type))
@@ -380,10 +399,11 @@ const ScoreTemplateEditorForm = ({
             onSave={handleSaveDraft}
             onOpenTimeFrame={() => setTimeFrameOpen(true)}
             onOpenCefrMix={() => setCefrOpen(true)}
-            isSaving={replaceItemsMutation.isPending}
+            isSaving={replaceItemsMutation.isPending || submitMutation.isPending}
             canActivate={canActivate}
             isActivatable={canActivateFromCatalog}
             onActivate={handleOpenActivate}
+            onSubmitApproval={handleSubmitApproval}
           />
         )}
         renderEmptyAction={() => (

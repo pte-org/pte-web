@@ -1,9 +1,8 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Badge, TableBody, TableCell, TableHead, TableHeader, TableRoot, TableRow } from "@pte/ui";
+import { TableBody, TableCell, TableHead, TableHeader, TableRoot, TableRow } from "@pte/ui";
 import { useScoringRubricText } from "../hooks/useScoringRubricText";
-import { uncalibratedLabel } from "../rubricView";
 import type { AzureBandThresholdResponse, AzureMappingResponse } from "../types";
 import { RubricSection } from "./_RubricSection";
 
@@ -43,13 +42,9 @@ const ThresholdTable = ({ title, inputRule, thresholds }: ThresholdTableProps): 
   );
 };
 
-/**
- * Azure 0-100 scores to Pearson 0-5 bands. While the table is uncalibrated its label is always shown next to the
- * title; the label text comes from the API.
- */
+/** Azure 0-100 scores to Pearson 0-5 bands. */
 export const AzureBandMapping = ({ mapping }: AzureBandMappingProps): ReactElement => {
   const { messages: M, format } = useScoringRubricText();
-  const notice = uncalibratedLabel(mapping, M.azureUncalibrated);
   const hasThresholds =
     mapping.pronunciationBands.length > 0 || mapping.oralFluencyBands.length > 0;
 
@@ -57,7 +52,6 @@ export const AzureBandMapping = ({ mapping }: AzureBandMappingProps): ReactEleme
     <RubricSection
       title={M.azureTitle}
       hint={format("azureVersion", { version: mapping.version })}
-      badge={notice && <Badge variant="warning">{notice}</Badge>}
     >
       {hasThresholds ? (
         <div className="grid gap-4 md:grid-cols-2">

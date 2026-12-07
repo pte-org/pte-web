@@ -44,6 +44,7 @@ const render = (props: {
         canActivate: props.canActivate,
         isActivatable: props.isActivatable ?? true,
         onActivate: noop,
+        onSubmitApproval: noop,
       }),
     ),
   );

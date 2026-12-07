@@ -22,7 +22,13 @@ export const HOST_EXAM_TEMPLATE_ENDPOINTS = {
   activate: (publicId: string) => `/api/v1/host/exam-templates/${publicId}/activate`,
   retire: (publicId: string) => `/api/v1/host/exam-templates/${publicId}/retire`,
   suggestions: "/api/v1/host/exam-templates/skill-weight-suggestions",
+  activeTaskTypes: "/api/v1/host/exam-templates/active-task-types",
 } as const;
+
+/** Keys of the task types in use; a retired one is not offered to a host's template. */
+export function listHostActiveTaskTypes(client: ApiClient): Promise<string[]> {
+  return client.request<string[]>(HOST_EXAM_TEMPLATE_ENDPOINTS.activeTaskTypes);
+}
 
 export function listHostExamTemplates(client: ApiClient): Promise<ScoreTemplateResponse[]> {
   return client.request<ScoreTemplateResponse[]>(HOST_EXAM_TEMPLATE_ENDPOINTS.templates);
