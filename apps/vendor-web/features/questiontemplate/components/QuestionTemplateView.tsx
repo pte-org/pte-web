@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import type { QuestionTypeResponse } from "@pte/api-client";
+import { getUserFacingApiErrorMessage, type QuestionTypeResponse } from "@pte/api-client";
 import {
   ActionMenu,
   Alert,
@@ -26,6 +26,7 @@ import {
 import type { ActionMenuItem, DataTableColumn } from "@pte/ui";
 import {
   useApproveTaskType,
+  useReactivateTaskType,
   useRetireTaskType,
   useSubmitTaskTypeApproval,
   useTaskTypeCapabilities,
@@ -78,6 +79,7 @@ export const QuestionTypeView = (): ReactElement => {
   const canEditActiveType = isPlatformAdmin(currentUser?.roles);
   const { data: capabilities = [], isError: capabilitiesError } = useTaskTypeCapabilities();
   const deleteMutation = useRetireTaskType();
+  const reactivateMutation = useReactivateTaskType();
   const submitMutation = useSubmitTaskTypeApproval();
   const approveMutation = useApproveTaskType();
   const { showToast } = useToast();
@@ -190,6 +192,7 @@ export const QuestionTypeView = (): ReactElement => {
   const buildActions = (type: QuestionTypeResponse): ActionMenuItem[] => {
     const isDraft = type.lifecycleStatus === "DRAFT";
     const isPendingApproval = type.lifecycleStatus === "PENDING_APPROVAL";
+    const isRetired = type.lifecycleStatus === "RETIRED";
 
     return [
       { label: T.VIEW, icon: EyeIcon, onSelect: () => beginView(type) },
@@ -218,7 +221,23 @@ export const QuestionTypeView = (): ReactElement => {
               },
             ]
           : []),
-      ...(canRetire
+      // A retired task type can be put back in use; removing it again would do nothing, so that entry is left out.
+      ...(isRetired && canRetire
+        ? [
+            {
+              label: T.REACTIVATE,
+              icon: CheckCircleIcon,
+              disabled: reactivateMutation.isPending && reactivateMutation.variables === type.publicId,
+              onSelect: () =>
+                reactivateMutation.mutate(type.publicId, {
+                  onSuccess: () => showToast(T.REACTIVATE_SUCCESS),
+                  onError: (error) =>
+                    showToast(getUserFacingApiErrorMessage(error, T.REACTIVATE_ERROR), { tone: "error" }),
+                }),
+            },
+          ]
+        : []),
+      ...(canRetire && !isRetired
         ? [
             {
               label: T.DELETE,

@@ -34,6 +34,11 @@ export function setUserMessageLanguage(next: UserMessageLanguage): void {
   languageStore[LANGUAGE_KEY] = next;
 }
 
+/** The language shared messages are currently worded in, for feature code that words its own error details. */
+export function getUserMessageLanguage(): UserMessageLanguage {
+  return currentLanguage();
+}
+
 const RATE_LIMITED_STATUS = 429;
 const MAX_USER_MESSAGE_LENGTH = 240;
 

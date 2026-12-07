@@ -14,7 +14,7 @@ export { ApiError } from "./apiError";
 export { readServerSentEvents } from "./serverSentEvents";
 export type { ServerSentEvent } from "./serverSentEvents";
 export type { ApiErrorKind, ApiErrorMetadata } from "./apiError";
-export { getUserFacingApiErrorMessage, setUserMessageLanguage } from "./errorMessage";
+export { getUserFacingApiErrorMessage, getUserMessageLanguage, setUserMessageLanguage } from "./errorMessage";
 export type { UserMessageLanguage } from "./errorMessage";
 export { decodeAccessTokenClaims } from "./jwt";
 export type { AccessTokenClaims } from "./jwt";

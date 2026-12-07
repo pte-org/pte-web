@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  listHostActiveTaskTypes,
   activateHostExamTemplate,
   cloneHostExamTemplate,
   createHostExamTemplate,
@@ -131,5 +132,14 @@ export function useSuggestSkillWeights(): UseMutationResult<
   return useMutation({
     mutationFn: (payload: SkillWeightSuggestionRequest) =>
       suggestHostSkillWeights(apiClient, payload),
+  });
+}
+
+/** Task types in use, as a set of keys; until it loads, nothing is filtered. */
+export function useHostActiveTaskTypes(enabled = true): UseQueryResult<ReadonlySet<string>> {
+  return useQuery({
+    queryKey: [HOST_TEMPLATES_QUERY_KEY, "activeTaskTypes"],
+    queryFn: async () => new Set(await listHostActiveTaskTypes(apiClient)),
+    enabled,
   });
 }

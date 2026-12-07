@@ -70,7 +70,6 @@ export const SCORING_RUBRIC_VI: ScoringRubricMessages = {
   objectiveCode: "Quy tắc",
   azureTitle: "Bảng ánh xạ điểm Azure sang mức Pearson",
   azureVersion: "Phiên bản bảng {version}",
-  azureUncalibrated: "chưa hiệu chỉnh với dữ liệu người chấm",
   azurePronunciation: "Phát âm",
   azureOralFluency: "Độ trôi chảy",
   azureBand: "Mức",

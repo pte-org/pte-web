@@ -6,6 +6,9 @@ import { RUBRIC_EDIT_TEXT } from "../../../../features/scoringrubric/versionCons
 it("staff can submit drafts but cannot activate", () => {
   expect(versionActions("DRAFT", ["ACADEMIC_STAFF"], false)).toEqual({ edit: true, submit: true, activate: false, reject: false, discard: true });
 });
+it("a rejected version can be edited and sent back to review, but not discarded", () => {
+  expect(versionActions("REJECTED", ["ACADEMIC_STAFF"], true)).toEqual({ edit: true, submit: true, activate: false, reject: false, discard: false });
+});
 it("a manager cannot activate or reject their own pending submission", () => {
   expect(versionActions("PENDING", ["ACADEMIC_MANAGER"], true).activate).toBe(false);
   expect(versionActions("PENDING", ["ACADEMIC_MANAGER"], true).reject).toBe(false);

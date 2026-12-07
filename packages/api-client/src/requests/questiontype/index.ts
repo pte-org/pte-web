@@ -162,6 +162,14 @@ export function approveTaskType(
   });
 }
 
+/** Puts a retired task type back in use; it was approved before, so it is not reviewed again. */
+export function reactivateTaskType(client: ApiClient, publicId: string): Promise<QuestionTypeResponse> {
+  return client.request<QuestionTypeResponse>(TASK_TYPE_ENDPOINTS.status(publicId), {
+    method: "PATCH",
+    body: { action: "REACTIVATE" },
+  });
+}
+
 export function deleteTaskType(client: ApiClient, publicId: string): Promise<void> {
   return client.request<void>(TASK_TYPE_ENDPOINTS.status(publicId), {
     method: "PATCH",

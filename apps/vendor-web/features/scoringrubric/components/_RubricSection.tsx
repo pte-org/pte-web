@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 interface RubricSectionProps {
   title: string;
   hint?: string;
-  /** Rendered next to the title, e.g. the "uncalibrated" badge of the Azure table. */
+  /** Rendered next to the title, e.g. a status badge. */
   badge?: ReactNode;
   children: ReactNode;
 }

@@ -1,7 +1,6 @@
 import type { Locale } from "@pte/ui";
 import { RUBRIC_SKILLS, RUBRIC_SKILL_FILTER_ALL } from "./constants";
 import type {
-  AzureMappingResponse,
   RubricSkill,
   RubricSkillFilter,
   RubricTaskTypeGroup,
@@ -82,15 +81,4 @@ export function formatRubricMaxTotal(
 
 export function traitDisplayName(trait: RubricTraitDetailsResponse, locale: Locale): string {
   return locale === "vi" ? trait.displayNameVi : trait.displayNameEn;
-}
-
-/**
- * The notice while the Azure table is uncalibrated, in the page's language. The API's label is one fixed Vietnamese
- * sentence, so it would show Vietnamese on an English page; only the flag is read from it.
- */
-export function uncalibratedLabel(
-  mapping: Pick<AzureMappingResponse, "calibrated"> | null,
-  localized: string,
-): string | null {
-  return !mapping || mapping.calibrated ? null : localized;
 }
