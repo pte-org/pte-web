@@ -138,6 +138,7 @@ export const USER_FACING_ERROR_MESSAGES: Record<string, string> = {
     "The requested exam capacity is higher than the limit in the selected subscription.",
   SESSION_ENROLLMENTS_EXCEED_SUBSCRIPTION:
     "This exam already has more enrolled students than the selected subscription allows.",
+  PROCTOR_TIME_CONFLICT: "This proctor already supervises another exam at this time. Pick another proctor.",
   SESSION_TIME_CONFLICT:
     "Some students already have another exam during this time. Review the audience or schedule.",
   SESSION_NOT_READY_TO_OPEN: "Publish the exam before opening it for students.",
