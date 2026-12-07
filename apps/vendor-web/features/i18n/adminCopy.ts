@@ -1515,6 +1515,8 @@ const ADMIN_VI: Record<string, string> = {
   "Only {available} approved questions, {missing} more needed. Open the Questions tab.":
     "Chỉ có {available} câu đã duyệt, cần thêm {missing} câu. Hãy mở tab Câu hỏi.",
   "Could not save the template.": "Không thể lưu ma trận đề thi.",
+  "This template must be submitted and approved before it can be activated. Use Submit for review in the actions menu.":
+    "Ma trận cần được gửi duyệt và duyệt trước khi kích hoạt. Hãy chọn Gửi xét duyệt trong menu thao tác.",
   "{approved} approved, {pending} not yet": "{approved} đã duyệt, {pending} chưa duyệt",
   "Compose a question": "Soạn câu hỏi mới",
   "No questions yet for this task type.": "Dạng bài này chưa có câu hỏi nào.",
