@@ -141,3 +141,16 @@ describe("editing helpers", () => {
     expect(formatWeight(33.33)).toBe("33.33");
   });
 });
+
+describe("findAddableItems with the task types in use", () => {
+  it("does not offer a retired task type back", () => {
+    const base = [
+      { taskTypeKey: "READ_ALOUD" },
+      { taskTypeKey: "REPEAT_SENTENCE" },
+    ] as unknown as Parameters<typeof findAddableItems>[0];
+
+    const addable = findAddableItems(base, [], new Set(["READ_ALOUD"]));
+
+    expect(addable.map((item) => item.taskTypeKey)).toEqual(["READ_ALOUD"]);
+  });
+});

@@ -140,9 +140,13 @@ export function formatWeight(value: number): string {
 export function findAddableItems(
   baseItems: readonly ScoreTemplateItemRequest[],
   items: readonly ScoreTemplateItemRequest[],
+  /** Task types in use; when given, a retired one is not offered, since saving it would be refused. */
+  activeTaskTypeKeys?: ReadonlySet<string>,
 ): ScoreTemplateItemRequest[] {
   const held = new Set(items.map((item) => item.taskTypeKey));
-  return baseItems.filter((item) => !held.has(item.taskTypeKey));
+  return baseItems.filter(
+    (item) => !held.has(item.taskTypeKey) && (!activeTaskTypeKeys || activeTaskTypeKeys.has(item.taskTypeKey)),
+  );
 }
 
 /**
