@@ -7,6 +7,8 @@ import { SCORE_TEMPLATE_TEXT as RAW_SCORE_TEMPLATE_TEXT } from "../constants";
 
 interface TemplateToolbarActionsProps {
   onSave: () => void;
+  /** Nothing to save until something on screen differs from what was last saved. */
+  hasChanges: boolean;
   onOpenTimeFrame: () => void;
   onOpenCefrMix: () => void;
   isSaving: boolean;
@@ -27,6 +29,7 @@ interface TemplateToolbarActionsProps {
  */
 export const TemplateToolbarActions = ({
   onSave,
+  hasChanges,
   onOpenTimeFrame,
   onOpenCefrMix,
   isSaving,
@@ -39,7 +42,7 @@ export const TemplateToolbarActions = ({
 
   return (
     <>
-      <Button variant="primary" isLoading={isSaving} onClick={onSave}>
+      <Button variant="primary" isLoading={isSaving} disabled={!hasChanges} onClick={onSave}>
         {T.SAVE_DRAFT}
       </Button>
       <ActionMenu
