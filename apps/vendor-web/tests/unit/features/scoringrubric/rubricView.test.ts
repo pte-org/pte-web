@@ -9,7 +9,6 @@ import {
   hasLevelDetail,
   scoringMethods,
   traitDisplayName,
-  uncalibratedLabel,
 } from "../../../../features/scoringrubric/rubricView";
 import { rubric, trait } from "./fixtures";
 
@@ -68,14 +67,6 @@ describe("gates and totals", () => {
 });
 
 describe("labels", () => {
-  it("shows the page-language notice while uncalibrated, whatever label the API sent, and nothing once calibrated", () => {
-    expect(uncalibratedLabel({ calibrated: false }, "not calibrated against human-rater data")).toBe(
-      "not calibrated against human-rater data",
-    );
-    expect(uncalibratedLabel({ calibrated: true }, "notice")).toBeNull();
-    expect(uncalibratedLabel(null, "notice")).toBeNull();
-  });
-
   it("picks the trait name for the locale", () => {
     const content = trait("CONTENT", 6);
     expect(traitDisplayName(content, "vi")).toBe("CONTENT vi");

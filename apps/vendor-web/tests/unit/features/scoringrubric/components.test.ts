@@ -84,24 +84,12 @@ describe("TraitTable", () => {
 });
 
 describe("AzureBandMapping", () => {
-  it("always shows the API's uncalibrated label with the thresholds", () => {
+  it("shows the thresholds without a calibration notice", () => {
     const html = render(createElement(AzureBandMapping, { mapping: mapping() }));
-    expect(html).toContain("chưa hiệu chỉnh với dữ liệu người chấm");
+    expect(html).not.toContain("chưa hiệu chỉnh");
     expect(html).toContain("Phiên bản bảng 1");
     expect(html).toContain("Phát âm = điểm accuracy (0-100) của Azure.");
     expect(html).toContain(">90<");
-  });
-
-  it("falls back to the local wording when the API sends no label but the table is uncalibrated", () => {
-    const html = render(createElement(AzureBandMapping, { mapping: mapping({ label: null }) }));
-    expect(html).toContain("chưa hiệu chỉnh với dữ liệu người chấm");
-  });
-
-  it("shows no uncalibrated label once the table is calibrated", () => {
-    const html = render(
-      createElement(AzureBandMapping, { mapping: mapping({ calibrated: true, label: null }) }),
-    );
-    expect(html).not.toContain("chưa hiệu chỉnh");
   });
 
   it("says thresholds are unavailable for an undeclared mapping version", () => {
@@ -111,7 +99,6 @@ describe("AzureBandMapping", () => {
       }),
     );
     expect(html).toContain("không có ngưỡng");
-    expect(html).toContain("chưa hiệu chỉnh với dữ liệu người chấm");
   });
 });
 
