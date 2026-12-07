@@ -29,6 +29,9 @@ export const QUESTION_TYPE_TEXT = {
   WORKFLOW_ERROR: "Could not update the task type workflow. Please try again.",
   SUBMIT_SUCCESS: "Task type submitted for academic review.",
   APPROVE_SUCCESS: "Task type approved and activated.",
+  REACTIVATE: "Reactivate",
+  REACTIVATE_SUCCESS: "Task type is back in use.",
+  REACTIVATE_ERROR: "Could not reactivate this task type.",
   DELETE_CONFIRM:
     "Remove this task type from the active catalog? Existing questions remain available, but new questions and templates cannot use it.",
   TABLE_QUESTION_TYPE: "Task type",

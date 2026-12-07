@@ -23,6 +23,7 @@ import {
   listTaskTypeCapabilities,
   listTaskTypes,
   approveTaskType,
+  reactivateTaskType,
   submitTaskTypeApproval,
   updateTaskType,
 } from "@pte/api-client";
@@ -190,6 +191,14 @@ export function useSubmitTaskTypeApproval(): UseMutationResult<
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (publicId) => submitTaskTypeApproval(apiClient, publicId),
+    onSuccess: () => invalidateTaskTypeQueries(queryClient),
+  });
+}
+
+export function useReactivateTaskType(): UseMutationResult<QuestionTypeResponse, unknown, string> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (publicId) => reactivateTaskType(apiClient, publicId),
     onSuccess: () => invalidateTaskTypeQueries(queryClient),
   });
 }

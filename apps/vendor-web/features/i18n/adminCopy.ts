@@ -449,6 +449,8 @@ const ADMIN_VI: Record<string, string> = {
   "Task type created.": "Đã tạo dạng bài.",
   "Task type updated.": "Đã cập nhật dạng bài.",
   "Task type removed from the active catalog.": "Đã xóa dạng bài khỏi danh mục đang hoạt động.",
+  "Task type is back in use.": "Dạng bài đã được dùng lại.",
+  "Could not reactivate this task type.": "Không kích hoạt lại được dạng bài này.",
   "Could not load the task type catalog. Please refresh.":
     "Không thể tải danh mục dạng bài. Vui lòng làm mới.",
   "Task type": "Dạng bài",
