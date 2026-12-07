@@ -45,6 +45,7 @@ export const SCORE_TEMPLATE_TEXT = {
   FRAME_ERROR_RANGE: "The minimum of this part must not exceed its maximum.",
   FRAME_ERROR_TOTAL: "The ceiling must cover the three minimums together.",
   FRAME_SAVED: "Time frame saved",
+  TEMPLATE_SAVED: "Template saved",
   FRAME_SAVE_ERROR: "Could not save the time frame.",
   CEFR_HINT:
     "The share of questions of each CEFR level that exams built from this template aim for. The percentages must add up to 100.",

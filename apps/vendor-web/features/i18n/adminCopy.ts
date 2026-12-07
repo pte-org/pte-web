@@ -708,6 +708,7 @@ const ADMIN_VI: Record<string, string> = {
   "The ceiling must cover the three minimums together.":
     "Trần cả bài phải đủ cho tổng ba mức tối thiểu.",
   "Time frame saved": "Đã lưu khung thời gian",
+  "Template saved": "Đã lưu ma trận đề",
   "Could not save the time frame.": "Không thể lưu khung thời gian.",
   "The share of questions of each CEFR level that exams built from this template aim for. The percentages must add up to 100.":
     "Tỉ lệ câu hỏi theo từng mức CEFR mà đề tạo từ ma trận này hướng tới. Tổng các phần trăm phải bằng 100.",
