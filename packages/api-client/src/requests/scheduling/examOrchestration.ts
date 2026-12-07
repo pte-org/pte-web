@@ -7,6 +7,8 @@ import type {
   ExamPreflightResponse,
   GenerationJobResponse,
   PatchExamDraftRequest,
+  SessionAvailabilityQuery,
+  SessionAvailabilityResponse,
   SessionResponse,
 } from "../../types/scheduling";
 
@@ -23,7 +25,20 @@ export const EXAM_ORCHESTRATION_ENDPOINTS = {
     `/api/v1/sessions/${publicId}/generate?idempotencyKey=${encodeURIComponent(idempotencyKey)}`,
   generation: (publicId: string) => `/api/v1/sessions/${publicId}/generation`,
   status: (publicId: string) => `/api/v1/sessions/${publicId}/status`,
+  availability: "/api/v1/sessions/availability",
 } as const;
+
+/** Who is already taken by another exam in the window, so pickers can grey them out before a clash. */
+export function getSessionAvailability(
+  client: ApiClient,
+  query: SessionAvailabilityQuery,
+): Promise<SessionAvailabilityResponse> {
+  const params = new URLSearchParams({ opensAt: query.opensAt, closesAt: query.closesAt });
+  if (query.excludeSessionPublicId) params.set("excludeSessionPublicId", query.excludeSessionPublicId);
+  return client.request<SessionAvailabilityResponse>(
+    `${EXAM_ORCHESTRATION_ENDPOINTS.availability}?${params.toString()}`,
+  );
+}
 
 export function createExamDraft(
   client: ApiClient,

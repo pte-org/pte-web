@@ -6,6 +6,7 @@ import { Alert, Button, Modal, useLocale } from "@pte/ui";
 import { EnrollmentConflictNotice } from "@/features/examoperations/components/EnrollmentConflictNotice";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useEnrollExistingStudents, useSessionRoster } from "@/features/examoperations/api";
+import { useExamBusyMembers } from "../api/availability";
 import { SESSION_DETAIL_TEXT } from "../constants";
 import { useAudienceStudentPicker } from "../hooks/useAudienceStudentPicker";
 import { useCreateExamWizardText } from "../hooks/useCreateExamWizardText";
@@ -34,11 +35,13 @@ export const AddExamStudentsModal = ({
     () => new Set((sessionRoster ?? []).map((entry) => entry.student.publicId)),
     [sessionRoster],
   );
+  const { busyStudents } = useExamBusyMembers(sessionPublicId, open);
   const picker = useAudienceStudentPicker({
     open,
     sources,
     onSourcesChange: setSources,
     excludedStudentIds: enrolledStudentIds,
+    busyStudents,
   });
   const selectedCount = picker.selectedIds.size;
   const enrollError = errorMessage(enroll.error);
