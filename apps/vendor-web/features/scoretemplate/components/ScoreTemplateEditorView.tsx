@@ -264,6 +264,7 @@ const ScoreTemplateEditorForm = ({
         onError: reportError,
         onSuccess: (saved) => {
           applySavedTemplate(saved);
+          showToast(SCORE_TEMPLATE_TEXT.TEMPLATE_SAVED, { tone: "success" });
           leaveAfterSave.settle();
         },
       },
@@ -397,6 +398,7 @@ const ScoreTemplateEditorForm = ({
         renderToolbarAction={() => (
           <TemplateToolbarActions
             onSave={handleSaveDraft}
+            hasChanges={hasUnsavedChanges}
             onOpenTimeFrame={() => setTimeFrameOpen(true)}
             onOpenCefrMix={() => setCefrOpen(true)}
             isSaving={replaceItemsMutation.isPending || submitMutation.isPending}

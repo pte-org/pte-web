@@ -31,6 +31,7 @@ const render = (props: {
   canActivate: boolean;
   isActivatable?: boolean;
   isSaving?: boolean;
+  hasChanges?: boolean;
 }): string =>
   renderToStaticMarkup(
     createElement(
@@ -38,6 +39,7 @@ const render = (props: {
       null,
       createElement(TemplateToolbarActions, {
         onSave: noop,
+        hasChanges: props.hasChanges ?? true,
         onOpenTimeFrame: noop,
         onOpenCefrMix: noop,
         isSaving: props.isSaving ?? false,
@@ -52,6 +54,12 @@ const render = (props: {
 describe("TemplateToolbarActions", () => {
   it("keeps Save as a visible button", () => {
     expect(render({ canActivate: true })).toContain(">Save<");
+  });
+
+  it("disables Save until something changed", () => {
+    const saveButton = (html: string): string => html.match(/<button[^>]*>/)?.[0] ?? "";
+    expect(saveButton(render({ canActivate: false, hasChanges: false }))).toContain("disabled=\"\"");
+    expect(saveButton(render({ canActivate: false, hasChanges: true }))).not.toContain("disabled=\"\"");
   });
 
   it("puts Activate in the actions menu, not in a visible button", () => {
