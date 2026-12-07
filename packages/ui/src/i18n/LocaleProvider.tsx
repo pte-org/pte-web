@@ -1128,8 +1128,6 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.OPENS_AT_LABEL": "Mở từ",
     "tenant.createExam.CLOSES_AT_LABEL": "Đóng lúc",
     "tenant.createExam.CAPACITY_LABEL": "Số học viên tối đa",
-    "tenant.createExam.PREFLIGHT_SHORTAGE_DETAILS":
-      "{taskType}: cần {required} câu hỏi đã duyệt; hiện có {available}.",
     "tenant.createExam.WINDOW_SUMMARY": "Kỳ thi mở trong {duration} · Giờ địa phương ({zone})",
     "tenant.createExam.WINDOW_UNIT_DAY": "ngày",
     "tenant.createExam.WINDOW_UNIT_HOUR": "giờ",
@@ -1254,7 +1252,7 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.PREFLIGHT_BLOCKED":
       "Một số điều kiện chưa sẵn sàng. Hãy xem lại cảnh báo về đối tượng dự thi và ngân hàng câu hỏi.",
     "tenant.createExam.preflight.TEMPLATE_POOL_INSUFFICIENT":
-      "Ma trận đề thi đã chọn chưa có đủ câu hỏi đã xuất bản.",
+      "Có các dạng bài đang không đủ số lượng câu hỏi trong ngân hàng đề.",
     "tenant.createExam.preflight.SESSION_SUBSCRIPTION_NOT_FOUND":
       "Gói thuê bao đã chọn không còn hoạt động.",
     "tenant.createExam.preflight.SESSION_WINDOW_OUTSIDE_SUBSCRIPTION":
@@ -2585,8 +2583,6 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.OPENS_AT_LABEL": "Opens at",
     "tenant.createExam.CLOSES_AT_LABEL": "Closes at",
     "tenant.createExam.CAPACITY_LABEL": "Maximum students",
-    "tenant.createExam.PREFLIGHT_SHORTAGE_DETAILS":
-      "{taskType}: requires {required} published question(s); available: {available}.",
     "tenant.createExam.WINDOW_SUMMARY": "Open for {duration} · Local time ({zone})",
     "tenant.createExam.WINDOW_UNIT_DAY": "d",
     "tenant.createExam.WINDOW_UNIT_HOUR": "h",
@@ -2712,7 +2708,7 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.PREFLIGHT_BLOCKED":
       "Some requirements are not ready. Review the audience and question-bank warnings.",
     "tenant.createExam.preflight.TEMPLATE_POOL_INSUFFICIENT":
-      "The selected template does not have enough published questions.",
+      "Some task types do not have enough questions in the question bank.",
     "tenant.createExam.preflight.SESSION_SUBSCRIPTION_NOT_FOUND":
       "The selected subscription is no longer active.",
     "tenant.createExam.preflight.SESSION_WINDOW_OUTSIDE_SUBSCRIPTION":

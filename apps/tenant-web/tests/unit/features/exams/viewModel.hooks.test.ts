@@ -105,10 +105,10 @@ describe("useCreateExamWizardViewModel", () => {
     expect(vm.detailsStepProps.templateMessage).toBeDefined();
   });
 
-  it("formats PreflightBlockedError as submitMessage", () => {
+  it("reports a short question bank as one sentence without listing task types", () => {
     let vm!: ReturnType<typeof useCreateExamWizardViewModel>;
     const preflightError = new ExamPreflightBlockedError(
-      ["SUBSCRIPTION_EXHAUSTED"],
+      ["TEMPLATE_POOL_INSUFFICIENT"],
       [{ taskType: "READ_ALOUD", required: 5, available: 2 } as unknown as import("@pte/api-client").ScoreTemplateSlotFeasibilityResponse],
       [],
     );
@@ -122,7 +122,6 @@ describe("useCreateExamWizardViewModel", () => {
       return null;
     }));
 
-    expect(vm.submitMessage).toBeDefined();
-    expect(vm.submitMessage).toContain("READ_ALOUD");
+    expect(vm.submitMessage).toBe("Some task types do not have enough questions in the question bank.");
   });
 });
