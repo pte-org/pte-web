@@ -4,8 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactElement, type ReactNode } from "react";
 import type { QuestionTypeResponse } from "@pte/api-client";
 import { Alert, Button, Chip, ConfirmDialog, EyeIcon, LoadingState, useToast } from "@pte/ui";
-import { useCurrentUser } from "@/features/auth/api";
-import { canReviewAcademic } from "@/features/auth/permissions";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import {
   useApproveTaskType,
@@ -18,6 +16,7 @@ import { QUESTION_TYPE_TEXT } from "@/features/questiontemplate/constants";
 import { SCORE_TEMPLATE_STATUS_LABELS } from "@/features/scoretemplate/constants";
 import { sectionTone } from "@/lib/chipTones";
 import { EXAM_STUDIO_TEXT, QUESTION_TYPES_ROUTE } from "../constants";
+import { useKanbanActor } from "../hooks/useKanbanActor";
 import { useStudioLocation } from "../hooks/useStudioLocation";
 import { useUpdatedLabel } from "../hooks/useUpdatedLabel";
 import { taskTypeMove, taskTypeVerdict, type TaskTypeMove } from "../lifecycleMoves";
@@ -44,8 +43,7 @@ export const TaskTypeBoard = ({ leading }: BoardProps): ReactElement => {
   const updatedLabel = useUpdatedLabel();
   const viewLabel = useAdminCopy("View");
   const { showToast } = useToast();
-  const { data: currentUser } = useCurrentUser();
-  const canReview = canReviewAcademic(currentUser?.roles);
+  const actor = useKanbanActor();
   const taskTypes = useTaskTypes(false);
   const submit = useSubmitTaskTypeApproval();
   const approve = useApproveTaskType();
@@ -54,7 +52,12 @@ export const TaskTypeBoard = ({ leading }: BoardProps): ReactElement => {
   const [search, setSearch] = useState("");
   const [section, setSection] = useState("");
   const [scoring, setScoring] = useState("");
-  const busy = submit.isPending || approve.isPending || retire.isPending;
+  // Only the card whose step is in flight waits; the others stay usable.
+  const isMoving = (type: QuestionTypeResponse): boolean =>
+    (submit.isPending && submit.variables === type.publicId) ||
+    (approve.isPending && approve.variables === type.publicId);
+  const can = (type: QuestionTypeResponse, target: string): boolean =>
+    taskTypeVerdict(statusOf(type), target, type.authorUserPublicId, actor) === "allowed";
 
   if (taskTypes.isLoading) return <LoadingState />;
   if (taskTypes.isError) return <Alert tone="error">{text.BOARD_LOAD_ERROR}</Alert>;
@@ -106,10 +109,10 @@ export const TaskTypeBoard = ({ leading }: BoardProps): ReactElement => {
         keyOf={(type) => type.publicId}
         emptyLabel={text.EMPTY_COLUMN}
         lockedLabel={text.LOCKED_NEEDS_REVIEWER}
-        verdictOf={(type, target) => taskTypeVerdict(statusOf(type), target, canReview)}
+        verdictOf={(type, target) => taskTypeVerdict(statusOf(type), target, type.authorUserPublicId, actor)}
         onMove={(type, target) => {
           const move = taskTypeMove(statusOf(type), target);
-          if (move && !busy) run(type, move);
+          if (move && !isMoving(type)) run(type, move);
         }}
         renderCard={(type, drag) => (
           <BoardCard
@@ -140,11 +143,12 @@ export const TaskTypeBoard = ({ leading }: BoardProps): ReactElement => {
             ]}
             actions={
               <>
-                {statusOf(type) === "DRAFT" && (
+                {statusOf(type) === "DRAFT" && can(type, "PENDING_APPROVAL") && (
                   <Button
                     size="sm"
                     variant="secondary"
-                    disabled={busy}
+                    isLoading={isMoving(type)}
+                    disabled={isMoving(type)}
                     onClick={(event) => {
                       event.stopPropagation();
                       run(type, "submit");
@@ -153,10 +157,11 @@ export const TaskTypeBoard = ({ leading }: BoardProps): ReactElement => {
                     {text.SUBMIT_APPROVAL}
                   </Button>
                 )}
-                {statusOf(type) === "PENDING_APPROVAL" && canReview && (
+                {statusOf(type) === "PENDING_APPROVAL" && can(type, "ACTIVE") && (
                   <Button
                     size="sm"
-                    disabled={busy}
+                    isLoading={isMoving(type)}
+                    disabled={isMoving(type)}
                     onClick={(event) => {
                       event.stopPropagation();
                       run(type, "approve");

@@ -132,7 +132,7 @@ export const QUESTION_EDITOR_TEXT = {
   POOL: "Question pool",
   CEFR_LEVEL: "CEFR level",
   CEFR_UNSET: "Not classified",
-  CEFR_HELPER: "Required before an exam question is submitted for approval.",
+  CEFR_HELPER: "Required for an exam question.",
   POOL_HELPER_CREATE:
     "Exam questions can be drawn into exams; practice questions are only used for practice. This cannot be changed later.",
   POOL_HELPER_EDIT: "The pool can be changed only while the question is a draft.",
@@ -214,6 +214,7 @@ export const QUESTION_EDITOR_ERRORS = {
   OPTION_TEXT_REQUIRED: "Every option must contain text.",
   CORRECT_OPTION_REQUIRED: "Select at least one correct option.",
   SINGLE_CORRECT_REQUIRED: "Single-choice tasks require exactly one correct option.",
+  CEFR_REQUIRED_FOR_EXAM: "A question used in exams needs a CEFR level. Pick one before saving.",
   LOAD_TYPES: "Could not load task types. Please refresh.",
   SAVE: "Could not save the question. Check the required fields and try again.",
   LOAD_QUESTION: "Could not load this question.",

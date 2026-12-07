@@ -121,6 +121,15 @@ export interface GenerationTokenStats {
 
 export type PromptVersionStatus = "DRAFT" | "PENDING" | "ACTIVE" | "REJECTED" | "RETIRED";
 
+/** The open proposal of one prompt; a prompt not listed has none and runs its version in use. */
+export interface PromptProposalStatus {
+  category: PromptCategory;
+  key: string;
+  status: Extract<PromptVersionStatus, "DRAFT" | "PENDING" | "REJECTED">;
+  versionNo: number;
+  authorUserPublicId: string | null;
+}
+
 /** A section of an editable prompt (no lock: every part can be edited). */
 export interface PromptContentSection {
   id: string;

@@ -21,6 +21,7 @@ const CATALOG: PromptCatalogResponse = {
 
 vi.mock("../../../../features/aiadmin/api", () => ({
   usePromptCatalog: () => ({ data: CATALOG, isError: false, isLoading: false }),
+  usePromptProposals: () => ({ data: [{ category: "SCORING", key: "WRITE_ESSAY", status: "PENDING", versionNo: 2, authorUserPublicId: null }] }),
 }));
 
 import { PromptsView } from "../../../../features/aiadmin/components/PromptsView";
@@ -38,5 +39,8 @@ describe("PromptsView", () => {
     for (const label of ["Sinh đề", "Review đề", "Chấm điểm", "Khối dùng chung"]) {
       expect(html).toContain(label);
     }
+    // A prompt with a change waiting for approval says so; the others are in use.
+    expect(html).toContain("Chờ duyệt");
+    expect(html).toContain("Đang hiệu lực");
   });
 });

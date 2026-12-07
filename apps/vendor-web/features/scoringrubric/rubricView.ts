@@ -84,12 +84,13 @@ export function traitDisplayName(trait: RubricTraitDetailsResponse, locale: Loca
   return locale === "vi" ? trait.displayNameVi : trait.displayNameEn;
 }
 
-/** The API's label while the Azure table is uncalibrated; the local wording only if the API sent none. */
+/**
+ * The notice while the Azure table is uncalibrated, in the page's language. The API's label is one fixed Vietnamese
+ * sentence, so it would show Vietnamese on an English page; only the flag is read from it.
+ */
 export function uncalibratedLabel(
-  mapping: Pick<AzureMappingResponse, "calibrated" | "label"> | null,
-  fallback: string,
+  mapping: Pick<AzureMappingResponse, "calibrated"> | null,
+  localized: string,
 ): string | null {
-  if (!mapping || mapping.calibrated) return null;
-  const label = mapping.label?.trim();
-  return label ? label : fallback;
+  return !mapping || mapping.calibrated ? null : localized;
 }

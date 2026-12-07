@@ -2,10 +2,12 @@
 
 import type { ReactElement } from "react";
 import Link from "next/link";
-import { DataTable, EyeIcon, type DataTableColumn } from "@pte/ui";
+import { Badge, DataTable, EyeIcon, type DataTableColumn } from "@pte/ui";
 import type { PromptSummary } from "@pte/api-client";
 import { promptDetailHref, type PromptCopy } from "../promptConstants";
+import { usePromptProposals } from "../api";
 import { categoryLabel, tagLabel } from "../utils/promptPresentation";
+import { PROMPT_LIST_STATUSES, promptStatusLabel, promptStatusLookup, type PromptListStatus } from "../utils/promptStatus";
 import { categoryTone, engineTone } from "../utils/promptTone";
 
 /** The largest category has 23 prompts; 20 a page keeps most categories on one page. */
@@ -18,8 +20,17 @@ interface PromptTableProps {
   showCategory?: boolean;
 }
 
+const STATUS_VARIANT: Record<PromptListStatus, "success" | "warning" | "neutral" | "danger"> = {
+  ACTIVE: "success",
+  PENDING: "warning",
+  DRAFT: "neutral",
+  REJECTED: "danger",
+};
+
 /** The prompts of one category; each row opens the prompt with the eye button. */
 export const PromptTable = ({ entries, copy, showCategory = false }: PromptTableProps): ReactElement => {
+  // A reviewer sees at a glance which prompts wait for approval, and can filter to them.
+  const statusOf = promptStatusLookup(usePromptProposals().data);
   const columns: DataTableColumn<PromptSummary>[] = [
     {
       key: "key",
@@ -61,6 +72,19 @@ export const PromptTable = ({ entries, copy, showCategory = false }: PromptTable
           },
         ]
       : []),
+    {
+      key: "status",
+      header: copy.COLUMN_STATUS,
+      sortable: false,
+      filterOptions: [
+        { value: "", label: copy.STATUS_ALL },
+        ...PROMPT_LIST_STATUSES.map((status) => ({ value: status, label: promptStatusLabel(copy, status) })),
+      ],
+      filterAccessor: (entry) => statusOf(entry),
+      cell: (entry) => (
+        <Badge variant={STATUS_VARIANT[statusOf(entry)]}>{promptStatusLabel(copy, statusOf(entry))}</Badge>
+      ),
+    },
     {
       key: "tags",
       header: copy.COLUMN_HANDLED_BY,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import type { AudienceSourceRequest, SubscriptionResponse } from "@pte/api-client";
+import type { AudienceSourceRequest, BusyMember, SubscriptionResponse } from "@pte/api-client";
 import { useSubscriptionsQuery, useTenantPlansQuery } from "@/features/commercialization/api";
 import {
   useAudienceStudentPicker,
@@ -12,6 +12,7 @@ export interface UseCreateExamAudienceOptions {
   open: boolean;
   sources: readonly AudienceSourceRequest[];
   onSourcesChange: (nextSources: AudienceSourceRequest[]) => void;
+  busyStudents?: ReadonlyMap<string, BusyMember>;
 }
 
 export interface UseCreateExamAudienceResult extends UseAudienceStudentPickerResult {

@@ -15,6 +15,7 @@ export const SESSION_QUERY_KEY = ["session"] as const;
 export const ENROLLMENTS_QUERY_KEY = ["enrollments"] as const;
 export const PROCTOR_ASSIGNMENTS_QUERY_KEY = ["proctorAssignments"] as const;
 export const TENANT_USERS_QUERY_KEY = ["tenantUsers"] as const;
+export const SESSION_AVAILABILITY_QUERY_KEY = ["sessionAvailability"] as const;
 export const EXAM_PREVIEW_QUERY_KEY = ["examPreview"] as const;
 export const EXAMINER_ASSIGNMENT_ROSTER_QUERY_KEY = ["examinerAssignmentRoster"] as const;
 export const EXAMINER_DIRECTORY_QUERY_KEY = ["examinerAssignmentDirectory"] as const;
@@ -22,7 +23,6 @@ export const EXAMINER_DIRECTORY_QUERY_KEY = ["examinerAssignmentDirectory"] as c
 export const SINGLE_SITTING_RETRIES = 0;
 
 export const HOST_SCORE_REVIEW_QUERY_KEY = ["hostScoreReview"] as const;
-export const SCORE_SOURCE_AUDIT_QUERY_KEY = ["scoreSourceAuditHistory"] as const;
 export const REPORT_PUBLICATION_READINESS_QUERY_KEY = ["reportPublicationReadiness"] as const;
 export const REPORT_PUBLICATION_SUMMARY_QUERY_KEY = ["reportPublicationSummary"] as const;
 
@@ -188,6 +188,10 @@ export const CREATE_EXAM_WIZARD_TEXT = {
   SELECT_ALL_FILTERED: "Select all students in this list",
   SELECT_STUDENT: "Select student",
   NO_CLASS_BADGE: "No class",
+  BUSY_REASON:
+    "Busy: {exam}",
+  BUSY_SELECTED:
+    "{count} picked student(s) already sit another exam at this time. Untick them or change the exam time.",
   CLEAR_SELECTION: "Clear selection",
   SELECTED_TOTAL: "{count} students selected",
   AUDIENCE_OVER_DETAIL:

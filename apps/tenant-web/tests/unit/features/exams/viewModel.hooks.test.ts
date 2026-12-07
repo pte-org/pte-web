@@ -22,6 +22,10 @@ vi.mock("@pte/ui", () => ({
   useToast: () => ({ showToast: hoisted.showToast }),
 }));
 
+vi.mock("@/features/exams/api/availability", () => ({
+  useSessionAvailability: () => ({ data: { students: [], proctors: [] } }),
+  useExamBusyMembers: () => ({ busyStudents: new Map(), busyProctors: new Map() }),
+}));
 vi.mock("@/features/exams/api", () => ({
   useTenantProctors: () => ({ data: hoisted.proctors, isLoading: false }),
 }));

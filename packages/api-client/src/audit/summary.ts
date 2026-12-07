@@ -1,4 +1,5 @@
 import { EXTRA_RULES } from "./summaryRules";
+import { EXAMINER_RULES } from "./summaryRulesExaminer";
 import {
   AUDIT_EXAM_STATUS_LABELS,
   AUDIT_TICKET_CATEGORY_LABELS,
@@ -200,7 +201,7 @@ export function describeAuditSummary(
 ): string | null {
   const text = summary.trim();
   if (resourceName && text === resourceName.trim()) return null;
-  for (const rule of [...RULES, ...EXTRA_RULES]) {
+  for (const rule of [...RULES, ...EXTRA_RULES, ...EXAMINER_RULES]) {
     if (!rule.actions.includes(action)) continue;
     const match = text.match(rule.pattern);
     if (match) return rule.render(match, { ...wording, locale })[locale];

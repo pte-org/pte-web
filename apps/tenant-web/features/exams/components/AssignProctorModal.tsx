@@ -5,6 +5,10 @@ import { Alert, Modal, Select, useLocale } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { ASSIGN_PROCTOR_TEXT } from "../constants";
 import { useAssignProctor, useTenantProctors } from "../api";
+import { useExamBusyMembers } from "../api/availability";
+import { useCreateExamWizardText } from "../hooks/useCreateExamWizardText";
+import { describeBusy } from "../utils/busyMembers";
+import { fillTemplate } from "../utils/fillTemplate";
 
 interface AssignProctorModalProps {
   open: boolean;
@@ -22,7 +26,10 @@ export const AssignProctorModal = ({
   sessionPublicId,
   assignedProctorPublicIds,
 }: AssignProctorModalProps): ReactElement => {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const wizardText = useCreateExamWizardText();
+  // A proctor another exam takes at the same time is listed, but cannot be picked, with the clashing exam.
+  const { busyProctors } = useExamBusyMembers(sessionPublicId, open);
   const [selectedProctorId, setSelectedProctorId] = useState("");
 
   const { data: proctors, isLoading: proctorsLoading } = useTenantProctors();
@@ -95,10 +102,17 @@ export const AssignProctorModal = ({
             value={selectedProctorId}
             disabled={proctorsLoading}
             onChange={(event) => setSelectedProctorId(event.target.value)}
-            options={availableProctors.map((proctor) => ({
-              label: `${proctor.fullName} (${proctor.email})`,
-              value: proctor.publicId,
-            }))}
+            options={availableProctors.map((proctor) => {
+              const busy = busyProctors.get(proctor.publicId);
+              const label = `${proctor.fullName} (${proctor.email})`;
+              return {
+                label: busy
+                  ? `${label} · ${fillTemplate(wizardText.BUSY_REASON, { exam: describeBusy(busy, locale) })}`
+                  : label,
+                value: proctor.publicId,
+                disabled: Boolean(busy),
+              };
+            })}
           />
         )}
       </form>

@@ -1,7 +1,7 @@
 /** Text of the AI score detail shown to the Host and the assigned Examiner. */
 export const AI_SCORE_EN = {
   label: "AI estimate",
-  disclaimer: "The score is an AI estimate, for reference only. The published score depends on the score source the Host chooses.",
+  disclaimer: "The score is an AI estimate, for reference only. The examiner's score is the official one.",
   criteriaTitle: "Criteria",
   feedbackTitle: "Feedback",
   transcriptTitle: "Speech transcript",
@@ -19,7 +19,7 @@ export type AiScoreMessages = Record<AiScoreMessageKey, string>;
 
 export const AI_SCORE_VI: AiScoreMessages = {
   label: "AI ước lượng",
-  disclaimer: "Điểm do AI ước lượng, chỉ để tham khảo. Điểm công bố do host chọn nguồn điểm.",
+  disclaimer: "Điểm do AI ước lượng, chỉ để tham khảo. Điểm giám khảo là điểm chính thức.",
   criteriaTitle: "Tiêu chí",
   feedbackTitle: "Nhận xét",
   transcriptTitle: "Bản ghi lời nói",

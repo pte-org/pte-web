@@ -665,6 +665,8 @@ const ADMIN_VI: Record<string, string> = {
   "Select at least one correct option.": "Hãy chọn ít nhất một lựa chọn đúng.",
   "Single-choice tasks require exactly one correct option.":
     "Dạng bài một đáp án yêu cầu chính xác một lựa chọn đúng.",
+  "A question used in exams needs a CEFR level. Pick one before saving.":
+    "Câu dùng cho đề thi cần có trình độ CEFR. Hãy chọn trình độ trước khi lưu.",
   "Could not load task types. Please refresh.": "Không thể tải dạng bài. Vui lòng làm mới.",
   "Could not save the question. Check the required fields and try again.":
     "Không thể lưu câu hỏi. Hãy kiểm tra các trường bắt buộc và thử lại.",
@@ -726,8 +728,8 @@ const ADMIN_VI: Record<string, string> = {
   min: "phút",
   "CEFR level": "Mức CEFR",
   "Not classified": "Chưa phân loại",
-  "Required before an exam question is submitted for approval.":
-    "Bắt buộc trước khi gửi duyệt câu hỏi thi.",
+  "Required for an exam question.":
+    "Bắt buộc với câu hỏi dùng cho đề thi.",
   CEFR: "CEFR",
   Created: "Ngày tạo",
   Unknown: "Không rõ",
@@ -1462,6 +1464,8 @@ const ADMIN_VI: Record<string, string> = {
     "Câu hỏi chỉ đi từng bước: bản nháp, chờ duyệt, đã duyệt.",
   "Only an academic manager can approve a question.":
     "Chỉ quản lý học thuật mới duyệt được câu hỏi.",
+  "Only the author submits a draft, and nobody but the platform admin approves their own question.":
+    "Chỉ tác giả mới gửi duyệt được bản nháp, và chỉ quản trị viên nền tảng mới được tự duyệt câu hỏi của mình.",
   "Question updated": "Đã cập nhật câu hỏi",
   "Fill in the form; the preview shows what the student will see.":
     "Điền thông tin câu hỏi bên trái; khung xem trước bên phải cập nhật trực tiếp theo giao diện học viên.",

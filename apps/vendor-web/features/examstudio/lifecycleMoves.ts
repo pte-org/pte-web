@@ -1,4 +1,4 @@
-import type { MoveVerdict } from "./kanbanTransitions";
+import { ownershipVerdict, type KanbanActor, type MoveVerdict } from "./kanbanTransitions";
 
 /**
  * What dropping a card on another column means for task types and exam templates. These follow the steps the
@@ -23,10 +23,15 @@ const TEMPLATE_STEPS: Record<string, Record<string, TemplateMove>> = {
 export const templateMove = (status: string, target: string): TemplateMove | null =>
   TEMPLATE_STEPS[status]?.[target] ?? null;
 
-export function templateVerdict(status: string, target: string, canReview: boolean): MoveVerdict {
+export function templateVerdict(
+  status: string,
+  target: string,
+  authorId: string | null | undefined,
+  actor: KanbanActor,
+): MoveVerdict {
   const move = templateMove(status, target);
   if (move === null) return "not-a-step";
-  return move !== "submit" && !canReview ? "needs-reviewer" : "allowed";
+  return ownershipVerdict(move === "submit" ? "author" : "review", authorId, actor);
 }
 
 /** Task types: submit a draft, approve a submission (which activates it), retire one in use. */
@@ -42,8 +47,13 @@ const TASK_TYPE_STEPS: Record<string, Record<string, TaskTypeMove>> = {
 export const taskTypeMove = (status: string, target: string): TaskTypeMove | null =>
   TASK_TYPE_STEPS[status]?.[target] ?? null;
 
-export function taskTypeVerdict(status: string, target: string, canReview: boolean): MoveVerdict {
+export function taskTypeVerdict(
+  status: string,
+  target: string,
+  authorId: string | null | undefined,
+  actor: KanbanActor,
+): MoveVerdict {
   const move = taskTypeMove(status, target);
   if (move === null) return "not-a-step";
-  return move !== "submit" && !canReview ? "needs-reviewer" : "allowed";
+  return ownershipVerdict(move === "submit" ? "author" : "review", authorId, actor);
 }

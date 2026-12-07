@@ -6,7 +6,6 @@ import {
   ActionMenu,
   Badge,
   Button,
-  ClipboardIcon,
   DataTable,
   EyeIcon,
   useLocale,
@@ -18,7 +17,6 @@ import { ATTEMPT_TABLE_HEADERS, ATTEMPTS_SECTION_TEXT as T } from "../constants/
 import { AnswersSection } from "./AnswersSection";
 import { StartAiScoringButton } from "./StartAiScoringButton";
 import { AttemptScoreSummary } from "./AttemptScoreSummary";
-import { ScoreExplanationLink } from "@/features/scoreexplanation/components";
 
 function formatDateTime(value: string, locale: "vi" | "en"): string {
   const date = new Date(value);
@@ -169,24 +167,16 @@ export const AttemptsSection = ({ sessionPublicId }: AttemptsSectionProps): Reac
       emptyTitle={t("tenant.attempts.empty", T.EMPTY_TITLE)}
       rowActionsHeader={t("tenant.answers.actions", ATTEMPT_TABLE_HEADERS.ACTIONS)}
       rowActions={(row) => (
-        <ScoreExplanationLink
-          role="HOST_ADMIN"
-          sessionPublicId={sessionPublicId}
-          attemptPublicId={row.attemptPublicId}
-          renderAction={(explanation) => (
-            <ActionMenu
-              label={t("tenant.answers.actions", ATTEMPT_TABLE_HEADERS.ACTIONS)}
-              items={[
-                {
-                  label: t("tenant.attempts.viewAnswers", T.VIEW),
-                  icon: EyeIcon,
-                  tone: "info",
-                  onSelect: () => setSelectedId(row.attemptPublicId),
-                },
-                { ...explanation, icon: ClipboardIcon, tone: "success" },
-              ]}
-            />
-          )}
+        <ActionMenu
+          label={t("tenant.answers.actions", ATTEMPT_TABLE_HEADERS.ACTIONS)}
+          items={[
+            {
+              label: t("tenant.attempts.viewAnswers", T.VIEW),
+              icon: EyeIcon,
+              tone: "info",
+              onSelect: () => setSelectedId(row.attemptPublicId),
+            },
+          ]}
         />
       )}
     />

@@ -1,8 +1,9 @@
 import type { ReactElement } from "react";
-import { Input } from "@pte/ui";
-import type { UserResponse } from "@pte/api-client";
+import { Input, useLocale } from "@pte/ui";
+import type { BusyMember, UserResponse } from "@pte/api-client";
 import { CREATE_EXAM_WIZARD_TEXT } from "../../constants";
 import type { ProctorSelection } from "../../types";
+import { describeBusy } from "../../utils/busyMembers";
 import { fillTemplate } from "../../utils/fillTemplate";
 
 type WizardText = typeof CREATE_EXAM_WIZARD_TEXT;
@@ -13,6 +14,8 @@ export interface ProctorPickerProps {
   candidates: readonly UserResponse[];
   selection: readonly ProctorSelection[];
   loading: boolean;
+  /** Proctors another exam takes during this window: listed but not pickable, with the reason. */
+  busyProctors?: ReadonlyMap<string, BusyMember>;
   onSearchChange: (search: string) => void;
   toggleProctor: (proctorPublicId: string) => void;
   clearProctors: () => void;
@@ -25,10 +28,12 @@ export function ProctorPicker({
   candidates,
   selection,
   loading,
+  busyProctors,
   onSearchChange,
   toggleProctor,
   clearProctors,
 }: ProctorPickerProps): ReactElement {
+  const { locale } = useLocale();
   const pickedIds = new Set(selection.map((entry) => entry.proctorPublicId));
 
   return (
@@ -56,15 +61,26 @@ export function ProctorPicker({
             </p>
           ) : (
             <ul className="divide-y divide-[var(--shell-border)]">
-              {candidates.map((proctor) => (
+              {candidates.map((proctor) => {
+                const busy = busyProctors?.get(proctor.publicId);
+                const picked = pickedIds.has(proctor.publicId);
+                const locked = Boolean(busy) && !picked;
+                return (
                   <li
                     key={proctor.publicId}
-                    className="flex items-center gap-3 px-3 py-2.5 hover:bg-[var(--surface-subtle)]"
+                    className={
+                      locked
+                        ? "flex items-center gap-3 px-3 py-2.5 opacity-60"
+                        : "flex items-center gap-3 px-3 py-2.5 hover:bg-[var(--surface-subtle)]"
+                    }
                   >
-                    <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+                    <label
+                      className={`flex min-w-0 flex-1 items-start gap-3 ${locked ? "cursor-not-allowed" : "cursor-pointer"}`}
+                    >
                       <input
                         type="checkbox"
-                        checked={pickedIds.has(proctor.publicId)}
+                        checked={picked}
+                        disabled={locked}
                         onChange={() => toggleProctor(proctor.publicId)}
                         aria-label={`${wizardText.SELECT_PROCTOR}: ${proctor.fullName}`}
                         className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
@@ -76,10 +92,16 @@ export function ProctorPicker({
                         <span className="block truncate text-xs text-[var(--ink-muted)]">
                           {proctor.email}
                         </span>
+                        {busy && (
+                          <span className="block truncate text-xs font-medium text-[var(--blush-action)]">
+                            {fillTemplate(wizardText.BUSY_REASON, { exam: describeBusy(busy, locale) })}
+                          </span>
+                        )}
                       </span>
                     </label>
                   </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>

@@ -1042,8 +1042,9 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.attemptScore.title": "Tổng kết điểm",
     "tenant.attemptScore.provisional": "Chưa phát hành cho học viên",
     "tenant.attemptScore.unselectedAiNote":
-      "Các câu chưa chốt nguồn điểm đang được tính theo điểm AI. Tổng điểm có thể thay đổi sau khi bạn chốt.",
+      "Câu giám khảo chưa chấm đang tạm tính theo điểm AI. Điểm giám khảo là điểm chính thức và sẽ thay thế điểm này.",
     "tenant.attemptScore.overallNote": "Tổng điểm chỉ được tính khi bài thi có đủ 4 kỹ năng.",
+    "tenant.attemptScore.scaleNote": "Điểm kỹ năng theo thang PTE từ 10 đến 90: dù mọi câu đều 0 điểm, kỹ năng vẫn được 10.",
     "tenant.attemptScore.overall": "Tổng điểm",
     "tenant.attemptScore.insufficient": "Chưa đủ dữ liệu",
     "tenant.attemptScore.error": "Không tải được tổng kết điểm của thí sinh này.",
@@ -1059,7 +1060,7 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answers.aiScore": "Điểm AI",
     "tenant.answers.examinerScore": "Điểm giám khảo",
     "tenant.answers.finalScore": "Điểm câu",
-    "tenant.answers.finalScoreProvisional": "Tạm tính theo điểm AI, chưa chọn nguồn điểm",
+    "tenant.answers.finalScoreProvisional": "Tạm tính theo điểm AI cho đến khi giám khảo chấm",
     "tenant.answers.submitted": "Đã nộp",
     "tenant.answers.actions": "Thao tác",
     "tenant.answers.pending": "Đang chờ",
@@ -1173,6 +1174,10 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.SELECT_ALL_FILTERED": "Chọn tất cả học viên trong danh sách này",
     "tenant.createExam.SELECT_STUDENT": "Chọn học viên",
     "tenant.createExam.NO_CLASS_BADGE": "Chưa có lớp",
+    "tenant.createExam.BUSY_REASON":
+      "Trùng giờ: {exam}",
+    "tenant.createExam.BUSY_SELECTED":
+      "{count} học viên đã chọn đang thi kỳ thi khác cùng giờ. Hãy bỏ chọn hoặc đổi giờ thi.",
     "tenant.createExam.CLEAR_SELECTION": "Bỏ chọn tất cả",
     "tenant.createExam.SELECTED_TOTAL": "Đã chọn {count} học viên",
     "tenant.createExam.AUDIENCE_OVER_DETAIL":
@@ -2497,9 +2502,11 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.attemptScore.title": "Score summary",
     "tenant.attemptScore.provisional": "Not yet published to the student",
     "tenant.attemptScore.unselectedAiNote":
-      "Answers with no chosen score source are counted by their AI score. Totals may change once you choose.",
+      "Answers an examiner has not scored yet are counted by their AI score for now. The examiner's score is the official one and replaces it.",
     "tenant.attemptScore.overallNote":
       "Overall is only calculated when the exam covers all 4 skills.",
+    "tenant.attemptScore.scaleNote":
+      "Skill scores use the PTE scale of 10 to 90: answers that all score 0 still give 10.",
     "tenant.attemptScore.overall": "Overall",
     "tenant.attemptScore.insufficient": "Insufficient data",
     "tenant.attemptScore.error": "Unable to load this student's score summary.",
@@ -2515,7 +2522,7 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answers.aiScore": "AI Score",
     "tenant.answers.examinerScore": "Examiner score",
     "tenant.answers.finalScore": "Score",
-    "tenant.answers.finalScoreProvisional": "Provisional: AI score, no score source chosen yet",
+    "tenant.answers.finalScoreProvisional": "Provisional: AI score until an examiner scores this answer",
     "tenant.answers.submitted": "Submitted",
     "tenant.answers.actions": "Actions",
     "tenant.answers.pending": "Pending",
@@ -2628,6 +2635,10 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.SELECT_ALL_FILTERED": "Select all students in this list",
     "tenant.createExam.SELECT_STUDENT": "Select student",
     "tenant.createExam.NO_CLASS_BADGE": "No class",
+    "tenant.createExam.BUSY_REASON":
+      "Busy: {exam}",
+    "tenant.createExam.BUSY_SELECTED":
+      "{count} picked student(s) already sit another exam at this time. Untick them or change the exam time.",
     "tenant.createExam.CLEAR_SELECTION": "Clear selection",
     "tenant.createExam.SELECTED_TOTAL": "{count} students selected",
     "tenant.createExam.AUDIENCE_OVER_DETAIL":

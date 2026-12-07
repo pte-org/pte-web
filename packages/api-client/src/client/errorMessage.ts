@@ -138,6 +138,7 @@ export const USER_FACING_ERROR_MESSAGES: Record<string, string> = {
     "The requested exam capacity is higher than the limit in the selected subscription.",
   SESSION_ENROLLMENTS_EXCEED_SUBSCRIPTION:
     "This exam already has more enrolled students than the selected subscription allows.",
+  PROCTOR_TIME_CONFLICT: "This proctor already supervises another exam at this time. Pick another proctor.",
   SESSION_TIME_CONFLICT:
     "Some students already have another exam during this time. Review the audience or schedule.",
   SESSION_NOT_READY_TO_OPEN: "Publish the exam before opening it for students.",
@@ -226,6 +227,25 @@ const KIND_FALLBACKS: Record<UserMessageLanguage, Record<ApiErrorKind, string>> 
   },
 };
 
+/**
+ * The server sends this one with its numbers inside the code ("STUDENT_LIMIT_EXCEEDED: current=0, limit=50, adding=60"),
+ * so it never matches the catalog. The numbers are read back out here and put into the screen's own wording.
+ */
+const STUDENT_LIMIT_PATTERN = /^STUDENT_LIMIT_EXCEEDED:\s*current=(\d+),\s*limit=(\d+),\s*adding=(\d+)$/;
+
+const STUDENT_LIMIT_MESSAGES: Record<UserMessageLanguage, (current: number, limit: number, adding: number) => string> = {
+  en: (current, limit, adding) =>
+    `You are adding ${adding} students, but your organization can only add ${Math.max(0, limit - current)} more (limit ${limit}, ${current} already added). Remove some rows or ask the platform for more student capacity.`,
+  vi: (current, limit, adding) =>
+    `Bạn đang thêm ${adding} học viên nhưng tổ chức chỉ còn thêm được ${Math.max(0, limit - current)} (giới hạn ${limit}, đã có ${current}). Hãy bớt dòng trong tệp hoặc liên hệ nền tảng để nâng giới hạn học viên.`,
+};
+
+function studentLimitMessage(error: ApiError): string | undefined {
+  const match = STUDENT_LIMIT_PATTERN.exec((error.code ?? error.message ?? "").trim());
+  if (!match) return undefined;
+  return STUDENT_LIMIT_MESSAGES[currentLanguage()](Number(match[1]), Number(match[2]), Number(match[3]));
+}
+
 /** Machine codes are for control flow and diagnostics, never direct UI output. */
 export function isMachineErrorCode(value: unknown): boolean {
   return typeof value === "string" && /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/.test(value);
@@ -260,6 +280,8 @@ export function getUserFacingApiErrorMessage(error: unknown, fallback?: string):
 
   if (error.kind === "network") return GENERAL_MESSAGES[currentLanguage()].network;
   if (error.status === RATE_LIMITED_STATUS) return GENERAL_MESSAGES[currentLanguage()].rateLimited;
+  const studentLimit = studentLimitMessage(error);
+  if (studentLimit) return studentLimit;
   // In Vietnamese the app's own wording of a coded error wins over the English text the server sends with it.
   const translated = currentLanguage() === "vi" && error.code ? USER_FACING_ERROR_MESSAGES_VI[error.code] : undefined;
   // A 5xx the app knows by its code is a deliberate answer (a feature switched off), not an outage: it gets its own

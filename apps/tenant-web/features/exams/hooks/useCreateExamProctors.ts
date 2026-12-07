@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import type { UserResponse } from "@pte/api-client";
+import type { BusyMember, UserResponse } from "@pte/api-client";
 import { useTenantProctors } from "../api";
 import type { ProctorSelection } from "../types";
 import { toggleProctor } from "../utils/proctorSelection";
@@ -9,6 +9,8 @@ import { toggleProctor } from "../utils/proctorSelection";
 export interface UseCreateExamProctorsOptions {
   proctors: readonly ProctorSelection[];
   onProctorsChange: (next: ProctorSelection[]) => void;
+  /** Proctors another exam takes during this window; they can be unticked but not ticked. */
+  busyProctors?: ReadonlyMap<string, BusyMember>;
 }
 
 export interface UseCreateExamProctorsResult {
@@ -26,6 +28,7 @@ export interface UseCreateExamProctorsResult {
 export function useCreateExamProctors({
   proctors,
   onProctorsChange,
+  busyProctors,
 }: UseCreateExamProctorsOptions): UseCreateExamProctorsResult {
   const [search, setSearch] = useState("");
   const { data, isLoading } = useTenantProctors();
@@ -44,8 +47,12 @@ export function useCreateExamProctors({
   }, [data, search]);
 
   const toggle = useCallback(
-    (proctorPublicId: string): void => onProctorsChange(toggleProctor(proctors, proctorPublicId)),
-    [onProctorsChange, proctors],
+    (proctorPublicId: string): void => {
+      const picked = proctors.some((entry) => entry.proctorPublicId === proctorPublicId);
+      if (!picked && busyProctors?.has(proctorPublicId)) return;
+      onProctorsChange(toggleProctor(proctors, proctorPublicId));
+    },
+    [busyProctors, onProctorsChange, proctors],
   );
   const clearProctors = useCallback((): void => onProctorsChange([]), [onProctorsChange]);
 
