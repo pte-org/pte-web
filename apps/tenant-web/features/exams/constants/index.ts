@@ -229,8 +229,6 @@ export const CREATE_EXAM_WIZARD_TEXT = {
   REVIEW_AUDIENCE_OF_CAPACITY: "{count} of {capacity} max",
   REVIEW_NO_PROCTORS: "No proctor assigned",
   TEMPLATE_READY: "The template has enough published questions.",
-  PREFLIGHT_SHORTAGE_DETAILS:
-    "{taskType}: requires {required} published question(s); available: {available}.",
   TEMPLATE_NOT_READY: "The question bank does not yet have enough questions for this template.",
   BACK: "Back",
   NEXT: "Continue",
@@ -241,7 +239,7 @@ export const CREATE_EXAM_WIZARD_TEXT = {
   PREFLIGHT_BLOCKED:
     "Some requirements are not ready. Review the audience and question-bank warnings.",
   PREFLIGHT_ISSUE_MESSAGES: {
-    TEMPLATE_POOL_INSUFFICIENT: "The selected template does not have enough published questions.",
+    TEMPLATE_POOL_INSUFFICIENT: "Some task types do not have enough questions in the question bank.",
     SESSION_SUBSCRIPTION_NOT_FOUND: "The selected subscription is no longer active.",
     SESSION_WINDOW_OUTSIDE_SUBSCRIPTION: "The exam window must fit within the subscription period.",
     SESSION_TIME_CONFLICT: "The subscription already has another exam in this time window.",

@@ -49,5 +49,7 @@ export function composePreflightMessage(
   describe: (issue: string) => string | undefined,
 ): string {
   const details = issues.map(describe).filter((message): message is string => Boolean(message));
+  // A short question bank is clear on its own; the general summary would only point at warnings that are not there.
+  if (issues.length === 1 && issues[0] === "TEMPLATE_POOL_INSUFFICIENT" && details.length === 1) return details[0];
   return details.length > 0 ? `${summary} ${details.join(" ")}` : summary;
 }
