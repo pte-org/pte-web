@@ -1,11 +1,12 @@
 import type { ReactElement } from "react";
-import { Input, Select } from "@pte/ui";
+import { Input, Select, useLocale } from "@pte/ui";
 import {
   AUDIENCE_FILTER_ALL,
   AUDIENCE_FILTER_NO_CLASS,
   CREATE_EXAM_WIZARD_TEXT,
 } from "../../constants";
 import type { AudienceOption, AudienceStudent } from "../../hooks/useAudienceStudentPicker";
+import { describeBusy } from "../../utils/busyMembers";
 import { fillTemplate } from "../../utils/fillTemplate";
 
 type WizardText = typeof CREATE_EXAM_WIZARD_TEXT;
@@ -20,6 +21,8 @@ export interface AudienceStudentPickerProps {
   students: AudienceStudent[];
   selectedIds: ReadonlySet<string>;
   selectedInFilterCount: number;
+  /** Filtered students that can be ticked; defaults to all of them. */
+  selectableInFilterCount?: number;
   loading: boolean;
   onSearchChange: (search: string) => void;
   onProgramFilterChange: (programPublicId: string) => void;
@@ -39,6 +42,7 @@ export function AudienceStudentPicker({
   students,
   selectedIds,
   selectedInFilterCount,
+  selectableInFilterCount,
   loading,
   onSearchChange,
   onProgramFilterChange,
@@ -46,7 +50,9 @@ export function AudienceStudentPicker({
   toggleStudent,
   toggleAllFiltered,
 }: AudienceStudentPickerProps): ReactElement {
-  const allSelected = students.length > 0 && selectedInFilterCount === students.length;
+  const { locale } = useLocale();
+  const selectable = selectableInFilterCount ?? students.length;
+  const allSelected = selectable > 0 && selectedInFilterCount === selectable;
   const someSelected = selectedInFilterCount > 0 && !allSelected;
   const programSelectOptions = [
     { value: AUDIENCE_FILTER_ALL, label: wizardText.FILTER_ALL_PROGRAMS },
@@ -89,7 +95,7 @@ export function AudienceStudentPicker({
             ref={(element) => {
               if (element) element.indeterminate = someSelected;
             }}
-            disabled={loading || students.length === 0}
+            disabled={loading || selectable === 0}
             onChange={toggleAllFiltered}
             className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
           />
@@ -97,7 +103,7 @@ export function AudienceStudentPicker({
           <span className="text-xs font-normal text-[var(--ink-muted)]">
             {fillTemplate(wizardText.SELECTED_IN_LIST, {
               selected: selectedInFilterCount,
-              total: students.length,
+              total: selectable,
             })}
           </span>
         </label>
@@ -112,12 +118,23 @@ export function AudienceStudentPicker({
             </p>
           ) : (
             <ul className="divide-y divide-[var(--shell-border)]">
-              {students.map((student) => (
+              {students.map((student) => {
+                const picked = selectedIds.has(student.publicId);
+                // Another exam takes this student at the same time: shown with why, pickable only to untick.
+                const locked = Boolean(student.busy) && !picked;
+                return (
                 <li key={student.publicId}>
-                  <label className="flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-[var(--surface-subtle)]">
+                  <label
+                    className={
+                      locked
+                        ? "flex cursor-not-allowed items-start gap-3 px-3 py-2.5 opacity-60"
+                        : "flex cursor-pointer items-start gap-3 px-3 py-2.5 hover:bg-[var(--surface-subtle)]"
+                    }
+                  >
                     <input
                       type="checkbox"
-                      checked={selectedIds.has(student.publicId)}
+                      checked={picked}
+                      disabled={locked}
                       onChange={() => toggleStudent(student.publicId)}
                       aria-label={`${wizardText.SELECT_STUDENT}: ${student.fullName}`}
                       className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
@@ -129,6 +146,11 @@ export function AudienceStudentPicker({
                       <span className="block truncate text-xs text-[var(--ink-muted)]">
                         {student.contact}
                       </span>
+                      {student.busy && (
+                        <span className="block truncate text-xs font-medium text-[var(--blush-action)]">
+                          {fillTemplate(wizardText.BUSY_REASON, { exam: describeBusy(student.busy, locale) })}
+                        </span>
+                      )}
                     </span>
                     <span className="shrink-0 text-right text-xs text-[var(--ink-secondary)]">
                       {student.group
@@ -137,7 +159,8 @@ export function AudienceStudentPicker({
                     </span>
                   </label>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>

@@ -86,6 +86,7 @@ export const USER_FACING_ERROR_MESSAGES_VI: Record<string, string> = {
   SUBSCRIPTION_REVOCATION_SCOPE_CONFLICT: "Gói thuê bao không còn sở hữu cùng phạm vi kỳ thi.",
   SESSION_CAPACITY_EXCEEDED: "Số học viên đã chọn vượt sức chứa của kỳ thi.",
   SESSION_ENROLLMENTS_EXCEED_SUBSCRIPTION: "Kỳ thi này đã có nhiều học viên hơn mức gói thuê bao đã chọn cho phép.",
+  PROCTOR_TIME_CONFLICT: "Giám thị này đã coi một kỳ thi khác trong khung giờ này. Hãy chọn giám thị khác.",
   SESSION_TIME_CONFLICT: "Một số học viên đã có kỳ thi khác trong khung giờ này.",
   EXAM_AUDIENCE_CONFLICT:
     "Mọi học viên đủ điều kiện đều trùng lịch với kỳ thi khác. Hãy xử lý các xung đột rồi phát hành lại.",

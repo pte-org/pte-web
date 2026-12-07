@@ -18,6 +18,8 @@ export interface AudienceStepProps extends AudienceStudentPickerProps {
   capacity: number;
   wizardText: WizardText;
   clearSelection: () => void;
+  /** Picked students and proctors another exam takes at the same time; they must be unticked to go on. */
+  busySelectedCount?: number;
   localizeError: (message?: string) => string | undefined;
   proctorPickerProps: Omit<ProctorPickerProps, "wizardText">;
 }
@@ -28,6 +30,7 @@ export function AudienceStep({
   capacity,
   wizardText,
   clearSelection,
+  busySelectedCount = 0,
   localizeError,
   proctorPickerProps,
   ...pickerProps
@@ -55,6 +58,9 @@ export function AudienceStep({
       <div className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-secondary)]">
         {wizardText.STEP_AUDIENCE}
       </div>
+      {busySelectedCount > 0 && (
+        <Alert tone="warning">{fillTemplate(wizardText.BUSY_SELECTED, { count: busySelectedCount })}</Alert>
+      )}
       <Tabs
         id={TABS_ID}
         variant="minimal"

@@ -316,3 +316,25 @@ export interface GenerationJobResponse {
   formsCompleted: number;
   algorithmVersion: string;
 }
+
+/** One person already taken by another exam in a time window, and the exam that takes them. */
+export interface BusyMember {
+  memberPublicId: string;
+  sessionPublicId: string;
+  sessionName: string;
+  opensAt: string;
+  closesAt: string;
+}
+
+/** Students enrolled in, and proctors assigned to, an exam overlapping the asked window. */
+export interface SessionAvailabilityResponse {
+  students: BusyMember[];
+  proctors: BusyMember[];
+}
+
+export interface SessionAvailabilityQuery {
+  opensAt: string;
+  closesAt: string;
+  /** The exam being edited, so its own students and proctors do not count as busy. */
+  excludeSessionPublicId?: string;
+}

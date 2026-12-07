@@ -14,10 +14,14 @@ import type { CreateExamWorkflowInput, ExamSkill } from "../types";
 import { composePreflightMessage, ExamPreflightBlockedError } from "../utils/examPreflight";
 import { formatExamConflictNames, getExamConflictErrorMessage } from "../utils/examConflictError";
 import {
+  CREATE_EXAM_STEP_IDS,
   createEmptyExamWorkflow,
   getTemplateSkills,
   type CreateExamStep,
 } from "../utils/createExamWizard";
+import { useSessionAvailability } from "../api/availability";
+import { busyById } from "../utils/busyMembers";
+import { fillTemplate } from "../utils/fillTemplate";
 import { suggestExamWindow } from "../utils/suggestedExamWindow";
 import { useCreateExamAudience } from "./useCreateExamAudience";
 import { useCreateExamProctors } from "./useCreateExamProctors";
@@ -47,6 +51,9 @@ export interface UseCreateExamWizardViewModelResult {
   goToPreviousStep: () => void;
   goToStep: (step: CreateExamStep) => void;
 }
+
+/** The 1-based step that picks students and proctors. */
+const AUDIENCE_STEP = (CREATE_EXAM_STEP_IDS.indexOf("audience") + 1) as CreateExamStep;
 
 export function useCreateExamWizardViewModel({
   open,
@@ -116,15 +123,36 @@ export function useCreateExamWizardViewModel({
     () => getTemplateSkills(selectedTemplate?.items),
     [selectedTemplate?.items],
   );
+  // Who another exam already takes in this exam's window: shown greyed out with the clashing exam.
+  const availability = useSessionAvailability({
+    opensAt: effectiveForm.opensAt,
+    closesAt: effectiveForm.closesAt,
+    enabled: open,
+  });
+  const busyStudents = useMemo(() => busyById(availability.data?.students), [availability.data]);
+  const busyProctors = useMemo(() => busyById(availability.data?.proctors), [availability.data]);
   const audience = useCreateExamAudience({
     open,
     sources,
     onSourcesChange,
+    busyStudents,
   });
   const proctors = useCreateExamProctors({
     proctors: effectiveForm.proctors ?? [],
     onProctorsChange: (next) => update("proctors", next),
+    busyProctors,
   });
+  // Picked before the time changed: they must be unticked before going on, never dropped silently.
+  const busySelectedCount =
+    audience.busySelectedCount +
+    proctors.selection.filter((entry) => busyProctors.has(entry.proctorPublicId)).length;
+  const goToNextStepIfFree = useCallback((): void => {
+    if (step === AUDIENCE_STEP && busySelectedCount > 0) {
+      showToast(fillTemplate(wizardText.BUSY_SELECTED, { count: busySelectedCount }), { tone: "error" });
+      return;
+    }
+    goToNextStep();
+  }, [busySelectedCount, goToNextStep, showToast, step, wizardText.BUSY_SELECTED]);
   const templateMessage = templateError
     ? errorMessage(templateError, wizardText.NO_TEMPLATE)
     : undefined;
@@ -196,6 +224,8 @@ export function useCreateExamWizardViewModel({
     students: audience.students,
     selectedIds: audience.selectedIds,
     selectedInFilterCount: audience.selectedInFilterCount,
+    selectableInFilterCount: audience.selectableInFilterCount,
+    busySelectedCount,
     loading: audience.loading,
     onSearchChange: audience.onSearchChange,
     onProgramFilterChange: audience.onProgramFilterChange,
@@ -209,6 +239,7 @@ export function useCreateExamWizardViewModel({
       candidates: proctors.candidates,
       selection: proctors.selection,
       loading: proctors.loading,
+      busyProctors,
       onSearchChange: proctors.onSearchChange,
       toggleProctor: proctors.toggleProctor,
       clearProctors: proctors.clearProctors,
@@ -241,7 +272,7 @@ export function useCreateExamWizardViewModel({
     audienceStepProps,
     reviewStepProps,
     validate,
-    goToNextStep,
+    goToNextStep: goToNextStepIfFree,
     goToPreviousStep,
     goToStep: setStep,
   };
