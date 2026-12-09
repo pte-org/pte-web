@@ -11,6 +11,8 @@ interface GenerationMixNoteProps {
   mix: QuestionGenerationCefrMix;
   shares: readonly CefrShare[];
   messages: DialogMessages;
+  /** The default level the rows would use if they were put back on one level. */
+  defaultLevel: string;
   onSingleLevel: () => void;
 }
 
@@ -19,6 +21,7 @@ export const GenerationMixNote = ({
   mix,
   shares,
   messages,
+  defaultLevel,
   onSingleLevel,
 }: GenerationMixNoteProps): ReactElement => (
   <div className="space-y-2 rounded-md bg-[var(--surface-subtle)] px-3 py-2">
@@ -27,7 +30,8 @@ export const GenerationMixNote = ({
         name: mix.templateName,
         version: mix.templateVersion,
         mix: shares.map((share) => `${share.level} ${share.percent}%`).join(" · "),
-      })}
+      })}{" "}
+      {formatMessage(messages.mixDefaultIgnored, { level: defaultLevel })}
     </p>
     <Button size="sm" variant="ghost" onClick={onSingleLevel}>
       {messages.mixSingleLevel}

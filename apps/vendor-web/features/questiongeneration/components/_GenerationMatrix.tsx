@@ -87,6 +87,7 @@ export const GenerationMatrix = ({
   pictureEnabled,
 }: GenerationMatrixProps): ReactElement => {
   const [selectedOnly, setSelectedOnly] = useState(false);
+  const selectedCount = state.selection.rows.length;
   if (taskTypes.length === 0) return <Alert tone="warning">{messages.noTaskTypes}</Alert>;
   const sections = GENERATION_SECTIONS.filter((section) =>
     taskTypes.some((type) => type.section === section),
@@ -95,11 +96,13 @@ export const GenerationMatrix = ({
     <div className="space-y-2">
       <Button
         size="sm"
-        variant={selectedOnly ? "primary" : "secondary"}
+        variant={selectedOnly && selectedCount > 0 ? "primary" : "secondary"}
         aria-pressed={selectedOnly}
+        // Nothing ticked: there is nothing to narrow the list to.
+        disabled={selectedCount === 0}
         onClick={() => setSelectedOnly((value) => !value)}
       >
-        {messages.matrixShowSelected}
+        {formatMessage(messages.matrixShowSelected, { count: selectedCount })}
       </Button>
       <div className="overflow-hidden rounded-lg border border-[var(--shell-border)]">
       <div className={cn(MATRIX_ROW_GRID, "px-3 py-2", HEADER_CLASS)}>
@@ -120,7 +123,7 @@ export const GenerationMatrix = ({
           state={state}
           messages={messages}
           pictureEnabled={pictureEnabled}
-          selectedOnly={selectedOnly}
+          selectedOnly={selectedOnly && selectedCount > 0}
         />
       ))}
       </div>

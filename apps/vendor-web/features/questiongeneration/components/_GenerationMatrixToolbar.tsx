@@ -77,7 +77,18 @@ export const GenerationMatrixToolbar = ({
         >
           {messages.matrixSameAsLast}
         </Button>
-        <span className="flex items-center gap-1">
+        <span className="flex items-center gap-2 rounded-lg border border-[var(--shell-border)] px-2 py-1">
+          <span className="text-sm text-[var(--ink-secondary)]">{messages.matrixFillEachLead}</span>
+          <TableNumberInput
+            width="sm"
+            min={1}
+            max={GENERATION_CELL_MAX}
+            aria-label={messages.matrixFillEachCount}
+            aria-invalid={perType === null || undefined}
+            className={cn("text-center", perType === null && "border-[var(--blush-action)]")}
+            value={perTypeText}
+            onChange={(event) => setPerTypeText(event.target.value)}
+          />
           <Button
             size="sm"
             variant={fillEachActive ? "primary" : "secondary"}
@@ -89,18 +100,8 @@ export const GenerationMatrixToolbar = ({
               else if (perType !== null) state.fillEach(taskTypes, perType, cap);
             }}
           >
-            {formatMessage(messages.matrixFillEach, { count: perType ?? perTypeText })}
+            {messages.matrixFillEach}
           </Button>
-          <TableNumberInput
-            width="sm"
-            min={1}
-            max={GENERATION_CELL_MAX}
-            aria-label={messages.matrixFillEachCount}
-            aria-invalid={perType === null || undefined}
-            className={cn("text-center", perType === null && "border-[var(--blush-action)]")}
-            value={perTypeText}
-            onChange={(event) => setPerTypeText(event.target.value)}
-          />
         </span>
         {presetKinds.map((kind) => {
           const active = isPresetActive(state.selection, presets, kind, supported);
