@@ -62,21 +62,27 @@ export const GenerationMatrixToolbar = ({
   // Typed freely (it can be cleared); applied only when the button is clicked, never while typing.
   const [perTypeText, setPerTypeText] = useState(String(GENERATION_FILL_EACH_COUNT));
   const perType = parsePerType(perTypeText);
-  const fillEachActive = perType !== null && isFillEachActive(state.selection, taskTypes, perType);
+  // Lit right after the click (the selection it produced), and whenever the matrix is exactly "N per type".
+  const fillEachActive =
+    (state.filledSelection !== null && state.filledSelection === state.selection) ||
+    (perType !== null && isFillEachActive(state.selection, taskTypes, perType));
   const presetLabel = (kind: PresetKind): string =>
     kind === "FULL" ? messages.presetFull : messages[`preset${kind}`];
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-[var(--ink-muted)]">{messages.matrixStartFrom}</span>
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={!last}
-          onClick={() => last && state.restore(last)}
-        >
-          {messages.matrixSameAsLast}
-        </Button>
+        {last ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={fillEachActive}
+            title={messages.matrixSameAsLastHint}
+            onClick={() => state.restore(last)}
+          >
+            {messages.matrixSameAsLast}
+          </Button>
+        ) : null}
         <span className="flex items-center gap-2 rounded-lg border border-[var(--shell-border)] px-2 py-1">
           <span className="text-sm text-[var(--ink-secondary)]">{messages.matrixFillEachLead}</span>
           <TableNumberInput
@@ -103,20 +109,26 @@ export const GenerationMatrixToolbar = ({
             {messages.matrixFillEach}
           </Button>
         </span>
-        {presetKinds.map((kind) => {
-          const active = isPresetActive(state.selection, presets, kind, supported);
-          return (
-            <Button
-              key={kind}
-              size="sm"
-              variant={active ? "primary" : "secondary"}
-              aria-pressed={active}
-              onClick={() => state.preset(kind, presets, cap, supported, shares)}
-            >
-              {presetLabel(kind)}
-            </Button>
-          );
-        })}
+        {presetKinds
+          // Full means the whole exam per the template, which "fill evenly" contradicts, so it is hidden meanwhile.
+          .filter((kind) => !(fillEachActive && kind === "FULL"))
+          .map((kind) => {
+            // The skill buttons combine freely; only "fill evenly" locks them (it already covers every skill).
+            const active =
+              !fillEachActive && isPresetActive(state.selection, presets, kind, supported);
+            return (
+              <Button
+                key={kind}
+                size="sm"
+                variant={active ? "primary" : "secondary"}
+                aria-pressed={active}
+                disabled={fillEachActive}
+                onClick={() => state.preset(kind, presets, cap, supported, shares)}
+              >
+                {presetLabel(kind)}
+              </Button>
+            );
+          })}
         <span className="ml-auto flex gap-1">
           <Button
             size="sm"

@@ -6,7 +6,7 @@ import type {
   QuestionGenerationPreset,
   QuestionGenerationQuotaResponse,
 } from "@pte/api-client";
-import { QuantityStepper, Select, Textarea } from "@pte/ui";
+import { cn, QuantityStepper, Select, Textarea } from "@pte/ui";
 import {
   GENERATION_CEFR_LEVELS,
   GENERATION_POOLS,
@@ -63,7 +63,12 @@ export const GenerationSidebar = ({
           {formatMessage(messages.sideTotalDetail, { types: selection.rows.length, minutes })}
         </p>
         {remaining !== null ? (
-          <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+          <p
+            className={cn(
+              "mt-1 text-xs",
+              total > remaining ? "font-medium text-[var(--blush-action)]" : "text-[var(--ink-secondary)]",
+            )}
+          >
             {messages.summaryRemaining}: {remaining}
             {quota?.scope ? ` (${messages[`summaryScope${quota.scope}`]})` : ""}
           </p>

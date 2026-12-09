@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import type { QuestionGenerationImageKind } from "@pte/api-client";
-import { ActionMenu, cn, Select, SlidersHorizontalIcon, TableNumberInput, Textarea } from "@pte/ui";
+import { ActionMenu, Chip, cn, Select, SlidersHorizontalIcon, TableNumberInput, Textarea } from "@pte/ui";
 import { DESCRIBE_IMAGE_TASK, GENERATION_IMAGE_KINDS } from "../constants";
 import {
   GENERATION_CELL_MAX,
@@ -34,28 +34,39 @@ const parseCell = (raw: string): number => {
   return Number.isFinite(value) ? Math.min(Math.max(value, 0), GENERATION_CELL_MAX) : 0;
 };
 
-/** Own topics: an option a row rarely needs, kept out of the grid. */
+/** Own topics (and a Describe Image row's picture kind): options a row rarely needs, kept out of the grid. */
 const RowOptions = ({
   type,
   row,
   messages,
+  pictureEnabled,
   onChange,
-}: Pick<MatrixRowProps, "type" | "messages" | "onChange"> & { row: SelectionRow }): ReactElement => (
-  <div className="px-3 pb-3">
-    <Textarea
-      id={`generation-matrix-${type.taskType}-topics`}
-      label={messages.topicsLabel}
-      rows={2}
-      value={row.topicText}
-      onChange={(event) => onChange({ topicText: event.target.value })}
-    />
+}: Pick<MatrixRowProps, "type" | "messages" | "pictureEnabled" | "onChange"> & {
+  row: SelectionRow;
+}): ReactElement => (
+  <div className="flex flex-wrap items-start gap-3 px-3 pb-3">
+    {type.taskType === DESCRIBE_IMAGE_TASK ? (
+      <ImageKindPicker
+        type={type}
+        row={row}
+        messages={messages}
+        pictureEnabled={pictureEnabled}
+        onChange={onChange}
+      />
+    ) : null}
+    <div className="min-w-[16rem] flex-1">
+      <Textarea
+        id={`generation-matrix-${type.taskType}-topics`}
+        label={messages.topicsLabel}
+        rows={2}
+        value={row.topicText}
+        onChange={(event) => onChange({ topicText: event.target.value })}
+      />
+    </div>
   </div>
 );
 
-/**
- * The picture kind of a Describe Image row, always in sight once the row has questions: it decides what the
- * questions look like. An AI picture can only be asked for while the server has them turned on.
- */
+/** The picture kind of a Describe Image row; an AI picture can only be asked for while the server has them on. */
 const ImageKindPicker = ({
   type,
   row,
@@ -65,7 +76,7 @@ const ImageKindPicker = ({
 }: Pick<MatrixRowProps, "type" | "messages" | "pictureEnabled" | "onChange"> & {
   row: SelectionRow;
 }): ReactElement => (
-  <div className="w-full px-3 pb-3 md:w-72">
+  <div className="w-full md:w-72">
     <Select
       id={`generation-matrix-${type.taskType}-image`}
       label={messages.imageKindLabel}
@@ -80,6 +91,22 @@ const ImageKindPicker = ({
       onChange={(event) => onChange({ imageKind: event.target.value as QuestionGenerationImageKind })}
     />
   </div>
+);
+
+/** What the row sets apart from the defaults, so a closed options panel still shows it. */
+const RowBadges = ({
+  type,
+  row,
+  messages,
+}: Pick<MatrixRowProps, "type" | "messages"> & { row: SelectionRow }): ReactElement => (
+  <>
+    {type.taskType === DESCRIBE_IMAGE_TASK && row.imageKind !== "AUTO" ? (
+      <Chip size="sm" className="ml-2 align-middle">{messages[`imageKind${row.imageKind}`]}</Chip>
+    ) : null}
+    {row.topicText.trim() !== "" ? (
+      <Chip size="sm" className="ml-2 align-middle">{messages.rowOwnTopics}</Chip>
+    ) : null}
+  </>
 );
 
 /** One task type: a number per CEFR level, the row total and, once it has questions, its options menu. */
@@ -105,6 +132,7 @@ export const GenerationMatrixRow = ({
           )}
         >
           {name}
+          {row ? <RowBadges type={type} row={row} messages={messages} /> : null}
         </span>
         {GENERATION_CEFR_LEVELS.map((level) => {
           const value = cellValue(row, level);
@@ -146,17 +174,14 @@ export const GenerationMatrixRow = ({
           <span />
         )}
       </div>
-      {row && type.taskType === DESCRIBE_IMAGE_TASK ? (
-        <ImageKindPicker
+      {row && isOptionsOpen ? (
+        <RowOptions
           type={type}
           row={row}
           messages={messages}
           pictureEnabled={pictureEnabled}
           onChange={onChange}
         />
-      ) : null}
-      {row && isOptionsOpen ? (
-        <RowOptions type={type} row={row} messages={messages} onChange={onChange} />
       ) : null}
     </div>
   );

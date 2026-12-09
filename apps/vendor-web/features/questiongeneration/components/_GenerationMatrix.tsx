@@ -99,10 +99,10 @@ export const GenerationMatrix = ({
         variant={selectedOnly && selectedCount > 0 ? "primary" : "secondary"}
         aria-pressed={selectedOnly}
         // Nothing ticked: there is nothing to narrow the list to.
-        disabled={selectedCount === 0}
+        disabled={selectedCount === 0 || selectedCount === taskTypes.length}
         onClick={() => setSelectedOnly((value) => !value)}
       >
-        {formatMessage(messages.matrixShowSelected, { count: selectedCount })}
+        {formatMessage(messages.matrixShowSelected, { count: selectedCount, all: taskTypes.length })}
       </Button>
       <div className="overflow-hidden rounded-lg border border-[var(--shell-border)]">
       <div className={cn(MATRIX_ROW_GRID, "px-3 py-2", HEADER_CLASS)}>
