@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Alert, cn, DisclosureChevron } from "@pte/ui";
+import { Alert, Button, cn, DisclosureChevron } from "@pte/ui";
 import {
   GENERATION_CEFR_LEVELS,
   GENERATION_SECTIONS,
@@ -32,10 +32,11 @@ const SectionGroup = ({
   state,
   messages,
   pictureEnabled,
-}: { section: GenerationSection; types: readonly MatrixTaskType[] } & Omit<
+  selectedOnly,
+}: { section: GenerationSection; types: readonly MatrixTaskType[]; selectedOnly: boolean } & Omit<
   GenerationMatrixProps,
   "taskTypes"
->): ReactElement => {
+>): ReactElement | null => {
   const [isOpen, setOpen] = useState(true);
   const rows = state.selection.rows.filter((row) => row.section === section);
   const summary = formatMessage(messages.matrixSectionSummary, {
@@ -43,6 +44,10 @@ const SectionGroup = ({
     all: types.length,
     items: rows.reduce((sum, row) => sum + rowTotal(row), 0),
   });
+  const shown = selectedOnly
+    ? types.filter((type) => rows.some((row) => row.taskType === type.taskType))
+    : types;
+  if (selectedOnly && shown.length === 0) return null;
   return (
     <div className="border-t border-[var(--shell-border)] first:border-t-0">
       <button
@@ -58,7 +63,7 @@ const SectionGroup = ({
         <span className="text-xs text-[var(--ink-muted)]">{summary}</span>
       </button>
       {isOpen
-        ? types.map((type) => (
+        ? shown.map((type) => (
             <GenerationMatrixRow
               key={type.taskType}
               type={type}
@@ -81,12 +86,22 @@ export const GenerationMatrix = ({
   messages,
   pictureEnabled,
 }: GenerationMatrixProps): ReactElement => {
+  const [selectedOnly, setSelectedOnly] = useState(false);
   if (taskTypes.length === 0) return <Alert tone="warning">{messages.noTaskTypes}</Alert>;
   const sections = GENERATION_SECTIONS.filter((section) =>
     taskTypes.some((type) => type.section === section),
   );
   return (
-    <div className="overflow-hidden rounded-lg border border-[var(--shell-border)]">
+    <div className="space-y-2">
+      <Button
+        size="sm"
+        variant={selectedOnly ? "primary" : "secondary"}
+        aria-pressed={selectedOnly}
+        onClick={() => setSelectedOnly((value) => !value)}
+      >
+        {messages.matrixShowSelected}
+      </Button>
+      <div className="overflow-hidden rounded-lg border border-[var(--shell-border)]">
       <div className={cn(MATRIX_ROW_GRID, "px-3 py-2", HEADER_CLASS)}>
         <span>{messages.taskTypeColumn}</span>
         {GENERATION_CEFR_LEVELS.map((level) => (
@@ -105,8 +120,10 @@ export const GenerationMatrix = ({
           state={state}
           messages={messages}
           pictureEnabled={pictureEnabled}
+          selectedOnly={selectedOnly}
         />
       ))}
+      </div>
     </div>
   );
 };

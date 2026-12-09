@@ -98,6 +98,7 @@ export const GenerationMatrixRow = ({
     <div className="border-t border-[var(--shell-border)]">
       <div className={cn(MATRIX_ROW_GRID, "px-3 py-1.5")}>
         <span
+          title={name}
           className={cn(
             "truncate text-sm",
             total > 0 ? "font-medium text-[var(--ink-primary)]" : "text-[var(--ink-secondary)]",
@@ -117,7 +118,10 @@ export const GenerationMatrixRow = ({
               aria-label={formatMessage(messages.matrixCellLabel, { taskType: name, level })}
               className={cn(
                 "text-center",
-                value > 0 && "border-[var(--brand)] bg-[var(--brand)]/10 font-semibold",
+                // Empty cells stay quiet (soft fill, no outline) so the filled ones stand out.
+                value > 0
+                  ? "border-[var(--brand)] bg-[var(--brand)]/10 font-semibold"
+                  : "border-transparent bg-[var(--surface-subtle)]",
               )}
               value={value > 0 ? value : ""}
               onChange={(event) => onCellChange(level, parseCell(event.target.value))}

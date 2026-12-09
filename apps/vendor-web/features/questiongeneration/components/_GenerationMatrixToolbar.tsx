@@ -125,11 +125,22 @@ export const GenerationMatrixToolbar = ({
           >
             {messages.matrixClear}
           </Button>
-          <Button size="sm" variant="ghost" disabled={!state.canUndo} onClick={state.undo}>
+          <Button
+            size="sm"
+            variant="ghost"
+            title={messages.matrixUndoHint}
+            disabled={!state.canUndo}
+            onClick={state.undo}
+          >
             {messages.matrixUndo}
           </Button>
         </span>
       </div>
+      {presetKinds.length > 0 ? (
+        <p className="text-xs text-[var(--ink-muted)]">
+          {formatMessage(messages.matrixCefrNote, { level: state.selection.defaultCefr })}
+        </p>
+      ) : null}
       {state.overCapTotal !== null ? (
         <Alert tone="warning">
           {formatMessage(messages.presetOverCap, { total: state.overCapTotal, cap })}
