@@ -9,7 +9,7 @@ import {
   PRESET_MULTIPLIER_MIN,
   type GenerationCefrLevel,
 } from "../dialogConstants";
-import { fillEachTaskType, setCell, type MatrixTaskType } from "../utils/generationMatrix";
+import { changeDefaultCefr, fillEachTaskType, setCell, type MatrixTaskType } from "../utils/generationMatrix";
 import { singleLevelRows, type CefrShare } from "../utils/generationMix";
 import {
   applyPreset,
@@ -107,8 +107,16 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
       if (commitResult(rescalePresetRows(selection, presets, multiplier, value, cap, shares)))
         setMultiplier(value);
     },
-    // Settings and topics are typed key by key: they are not undo steps, the undo button is for the matrix.
-    setShared: (patch) => setSelection((current) => ({ ...current, ...patch })),
+    // Settings and topics are typed key by key: they are not undo steps, the undo button is for the matrix. A new
+    // default level moves the rows on the old one, which is a matrix change, so that one can be undone.
+    setShared: (patch) => {
+      const { defaultCefr, ...rest } = patch;
+      if (defaultCefr !== undefined && defaultCefr !== selection.defaultCefr) {
+        commit({ ...changeDefaultCefr(selection, defaultCefr), ...rest });
+        return;
+      }
+      setSelection((current) => ({ ...current, ...patch }));
+    },
     update: (taskType, patch) => setSelection((current) => updateRow(current, taskType, patch)),
     setCell: (type, level, value) => commit(setCell(selection, type, level, value)),
     preset: (kind, presets, cap, supported, shares) => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cellValue,
+  changeDefaultCefr,
   fillEachTaskType,
   isFillEachActive,
   levelTotals,
@@ -22,6 +23,20 @@ const READ_ALOUD = { taskType: "READ_ALOUD", section: "SPEAKING" };
 const WRITE_ESSAY = { taskType: "WRITE_ESSAY", section: "WRITING" };
 
 describe("generation matrix", () => {
+  it("moves rows on the old default level to the new one and leaves the others", () => {
+    const onDefault = newRow("READ_ALOUD", "SPEAKING", "B2", 4);
+    const handPicked = newRow("REPEAT_SENTENCE", "SPEAKING", "C1", 2);
+    const split = setCell(selection(), WRITE_ESSAY, "B1", 3).rows[0];
+
+    const next = changeDefaultCefr(selection(onDefault, handPicked, split), "A2");
+
+    expect(next.defaultCefr).toBe("A2");
+    expect(cellValue(next.rows[0], "A2")).toBe(4);
+    expect(cellValue(next.rows[0], "B2")).toBe(0);
+    expect(next.rows[1]).toBe(handPicked);
+    expect(next.rows[2]).toBe(split);
+  });
+
   it("reads a single-level row only on its own level", () => {
     const row = newRow("READ_ALOUD", "SPEAKING", "B2", 4);
     expect(cellValue(row, "B2")).toBe(4);

@@ -103,3 +103,18 @@ export function sectionTotals(selection: GenerationSelection): Record<string, nu
     ]),
   );
 }
+
+/**
+ * A new default level: rows that sat on the old default (and were not split over levels by hand or by the template's
+ * mix) follow it, so the matrix shows where the questions will be written. A row set to another level keeps it.
+ */
+export function changeDefaultCefr(selection: GenerationSelection, next: string): GenerationSelection {
+  const previous = selection.defaultCefr;
+  return {
+    ...selection,
+    defaultCefr: next,
+    rows: selection.rows.map((row) =>
+      !isSplitRow(row) && row.cefrLevel === previous ? { ...row, cefrLevel: next } : row,
+    ),
+  };
+}
