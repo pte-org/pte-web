@@ -29,11 +29,14 @@ export const dialogMessages: DialogMessages = {
   matrixFillEach: "Số câu mỗi dạng: {count}",
   matrixClear: "Xoá hết",
   matrixUndo: "Hoàn tác",
+  matrixUndoHint: "Hoàn tác thay đổi gần nhất trên bảng (kể cả Xoá hết)",
+  matrixShowSelected: "Chỉ dạng đã chọn",
+  matrixCefrNote:
+    "Full chia câu theo tỉ lệ CEFR của mẫu; các lựa chọn nhanh khác và \"số câu mỗi dạng\" dùng mức mặc định ({level}).",
   matrixTotalColumn: "Tổng",
   matrixSectionSummary: "{types}/{all} dạng · {items} câu",
   matrixRowOptions: "Chủ đề và tuỳ chọn",
   matrixCellLabel: "{taskType}, mức {level}",
-  matrixEmptyHint: "Gõ số câu vào ô, hoặc bắt đầu từ một lựa chọn nhanh ở trên.",
   sideTotal: "Tổng số câu",
   sideTotalDetail: "{types} dạng bài · ≈ {minutes} phút",
   sideDistribution: "Phân bố CEFR",
@@ -43,6 +46,8 @@ export const dialogMessages: DialogMessages = {
 
   presetFull: "Full",
   presetMultiplierLabel: "Số đề",
+  presetMultiplierHint:
+    "Nút Full / kỹ năng ghi số câu của một đề cho mỗi dạng × số đề. Tổng = số câu mỗi đề × số đề (không chia đều giữa các đề).",
   presetSPEAKING: "Speaking",
   presetWRITING: "Writing",
   presetREADING: "Reading",
@@ -69,6 +74,7 @@ export const dialogMessages: DialogMessages = {
   cancel: "Huỷ",
   submitSingle: "Tạo 1 câu",
   submitBatch: "Bắt đầu lô ({total} câu)",
+  submitHint: "Nhập số câu vào bảng hoặc chọn nhanh ở trên để bắt đầu.",
   batchStarted: "Đã bắt đầu lô.",
   submitError: "Không bắt đầu được. Vui lòng thử lại.",
 
