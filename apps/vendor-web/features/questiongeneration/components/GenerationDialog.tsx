@@ -99,6 +99,7 @@ const GenerationDialogContent = ({
         <GenerationDialogFooter
           mode={submit.mode}
           total={total}
+          hint={total === 0 ? messages.submitHint : null}
           canSubmit={problem === null && !batchBlocked}
           isSubmitting={submit.isSubmitting}
           messages={messages}
@@ -107,7 +108,8 @@ const GenerationDialogContent = ({
         />
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      {/* Two columns only where the table and the 20rem side panel both fit; one scroll area (the modal body). */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-4">
           <GenerationMatrixToolbar
             taskTypes={taskTypes}
@@ -119,9 +121,6 @@ const GenerationDialogContent = ({
             state={state}
             messages={messages}
           />
-          {total === 0 ? (
-            <p className="text-sm text-[var(--ink-muted)]">{messages.matrixEmptyHint}</p>
-          ) : null}
           <GenerationMatrix
             taskTypes={taskTypes}
             state={state}
@@ -129,7 +128,7 @@ const GenerationDialogContent = ({
             pictureEnabled={quota?.pictureEnabled === true}
           />
         </div>
-        <div className="space-y-4 lg:sticky lg:top-0 lg:self-start lg:border-l lg:border-[var(--shell-border)] lg:pl-6">
+        <div className="min-w-0 space-y-4 xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
           <GenerationSidebar
             state={state}
             total={total}

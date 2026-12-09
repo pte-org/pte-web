@@ -68,13 +68,16 @@ export const GenerationSidebar = ({
         ) : null}
       </div>
       {presets.length > 0 ? (
-        <QuantityStepper
-          label={messages.presetMultiplierLabel}
-          value={state.multiplier}
-          min={PRESET_MULTIPLIER_MIN}
-          max={PRESET_MULTIPLIER_MAX}
-          onChange={(value) => state.setMultiplier(value, presets, cap, shares)}
-        />
+        <div className="space-y-1">
+          <QuantityStepper
+            label={messages.presetMultiplierLabel}
+            value={state.multiplier}
+            min={PRESET_MULTIPLIER_MIN}
+            max={PRESET_MULTIPLIER_MAX}
+            onChange={(value) => state.setMultiplier(value, presets, cap, shares)}
+          />
+          <p className="text-xs text-[var(--ink-muted)]">{messages.presetMultiplierHint}</p>
+        </div>
       ) : null}
       <div className="grid grid-cols-2 items-end gap-3">
         <Select
