@@ -50,7 +50,7 @@ export const GenerationSidebar = ({
   const { selection } = state;
   const remaining = quotaRemaining(quota);
   // The template mix owns the levels of the rows, so the default level has no say until they are put on one level.
-  const isSpread = Boolean(mix && selection.spreadByMix);
+  const isSpread = Boolean(mix && selection.spreadByMix && !selection.mixEdited);
   const minutes = Math.max(1, Math.ceil(etaSeconds / SECONDS_PER_MINUTE));
   return (
     <aside className="space-y-5">

@@ -135,6 +135,7 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
         ...selection,
         rows: singleLevelRows(selection.rows, selection.defaultCefr),
         spreadByMix: false,
+        mixEdited: false,
       }),
     restore: (next) => commit(next),
     clear: () => commit({ ...selection, rows: [] }),

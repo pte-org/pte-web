@@ -44,6 +44,8 @@ const SectionGroup = ({
     all: types.length,
     items: rows.reduce((sum, row) => sum + rowTotal(row), 0),
   });
+  // A group holding questions is marked, so one left over from an earlier shortcut is not missed when folded or far down.
+  const hasQuestions = rows.length > 0;
   const shown = selectedOnly
     ? types.filter((type) => rows.some((row) => row.taskType === type.taskType))
     : types;
@@ -54,13 +56,25 @@ const SectionGroup = ({
         type="button"
         aria-expanded={isOpen}
         onClick={() => setOpen((open) => !open)}
-        className="flex w-full items-center gap-2 bg-[var(--surface-subtle)] px-3 py-2 text-left"
+        className={cn(
+          "flex w-full items-center gap-2 border-l-4 px-3 py-2 text-left",
+          hasQuestions
+            ? "border-[var(--brand)] bg-[var(--brand)]/10"
+            : "border-transparent bg-[var(--surface-subtle)]",
+        )}
       >
         <DisclosureChevron expanded={isOpen} />
         <span className="text-sm font-semibold text-[var(--ink-primary)]">
           {messages[`skill${section}`]}
         </span>
-        <span className="text-xs text-[var(--ink-muted)]">{summary}</span>
+        <span
+          className={cn(
+            "text-xs",
+            hasQuestions ? "font-medium text-[var(--brand)]" : "text-[var(--ink-muted)]",
+          )}
+        >
+          {summary}
+        </span>
       </button>
       {isOpen
         ? shown.map((type) => (

@@ -42,7 +42,11 @@ export function setCell(
   const rows = existing
     ? selection.rows.map((row) => (row.taskType === type.taskType ? next : row))
     : [...selection.rows, next];
-  return { ...selection, rows: rows.filter((row) => rowTotal(row) > 0) };
+  return {
+    ...selection,
+    rows: rows.filter((row) => rowTotal(row) > 0),
+    mixEdited: selection.spreadByMix ? true : selection.mixEdited,
+  };
 }
 
 /**
@@ -60,7 +64,8 @@ export function fillEachTaskType(
     const fresh = newRow(type.taskType, type.section, selection.defaultCefr, perType);
     return kept ? { ...fresh, topicText: kept.topicText, imageKind: kept.imageKind } : fresh;
   });
-  const next = { ...selection, rows };
+  // Every row is rewritten on the default level, so whatever the template mix spread before no longer applies.
+  const next = { ...selection, rows, spreadByMix: false, mixEdited: false };
   const total = selectionTotal(next);
   return total > cap ? { ok: false, reason: "OVER_CAP", total } : { ok: true, selection: next };
 }
