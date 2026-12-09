@@ -39,6 +39,8 @@ export interface GenerationSelection {
   rows: readonly SelectionRow[];
   /** The rows were spread over the active template's CEFR mix by the "full exam" preset. */
   spreadByMix?: boolean;
+  /** A cell was typed after the mix spread the rows: the table is no longer "the template mix", though it still rescales. */
+  mixEdited?: boolean;
 }
 
 export type PresetKind = "FULL" | GenerationSection;
@@ -127,7 +129,15 @@ export function applyPreset(
   const kept = full ? [] : selection.rows.filter((row) => row.section !== kind);
   // A second click on an already applied preset clears what it ticked, so the buttons work as toggles.
   if (isPresetActive(selection, presets, kind, supported))
-    return { ok: true, selection: { ...selection, rows: kept, spreadByMix: full ? false : selection.spreadByMix } };
+    return {
+      ok: true,
+      selection: {
+        ...selection,
+        rows: kept,
+        spreadByMix: full ? false : selection.spreadByMix,
+        mixEdited: full ? false : selection.mixEdited,
+      },
+    };
   const presetRows = chosen.map((preset) =>
     newRow(preset.taskType, preset.section, selection.defaultCefr, preset.maxCount * scale),
   );
@@ -137,6 +147,7 @@ export function applyPreset(
     ...selection,
     rows: [...kept, ...(spread ? spreadRows(presetRows, shares) : presetRows)],
     spreadByMix: full ? spread : selection.spreadByMix,
+    mixEdited: full ? false : selection.mixEdited,
   };
   const total = selectionTotal(next);
   return total > cap ? { ok: false, reason: "OVER_CAP", total } : { ok: true, selection: next };

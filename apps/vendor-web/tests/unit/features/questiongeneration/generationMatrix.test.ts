@@ -23,6 +23,22 @@ const READ_ALOUD = { taskType: "READ_ALOUD", section: "SPEAKING" };
 const WRITE_ESSAY = { taskType: "WRITE_ESSAY", section: "WRITING" };
 
 describe("generation matrix", () => {
+  it("marks a table the author typed into after the mix spread it, and keeps the spread for rescaling", () => {
+    const spread = { ...selection(newRow("READ_ALOUD", "SPEAKING", "B1", 2)), spreadByMix: true };
+    const edited = setCell(spread, WRITE_ESSAY, "A1", 3);
+
+    expect(edited.mixEdited).toBe(true);
+    expect(edited.spreadByMix).toBe(true);
+    expect(setCell(selection(), WRITE_ESSAY, "A1", 3).mixEdited).toBeUndefined();
+  });
+
+  it("drops the template-mix mark when every type is filled on the default level", () => {
+    const spread = { ...selection(newRow("READ_ALOUD", "SPEAKING", "B1", 2)), spreadByMix: true };
+    const result = fillEachTaskType(spread, [READ_ALOUD, WRITE_ESSAY], 2, 100);
+
+    expect(result.ok && result.selection.spreadByMix).toBe(false);
+  });
+
   it("moves rows on the old default level to the new one and leaves the others", () => {
     const onDefault = newRow("READ_ALOUD", "SPEAKING", "B2", 4);
     const handPicked = newRow("REPEAT_SENTENCE", "SPEAKING", "C1", 2);
