@@ -27,6 +27,7 @@ const state = (rows: GenerationSelectionState["selection"]["rows"]): GenerationS
   selection: { pool: "PRACTICE", defaultCefr: "B2", sharedTopicText: "", rows },
   multiplier: 1,
   overCapTotal: null,
+  filledSelection: null,
   setMultiplier: vi.fn(),
   setShared: vi.fn(),
   canUndo: false,
@@ -71,7 +72,7 @@ describe("generation popup parts", () => {
     expect(html).toMatch(/value="3"/);
   });
 
-  it("keeps the picture kind of a Describe Image row in sight and says when AI pictures are off", () => {
+  it("keeps the picture kind of a Describe Image row out of the grid and badges what the row sets apart", () => {
     const taskTypes = [
       {
         taskType: "DESCRIBE_IMAGE",
@@ -81,16 +82,18 @@ describe("generation popup parts", () => {
         estimatedSecondsPerItem: 60,
       },
     ];
-    const rows = [newRow("DESCRIBE_IMAGE", "SPEAKING", "B1", 2)];
-    const off = render(
-      <GenerationMatrix taskTypes={taskTypes} state={state(rows)} messages={en} pictureEnabled={false} />,
-    );
-    const on = render(<GenerationMatrix taskTypes={taskTypes} state={state(rows)} messages={en} pictureEnabled />);
+    const plain = [newRow("DESCRIBE_IMAGE", "SPEAKING", "B1", 2)];
+    const custom = [{ ...plain[0], imageKind: "CHART" as const, topicText: "Sport" }];
+    const renderRows = (rows: typeof plain): string =>
+      render(<GenerationMatrix taskTypes={taskTypes} state={state(rows)} messages={en} pictureEnabled />);
 
-    expect(off).toContain(en.imageKindLabel);
-    expect(off).toContain(en.imageKindPictureOff);
-    expect(on).toContain(en.imageKindLabel);
-    expect(on).not.toContain(en.imageKindPictureOff);
+    const closed = renderRows(plain);
+    expect(closed).not.toContain(en.imageKindLabel);
+    expect(closed).not.toContain(en.rowOwnTopics);
+
+    const badged = renderRows(custom);
+    expect(badged).toContain(en.imageKindCHART);
+    expect(badged).toContain(en.rowOwnTopics);
   });
 
   it("hides what is left today when the quota is unlimited", () => {

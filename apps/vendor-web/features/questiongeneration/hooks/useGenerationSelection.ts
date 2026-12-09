@@ -30,7 +30,10 @@ export interface GenerationSelectionState {
   /** Total of the last refused preset (above the batch cap), shown until the next change. */
   overCapTotal: number | null;
   canUndo: boolean;
-  fillEach: (types: readonly MatrixTaskType[], perType: number, cap: number) => void;
+  /** The selection the last "fill evenly" click produced; it is the current one until anything else changes it. */
+  filledSelection: GenerationSelection | null;
+  /** False when refused (over the batch cap); the selection is then unchanged. */
+  fillEach: (types: readonly MatrixTaskType[], perType: number, cap: number) => boolean;
   setMultiplier: (
     value: number,
     presets: readonly QuestionGenerationPreset[],
@@ -73,6 +76,7 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
   const [history, setHistory] = useState<GenerationSelection[]>([]);
   const [multiplier, setMultiplier] = useState(PRESET_MULTIPLIER_MIN);
   const [overCapTotal, setOverCapTotal] = useState<number | null>(null);
+  const [filledSelection, setFilledSelection] = useState<GenerationSelection | null>(null);
 
   const commit = useCallback(
     (next: GenerationSelection) => {
@@ -100,8 +104,12 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
     multiplier,
     overCapTotal,
     canUndo: history.length > 0,
+    filledSelection,
     fillEach: (types, count, cap) => {
-      commitResult(fillEachTaskType(selection, types, count, cap));
+      const result = fillEachTaskType(selection, types, count, cap);
+      if (!commitResult(result)) return false;
+      if (result.ok) setFilledSelection(result.selection);
+      return true;
     },
     setMultiplier: (value, presets, cap, shares) => {
       if (commitResult(rescalePresetRows(selection, presets, multiplier, value, cap, shares)))
