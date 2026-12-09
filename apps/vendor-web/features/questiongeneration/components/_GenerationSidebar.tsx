@@ -49,6 +49,8 @@ export const GenerationSidebar = ({
 }: GenerationSidebarProps): ReactElement => {
   const { selection } = state;
   const remaining = quotaRemaining(quota);
+  // The template mix owns the levels of the rows, so the default level has no say until they are put on one level.
+  const isSpread = Boolean(mix && selection.spreadByMix);
   const minutes = Math.max(1, Math.ceil(etaSeconds / SECONDS_PER_MINUTE));
   return (
     <aside className="space-y-5">
@@ -95,13 +97,20 @@ export const GenerationSidebar = ({
           label={messages.defaultCefrLabel}
           value={selection.defaultCefr}
           options={GENERATION_CEFR_LEVELS.map((level) => ({ value: level, label: level }))}
+          disabled={isSpread}
           onChange={(event) => state.setShared({ defaultCefr: event.target.value })}
         />
       </div>
-      <GenerationDistribution selection={selection} total={total} messages={messages} />
-      {mix && selection.spreadByMix ? (
-        <GenerationMixNote mix={mix} shares={shares} messages={messages} onSingleLevel={state.singleLevel} />
+      {mix && isSpread ? (
+        <GenerationMixNote
+          mix={mix}
+          shares={shares}
+          messages={messages}
+          defaultLevel={selection.defaultCefr}
+          onSingleLevel={state.singleLevel}
+        />
       ) : null}
+      <GenerationDistribution selection={selection} total={total} messages={messages} />
       <Textarea
         id="generation-shared-topics"
         label={messages.sharedTopicsLabel}

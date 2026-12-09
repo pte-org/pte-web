@@ -26,11 +26,12 @@ export const dialogMessages: DialogMessages = {
   matrixStartFrom: "Bắt đầu từ",
   matrixSameAsLast: "Giống lần trước",
   matrixFillEachCount: "Số câu mỗi dạng",
-  matrixFillEach: "Số câu mỗi dạng: {count}",
+  matrixFillEachLead: "Mỗi dạng",
+  matrixFillEach: "Điền đều",
   matrixClear: "Xoá hết",
   matrixUndo: "Hoàn tác",
   matrixUndoHint: "Hoàn tác thay đổi gần nhất trên bảng (kể cả Xoá hết)",
-  matrixShowSelected: "Chỉ dạng đã chọn",
+  matrixShowSelected: "Chỉ dạng đã chọn ({count})",
   matrixCefrNote:
     "Full chia câu theo tỉ lệ CEFR của mẫu; các lựa chọn nhanh khác và \"số câu mỗi dạng\" dùng mức mặc định ({level}).",
   matrixTotalColumn: "Tổng",
@@ -43,6 +44,7 @@ export const dialogMessages: DialogMessages = {
   sideBySkill: "Theo kỹ năng",
   mixNote: "Chia theo tỉ lệ CEFR của mẫu {name} v{version}: {mix}",
   mixSingleLevel: "Dùng một mức",
+  mixDefaultIgnored: "Vì vậy mức mặc định ({level}) chưa áp dụng cho các dạng này. Bấm \"Dùng một mức\" để đưa tất cả về {level}.",
 
   presetFull: "Full",
   presetMultiplierLabel: "Số đề",
