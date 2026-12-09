@@ -26,7 +26,9 @@ import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useAdminSearchText } from "@/features/i18n/adminSearchCopy";
 import { useCurrentUser } from "@/features/auth/api";
 import { canReviewAcademic } from "@/features/auth/permissions";
+import { ActivateTemplateModal } from "./ActivateTemplateModal";
 import {
+  useActivateScoreTemplate,
   useApproveScoreTemplate,
   useCloneScoreTemplate,
   useCreateScoreTemplate,
@@ -43,7 +45,8 @@ import {
   EXAM_TEMPLATE_BASE_PATH,
   PLATFORM_TEMPLATE_POLICY,
 } from "../constants";
-import type { ScoreTemplateResponse, ScoreTemplateStatusFilter } from "../types";
+import { getDisplayStatus } from "../displayStatus";
+import type { ScoreTemplateResponse } from "../types";
 
 function detailHref(template: ScoreTemplateResponse): string {
   return template.status === "DRAFT"
@@ -69,6 +72,8 @@ export const ScoreTemplateListView = (): ReactElement => {
   const submitApprovalMutation = useSubmitScoreTemplateApproval();
   const approveMutation = useApproveScoreTemplate();
   const rejectMutation = useRejectScoreTemplate();
+  const activateMutation = useActivateScoreTemplate();
+  const [activateTarget, setActivateTarget] = useState<ScoreTemplateResponse | null>(null);
   const { data: currentUser } = useCurrentUser();
   const { showToast } = useToast();
   const canReview = canReviewAcademic(currentUser?.roles);
@@ -170,14 +175,23 @@ export const ScoreTemplateListView = (): ReactElement => {
     }
 
     if (isDraft) {
-      actions.push({
-        label: T.SUBMIT_APPROVAL_ACTION,
-        icon: UploadIcon,
-        disabled:
-          submitApprovalMutation.isPending &&
-          submitApprovalMutation.variables === template.publicId,
-        onSelect: () => handleSubmitApproval(template.publicId),
-      });
+      // An approved draft awaits activation; submitting it again would only loop.
+      if (getDisplayStatus(template) === "APPROVED") {
+        actions.push({
+          label: T.ACTIVATE_ACTION,
+          icon: CheckCircleIcon,
+          onSelect: () => setActivateTarget(template),
+        });
+      } else {
+        actions.push({
+          label: T.SUBMIT_APPROVAL_ACTION,
+          icon: UploadIcon,
+          disabled:
+            submitApprovalMutation.isPending &&
+            submitApprovalMutation.variables === template.publicId,
+          onSelect: () => handleSubmitApproval(template.publicId),
+        });
+      }
       actions.push({
         label: T.DELETE_ACTION,
         icon: TrashIcon,
@@ -238,6 +252,24 @@ export const ScoreTemplateListView = (): ReactElement => {
           {getScoreTemplateErrorMessage(approveMutation.error, T.CONCURRENT_MODIFICATION_ERROR)}
         </Alert>
       )}
+      <ActivateTemplateModal
+        template={activateTarget}
+        isActivating={activateMutation.isPending}
+        errorMessage={
+          activateMutation.isError
+            ? getScoreTemplateErrorMessage(activateMutation.error, T.CONCURRENT_MODIFICATION_ERROR)
+            : undefined
+        }
+        onCancel={() => {
+          activateMutation.reset();
+          setActivateTarget(null);
+        }}
+        onConfirm={(target) =>
+          activateMutation.mutate(target.publicId, {
+            onSuccess: () => setActivateTarget(null),
+          })
+        }
+      />
       {rejectMutation.isError && (
         <Alert tone="error">
           {getScoreTemplateErrorMessage(rejectMutation.error, T.CONCURRENT_MODIFICATION_ERROR)}
@@ -276,9 +308,9 @@ export const ScoreTemplateListView = (): ReactElement => {
             label: H.STATUS,
             header: H.STATUS,
             filterOptions: statusFilterOptions,
-            filterAccessor: (template: ScoreTemplateResponse) => template.status,
+            filterAccessor: (template: ScoreTemplateResponse) => getDisplayStatus(template),
             cell: (template: ScoreTemplateResponse) => {
-              const status = template.status as ScoreTemplateStatusFilter;
+              const status = getDisplayStatus(template);
               return (
                 <Badge variant={SCORE_TEMPLATE_STATUS_VARIANT[status] ?? "neutral"}>
                   {statusLabels[status] ?? template.status}
