@@ -126,7 +126,15 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
                     setError(null);
                     // The sample of the last run belongs to the content before this save.
                     save.mutate({ content: toContent(draft), expectedLockVersion: proposal?.lockVersion },
-                      { onSuccess: () => setLatestTest(null), onError: failure });
+                      {
+                        // The server may tidy what it stores (locked sections, spacing): show what was saved, so the
+                        // editor is not left marked unsaved after a save that went through.
+                        onSuccess: (stored) => {
+                          setLatestTest(null);
+                          setDraft(toDraft(stored.content));
+                        },
+                        onError: failure,
+                      });
                   }}
                 >
                   {copy.SAVE_PROPOSAL}
