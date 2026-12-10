@@ -14,6 +14,7 @@ vi.mock("../../../../features/questiongeneration/api", () => ({
 import { GenerationDialogNotices } from "../../../../features/questiongeneration/components/_GenerationDialogNotices";
 import { GenerationMatrix } from "../../../../features/questiongeneration/components/_GenerationMatrix";
 import { GenerationMatrixToolbar } from "../../../../features/questiongeneration/components/_GenerationMatrixToolbar";
+import { GenerationMixSlot } from "../../../../features/questiongeneration/components/_GenerationMixNote";
 import { GenerationSidebar } from "../../../../features/questiongeneration/components/_GenerationSidebar";
 import type { GenerationSelectionState } from "../../../../features/questiongeneration/hooks/useGenerationSelection";
 import { generationNoticeFor } from "../../../../features/questiongeneration/hooks/useGenerationSubmit";
@@ -152,18 +153,13 @@ describe("generation popup parts", () => {
   it("names the template whose CEFR mix spread the questions, with the way back to one level", () => {
     const spread = state([newRow("READ_ALOUD", "SPEAKING", "B2", 4)]);
     const html = render(
-      <GenerationSidebar
+      <GenerationMixSlot
         state={{ ...spread, selection: { ...spread.selection, spreadByMix: true } }}
-        total={4}
-        etaSeconds={240}
-        quota={undefined}
-        presets={[]}
         mix={{ templateName: "PTE 22 task type", templateVersion: 5, targets: [] }}
         shares={[
           { level: "B1", percent: 50 },
           { level: "C1", percent: 50 },
         ]}
-        cap={500}
         messages={en}
       />,
     );
