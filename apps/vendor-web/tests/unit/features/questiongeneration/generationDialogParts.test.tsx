@@ -37,6 +37,7 @@ const state = (rows: GenerationSelectionState["selection"]["rows"]): GenerationS
   preset: vi.fn(),
   singleLevel: vi.fn(),
   restore: vi.fn(),
+  removeRow: vi.fn(),
   clear: vi.fn(),
   undo: vi.fn(),
 });
