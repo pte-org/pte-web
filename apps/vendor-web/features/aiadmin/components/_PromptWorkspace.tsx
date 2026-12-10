@@ -125,7 +125,7 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
                   onClick={() => {
                     setError(null);
                     // The sample of the last run belongs to the content before this save.
-                    save.mutate({ content: toContent(draft), expectedLockVersion: proposal?.lockVersion },
+                    save.mutate({ content: toContent(draft), expectedLockVersion: proposal?.lockVersion, baseVersionNo: live.versionNo },
                       {
                         // The server may tidy what it stores (locked sections, spacing): show what was saved, so the
                         // editor is not left marked unsaved after a save that went through.

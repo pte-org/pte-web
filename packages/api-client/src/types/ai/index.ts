@@ -186,13 +186,23 @@ export interface PromptVersionResponse {
   /** Sent back when saving so a change made by someone else is not overwritten. */
   lockVersion: number;
   test: PromptTestInfo | null;
+  /**
+   * For prompts whose editor shows only the plain-language sections: the pipeline step that reads each section, by
+   * section id (empty for other prompts). The system sections are never sent.
+   */
+  sectionUsage?: Record<string, PromptSectionUsage>;
 }
+
+/** WRITE: writing the question; WRITE_AND_REVIEW: writing and reviewing it; REVIEW: reviewing it; SCORE: scoring. */
+export type PromptSectionUsage = "WRITE" | "WRITE_AND_REVIEW" | "REVIEW" | "SCORE";
 
 /** Starts the prompt's proposal for changes, or replaces the content of the open one. */
 export interface PromptProposalRequest {
   content: PromptContent;
   /** The lock version of the open proposal as loaded; omit when there is none yet. */
   expectedLockVersion?: number;
+  /** The number of the version in use the editor loaded; required when no proposal is open yet. */
+  baseVersionNo?: number;
 }
 
 /** What the prompt page shows: the version in use, the open proposal (null when none) and the accepted changes. */
