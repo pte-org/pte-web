@@ -18,7 +18,7 @@ import {
   SCORE_TEMPLATE_STATUS_VARIANT,
   SCORE_TEMPLATE_TEXT as RAW_SCORE_TEMPLATE_TEXT,
 } from "../constants";
-import type { ScoreTemplateStatusFilter } from "../types";
+import { getDisplayStatus } from "../displayStatus";
 import { ActivateTemplateModal } from "./ActivateTemplateModal";
 import { ScoreTemplateItemTable } from "./_ScoreTemplateItemTable";
 import { TemplateDurationSummary } from "./TemplateDurationSummary";
@@ -59,7 +59,7 @@ export const ScoreTemplateDetailView = ({
     );
   }
 
-  const status = template.status as ScoreTemplateStatusFilter;
+  const status = getDisplayStatus(template);
 
   return (
     <div className="space-y-6">

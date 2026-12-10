@@ -30,10 +30,10 @@ export const GENERATION_ALREADY_RUNNING_CODE = "GENERATION_JOB_ALREADY_RUNNING";
 
 /** Matrix columns: task type, one cell per CEFR level, the row total, the row menu. */
 export const MATRIX_ROW_GRID =
-  "grid grid-cols-[minmax(10rem,1fr)_repeat(6,3.5rem)_3rem_2rem] items-center gap-1.5";
+  "grid grid-cols-[minmax(12rem,1fr)_repeat(6,3.5rem)_2.5rem_2rem] items-center gap-2";
 
 /** Marks of an empty cell and an empty row total: lighter than a 0, so the filled cells stand out. */
-export const MATRIX_EMPTY_CELL = "·";
+export const MATRIX_EMPTY_CELL = "0";
 export const MATRIX_EMPTY_TOTAL = "–";
 
 /** Steps the popup can undo; older ones are dropped. */

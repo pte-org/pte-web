@@ -1,112 +1,28 @@
 "use client";
 
 import type { ReactElement } from "react";
-import type {
-  QuestionGenerationCefrMix,
-  QuestionGenerationPreset,
-  QuestionGenerationQuotaResponse,
-} from "@pte/api-client";
-import { QuantityStepper, Select, Textarea } from "@pte/ui";
-import {
-  GENERATION_CEFR_LEVELS,
-  GENERATION_POOLS,
-  PRESET_MULTIPLIER_MAX,
-  PRESET_MULTIPLIER_MIN,
-} from "../dialogConstants";
-import type { GenerationSelectionState } from "../hooks/useGenerationSelection";
-import type { DialogMessages } from "../messages/dialog.en";
-import { formatMessage } from "../messages/useDialogMessages";
-import type { CefrShare } from "../utils/generationMix";
-import { quotaRemaining } from "../utils/generationSelection";
+import { GenerationMixSlot } from "./_GenerationMixNote";
 import { GenerationDistribution } from "./_GenerationDistribution";
-import { GenerationMixNote } from "./_GenerationMixNote";
+import { GenerationSummary } from "./_GenerationSummary";
 
-const SECONDS_PER_MINUTE = 60;
+type GenerationSidebarProps = Parameters<typeof GenerationSummary>[0];
 
-interface GenerationSidebarProps {
-  state: GenerationSelectionState;
-  total: number;
-  etaSeconds: number;
-  quota: QuestionGenerationQuotaResponse | undefined;
-  presets: readonly QuestionGenerationPreset[];
-  mix: QuestionGenerationCefrMix | null;
-  shares: readonly CefrShare[];
-  cap: number;
-  messages: DialogMessages;
-}
-
-/** The running total and what is left today, the shared settings, and how the questions are spread. */
-export const GenerationSidebar = ({
-  state,
-  total,
-  etaSeconds,
-  quota,
-  presets,
-  mix,
-  shares,
-  cap,
-  messages,
-}: GenerationSidebarProps): ReactElement => {
-  const { selection } = state;
-  const remaining = quotaRemaining(quota);
-  const minutes = Math.max(1, Math.ceil(etaSeconds / SECONDS_PER_MINUTE));
+/**
+ * The summary, the template note, then how the questions are spread. These are the children of the side column from
+ * the wide layout on; in one column the summary sits above the table and the distribution below it.
+ */
+export const GenerationSidebar = (props: GenerationSidebarProps): ReactElement => {
+  const { state, total, messages } = props;
   return (
-    <aside className="space-y-5">
-      <div>
-        <p className="text-xs font-medium uppercase text-[var(--ink-muted)]">
-          {messages.sideTotal}
-        </p>
-        <p className="text-4xl font-bold tabular-nums text-[var(--ink-primary)]">{total}</p>
-        <p className="text-xs text-[var(--ink-muted)]">
-          {formatMessage(messages.sideTotalDetail, { types: selection.rows.length, minutes })}
-        </p>
-        {remaining !== null ? (
-          <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-            {messages.summaryRemaining}: {remaining}
-            {quota?.scope ? ` (${messages[`summaryScope${quota.scope}`]})` : ""}
-          </p>
-        ) : null}
+    <>
+      <GenerationSummary {...props} />
+      {/* Right behind the summary: it explains why the shortcut level is greyed out. */}
+      <div className="order-1 xl:order-none">
+        <GenerationMixSlot mix={props.mix} shares={props.shares} state={state} messages={messages} />
       </div>
-      {presets.length > 0 ? (
-        <QuantityStepper
-          label={messages.presetMultiplierLabel}
-          value={state.multiplier}
-          min={PRESET_MULTIPLIER_MIN}
-          max={PRESET_MULTIPLIER_MAX}
-          onChange={(value) => state.setMultiplier(value, presets, cap, shares)}
-        />
-      ) : null}
-      <div className="grid grid-cols-2 items-end gap-3">
-        <Select
-          id="generation-pool"
-          label={messages.poolLabel}
-          value={selection.pool}
-          options={GENERATION_POOLS.map((pool) => ({
-            value: pool,
-            label: messages[`pool${pool}`],
-          }))}
-          onChange={(event) => state.setShared({ pool: event.target.value })}
-        />
-        <Select
-          id="generation-default-cefr"
-          label={messages.defaultCefrLabel}
-          value={selection.defaultCefr}
-          options={GENERATION_CEFR_LEVELS.map((level) => ({ value: level, label: level }))}
-          onChange={(event) => state.setShared({ defaultCefr: event.target.value })}
-        />
+      <div className="order-3 space-y-5 xl:order-none">
+        <GenerationDistribution selection={state.selection} total={total} messages={messages} />
       </div>
-      <GenerationDistribution selection={selection} total={total} messages={messages} />
-      {mix && selection.spreadByMix ? (
-        <GenerationMixNote mix={mix} shares={shares} messages={messages} onSingleLevel={state.singleLevel} />
-      ) : null}
-      <Textarea
-        id="generation-shared-topics"
-        label={messages.sharedTopicsLabel}
-        helperText={messages.sharedTopicsHint}
-        rows={3}
-        value={selection.sharedTopicText}
-        onChange={(event) => state.setShared({ sharedTopicText: event.target.value })}
-      />
-    </aside>
+    </>
   );
 };

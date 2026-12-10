@@ -266,6 +266,7 @@ export const SCORE_TEMPLATE_DETAIL_FIELDS = [
 export const SCORE_TEMPLATE_STATUS_LABELS: Record<ScoreTemplateStatusFilter, string> = {
   ACTIVE: "Active",
   PENDING_APPROVAL: "Pending approval",
+  APPROVED: "Approved",
   DRAFT: "Draft",
   RETIRED: "Retired",
 };
@@ -273,6 +274,7 @@ export const SCORE_TEMPLATE_STATUS_LABELS: Record<ScoreTemplateStatusFilter, str
 export const SCORE_TEMPLATE_STATUS_VARIANT: Record<ScoreTemplateStatusFilter, BadgeVariant> = {
   ACTIVE: "success",
   PENDING_APPROVAL: "info",
+  APPROVED: "success",
   DRAFT: "warning",
   RETIRED: "neutral",
 };

@@ -10,7 +10,7 @@ import {
   SCORE_TEMPLATE_STATUS_VARIANT,
   SCORE_TEMPLATE_TEXT as RAW_SCORE_TEMPLATE_TEXT,
 } from "../constants";
-import type { ScoreTemplateStatusFilter } from "../types";
+import { getDisplayStatus } from "../displayStatus";
 import { CEFR_MIX_LEVELS } from "../cefrMix";
 import { formatTemplateTimestamp } from "../templateInfo";
 
@@ -40,7 +40,7 @@ export const TemplateInfoPanel = ({
 }: TemplateInfoPanelProps): ReactElement => {
   const T = useAdminCopy(RAW_SCORE_TEMPLATE_TEXT);
   const statusLabels = useAdminCopy(RAW_SCORE_TEMPLATE_STATUS_LABELS);
-  const status = template.status as ScoreTemplateStatusFilter;
+  const status = getDisplayStatus(template);
   const { locale } = useLocale();
   const author = template.authorName;
   // Shown on every template, not only in a draft's menu: the "full exam" AI preset spreads its questions over it.

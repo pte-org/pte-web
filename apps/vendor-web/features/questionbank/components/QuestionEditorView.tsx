@@ -40,6 +40,7 @@ export const NewQuestionView = (): ReactElement => {
         // Only the first form takes the AI run's question; the forms opened after saving start empty.
         agent={formRound === 0 ? fill : null}
         onDraftChange={setDraft}
+        skillTabsVariant="pills"
       />
     </div>
   );

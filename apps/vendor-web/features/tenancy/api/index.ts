@@ -4,6 +4,7 @@ import {
   createUser,
   getTenantSuspensionImpact,
   getTenant,
+  listPlatformSubscriptions,
   listTenants,
   listUsersByTenant,
   onboardOrganization,
@@ -13,6 +14,7 @@ import {
   updateTenantBranding,
   type CreateUserRequest,
   type DirectOnboardRequest,
+  type PlatformSubscriptionResponse,
   type SuspendTenantRequest,
   type TenantSuspensionImpactResponse,
   type TenantResponse,
@@ -45,6 +47,9 @@ import type {
   Tenant,
 } from "../types";
 
+/** A tenant rarely has more than a handful of subscriptions; one page is enough to find the current one. */
+const TENANT_SUBSCRIPTION_LOOKUP_SIZE = 20;
+
 const EMPTY_SYSTEM_HEALTH: SystemHealth = {
   apiErrorRate: "0%",
   aiQueueDepth: 0,
@@ -62,13 +67,41 @@ function slugifyTenantName(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+function joinLocation(response: TenantResponse): string | null {
+  const parts = [response.wardName, response.provinceName].filter((part): part is string => Boolean(part?.trim()));
+  return parts.length > 0 ? parts.join(", ") : null;
+}
+
+/** The subscription that currently governs the tenant: the active one ending last, else the newest. */
+function pickCurrentSubscription(
+  subscriptions: PlatformSubscriptionResponse[],
+): PlatformSubscriptionResponse | null {
+  const active = subscriptions
+    .filter((subscription) => subscription.status === "ACTIVE")
+    .sort((a, b) => (b.expiresAt ?? "").localeCompare(a.expiresAt ?? ""));
+  return active[0] ?? subscriptions[0] ?? null;
+}
+
+/** Contract dates are secondary: a failed lookup must not hide the whole organization. */
+async function loadCurrentSubscription(tenantPublicId: string): Promise<PlatformSubscriptionResponse | null> {
+  try {
+    const page = await listPlatformSubscriptions(apiClient, 0, TENANT_SUBSCRIPTION_LOOKUP_SIZE, tenantPublicId);
+    return pickCurrentSubscription(page?.data ?? []);
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Maps the real `TenantResponse` to the display `Tenant` model. Only
- * `id`/`code`/`name`/`organizationType`/`status`/`plan`/`seatsTotal` are backed by
- * real data — see the `Tenant` type doc comment for why the rest are
- * placeholders.
+ * Maps the real `TenantResponse` to the display `Tenant` model. `seatsUsed`
+ * and `lastActiveLabel` have no backend source — see the `Tenant` type doc
+ * comment. Contract dates exist only when the caller supplies the tenant's
+ * subscription.
  */
-function tenantResponseToTenant(response: TenantResponse): Tenant {
+function tenantResponseToTenant(
+  response: TenantResponse,
+  subscription: PlatformSubscriptionResponse | null = null,
+): Tenant {
   return {
     id: response.publicId,
     code: response.code,
@@ -76,15 +109,15 @@ function tenantResponseToTenant(response: TenantResponse): Tenant {
     slug: slugifyTenantName(response.name) || response.publicId,
     organizationType: response.organizationType,
     taxCode: response.taxCode,
-    contactEmail: null,
+    contactEmail: response.contactEmail ?? null,
     status: response.status === "SUSPENDED" ? "suspended" : "active",
     suspendedUntil: response.suspendedUntil,
-    seatsUsed: 0,
+    seatsUsed: response.studentCount ?? 0,
     seatsTotal: response.studentLimit,
     plan: response.packageName || "-",
-    location: null,
-    activatedAt: "-",
-    expiresAt: "-",
+    location: joinLocation(response),
+    activatedAt: subscription?.startsAt ?? null,
+    expiresAt: subscription?.expiresAt ?? null,
     lastActiveLabel: "-",
     logoUrl: response.logoUrl,
     primaryColor: response.primaryColor,
@@ -147,7 +180,7 @@ export function useTenants(): UseQueryResult<Tenant[]> {
     queryKey: TENANTS_QUERY_KEY,
     queryFn: async () => {
       const tenants = await listTenants(apiClient);
-      return tenants.map(tenantResponseToTenant);
+      return tenants.map((tenant) => tenantResponseToTenant(tenant));
     },
   });
 }
@@ -227,7 +260,13 @@ export function useReactivateTenant(): UseMutationResult<Tenant, unknown, string
 export function useTenant(publicId: string): UseQueryResult<Tenant> {
   return useQuery({
     queryKey: [...TENANT_QUERY_KEY, publicId],
-    queryFn: async () => tenantResponseToTenant(await getTenant(apiClient, publicId)),
+    queryFn: async () => {
+      const [tenant, subscription] = await Promise.all([
+        getTenant(apiClient, publicId),
+        loadCurrentSubscription(publicId),
+      ]);
+      return tenantResponseToTenant(tenant, subscription);
+    },
     enabled: publicId.length > 0,
   });
 }

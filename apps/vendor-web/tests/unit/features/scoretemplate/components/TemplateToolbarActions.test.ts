@@ -32,6 +32,7 @@ const render = (props: {
   isActivatable?: boolean;
   isSaving?: boolean;
   hasChanges?: boolean;
+  isApproved?: boolean;
 }): string =>
   renderToStaticMarkup(
     createElement(
@@ -45,6 +46,7 @@ const render = (props: {
         isSaving: props.isSaving ?? false,
         canActivate: props.canActivate,
         isActivatable: props.isActivatable ?? true,
+        isApproved: props.isApproved ?? true,
         onActivate: noop,
         onSubmitApproval: noop,
       }),
@@ -79,6 +81,15 @@ describe("TemplateToolbarActions", () => {
     expect(html).not.toContain("Activate");
     expect(html).not.toContain("Add task type");
     expect(render({ canActivate: true })).toContain(">Time frame</li>");
+  });
+
+  it("offers Submit for review until approved, and Activate instead once approved", () => {
+    const unapproved = render({ canActivate: true, isApproved: false });
+    expect(unapproved).toContain("Submit for review");
+    expect(unapproved).not.toContain("Activate");
+    const approved = render({ canActivate: true, isApproved: true });
+    expect(approved).toContain(">Activate</li>");
+    expect(approved).not.toContain("Submit for review");
   });
 
   it("disables the Activate entry until the template is ready", () => {
