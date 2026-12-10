@@ -17,7 +17,6 @@ import {
   GENERATION_CELL_MAX,
   GENERATION_CEFR_LEVELS,
   MATRIX_EMPTY_CELL,
-  MATRIX_EMPTY_TOTAL,
   MATRIX_ROW_GRID,
   type GenerationCefrLevel,
 } from "../dialogConstants";
@@ -170,8 +169,13 @@ export const GenerationMatrixRow = ({
             />
           );
         })}
-        <span className="text-right text-sm font-semibold tabular-nums">
-          {total > 0 ? total : MATRIX_EMPTY_TOTAL}
+        <span
+          className={cn(
+            "text-right text-sm tabular-nums",
+            total > 0 ? "font-semibold" : "text-[var(--ink-muted)]",
+          )}
+        >
+          {total}
         </span>
         {row ? (
           <ActionMenu

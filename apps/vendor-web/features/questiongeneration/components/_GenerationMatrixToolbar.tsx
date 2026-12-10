@@ -171,7 +171,9 @@ export const GenerationMatrixToolbar = ({
         </p>
       ) : null}
       {presetKinds.length > 0 ? (
-        <p className="hidden text-xs text-[var(--ink-muted)] xl:block">{messages.presetMultiplierHint}</p>
+        <p className="hidden text-sm text-[var(--ink-secondary)] xl:block">
+          {formatMessage(messages.presetMultiplierHint, { count: state.multiplier })}
+        </p>
       ) : null}
       {state.overCapTotal !== null ? (
         <Alert tone="warning">

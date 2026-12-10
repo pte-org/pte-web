@@ -12,7 +12,8 @@ import type { GenerationSelectionState } from "../hooks/useGenerationSelection";
 import type { DialogMessages } from "../messages/dialog.en";
 import { formatMessage } from "../messages/useDialogMessages";
 import { rowTotal } from "../utils/generationCefr";
-import type { MatrixTaskType } from "../utils/generationMatrix";
+import { levelTotals, type MatrixTaskType } from "../utils/generationMatrix";
+import { selectionTotal } from "../utils/generationSelection";
 import { nextCellIndex } from "../utils/matrixKeyboard";
 import { taskTypeLabel } from "../utils/taskTypeLabel";
 import { GenerationMatrixRow } from "./_GenerationMatrixRow";
@@ -40,6 +41,21 @@ const moveBetweenCells = (event: KeyboardEvent<HTMLDivElement>): void => {
   cells[next]?.select();
 };
 
+const toggleOne = (
+  closed: ReadonlySet<GenerationSection>,
+  section: GenerationSection,
+): ReadonlySet<GenerationSection> => {
+  const next = new Set(closed);
+  if (!next.delete(section)) next.add(section);
+  return next;
+};
+
+/** Anything still open closes; with everything closed they all open again. */
+const toggleAll = (
+  sections: readonly GenerationSection[],
+  closed: ReadonlySet<GenerationSection>,
+): ReadonlySet<GenerationSection> => (closed.size < sections.length ? new Set(sections) : new Set());
+
 const HEADER_CLASS = "text-xs font-medium uppercase text-[var(--ink-muted)]";
 
 /** One skill: a header that folds the group and says how much of it is used, then its task types. */
@@ -50,11 +66,15 @@ const SectionGroup = ({
   messages,
   pictureEnabled,
   selectedOnly,
-}: { section: GenerationSection; types: readonly MatrixTaskType[]; selectedOnly: boolean } & Omit<
-  GenerationMatrixProps,
-  "taskTypes"
->): ReactElement | null => {
-  const [isOpen, setOpen] = useState(true);
+  isOpen,
+  onToggle,
+}: {
+  section: GenerationSection;
+  types: readonly MatrixTaskType[];
+  selectedOnly: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+} & Omit<GenerationMatrixProps, "taskTypes">): ReactElement | null => {
   const rows = state.selection.rows.filter((row) => row.section === section);
   const summary = formatMessage(messages.matrixSectionSummary, {
     types: rows.length,
@@ -64,7 +84,7 @@ const SectionGroup = ({
   // A group holding questions is marked, so one left over from an earlier shortcut is not missed when folded or far down.
   const hasQuestions = rows.length > 0;
   const shown = selectedOnly
-    ? types.filter((type) => rows.some((row) => row.taskType === type.taskType))
+    ? types.filter((type) => rows.some((row) => row.taskType === type.taskType && rowTotal(row) > 0))
     : types;
   if (selectedOnly && shown.length === 0) return null;
   return (
@@ -72,7 +92,7 @@ const SectionGroup = ({
       <button
         type="button"
         aria-expanded={isOpen}
-        onClick={() => setOpen((open) => !open)}
+        onClick={onToggle}
         className={cn(
           "sticky top-4 z-10 flex w-full items-center gap-2 border-l-4 px-3 py-2 text-left",
           hasQuestions
@@ -119,6 +139,7 @@ export const GenerationMatrix = ({
   pictureEnabled,
 }: GenerationMatrixProps): ReactElement => {
   const [selectedOnly, setSelectedOnly] = useState(false);
+  const [closedSections, setClosedSections] = useState<ReadonlySet<GenerationSection>>(new Set());
   const [removedName, setRemovedName] = useState<string | null>(null);
   useEffect(() => {
     if (removedName === null) return undefined;
@@ -141,7 +162,10 @@ export const GenerationMatrix = ({
   return (
     <div className="space-y-2">
       {/* The filter of the table sits right above it, not among the shortcuts. */}
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-2">
+        <Button size="sm" variant="secondary" onClick={() => setClosedSections(toggleAll(sections, closedSections))}>
+          {closedSections.size < sections.length ? messages.matrixCollapseAll : messages.matrixExpandAll}
+        </Button>
         <Button
           size="sm"
           variant={selectedOnly && selectedCount > 0 ? "primary" : "secondary"}
@@ -186,8 +210,25 @@ export const GenerationMatrix = ({
           messages={messages}
           pictureEnabled={pictureEnabled}
           selectedOnly={selectedOnly && selectedCount > 0}
+          isOpen={!closedSections.has(section)}
+          onToggle={() => setClosedSections(toggleOne(closedSections, section))}
         />
       ))}
+      <div
+        className={cn(
+          MATRIX_ROW_GRID,
+          "border-t border-[var(--shell-border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm font-semibold tabular-nums",
+        )}
+      >
+        <span className={HEADER_CLASS}>{messages.matrixLevelTotalRow}</span>
+        {GENERATION_CEFR_LEVELS.map((level) => (
+          <span key={level} className="text-center">
+            {levelTotals(state.selection)[level]}
+          </span>
+        ))}
+        <span className="text-right">{selectionTotal(state.selection)}</span>
+        <span />
+      </div>
       </div>
       {removedName !== null ? (
         <div
