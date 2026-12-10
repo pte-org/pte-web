@@ -5,7 +5,10 @@ import {
   listClassMemberships,
   listStudentRoster,
   reactivateUser,
+  removeStudentPhoto,
+  setStudentPhoto,
   suspendUser,
+  uploadStudentPhoto,
   type BulkCreateUsersResponse,
   type ClassMembershipResponse,
   type PagedResult,
@@ -73,6 +76,7 @@ export function useStudentRoster(
       query.classPublicId ?? "",
       query.status ?? "ALL",
       query.assignmentStatus ?? "ALL",
+      query.photoStatus ?? "ALL",
       query.sort ?? "CREATED_AT",
       query.direction ?? "DESC",
     ],
@@ -101,5 +105,35 @@ export function useReactivateStudent(): UseMutationResult<UserResponse, unknown,
       void queryClient.invalidateQueries({ queryKey: STUDENT_ROSTER_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: TENANT_USERS_QUERY_KEY });
     },
+  });
+}
+
+function useInvalidateStudents(): () => void {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: STUDENT_ROSTER_QUERY_KEY });
+    void queryClient.invalidateQueries({ queryKey: TENANT_USERS_QUERY_KEY });
+  };
+}
+
+/** Uploads the file to Cloudinary, then attaches it to the student as their reference photo. */
+export function useUploadStudentPhoto(): UseMutationResult<
+  UserResponse,
+  unknown,
+  { publicId: string; file: File }
+> {
+  const invalidate = useInvalidateStudents();
+  return useMutation({
+    mutationFn: async ({ publicId, file }) =>
+      setStudentPhoto(apiClient, publicId, await uploadStudentPhoto(apiClient, file)),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRemoveStudentPhoto(): UseMutationResult<UserResponse, unknown, string> {
+  const invalidate = useInvalidateStudents();
+  return useMutation({
+    mutationFn: (publicId) => removeStudentPhoto(apiClient, publicId),
+    onSuccess: invalidate,
   });
 }

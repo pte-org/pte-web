@@ -16,6 +16,8 @@ export interface UserResponse {
   organizationType?: string | null;
   mustChangePassword: boolean;
   archived: boolean;
+  /** A reference photo is on file; students without one cannot be assigned to an exam. */
+  hasPhoto: boolean;
 }
 
 /** Matches identity's real `UserDirectoryEntryResponse` record exactly. */
