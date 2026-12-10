@@ -11,7 +11,7 @@ export const dialogMessages: DialogMessages = {
   fillEachConfirmKeep: "Giữ nguyên",
   poolPRACTICE: "Luyện tập",
   poolEXAM: "Thi",
-  defaultCefrLabel: "Mức cho chọn nhanh",
+  defaultCefrLabel: "Mức chọn nhanh",
   sharedTopicsLabel: "Chủ đề (không bắt buộc, mỗi dòng một chủ đề)",
   sharedTopicsHint: "Áp dụng cho mọi dạng bài chưa có chủ đề riêng.",
 
@@ -57,7 +57,7 @@ export const dialogMessages: DialogMessages = {
   presetFull: "Full",
   presetMultiplierLabel: "Số đề",
   presetMultiplierHint:
-    "Nút Full / kỹ năng ghi số câu của một đề cho mỗi dạng × số đề. Tổng = số câu mỗi đề × số đề (không chia đều giữa các đề).",
+    "Chỉ áp dụng cho Full và các nút kỹ năng: số câu = số câu của một đề × số đề. Ô bạn tự nhập không bị nhân.",
   presetSPEAKING: "Speaking",
   presetWRITING: "Writing",
   presetREADING: "Reading",

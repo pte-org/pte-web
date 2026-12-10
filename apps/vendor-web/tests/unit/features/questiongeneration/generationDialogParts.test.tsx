@@ -192,9 +192,6 @@ describe("generation popup parts", () => {
     const html = render(
       <GenerationDialogNotices
         notice="alreadyRunning"
-        problem={null}
-        cap={500}
-        remaining={null}
         messages={en}
       />,
     );
@@ -207,9 +204,6 @@ describe("generation popup parts", () => {
     const html = render(
       <GenerationDialogNotices
         notice="alreadyRunning"
-        problem={null}
-        cap={500}
-        remaining={null}
         messages={en}
       />,
     );
