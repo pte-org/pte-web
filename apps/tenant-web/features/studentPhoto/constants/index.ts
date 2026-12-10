@@ -23,6 +23,11 @@ export const STUDENT_PHOTO_TEXT = {
     "Remove the photo of {name}? They cannot be assigned to an exam until a new photo is uploaded.",
   removeConfirm: "Remove photo",
   cancel: "Cancel",
+  addOptional: "Add photo (optional)",
+  change: "Change photo",
+  clear: "Remove",
+  uploadFailedAfterCreate:
+    "The student was created, but the photo did not upload. Upload it again from their avatar in the table.",
 } as const;
 
 export type StudentPhotoText = { [K in keyof typeof STUDENT_PHOTO_TEXT]: string };

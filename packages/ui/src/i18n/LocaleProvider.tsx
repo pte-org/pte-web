@@ -544,6 +544,11 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.students.allPrograms": "Tất cả chương trình",
     "tenant.students.allStatuses": "Tất cả trạng thái",
     "tenant.studentPhoto.columnHeader": "Ảnh",
+    "tenant.studentPhoto.addOptional": "Thêm ảnh (không bắt buộc)",
+    "tenant.studentPhoto.change": "Đổi ảnh",
+    "tenant.studentPhoto.clear": "Xóa ảnh",
+    "tenant.studentPhoto.uploadFailedAfterCreate":
+      "Đã tạo học viên nhưng tải ảnh thất bại, hãy tải lại từ avatar trong bảng.",
     "tenant.studentPhoto.upload": "Tải ảnh lên",
     "tenant.studentPhoto.replace": "Thay ảnh",
     "tenant.studentPhoto.remove": "Xóa ảnh",

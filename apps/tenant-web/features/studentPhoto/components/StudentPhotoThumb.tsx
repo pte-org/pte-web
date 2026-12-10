@@ -5,6 +5,11 @@ import { PencilIcon } from "@pte/ui";
 import { fillName, useStudentPhotoText } from "../hooks/useStudentPhotoText";
 import { StudentPhotoViewer } from "./StudentPhotoViewer";
 
+const SIZE_CLASS = {
+  md: "h-11 w-11 text-sm",
+  lg: "h-16 w-16 text-xl",
+} as const;
+
 interface StudentPhotoThumbProps {
   name: string;
   thumbnailUrl: string | null | undefined;
@@ -14,6 +19,8 @@ interface StudentPhotoThumbProps {
   actions?: ReactNode;
   isDismissDisabled?: boolean;
   onClose?: () => void;
+  /** `lg` is for a profile header. */
+  size?: keyof typeof SIZE_CLASS;
 }
 
 /** A small round avatar that opens the full-screen photo viewer on click. */
@@ -24,6 +31,7 @@ export function StudentPhotoThumb({
   actions,
   isDismissDisabled,
   onClose,
+  size = "md",
 }: StudentPhotoThumbProps): ReactElement {
   const text = useStudentPhotoText();
   const [open, setOpen] = useState(false);
@@ -34,14 +42,14 @@ export function StudentPhotoThumb({
     // eslint-disable-next-line @next/next/no-img-element -- a Cloudinary delivery URL, not a static asset
     <img src={thumbnailUrl} alt="" className="h-full w-full rounded-full object-cover" />
   ) : (
-    <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--surface-subtle)] text-sm font-medium text-[var(--ink-muted)]">
+    <span className="flex h-full w-full items-center justify-center rounded-full bg-[var(--surface-subtle)] font-medium text-[var(--ink-muted)]">
       {name.trim().charAt(0).toUpperCase() || "?"}
     </span>
   );
 
   if (!thumbnailUrl && !editable) {
     return (
-      <span role="img" aria-label={label} className="block h-11 w-11 shrink-0">
+      <span role="img" aria-label={label} className={`block shrink-0 ${SIZE_CLASS[size]}`}>
         {face}
       </span>
     );
@@ -58,7 +66,7 @@ export function StudentPhotoThumb({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={label}
-        className="relative h-11 w-11 shrink-0 rounded-full ring-1 ring-[var(--control-border)] hover:ring-2 hover:ring-[var(--action)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--action)]"
+        className={`relative shrink-0 rounded-full ring-1 ring-[var(--control-border)] hover:ring-2 hover:ring-[var(--action)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--action)] ${SIZE_CLASS[size]}`}
       >
         {face}
         {editable && (

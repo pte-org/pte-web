@@ -4,7 +4,6 @@ import { useState, type FormEvent, type ReactElement } from "react";
 import {
   Alert,
   Button,
-  CredentialDisplay,
   DateInput,
   Input,
   Modal,
@@ -14,14 +13,16 @@ import {
 } from "@pte/ui";
 import { ApiError } from "@pte/api-client";
 import type { TenantClassOption } from "@/features/classes/api";
-import { SkippedRowsReport } from "@/features/examoperations/components/SkippedRowsReport";
-import { downloadCredentials } from "@/features/examoperations/downloadCredentials";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useRosterImportText } from "@/features/examoperations/hooks/useRosterImportText";
 import { rosterServerIssues } from "@/features/examoperations/rosterServerIssues";
-import type { CreatedAccount, RosterRow, SkippedRow } from "@/features/examoperations/types";
+import type { RosterRow } from "@/features/examoperations/types";
+import { NewStudentPhotoField } from "@/features/studentPhoto/components/NewStudentPhotoField";
+import { useStudentPhotoText } from "@/features/studentPhoto/hooks/useStudentPhotoText";
+import { createThenAttachPhoto } from "@/features/studentPhoto/utils";
 import { useManageStudentsText } from "../hooks/useManageStudentsText";
-import { useCreateTenantStudents } from "../api";
+import { useCreateTenantStudents, useUploadStudentPhoto } from "../api";
+import { CreationResult, type CreationResultData } from "./_CreationResult";
 import { ImportStudentsPanel } from "./_ImportStudentsPanel";
 
 type ManageStudentsMode = "add" | "import";
@@ -61,7 +62,10 @@ export const ManageStudentsModal = ({
   const [form, setForm] = useState<AddStudentFormState>(EMPTY_FORM);
   const [selectedClassPublicId, setSelectedClassPublicId] = useState("");
   const [result, setResult] = useState<CreationResultData>();
+  const [photo, setPhoto] = useState<File | null>(null);
   const createStudents = useCreateTenantStudents();
+  const uploadPhoto = useUploadStudentPhoto();
+  const photoText = useStudentPhotoText();
   const MANAGE_STUDENTS_TEXT = useManageStudentsText();
   const rosterText = useRosterImportText();
   const modeTabs: readonly TabItem[] = [
@@ -95,19 +99,25 @@ export const ManageStudentsModal = ({
     if (!isManageStudentsMode(nextMode)) return;
     setMode(nextMode);
     createStudents.reset();
+    uploadPhoto.reset();
     setResult(undefined);
   };
 
   const handleAdd = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     setResult(undefined);
-    createStudents.mutate({ rows: [form], sendCredentialsEmail: false }, {
-      onSuccess: (response) => {
+    uploadPhoto.reset();
+    void createThenAttachPhoto(
+      () => createStudents.mutateAsync({ rows: [form], sendCredentialsEmail: false }),
+      (response) => {
         setResult({ created: response.created, skipped: response.skipped });
         setForm(EMPTY_FORM);
         setSelectedClassPublicId("");
+        // A skipped row keeps the chosen photo for the next try.
+        if (response.created.length > 0) setPhoto(null);
       },
-    });
+      photo ? (publicId) => uploadPhoto.mutateAsync({ publicId, file: photo }) : null,
+    );
   };
 
   return (
@@ -162,6 +172,7 @@ export const ManageStudentsModal = ({
 
         {mode === "add" ? (
           <form onSubmit={handleAdd} noValidate className="flex flex-col gap-4">
+            <NewStudentPhotoField file={photo} onChange={setPhoto} />
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
                 label={MANAGE_STUDENTS_TEXT.emailLabel}
@@ -213,8 +224,10 @@ export const ManageStudentsModal = ({
             <div>
               <Button
                 type="submit"
-                isLoading={createStudents.isPending}
-                loadingText={MANAGE_STUDENTS_TEXT.adding}
+                isLoading={createStudents.isPending || uploadPhoto.isPending}
+                loadingText={
+                  uploadPhoto.isPending ? photoText.uploading : MANAGE_STUDENTS_TEXT.adding
+                }
               >
                 {MANAGE_STUDENTS_TEXT.addSubmit}
               </Button>
@@ -224,62 +237,11 @@ export const ManageStudentsModal = ({
           <ImportStudentsPanel onCreated={(created, skipped) => setResult({ created, skipped })} />
         )}
 
+        {uploadPhoto.isError && mode === "add" && (
+          <Alert tone="warning">{photoText.uploadFailedAfterCreate}</Alert>
+        )}
         {result && <CreationResult result={result} />}
       </div>
     </Modal>
-  );
-};
-
-interface CreationResultData {
-  created: CreatedAccount[];
-  skipped: SkippedRow[];
-}
-
-interface CreationResultProps {
-  result: CreationResultData;
-}
-
-const CreationResult = ({ result }: CreationResultProps): ReactElement => {
-  const MANAGE_STUDENTS_TEXT = useManageStudentsText();
-  const rosterText = useRosterImportText();
-  return (
-    <div className="flex flex-col gap-3">
-      <Alert tone={result.created.length > 0 ? "success" : "warning"}>
-        {result.created.length > 0
-          ? MANAGE_STUDENTS_TEXT.accountsCreated(result.created.length)
-          : MANAGE_STUDENTS_TEXT.noAccountsCreated}
-      </Alert>
-      <SkippedRowsReport rows={result.skipped} />
-      {result.created.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900">
-              {MANAGE_STUDENTS_TEXT.credentialsTitle}
-            </h3>
-            <p className="mt-1 text-xs text-gray-600">
-              {MANAGE_STUDENTS_TEXT.credentialsDescription}
-            </p>
-          </div>
-          <div className="flex flex-col gap-3">
-            {result.created.map((account) => (
-              <CredentialDisplay
-                key={account.publicId}
-                credential={account.generatedPassword}
-                label={MANAGE_STUDENTS_TEXT.credentialLabel(account.fullName, account.username)}
-              />
-            ))}
-          </div>
-          <div>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => downloadCredentials(result.created)}
-            >
-              {MANAGE_STUDENTS_TEXT.downloadCredentials}
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
   );
 };

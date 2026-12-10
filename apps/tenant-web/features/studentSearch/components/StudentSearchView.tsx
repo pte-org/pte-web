@@ -47,7 +47,7 @@ import {
   type SendPasswordEmailTarget,
 } from "../utils/sendPasswordEmail";
 import { useAssignStudentsDeeplink } from "./useAssignStudentsDeeplink";
-import { StudentPhotoCell } from "@/features/studentPhoto/components/StudentPhotoCell";
+import { StudentPhotoEditor } from "@/features/studentPhoto/components/StudentPhotoEditor";
 import { useStudentPhotoText } from "@/features/studentPhoto/hooks/useStudentPhotoText";
 import {
   GeneratedCredentialsModal,
@@ -332,7 +332,7 @@ export const StudentSearchView = (): ReactElement => {
     {
       key: "photo",
       header: photoText.columnHeader,
-      cell: (row) => <StudentPhotoCell row={row} />,
+      cell: (row) => <StudentPhotoEditor student={row} />,
     },
     {
       key: "email",

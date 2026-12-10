@@ -1,27 +1,33 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type ReactElement } from "react";
-import type { StudentRosterRow } from "@pte/api-client";
 import { ConfirmDialog } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useRemoveStudentPhoto, useUploadStudentPhoto } from "@/features/studentSearch/api";
-import {
-  STUDENT_PHOTO_ACCEPT_ATTRIBUTE,
-  STUDENT_PHOTO_ACCEPTED_TYPES,
-  STUDENT_PHOTO_MAX_BYTES,
-} from "../constants";
+import { STUDENT_PHOTO_ACCEPT_ATTRIBUTE } from "../constants";
 import { fillName, useStudentPhotoText } from "../hooks/useStudentPhotoText";
+import { photoFileError } from "../utils";
 import { StudentPhotoThumb } from "./StudentPhotoThumb";
 
 const VIEWER_BUTTON =
   "rounded-full bg-white/15 px-8 py-3 text-sm font-medium hover:bg-white/25 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
 
-interface StudentPhotoCellProps {
-  row: StudentRosterRow;
+/** What the editor needs; both the roster row and the student detail satisfy it. */
+export interface StudentPhotoSubject {
+  studentPublicId: string;
+  fullName: string;
+  hasPhoto: boolean;
+  photoThumbnailUrl: string | null;
+  photoUrl: string | null;
 }
 
-/** One roster row's avatar; clicking it opens the viewer with upload / replace / remove. */
-export function StudentPhotoCell({ row }: StudentPhotoCellProps): ReactElement {
+interface StudentPhotoEditorProps {
+  student: StudentPhotoSubject;
+  size?: "md" | "lg";
+}
+
+/** A student's avatar; clicking it opens the viewer with upload / replace / remove. */
+export function StudentPhotoEditor({ student, size }: StudentPhotoEditorProps): ReactElement {
   const text = useStudentPhotoText();
   const fileInput = useRef<HTMLInputElement>(null);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -33,17 +39,10 @@ export function StudentPhotoCell({ row }: StudentPhotoCellProps): ReactElement {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    // Fast feedback only: the server and Cloudinary enforce the real format and size rules.
-    if (!(STUDENT_PHOTO_ACCEPTED_TYPES as readonly string[]).includes(file.type)) {
-      setLocalError(text.invalidType);
-      return;
-    }
-    if (file.size > STUDENT_PHOTO_MAX_BYTES) {
-      setLocalError(text.tooLarge);
-      return;
-    }
-    setLocalError(null);
-    upload.mutate({ publicId: row.studentPublicId, file });
+    const invalid = photoFileError(file, text);
+    setLocalError(invalid);
+    if (invalid) return;
+    upload.mutate({ publicId: student.studentPublicId, file });
   };
 
   const error = localError ?? errorMessage(upload.error ?? remove.error);
@@ -64,9 +63,9 @@ export function StudentPhotoCell({ row }: StudentPhotoCellProps): ReactElement {
           onClick={() => fileInput.current?.click()}
           className={`${VIEWER_BUTTON} text-white`}
         >
-          {upload.isPending ? text.uploading : row.hasPhoto ? text.replace : text.upload}
+          {upload.isPending ? text.uploading : student.hasPhoto ? text.replace : text.upload}
         </button>
-        {row.hasPhoto && (
+        {student.hasPhoto && (
           <button
             type="button"
             disabled={busy}
@@ -96,9 +95,10 @@ export function StudentPhotoCell({ row }: StudentPhotoCellProps): ReactElement {
         aria-label={text.upload}
       />
       <StudentPhotoThumb
-        name={row.fullName}
-        thumbnailUrl={row.photoThumbnailUrl}
-        photoUrl={row.photoUrl}
+        name={student.fullName}
+        size={size}
+        thumbnailUrl={student.photoThumbnailUrl}
+        photoUrl={student.photoUrl}
         actions={actions}
         isDismissDisabled={busy || confirmRemove}
         onClose={clearErrors}
@@ -106,14 +106,14 @@ export function StudentPhotoCell({ row }: StudentPhotoCellProps): ReactElement {
       <ConfirmDialog
         open={confirmRemove}
         title={text.removeTitle}
-        description={fillName(text.removeDescription, row.fullName)}
+        description={fillName(text.removeDescription, student.fullName)}
         confirmLabel={text.removeConfirm}
         cancelLabel={text.cancel}
         tone="danger"
         isConfirming={remove.isPending}
         onClose={() => setConfirmRemove(false)}
         onConfirm={() =>
-          remove.mutate(row.studentPublicId, { onSettled: () => setConfirmRemove(false) })
+          remove.mutate(student.studentPublicId, { onSettled: () => setConfirmRemove(false) })
         }
       />
     </div>
