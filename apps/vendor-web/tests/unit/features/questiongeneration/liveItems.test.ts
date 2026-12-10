@@ -6,7 +6,7 @@ import {
   followedIndex,
 } from "../../../../features/questiongeneration/utils/liveItems";
 import { draftFields } from "../../../../features/questiongeneration/utils/draftFields";
-import { reviewSummary } from "../../../../features/questiongeneration/utils/reviewSummary";
+import { reviewChecklist, reviewSummary } from "../../../../features/questiongeneration/utils/reviewSummary";
 
 const item = (over: Partial<QuestionGenerationLiveItem>): QuestionGenerationLiveItem => ({
   index: 0,
@@ -104,6 +104,18 @@ describe("draftFields", () => {
 });
 
 describe("reviewSummary", () => {
+  it("marks a check the reviewer could not judge as not applicable", () => {
+    const summary = reviewSummary({ checks: { hihi: { ok: true, applicable: false, note: "Not a criterion" } } });
+    expect(summary.checks[0]?.applicable).toBe(false);
+  });
+
+  it("reads the criteria the reviewer was asked to answer from the review prompt step", () => {
+    expect(reviewChecklist([{ index: 0, step: "REVIEW_PROMPT", status: "PASSED", facts: {},
+      details: [{ key: "checklist", unit: "TEXT", text: "taskFidelity,oceanTopic,hihi", count: null }] }]))
+      .toEqual(["taskFidelity", "oceanTopic", "hihi"]);
+    expect(reviewChecklist([])).toEqual([]);
+  });
+
   it("lists the checks written so far and the verdict", () => {
     const summary = reviewSummary({
       verdict: "FAIL",
@@ -112,8 +124,8 @@ describe("reviewSummary", () => {
     });
     expect(summary.verdict).toBe("FAIL");
     expect(summary.checks).toEqual([
-      { key: "clarity", ok: false, note: "vague", estimated: null },
-      { key: "safety", ok: null, note: "", estimated: null },
+      { key: "clarity", ok: false, note: "vague", estimated: null, applicable: true },
+      { key: "safety", ok: null, note: "", estimated: null, applicable: true },
     ]);
     expect(summary.fixSuggestion).toBe("Reword");
     expect(reviewSummary(undefined).checks).toEqual([]);

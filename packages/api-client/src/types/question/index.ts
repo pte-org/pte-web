@@ -97,6 +97,8 @@ export interface GenerationMediaResponse {
 export interface CheckResultResponse {
   ok: boolean;
   note?: string | null;
+  /** False for a checklist line the reviewer could not judge; absent (applicable) from an older server. */
+  applicable?: boolean;
 }
 
 export interface ReviewVerdictResponse {

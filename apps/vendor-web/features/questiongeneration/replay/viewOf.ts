@@ -68,7 +68,12 @@ function checksOf(item: ItemScript, playhead: Playhead, round: number): Question
     if (step.kind === "prompt" && step.check) checks.push(step.check);
     if (step.kind === "write" && step.check && textDone(step.text, at, playhead)) checks.push(step.check);
     if (step.kind === "check") checks.push(step.check);
-    if (step.kind === "review" && textDone(step.text, at, playhead)) checks.push(...Object.values(step.checks));
+    if (step.kind === "review") {
+      // The review prompt is built before the reviewer answers: it carries the criteria the view lists from the start.
+      const prompt = step.checks.REVIEW_PROMPT;
+      if (textDone(step.text, at, playhead)) checks.push(...Object.values(step.checks));
+      else if (prompt) checks.push(prompt);
+    }
   });
   return checks;
 }

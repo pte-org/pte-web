@@ -48,8 +48,9 @@ function rowsOf({
     const labels = REVIEW_CHECK_LABELS[locale];
     const criteria: Row[] = review.checks.map((check) => [
       labels[check.key] ?? humanizeKey(check.key),
-      <span key={check.key} className={check.ok === false ? "text-rose-700" : "text-emerald-700"}>
-        {check.ok === null ? text.checking : check.ok ? "✓" : "✕"} {check.note}
+      <span key={check.key}
+        className={!check.applicable ? "text-[var(--ink-muted)]" : check.ok === false ? "text-rose-700" : "text-emerald-700"}>
+        {!check.applicable ? "⊘" : check.ok === null ? text.checking : check.ok ? "✓" : "✕"} {check.note}
       </span>,
     ]);
     return review.fixSuggestion ? [...criteria, [text.verdictFix, review.fixSuggestion]] : criteria;

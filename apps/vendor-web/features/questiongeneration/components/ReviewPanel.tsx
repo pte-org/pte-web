@@ -45,6 +45,7 @@ export const ReviewPanel = ({ meta, isLoading }: ReviewPanelProps) => {
       key: checkName,
       label: labels[checkName] ?? checkName,
       passed: checkResult?.ok ?? false,
+      applicable: checkResult?.applicable !== false,
     };
   });
 
@@ -82,13 +83,15 @@ export const ReviewPanel = ({ meta, isLoading }: ReviewPanelProps) => {
             <div
               key={check.key}
               className={`px-3 py-2 rounded text-sm ${
-                check.passed
-                  ? "bg-green-50 text-green-800 border border-green-200"
-                  : "bg-red-50 text-red-800 border border-red-200"
+                !check.applicable
+                  ? "bg-[var(--surface-subtle)] text-[var(--ink-muted)] border border-[var(--shell-border)]"
+                  : check.passed
+                    ? "bg-green-50 text-green-800 border border-green-200"
+                    : "bg-red-50 text-red-800 border border-red-200"
               }`}
             >
               <span className="flex items-center gap-1">
-                {check.passed ? "✓" : "✗"} {check.label}
+                {!check.applicable ? "⊘" : check.passed ? "✓" : "✗"} {check.label}
               </span>
             </div>
           ))}

@@ -7,7 +7,8 @@ import type { AssemblyText } from "../assemblyConstants";
 import { CHECK_COPY } from "../liveCheckCopy";
 import { REVIEW_CHECK_LABELS } from "../liveConstants";
 import type { ActivePiece } from "../utils/livePieces";
-import type { ReviewSummary } from "../utils/reviewSummary";
+import { humanizeKey } from "../utils/draftFields";
+import { reviewChecklist, type ReviewSummary } from "../utils/reviewSummary";
 import { MakingMedia } from "./_MakingMedia";
 
 interface PieceActivityProps {
@@ -23,7 +24,7 @@ interface PieceActivityProps {
 /** The checks the validator runs on a written draft, in the order it runs them. */
 const VALIDATE_STEPS: readonly QuestionGenerationCheckStep[] = ["JSON", "RULES", "DUPLICATE"];
 
-type ChipState = "done" | "failed" | "pending";
+type ChipState = "done" | "failed" | "pending" | "skipped";
 
 /** One check; the first one still open is where the agent's cursor goes to tick it (`data-cursor-target`). */
 const Chip = ({
@@ -42,6 +43,7 @@ const Chip = ({
       state === "done" && "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
       state === "failed" && "bg-rose-500/10 text-rose-700 dark:text-rose-300",
       state === "pending" && "bg-[var(--surface-subtle)] text-[var(--ink-muted)]",
+      state === "skipped" && "bg-[var(--surface-subtle)] text-[var(--ink-muted)] line-through",
       next && "ring-2 ring-[var(--action)]/30",
     )}
   >
@@ -49,6 +51,8 @@ const Chip = ({
       "✓"
     ) : state === "failed" ? (
       "✕"
+    ) : state === "skipped" ? (
+      "⊘"
     ) : (
       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
     )}
@@ -116,9 +120,18 @@ export const PieceActivity = ({
     );
   }
   if (active.phase === "review") {
-    const labels = REVIEW_CHECK_LABELS[locale];
+    const known = REVIEW_CHECK_LABELS[locale];
+    // Every criterion of the reviewer prompt in use from the start (sent before the reviewer answers), then any the
+    // reviewer answered that the list did not name; an older server sends no list, so the built-in six stand in.
+    const listed = reviewChecklist(checks);
+    const keys = [...(listed.length > 0 ? listed : Object.keys(known)), ...review.checks.map((check) => check.key)];
+    const labels: Record<string, string> = {};
+    keys.forEach((key) => {
+      labels[key] ??= known[key] ?? humanizeKey(key);
+    });
     const stateOf = (key: string): ChipState => {
       const found = review.checks.find((check) => check.key === key);
+      if (found && !found.applicable) return "skipped";
       return found?.ok === true ? "done" : found?.ok === false ? "failed" : "pending";
     };
     return (
