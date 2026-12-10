@@ -89,7 +89,8 @@ export const GenerationSummary = ({
             onChange={(value) => state.setMultiplier(value, presets, cap, shares)}
           />
           {/* From the wide layout on this line sits with the template buttons it is about, to keep the side column short. */}
-          <p className="text-xs text-[var(--ink-muted)] xl:hidden">{messages.presetMultiplierHint}</p>
+          <p className="text-xs text-[var(--ink-muted)] xl:hidden">{formatMessage(messages.presetMultiplierHint, { count: state.multiplier })}
+          </p>
         </div>
       ) : null}
       <div className="grid w-72 grid-cols-2 items-end gap-3 xl:w-full">

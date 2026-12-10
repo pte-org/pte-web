@@ -25,7 +25,7 @@ export const GenerationMixNote = ({
   defaultLevel,
   onSingleLevel,
 }: GenerationMixNoteProps): ReactElement => (
-  <div className="space-y-2 rounded-md bg-[var(--surface-subtle)] px-3 py-2">
+  <div className="rounded-md bg-[var(--surface-subtle)] px-3 py-2">
     <p className="text-xs text-[var(--ink-secondary)]">
       {formatMessage(messages.mixNote, {
         name: mix.templateName,
@@ -34,7 +34,7 @@ export const GenerationMixNote = ({
       })}{" "}
       {formatMessage(messages.mixDefaultIgnored, { level: defaultLevel })}
     </p>
-    <Button size="sm" variant="secondary" onClick={onSingleLevel}>
+    <Button size="sm" variant="secondary" className="mt-1.5" onClick={onSingleLevel}>
       {messages.mixSingleLevel}
     </Button>
   </div>
