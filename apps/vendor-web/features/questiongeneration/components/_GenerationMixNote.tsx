@@ -2,7 +2,8 @@
 
 import type { ReactElement } from "react";
 import type { QuestionGenerationCefrMix } from "@pte/api-client";
-import { Button } from "@pte/ui";
+import { Button, Textarea } from "@pte/ui";
+import type { GenerationSelectionState } from "../hooks/useGenerationSelection";
 import type { DialogMessages } from "../messages/dialog.en";
 import { formatMessage } from "../messages/useDialogMessages";
 import type { CefrShare } from "../utils/generationMix";
@@ -37,4 +38,41 @@ export const GenerationMixNote = ({
       {messages.mixSingleLevel}
     </Button>
   </div>
+);
+
+interface MixSlotProps {
+  mix: QuestionGenerationCefrMix | null;
+  shares: readonly CefrShare[];
+  state: GenerationSelectionState;
+  messages: DialogMessages;
+}
+
+/** The note sits by the table whose levels it explains, only while the template mix still owns them. */
+export const GenerationMixSlot = ({ mix, shares, state, messages }: MixSlotProps): ReactElement | null => {
+  const { selection } = state;
+  if (!mix || !selection.spreadByMix || selection.mixEdited) return null;
+  return (
+    <GenerationMixNote
+      mix={mix}
+      shares={shares}
+      messages={messages}
+      defaultLevel={selection.defaultCefr}
+      onSingleLevel={state.singleLevel}
+    />
+  );
+};
+
+/** Topics for every task type that has none of its own: optional, so it closes the table instead of the side column. */
+export const GenerationSharedTopics = ({
+  state,
+  messages,
+}: Pick<MixSlotProps, "state" | "messages">): ReactElement => (
+  <Textarea
+    id="generation-shared-topics"
+    label={messages.sharedTopicsLabel}
+    helperText={messages.sharedTopicsHint}
+    rows={3}
+    value={state.selection.sharedTopicText}
+    onChange={(event) => state.setShared({ sharedTopicText: event.target.value })}
+  />
 );

@@ -18,7 +18,6 @@ import type { DialogMessages } from "../messages/dialog.en";
 import { formatMessage } from "../messages/useDialogMessages";
 import type { CefrShare } from "../utils/generationMix";
 import { quotaRemaining } from "../utils/generationSelection";
-import { GenerationMixNote } from "./_GenerationMixNote";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -37,7 +36,7 @@ interface GenerationSummaryProps {
 /**
  * The running total, what is left today, the number of exams and the shared settings. In one column it is a strip
  * above the table (the numbers that change with every edit stay in view); from the wide layout on it dissolves into
- * the side column, where the total is pinned.
+ * the side column, which stays in view as a whole.
  */
 export const GenerationSummary = ({
   state,
@@ -62,7 +61,7 @@ export const GenerationSummary = ({
         "xl:contents",
       )}
     >
-      <div className="xl:sticky xl:top-0 xl:z-10 xl:w-full xl:border-b xl:border-[var(--shell-border)] xl:bg-[var(--surface-card)] xl:pb-3">
+      <div className="xl:w-full xl:border-b xl:border-[var(--shell-border)] xl:pb-3">
         <p className="text-xs font-medium uppercase text-[var(--ink-muted)]">{messages.sideTotal}</p>
         <p className="text-4xl font-bold tabular-nums text-[var(--ink-primary)]">{total}</p>
         <p className="text-xs text-[var(--ink-muted)]">
@@ -89,7 +88,8 @@ export const GenerationSummary = ({
             max={PRESET_MULTIPLIER_MAX}
             onChange={(value) => state.setMultiplier(value, presets, cap, shares)}
           />
-          <p className="text-xs text-[var(--ink-muted)]">{messages.presetMultiplierHint}</p>
+          {/* From the wide layout on this line sits with the template buttons it is about, to keep the side column short. */}
+          <p className="text-xs text-[var(--ink-muted)] xl:hidden">{messages.presetMultiplierHint}</p>
         </div>
       ) : null}
       <div className="grid w-72 grid-cols-2 items-end gap-3 xl:w-full">
@@ -114,17 +114,6 @@ export const GenerationSummary = ({
       </div>
       {/* Long explanation: kept for the side column, left out of the one-column strip so the table stays near the top. */}
       <p className="hidden text-xs text-[var(--ink-muted)] xl:block">{messages.poolHint}</p>
-      {mix && isSpread ? (
-        <div className="basis-full xl:basis-auto">
-          <GenerationMixNote
-            mix={mix}
-            shares={shares}
-            messages={messages}
-            defaultLevel={selection.defaultCefr}
-            onSingleLevel={state.singleLevel}
-          />
-        </div>
-      ) : null}
     </section>
   );
 };

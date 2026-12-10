@@ -170,6 +170,9 @@ export const GenerationMatrixToolbar = ({
           {formatMessage(messages.matrixCefrNote, { level: state.selection.defaultCefr })}
         </p>
       ) : null}
+      {presetKinds.length > 0 ? (
+        <p className="hidden text-xs text-[var(--ink-muted)] xl:block">{messages.presetMultiplierHint}</p>
+      ) : null}
       {state.overCapTotal !== null ? (
         <Alert tone="warning">
           {formatMessage(messages.presetOverCap, { total: state.overCapTotal, cap })}
