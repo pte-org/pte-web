@@ -2,9 +2,14 @@
 export const dialogMessages = {
   title: "Generate questions with AI",
   poolLabel: "Pool",
+  poolHint: "A question keeps its pool for good. Only Exam questions can be used to build exams; Practice ones are for practice.",
+  fillEachConfirmTitle: "Replace the current table?",
+  fillEachConfirmDescription: "The table has {total} questions. \"Apply to all\" will put {perType} at {level} on every type and replace what you entered. Undo brings it back.",
+  fillEachConfirmReplace: "Replace",
+  fillEachConfirmKeep: "Keep",
   poolPRACTICE: "Practice",
   poolEXAM: "Exam",
-  defaultCefrLabel: "Default CEFR level",
+  defaultCefrLabel: "Level for shortcuts",
   sharedTopicsLabel: "Topics (optional, one per line)",
   sharedTopicsHint: "Used by every task type that has no topics of its own.",
 
@@ -40,6 +45,7 @@ export const dialogMessages = {
   sideTotal: "Total questions",
   sideTotalDetail: "{types} task types · ≈ {minutes} min",
   sideDistribution: "CEFR distribution",
+  sideDistributionEmpty: "The CEFR and skill charts appear once you pick a number of questions.",
   sideBySkill: "By skill",
   mixNote: "Spread by the CEFR mix of template {name} v{version}: {mix}",
   mixSingleLevel: "Use one level",

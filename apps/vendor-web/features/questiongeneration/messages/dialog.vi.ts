@@ -4,9 +4,14 @@ import type { DialogMessages } from "./dialog.en";
 export const dialogMessages: DialogMessages = {
   title: "Tạo câu hỏi bằng AI",
   poolLabel: "Kho",
+  poolHint: "Câu hỏi giữ nguyên kho đã chọn, không chuyển được. Chỉ câu ở kho Thi mới dùng để tạo đề thi; kho Luyện tập dành cho phần luyện tập.",
+  fillEachConfirmTitle: "Thay bảng hiện tại?",
+  fillEachConfirmDescription: "Bảng đang có {total} câu. \"Áp dụng cho tất cả\" sẽ đặt {perType} câu ở mức {level} cho mọi dạng và thay các số bạn đã nhập. Bấm Hoàn tác để quay lại.",
+  fillEachConfirmReplace: "Thay",
+  fillEachConfirmKeep: "Giữ nguyên",
   poolPRACTICE: "Luyện tập",
   poolEXAM: "Thi",
-  defaultCefrLabel: "Mức CEFR mặc định",
+  defaultCefrLabel: "Mức cho chọn nhanh",
   sharedTopicsLabel: "Chủ đề (không bắt buộc, mỗi dòng một chủ đề)",
   sharedTopicsHint: "Áp dụng cho mọi dạng bài chưa có chủ đề riêng.",
 
@@ -43,6 +48,7 @@ export const dialogMessages: DialogMessages = {
   sideTotal: "Tổng số câu",
   sideTotalDetail: "{types} dạng bài · ≈ {minutes} phút",
   sideDistribution: "Phân bố CEFR",
+  sideDistributionEmpty: "Biểu đồ phân bố theo CEFR và kỹ năng sẽ hiện khi bạn chọn số câu.",
   sideBySkill: "Theo kỹ năng",
   mixNote: "Chia theo tỉ lệ CEFR của mẫu {name} v{version}: {mix}",
   mixSingleLevel: "Dùng một mức",

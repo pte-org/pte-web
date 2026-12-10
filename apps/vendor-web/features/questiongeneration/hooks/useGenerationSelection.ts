@@ -138,7 +138,8 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
         mixEdited: false,
       }),
     restore: (next) => commit(next),
-    clear: () => commit({ ...selection, rows: [] }),
+    // An empty table has nothing left that the template mix spread.
+    clear: () => commit({ ...selection, rows: [], spreadByMix: false, mixEdited: false }),
     undo: () => {
       const previous = history[history.length - 1];
       if (!previous) return;

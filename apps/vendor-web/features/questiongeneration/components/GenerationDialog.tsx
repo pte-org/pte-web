@@ -12,7 +12,7 @@ import {
 import { useGenerationSelection } from "../hooks/useGenerationSelection";
 import { useGenerationSubmit } from "../hooks/useGenerationSubmit";
 import { useLastGenerationSelection } from "../hooks/useLastGenerationSelection";
-import { useDialogMessages } from "../messages/useDialogMessages";
+import { formatMessage, useDialogMessages } from "../messages/useDialogMessages";
 import { mixShares } from "../utils/generationMix";
 import {
   estimateSeconds,
@@ -85,6 +85,13 @@ const GenerationDialogContent = ({
   const cap = maxItemsPerBatch(quota);
   const total = selectionTotal(state.selection);
   const problem = validateSelection(state.selection, quota);
+  // The reason the button is off stays next to it; the long form of a refusal is still in the side column.
+  const footerHint =
+    problem !== null && problem !== "EMPTY"
+      ? formatMessage(messages[`problem${problem}`], { cap, remaining: quotaRemaining(quota) ?? 0 })
+      : total === 0
+        ? messages.submitHint
+        : null;
   const batchBlocked = submit.mode === "batch" && submit.notice === "batchDisabled";
 
   return (
@@ -99,7 +106,8 @@ const GenerationDialogContent = ({
         <GenerationDialogFooter
           mode={submit.mode}
           total={total}
-          hint={total === 0 ? messages.submitHint : null}
+          hint={footerHint}
+          isHintError={problem !== null && problem !== "EMPTY"}
           canSubmit={problem === null && !batchBlocked}
           isSubmitting={submit.isSubmitting}
           messages={messages}
@@ -108,7 +116,8 @@ const GenerationDialogContent = ({
         />
       }
     >
-      {/* Two columns only where the table and the 20rem side panel both fit; one scroll area (the modal body). */}
+      {/* Two columns only where the table and the 20rem side panel both fit. The summary stays in view while the table
+          scrolls; its height is capped to the modal body (90vh less header, footer and padding) so it never outgrows it. */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-4">
           <GenerationMatrixToolbar
@@ -128,7 +137,7 @@ const GenerationDialogContent = ({
             pictureEnabled={quota?.pictureEnabled === true}
           />
         </div>
-        <div className="min-w-0 space-y-4 xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
+        <div className="min-w-0 space-y-4 xl:sticky xl:top-0 xl:max-h-[calc(90vh-12rem)] xl:self-start xl:overflow-y-auto xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
           <GenerationSidebar
             state={state}
             total={total}
