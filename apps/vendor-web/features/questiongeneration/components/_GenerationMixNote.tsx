@@ -33,7 +33,7 @@ export const GenerationMixNote = ({
       })}{" "}
       {formatMessage(messages.mixDefaultIgnored, { level: defaultLevel })}
     </p>
-    <Button size="sm" variant="ghost" onClick={onSingleLevel}>
+    <Button size="sm" variant="secondary" onClick={onSingleLevel}>
       {messages.mixSingleLevel}
     </Button>
   </div>
