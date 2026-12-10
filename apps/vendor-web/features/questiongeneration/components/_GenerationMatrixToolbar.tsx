@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import type { QuestionGenerationPreset } from "@pte/api-client";
-import { Alert, Button, cn, TableNumberInput } from "@pte/ui";
+import { Alert, Button, cn, ConfirmDialog, TableNumberInput } from "@pte/ui";
 import {
   GENERATION_CELL_MAX,
   GENERATION_FILL_EACH_COUNT,
@@ -12,8 +12,10 @@ import type { GenerationSelectionState } from "../hooks/useGenerationSelection";
 import type { DialogMessages } from "../messages/dialog.en";
 import { formatMessage } from "../messages/useDialogMessages";
 import { isFillEachActive, type MatrixTaskType } from "../utils/generationMatrix";
+import { isSplitRow } from "../utils/generationCefr";
 import {
   isPresetActive,
+  selectionTotal,
   type GenerationSelection,
   type PresetKind,
 } from "../utils/generationSelection";
@@ -62,6 +64,13 @@ export const GenerationMatrixToolbar = ({
   // Typed freely (it can be cleared); applied only when the button is clicked, never while typing.
   const [perTypeText, setPerTypeText] = useState(String(GENERATION_FILL_EACH_COUNT));
   const perType = parsePerType(perTypeText);
+  const [confirmFill, setConfirmFill] = useState(false);
+  // "Apply to all" rewrites every row: ask first when that would replace numbers already in the table.
+  const wouldReplace =
+    perType !== null &&
+    state.selection.rows.some(
+      (row) => isSplitRow(row) || row.cefrLevel !== state.selection.defaultCefr || row.count !== perType,
+    );
   // Lit right after the click (the selection it produced), and whenever the matrix is exactly "N per type".
   const fillEachActive =
     (state.filledSelection !== null && state.filledSelection === state.selection) ||
@@ -103,6 +112,7 @@ export const GenerationMatrixToolbar = ({
             onClick={() => {
               // Like the presets: a second click on the active shortcut takes it back off.
               if (fillEachActive) state.clear();
+              else if (wouldReplace) setConfirmFill(true);
               else if (perType !== null) state.fillEach(taskTypes, perType, cap);
             }}
           >
@@ -159,6 +169,23 @@ export const GenerationMatrixToolbar = ({
           {formatMessage(messages.presetOverCap, { total: state.overCapTotal, cap })}
         </Alert>
       ) : null}
+      <ConfirmDialog
+        open={confirmFill}
+        title={messages.fillEachConfirmTitle}
+        description={formatMessage(messages.fillEachConfirmDescription, {
+          total: selectionTotal(state.selection),
+          perType: perType ?? perTypeText,
+          level: state.selection.defaultCefr,
+        })}
+        confirmLabel={messages.fillEachConfirmReplace}
+        cancelLabel={messages.fillEachConfirmKeep}
+        tone="warning"
+        onConfirm={() => {
+          setConfirmFill(false);
+          if (perType !== null) state.fillEach(taskTypes, perType, cap);
+        }}
+        onClose={() => setConfirmFill(false)}
+      />
     </div>
   );
 };

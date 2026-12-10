@@ -47,6 +47,9 @@ export const GenerationDistribution = ({
   total,
   messages,
 }: DistributionProps): ReactElement => {
+  // Empty bars say nothing: one line until there is something to compare.
+  if (total === 0)
+    return <p className="text-xs text-[var(--ink-muted)]">{messages.sideDistributionEmpty}</p>;
   const levels = levelTotals(selection);
   const sections = sectionTotals(selection);
   const levelBars = GENERATION_CEFR_LEVELS.map((level) => ({

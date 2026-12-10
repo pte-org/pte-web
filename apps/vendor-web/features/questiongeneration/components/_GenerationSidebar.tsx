@@ -106,6 +106,7 @@ export const GenerationSidebar = ({
           onChange={(event) => state.setShared({ defaultCefr: event.target.value })}
         />
       </div>
+      <p className="text-xs text-[var(--ink-muted)]">{messages.poolHint}</p>
       {mix && isSpread ? (
         <GenerationMixNote
           mix={mix}
