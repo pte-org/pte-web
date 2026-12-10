@@ -57,6 +57,8 @@ export interface GenerationSelectionState {
   singleLevel: () => void;
   /** Replaces the whole selection, e.g. with the one of the last started batch. */
   restore: (selection: GenerationSelection) => void;
+  /** Takes one task type out of the table (its row, every level at once). */
+  removeRow: (taskType: string) => void;
   clear: () => void;
   undo: () => void;
 }
@@ -138,6 +140,12 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
         mixEdited: false,
       }),
     restore: (next) => commit(next),
+    removeRow: (taskType) =>
+      commit({
+        ...selection,
+        rows: selection.rows.filter((row) => row.taskType !== taskType),
+        mixEdited: selection.spreadByMix ? true : selection.mixEdited,
+      }),
     // An empty table has nothing left that the template mix spread.
     clear: () => commit({ ...selection, rows: [], spreadByMix: false, mixEdited: false }),
     undo: () => {
