@@ -12,17 +12,37 @@ export interface ReviewCheck {
   applicable: boolean;
 }
 
+/** The reviewer's view of one prompt line just added (`requirements` list of its reply). */
+export interface RequirementAnswer {
+  id: string;
+  verdict: "met" | "notMet" | "notApplicable";
+  note: string | null;
+}
+
 export interface ReviewSummary {
   verdict: ReviewVerdict | null;
   checks: ReviewCheck[];
   fixSuggestion: string | null;
+  requirements?: RequirementAnswer[];
 }
+
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const text = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value : null;
+
+const REQUIREMENT_VERDICTS: readonly RequirementAnswer["verdict"][] = ["met", "notMet", "notApplicable"];
+
+function requirementAnswers(value: unknown): RequirementAnswer[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((entry): RequirementAnswer[] => {
+    if (!isRecord(entry) || typeof entry.id !== "string") return [];
+    const verdict = REQUIREMENT_VERDICTS.find((candidate) => candidate === entry.verdict);
+    return verdict ? [{ id: entry.id, verdict, note: text(entry.note) }] : [];
+  });
+}
 
 /** The criteria the reviewer was asked to answer, sent before it answers (absent from an older server). */
 export function reviewChecklist(checks: readonly QuestionGenerationLiveCheck[]): string[] {
@@ -47,5 +67,11 @@ export function reviewSummary(answer: unknown): ReviewSummary {
         };
       })
     : [];
-  return { verdict, checks, fixSuggestion: text(answer.fixSuggestion) };
+  const requirements = requirementAnswers(answer.requirements);
+  return {
+    verdict,
+    checks,
+    fixSuggestion: text(answer.fixSuggestion),
+    ...(requirements.length > 0 ? { requirements } : {}),
+  };
 }

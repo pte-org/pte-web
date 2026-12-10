@@ -10,6 +10,8 @@ import type { ActivePiece } from "../utils/livePieces";
 import { humanizeKey } from "../utils/draftFields";
 import { reviewChecklist, type ReviewSummary } from "../utils/reviewSummary";
 import { MakingMedia } from "./_MakingMedia";
+import { PromptChangesPanel } from "./_PromptChangesPanel";
+import { livePromptChanges } from "../utils/promptChanges";
 
 interface PieceActivityProps {
   active: ActivePiece;
@@ -148,6 +150,9 @@ export const PieceActivity = ({
               }
             />
           ))}
+        </div>
+        <div className="mt-2">
+          <PromptChangesPanel changes={livePromptChanges(checks, review)} locale={locale} />
         </div>
       </div>
     );
