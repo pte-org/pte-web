@@ -149,7 +149,7 @@ export const GenerationMatrixRow = ({
                 // Empty cells stay quiet (soft fill, no outline) so the filled ones stand out.
                 value > 0
                   ? "border-[var(--brand)] bg-[var(--brand)]/10 font-semibold"
-                  : "border-transparent bg-[var(--surface-subtle)]",
+                  : "border-transparent bg-[var(--surface-subtle)]/50 placeholder:text-[var(--ink-muted)]/40 hover:bg-[var(--surface-subtle)]",
               )}
               value={value > 0 ? value : ""}
               onChange={(event) => onCellChange(level, parseCell(event.target.value))}

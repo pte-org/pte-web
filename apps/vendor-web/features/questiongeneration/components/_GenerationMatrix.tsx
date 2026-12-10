@@ -57,9 +57,9 @@ const SectionGroup = ({
         aria-expanded={isOpen}
         onClick={() => setOpen((open) => !open)}
         className={cn(
-          "flex w-full items-center gap-2 border-l-4 px-3 py-2 text-left",
+          "sticky top-4 z-10 flex w-full items-center gap-2 border-l-4 px-3 py-2 text-left",
           hasQuestions
-            ? "border-[var(--brand)] bg-[var(--brand)]/10"
+            ? "border-[var(--brand)] bg-[color-mix(in_srgb,var(--brand)_10%,var(--surface-card))]"
             : "border-transparent bg-[var(--surface-subtle)]",
         )}
       >
@@ -118,8 +118,18 @@ export const GenerationMatrix = ({
       >
         {formatMessage(messages.matrixShowSelected, { count: selectedCount, all: taskTypes.length })}
       </Button>
-      <div className="overflow-hidden rounded-lg border border-[var(--shell-border)]">
-      <div className={cn(MATRIX_ROW_GRID, "px-3 py-2", HEADER_CLASS)}>
+      {/* overflow-clip rounds the corners without making a scroll container (overflow-hidden would stop the headers
+          sticking), so the sticky headers need no corners of their own, which would show the rows behind. They stick
+          at -top-4 (the modal body has 1rem of padding above, which would otherwise show scrolling rows) and every
+          background is opaque so rows never show through. */}
+      <div className="overflow-clip rounded-lg border border-[var(--shell-border)]">
+      <div
+        className={cn(
+          MATRIX_ROW_GRID,
+          "sticky -top-4 z-20 border-b border-[var(--shell-border)] bg-[var(--surface-card)] px-3 py-2",
+          HEADER_CLASS,
+        )}
+      >
         <span>{messages.taskTypeColumn}</span>
         {GENERATION_CEFR_LEVELS.map((level) => (
           <span key={level} className="text-center">
