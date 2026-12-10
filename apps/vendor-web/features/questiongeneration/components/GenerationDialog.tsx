@@ -2,14 +2,13 @@
 
 import { useMemo, useState, type ReactElement } from "react";
 import type { QuestionGenerationTaskTypeResponse } from "@pte/api-client";
-import { ConfirmDialog, LoadingState, Modal } from "@pte/ui";
+import { LoadingState, Modal } from "@pte/ui";
 import {
   useQuestionGenerationCefrMix,
   useQuestionGenerationPresets,
   useQuestionGenerationQuota,
   useQuestionGenerationTaskTypes,
 } from "../api";
-import { GENERATION_POOLS } from "../dialogConstants";
 import { useGenerationSelection } from "../hooks/useGenerationSelection";
 import { useGenerationSubmit } from "../hooks/useGenerationSubmit";
 import { useLastGenerationSelection } from "../hooks/useLastGenerationSelection";
@@ -22,13 +21,13 @@ import {
   selectionTotal,
   validateSelection,
 } from "../utils/generationSelection";
+import { GenerationDialogConfirms, type GenerationConfirm } from "./_GenerationDialogConfirms";
 import { GenerationDialogFooter } from "./_GenerationDialogFooter";
 import { GenerationDialogNotices } from "./_GenerationDialogNotices";
 import { GenerationMatrix } from "./_GenerationMatrix";
+import { GenerationMixSlot, GenerationSharedTopics } from "./_GenerationMixNote";
 import { GenerationMatrixToolbar } from "./_GenerationMatrixToolbar";
 import { GenerationSidebar } from "./_GenerationSidebar";
-
-const SECONDS_PER_MINUTE = 60;
 
 export interface GenerationDialogProps {
   open: boolean;
@@ -97,23 +96,17 @@ const GenerationDialogContent = ({
         : null;
   // A batch uses today's limit and cannot be taken back, so it is confirmed once. An editor with unsaved input
   // already asks before leaving the page, and that question is enough.
-  const [confirmStartOpen, setConfirmStartOpen] = useState(false);
+  const [confirm, setConfirm] = useState<GenerationConfirm | null>(null);
   const needsStartConfirm = submit.mode === "batch" && !isEditorDirty;
-  const minutes = Math.max(1, Math.ceil(estimateSeconds(state.selection, taskTypes) / SECONDS_PER_MINUTE));
-  const left = quotaRemaining(quota);
-  const poolKey = GENERATION_POOLS.find((pool) => pool === state.selection.pool);
-  const startDescription =
-    formatMessage(messages.startConfirmDescription, {
-      total,
-      minutes,
-      pool: poolKey ? messages[`pool${poolKey}`] : state.selection.pool,
-    }) + (left === null ? "" : formatMessage(messages.startConfirmQuota, { after: Math.max(0, left - total) }));
+  // Closing drops a table the user has worked on (anything that can be undone was changed by hand).
+  const requestClose = (): void => (state.canUndo ? setConfirm("discard") : onClose());
+  const etaSeconds = estimateSeconds(state.selection, taskTypes);
   const batchBlocked = submit.mode === "batch" && submit.notice === "batchDisabled";
 
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={requestClose}
       title={messages.title}
       size="extraWide"
       stickyFooter
@@ -127,14 +120,15 @@ const GenerationDialogContent = ({
           canSubmit={problem === null && !batchBlocked}
           isSubmitting={submit.isSubmitting}
           messages={messages}
-          onCancel={onClose}
-          onSubmit={needsStartConfirm ? () => setConfirmStartOpen(true) : submit.submit}
+          onCancel={requestClose}
+          onSubmit={needsStartConfirm ? () => setConfirm("start") : submit.submit}
         />
       }
     >
-      {/* Two columns only where the table and the 20rem side panel both fit. There the summary stays in view while the
-          table scrolls; its height is capped to the modal body (90vh less header, footer and padding). In one column
-          the side column dissolves (display: contents): the summary strip goes above the table, the rest below it. */}
+      {/* Two columns only where the table and the 20rem side panel both fit. The modal body is the only scroll: the
+          side column is short enough to stay pinned whole (a scroll of its own would nest two). In one
+          column the side column dissolves (display: contents): the summary strip goes above the table, the rest
+          below it. */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="order-2 min-w-0 space-y-4 xl:order-none">
           <GenerationMatrixToolbar
@@ -147,18 +141,20 @@ const GenerationDialogContent = ({
             state={state}
             messages={messages}
           />
+          <GenerationMixSlot mix={mix} shares={shares} state={state} messages={messages} />
           <GenerationMatrix
             taskTypes={taskTypes}
             state={state}
             messages={messages}
             pictureEnabled={quota?.pictureEnabled === true}
           />
+          <GenerationSharedTopics state={state} messages={messages} />
         </div>
-        <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-5 xl:sticky xl:top-0 xl:max-h-[calc(90vh-12rem)] xl:self-start xl:overflow-y-auto xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
+        <div className="contents xl:sticky xl:-top-4 xl:flex xl:min-w-0 xl:flex-col xl:gap-4 xl:self-start xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
           <GenerationSidebar
             state={state}
             total={total}
-            etaSeconds={estimateSeconds(state.selection, taskTypes)}
+            etaSeconds={etaSeconds}
             quota={quota}
             presets={presets}
             mix={mix}
@@ -171,30 +167,23 @@ const GenerationDialogContent = ({
           </div>
         </div>
       </div>
-      <ConfirmDialog
-        open={confirmStartOpen}
-        title={messages.startConfirmTitle}
-        description={startDescription}
-        confirmLabel={messages.startConfirmGo}
-        cancelLabel={messages.startConfirmBack}
-        tone="warning"
-        isConfirming={submit.isSubmitting}
-        onConfirm={() => {
-          setConfirmStartOpen(false);
+      <GenerationDialogConfirms
+        open={confirm}
+        messages={messages}
+        total={total}
+        etaSeconds={etaSeconds}
+        pool={state.selection.pool}
+        quotaLeft={quotaRemaining(quota)}
+        isSubmitting={submit.isSubmitting}
+        isLeaveOpen={submit.confirmLeaveOpen}
+        onClose={() => setConfirm(null)}
+        onStart={() => {
+          setConfirm(null);
           submit.submit();
         }}
-        onClose={() => setConfirmStartOpen(false)}
-      />
-      <ConfirmDialog
-        open={submit.confirmLeaveOpen}
-        title={messages.leaveTitle}
-        description={messages.leaveDescription}
-        confirmLabel={messages.leaveConfirm}
-        cancelLabel={messages.leaveCancel}
-        tone="warning"
-        isConfirming={submit.isSubmitting}
-        onConfirm={submit.confirmLeave}
-        onClose={submit.cancelLeave}
+        onDiscard={onClose}
+        onLeave={submit.confirmLeave}
+        onLeaveCancel={submit.cancelLeave}
       />
     </Modal>
   );
