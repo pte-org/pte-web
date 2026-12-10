@@ -191,6 +191,16 @@ export interface PromptVersionResponse {
    * section id (empty for other prompts). The system sections are never sent.
    */
   sectionUsage?: Record<string, PromptSectionUsage>;
+  /** The reviewer's criteria as name/question rows; empty for other prompts. Keys are never sent. */
+  checklist?: PromptChecklistRow[];
+}
+
+/** One reviewer criterion. `rowId` is opaque (null for a new row); a built-in one can be reworded, not removed. */
+export interface PromptChecklistRow {
+  rowId: string | null;
+  name: string;
+  question: string;
+  builtIn: boolean;
 }
 
 /** WRITE: writing the question; WRITE_AND_REVIEW: writing and reviewing it; REVIEW: reviewing it; SCORE: scoring. */
@@ -203,6 +213,8 @@ export interface PromptProposalRequest {
   expectedLockVersion?: number;
   /** The number of the version in use the editor loaded; required when no proposal is open yet. */
   baseVersionNo?: number;
+  /** The reviewer's criteria; omit to keep the stored ones. */
+  checklist?: PromptChecklistRow[];
 }
 
 /** What the prompt page shows: the version in use, the open proposal (null when none) and the accepted changes. */

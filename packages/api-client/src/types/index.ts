@@ -92,6 +92,7 @@ export type {
   PromptVersionResponse,
   PromptProposalRequest,
   PromptSectionUsage,
+  PromptChecklistRow,
   PromptProposalStatus,
   PromptWorkspaceResponse,
   PromptStatusRequest,
