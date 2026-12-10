@@ -85,6 +85,7 @@ const SectionGroup = ({
               messages={messages}
               onCellChange={(level, value) => state.setCell(type, level, value)}
               onChange={(patch) => state.update(type.taskType, patch)}
+              onRemove={() => state.removeRow(type.taskType)}
               pictureEnabled={pictureEnabled}
             />
           ))
@@ -108,16 +109,19 @@ export const GenerationMatrix = ({
   );
   return (
     <div className="space-y-2">
-      <Button
-        size="sm"
-        variant={selectedOnly && selectedCount > 0 ? "primary" : "secondary"}
-        aria-pressed={selectedOnly}
-        // Nothing ticked: there is nothing to narrow the list to.
-        disabled={selectedCount === 0 || selectedCount === taskTypes.length}
-        onClick={() => setSelectedOnly((value) => !value)}
-      >
-        {formatMessage(messages.matrixShowSelected, { count: selectedCount, all: taskTypes.length })}
-      </Button>
+      {/* The filter of the table sits right above it, not among the shortcuts. */}
+      <div className="flex justify-end">
+        <Button
+          size="sm"
+          variant={selectedOnly && selectedCount > 0 ? "primary" : "secondary"}
+          aria-pressed={selectedOnly}
+          // Nothing ticked: there is nothing to narrow the list to.
+          disabled={selectedCount === 0 || selectedCount === taskTypes.length}
+          onClick={() => setSelectedOnly((value) => !value)}
+        >
+          {formatMessage(messages.matrixShowSelected, { count: selectedCount, all: taskTypes.length })}
+        </Button>
+      </div>
       {/* overflow-clip rounds the corners without making a scroll container (overflow-hidden would stop the headers
           sticking), so the sticky headers need no corners of their own, which would show the rows behind. They stick
           at -top-4 (the modal body has 1rem of padding above, which would otherwise show scrolling rows) and every

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import type { QuestionGenerationTaskTypeResponse } from "@pte/api-client";
 import { ConfirmDialog, LoadingState, Modal } from "@pte/ui";
 import {
@@ -9,6 +9,7 @@ import {
   useQuestionGenerationQuota,
   useQuestionGenerationTaskTypes,
 } from "../api";
+import { GENERATION_POOLS } from "../dialogConstants";
 import { useGenerationSelection } from "../hooks/useGenerationSelection";
 import { useGenerationSubmit } from "../hooks/useGenerationSubmit";
 import { useLastGenerationSelection } from "../hooks/useLastGenerationSelection";
@@ -26,6 +27,8 @@ import { GenerationDialogNotices } from "./_GenerationDialogNotices";
 import { GenerationMatrix } from "./_GenerationMatrix";
 import { GenerationMatrixToolbar } from "./_GenerationMatrixToolbar";
 import { GenerationSidebar } from "./_GenerationSidebar";
+
+const SECONDS_PER_MINUTE = 60;
 
 export interface GenerationDialogProps {
   open: boolean;
@@ -92,6 +95,19 @@ const GenerationDialogContent = ({
       : total === 0
         ? messages.submitHint
         : null;
+  // A batch uses today's limit and cannot be taken back, so it is confirmed once. An editor with unsaved input
+  // already asks before leaving the page, and that question is enough.
+  const [confirmStartOpen, setConfirmStartOpen] = useState(false);
+  const needsStartConfirm = submit.mode === "batch" && !isEditorDirty;
+  const minutes = Math.max(1, Math.ceil(estimateSeconds(state.selection, taskTypes) / SECONDS_PER_MINUTE));
+  const left = quotaRemaining(quota);
+  const poolKey = GENERATION_POOLS.find((pool) => pool === state.selection.pool);
+  const startDescription =
+    formatMessage(messages.startConfirmDescription, {
+      total,
+      minutes,
+      pool: poolKey ? messages[`pool${poolKey}`] : state.selection.pool,
+    }) + (left === null ? "" : formatMessage(messages.startConfirmQuota, { after: Math.max(0, left - total) }));
   const batchBlocked = submit.mode === "batch" && submit.notice === "batchDisabled";
 
   return (
@@ -112,7 +128,7 @@ const GenerationDialogContent = ({
           isSubmitting={submit.isSubmitting}
           messages={messages}
           onCancel={onClose}
-          onSubmit={submit.submit}
+          onSubmit={needsStartConfirm ? () => setConfirmStartOpen(true) : submit.submit}
         />
       }
     >
@@ -155,6 +171,20 @@ const GenerationDialogContent = ({
           </div>
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmStartOpen}
+        title={messages.startConfirmTitle}
+        description={startDescription}
+        confirmLabel={messages.startConfirmGo}
+        cancelLabel={messages.startConfirmBack}
+        tone="warning"
+        isConfirming={submit.isSubmitting}
+        onConfirm={() => {
+          setConfirmStartOpen(false);
+          submit.submit();
+        }}
+        onClose={() => setConfirmStartOpen(false)}
+      />
       <ConfirmDialog
         open={submit.confirmLeaveOpen}
         title={messages.leaveTitle}

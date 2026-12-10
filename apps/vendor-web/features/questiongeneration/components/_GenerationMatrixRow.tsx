@@ -2,7 +2,16 @@
 
 import { useState, type ReactElement } from "react";
 import type { QuestionGenerationImageKind } from "@pte/api-client";
-import { ActionMenu, Chip, cn, Select, SlidersHorizontalIcon, TableNumberInput, Textarea } from "@pte/ui";
+import {
+  ActionMenu,
+  Chip,
+  cn,
+  Select,
+  SlidersHorizontalIcon,
+  TableNumberInput,
+  TrashIcon,
+  Textarea,
+} from "@pte/ui";
 import { DESCRIBE_IMAGE_TASK, GENERATION_IMAGE_KINDS } from "../constants";
 import {
   GENERATION_CELL_MAX,
@@ -25,6 +34,8 @@ interface MatrixRowProps {
   messages: DialogMessages;
   onCellChange: (level: GenerationCefrLevel, value: number) => void;
   onChange: (patch: Partial<Pick<SelectionRow, "topicText" | "imageKind">>) => void;
+  /** Takes the whole row out: every level at once, instead of zeroing the cells one by one. */
+  onRemove: () => void;
   /** The server paints AI pictures; when not, a Describe Image row can only ask for charts. */
   pictureEnabled: boolean;
 }
@@ -116,6 +127,7 @@ export const GenerationMatrixRow = ({
   messages,
   onCellChange,
   onChange,
+  onRemove,
   pictureEnabled,
 }: MatrixRowProps): ReactElement => {
   const [isOptionsOpen, setOptionsOpen] = useState(false);
@@ -149,7 +161,7 @@ export const GenerationMatrixRow = ({
                 // Empty cells stay quiet (soft fill, no outline) so the filled ones stand out.
                 value > 0
                   ? "border-[var(--brand)] bg-[var(--brand)]/10 font-semibold"
-                  : "border-transparent bg-[var(--surface-subtle)]/50 placeholder:text-[var(--ink-muted)]/40 hover:bg-[var(--surface-subtle)]",
+                  : "border-transparent bg-[var(--surface-subtle)]/50 placeholder:text-[var(--ink-muted)]/60 hover:bg-[var(--surface-subtle)]",
               )}
               value={value > 0 ? value : ""}
               onChange={(event) => onCellChange(level, parseCell(event.target.value))}
@@ -168,6 +180,7 @@ export const GenerationMatrixRow = ({
                 icon: SlidersHorizontalIcon,
                 onSelect: () => setOptionsOpen((open) => !open),
               },
+              { label: messages.rowRemove, icon: TrashIcon, onSelect: onRemove },
             ]}
           />
         ) : (

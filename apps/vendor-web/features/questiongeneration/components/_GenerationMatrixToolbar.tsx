@@ -119,6 +119,12 @@ export const GenerationMatrixToolbar = ({
             {messages.matrixFillEach}
           </Button>
         </span>
+        {presetKinds.length > 0 ? (
+          <>
+            <span aria-hidden className="h-6 w-px bg-[var(--shell-border)]" />
+            <span className="text-sm text-[var(--ink-muted)]">{messages.matrixPresetsLead}</span>
+          </>
+        ) : null}
         {presetKinds
           // Full means the whole exam per the template, which "fill evenly" contradicts, so it is hidden meanwhile.
           .filter((kind) => !(fillEachActive && kind === "FULL"))
