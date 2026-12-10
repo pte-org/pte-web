@@ -42,7 +42,11 @@ export function setCell(
   const rows = existing
     ? selection.rows.map((row) => (row.taskType === type.taskType ? next : row))
     : [...selection.rows, next];
-  return { ...selection, rows: rows.filter((row) => rowTotal(row) > 0) };
+  return {
+    ...selection,
+    rows: rows.filter((row) => rowTotal(row) > 0),
+    mixEdited: selection.spreadByMix ? true : selection.mixEdited,
+  };
 }
 
 /**
@@ -60,7 +64,8 @@ export function fillEachTaskType(
     const fresh = newRow(type.taskType, type.section, selection.defaultCefr, perType);
     return kept ? { ...fresh, topicText: kept.topicText, imageKind: kept.imageKind } : fresh;
   });
-  const next = { ...selection, rows };
+  // Every row is rewritten on the default level, so whatever the template mix spread before no longer applies.
+  const next = { ...selection, rows, spreadByMix: false, mixEdited: false };
   const total = selectionTotal(next);
   return total > cap ? { ok: false, reason: "OVER_CAP", total } : { ok: true, selection: next };
 }
@@ -102,4 +107,19 @@ export function sectionTotals(selection: GenerationSelection): Record<string, nu
         .reduce((sum, row) => sum + rowTotal(row), 0),
     ]),
   );
+}
+
+/**
+ * A new default level: rows that sat on the old default (and were not split over levels by hand or by the template's
+ * mix) follow it, so the matrix shows where the questions will be written. A row set to another level keeps it.
+ */
+export function changeDefaultCefr(selection: GenerationSelection, next: string): GenerationSelection {
+  const previous = selection.defaultCefr;
+  return {
+    ...selection,
+    defaultCefr: next,
+    rows: selection.rows.map((row) =>
+      !isSplitRow(row) && row.cefrLevel === previous ? { ...row, cefrLevel: next } : row,
+    ),
+  };
 }

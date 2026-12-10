@@ -35,6 +35,8 @@ export interface ScoreTemplateResponse {
   name: string;
   status: ScoreTemplateStatus | string;
   rejectionReason: string | null;
+  /** Set once an admin approved a DRAFT; marks it as awaiting activation. */
+  approvedAt?: string | null;
   items: ScoreTemplateItemResponse[];
   templatePolicy: ScoreTemplatePolicy | string;
   readiness?: TaskRuntimeReadiness | null;

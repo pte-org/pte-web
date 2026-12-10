@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import type { QuestionGenerationTaskTypeResponse } from "@pte/api-client";
-import { ConfirmDialog, LoadingState, Modal } from "@pte/ui";
+import { LoadingState, Modal } from "@pte/ui";
 import {
   useQuestionGenerationCefrMix,
   useQuestionGenerationPresets,
@@ -12,7 +12,7 @@ import {
 import { useGenerationSelection } from "../hooks/useGenerationSelection";
 import { useGenerationSubmit } from "../hooks/useGenerationSubmit";
 import { useLastGenerationSelection } from "../hooks/useLastGenerationSelection";
-import { useDialogMessages } from "../messages/useDialogMessages";
+import { formatMessage, useDialogMessages } from "../messages/useDialogMessages";
 import { mixShares } from "../utils/generationMix";
 import {
   estimateSeconds,
@@ -21,9 +21,11 @@ import {
   selectionTotal,
   validateSelection,
 } from "../utils/generationSelection";
+import { GenerationDialogConfirms, type GenerationConfirm } from "./_GenerationDialogConfirms";
 import { GenerationDialogFooter } from "./_GenerationDialogFooter";
 import { GenerationDialogNotices } from "./_GenerationDialogNotices";
 import { GenerationMatrix } from "./_GenerationMatrix";
+import { GenerationSharedTopics } from "./_GenerationMixNote";
 import { GenerationMatrixToolbar } from "./_GenerationMatrixToolbar";
 import { GenerationSidebar } from "./_GenerationSidebar";
 
@@ -85,12 +87,26 @@ const GenerationDialogContent = ({
   const cap = maxItemsPerBatch(quota);
   const total = selectionTotal(state.selection);
   const problem = validateSelection(state.selection, quota);
+  // The reason the button is off stays next to it; the long form of a refusal is still in the side column.
+  const footerHint =
+    problem !== null && problem !== "EMPTY"
+      ? formatMessage(messages[`problem${problem}`], { cap, remaining: quotaRemaining(quota) ?? 0 })
+      : total === 0
+        ? messages.submitHint
+        : null;
+  // A batch uses today's limit and cannot be taken back, so it is confirmed once. An editor with unsaved input
+  // already asks before leaving the page, and that question is enough.
+  const [confirm, setConfirm] = useState<GenerationConfirm | null>(null);
+  const needsStartConfirm = submit.mode === "batch" && !isEditorDirty;
+  // Closing drops a table the user has worked on (anything that can be undone was changed by hand).
+  const requestClose = (): void => (state.canUndo ? setConfirm("discard") : onClose());
+  const etaSeconds = estimateSeconds(state.selection, taskTypes);
   const batchBlocked = submit.mode === "batch" && submit.notice === "batchDisabled";
 
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={requestClose}
       title={messages.title}
       size="extraWide"
       stickyFooter
@@ -99,16 +115,22 @@ const GenerationDialogContent = ({
         <GenerationDialogFooter
           mode={submit.mode}
           total={total}
+          hint={footerHint}
+          isHintError={problem !== null && problem !== "EMPTY"}
           canSubmit={problem === null && !batchBlocked}
           isSubmitting={submit.isSubmitting}
           messages={messages}
-          onCancel={onClose}
-          onSubmit={submit.submit}
+          onCancel={requestClose}
+          onSubmit={needsStartConfirm ? () => setConfirm("start") : submit.submit}
         />
       }
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-4">
+      {/* Two columns only where the table and the 20rem side panel both fit. The modal body is the only scroll: the
+          side column is kept short enough to stay pinned whole, so it has no scroll of its own. In one
+          column the side column dissolves (display: contents): the summary strip goes above the table, the rest
+          below it. */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="order-2 min-w-0 space-y-4 xl:order-none">
           <GenerationMatrixToolbar
             taskTypes={taskTypes}
             presets={presets}
@@ -119,21 +141,19 @@ const GenerationDialogContent = ({
             state={state}
             messages={messages}
           />
-          {total === 0 ? (
-            <p className="text-sm text-[var(--ink-muted)]">{messages.matrixEmptyHint}</p>
-          ) : null}
           <GenerationMatrix
             taskTypes={taskTypes}
             state={state}
             messages={messages}
             pictureEnabled={quota?.pictureEnabled === true}
           />
+          <GenerationSharedTopics state={state} messages={messages} />
         </div>
-        <div className="space-y-4 lg:sticky lg:top-0 lg:self-start lg:border-l lg:border-[var(--shell-border)] lg:pl-6">
+        <div className="contents xl:sticky xl:-top-4 xl:flex xl:min-w-0 xl:flex-col xl:gap-3 xl:self-start xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
           <GenerationSidebar
             state={state}
             total={total}
-            etaSeconds={estimateSeconds(state.selection, taskTypes)}
+            etaSeconds={etaSeconds}
             quota={quota}
             presets={presets}
             mix={mix}
@@ -141,25 +161,28 @@ const GenerationDialogContent = ({
             cap={cap}
             messages={messages}
           />
-          <GenerationDialogNotices
-            notice={submit.notice}
-            problem={problem}
-            cap={cap}
-            remaining={quotaRemaining(quota)}
-            messages={messages}
-          />
+          <div className="order-3 xl:order-none">
+            <GenerationDialogNotices notice={submit.notice} messages={messages} />
+          </div>
         </div>
       </div>
-      <ConfirmDialog
-        open={submit.confirmLeaveOpen}
-        title={messages.leaveTitle}
-        description={messages.leaveDescription}
-        confirmLabel={messages.leaveConfirm}
-        cancelLabel={messages.leaveCancel}
-        tone="warning"
-        isConfirming={submit.isSubmitting}
-        onConfirm={submit.confirmLeave}
-        onClose={submit.cancelLeave}
+      <GenerationDialogConfirms
+        open={confirm}
+        messages={messages}
+        total={total}
+        etaSeconds={etaSeconds}
+        pool={state.selection.pool}
+        quotaLeft={quotaRemaining(quota)}
+        isSubmitting={submit.isSubmitting}
+        isLeaveOpen={submit.confirmLeaveOpen}
+        onClose={() => setConfirm(null)}
+        onStart={() => {
+          setConfirm(null);
+          submit.submit();
+        }}
+        onDiscard={onClose}
+        onLeave={submit.confirmLeave}
+        onLeaveCancel={submit.cancelLeave}
       />
     </Modal>
   );
