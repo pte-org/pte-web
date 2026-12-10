@@ -116,10 +116,11 @@ const GenerationDialogContent = ({
         />
       }
     >
-      {/* Two columns only where the table and the 20rem side panel both fit. The summary stays in view while the table
-          scrolls; its height is capped to the modal body (90vh less header, footer and padding) so it never outgrows it. */}
+      {/* Two columns only where the table and the 20rem side panel both fit. There the summary stays in view while the
+          table scrolls; its height is capped to the modal body (90vh less header, footer and padding). In one column
+          the side column dissolves (display: contents): the summary strip goes above the table, the rest below it. */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-4">
+        <div className="order-2 min-w-0 space-y-4 xl:order-none">
           <GenerationMatrixToolbar
             taskTypes={taskTypes}
             presets={presets}
@@ -137,7 +138,7 @@ const GenerationDialogContent = ({
             pictureEnabled={quota?.pictureEnabled === true}
           />
         </div>
-        <div className="min-w-0 space-y-4 xl:sticky xl:top-0 xl:max-h-[calc(90vh-12rem)] xl:self-start xl:overflow-y-auto xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
+        <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-5 xl:sticky xl:top-0 xl:max-h-[calc(90vh-12rem)] xl:self-start xl:overflow-y-auto xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
           <GenerationSidebar
             state={state}
             total={total}
@@ -149,13 +150,9 @@ const GenerationDialogContent = ({
             cap={cap}
             messages={messages}
           />
-          <GenerationDialogNotices
-            notice={submit.notice}
-            problem={problem}
-            cap={cap}
-            remaining={quotaRemaining(quota)}
-            messages={messages}
-          />
+          <div className="order-3 xl:order-none">
+            <GenerationDialogNotices notice={submit.notice} messages={messages} />
+          </div>
         </div>
       </div>
       <ConfirmDialog

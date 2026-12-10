@@ -9,7 +9,7 @@ export const dialogMessages = {
   fillEachConfirmKeep: "Keep",
   poolPRACTICE: "Practice",
   poolEXAM: "Exam",
-  defaultCefrLabel: "Level for shortcuts",
+  defaultCefrLabel: "Shortcut level",
   sharedTopicsLabel: "Topics (optional, one per line)",
   sharedTopicsHint: "Used by every task type that has no topics of its own.",
 
@@ -53,7 +53,7 @@ export const dialogMessages = {
 
   presetFull: "Full exam",
   presetMultiplierLabel: "Exams",
-  presetMultiplierHint: "Full / skill shortcuts write one exam's questions per type × exams. Total = questions per exam × exams (not split between them).",
+  presetMultiplierHint: "Only for Full and the skill buttons: questions = one exam's questions × exams. Cells you type yourself are not multiplied.",
   presetSPEAKING: "All Speaking",
   presetWRITING: "All Writing",
   presetREADING: "All Reading",
