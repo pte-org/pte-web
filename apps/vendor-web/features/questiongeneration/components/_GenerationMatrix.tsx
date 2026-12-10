@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactElement } from "react";
 import { Alert, Button, cn, DisclosureChevron } from "@pte/ui";
 import {
   GENERATION_CEFR_LEVELS,
@@ -13,6 +13,8 @@ import type { DialogMessages } from "../messages/dialog.en";
 import { formatMessage } from "../messages/useDialogMessages";
 import { rowTotal } from "../utils/generationCefr";
 import type { MatrixTaskType } from "../utils/generationMatrix";
+import { nextCellIndex } from "../utils/matrixKeyboard";
+import { taskTypeLabel } from "../utils/taskTypeLabel";
 import { GenerationMatrixRow } from "./_GenerationMatrixRow";
 
 interface GenerationMatrixProps {
@@ -22,6 +24,21 @@ interface GenerationMatrixProps {
   /** The server paints AI pictures for Describe Image. */
   pictureEnabled: boolean;
 }
+
+const CELL_SELECTOR = "input[data-matrix-cell]";
+const REMOVED_NOTICE_MS = 8000;
+
+/** Up, down and Enter move between the cells like in a spreadsheet; every other key keeps its own meaning. */
+const moveBetweenCells = (event: KeyboardEvent<HTMLDivElement>): void => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || !target.matches(CELL_SELECTOR)) return;
+  const cells = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>(CELL_SELECTOR));
+  const next = nextCellIndex(event.key, cells.indexOf(target), cells.length, GENERATION_CEFR_LEVELS.length);
+  if (next === null) return;
+  event.preventDefault();
+  cells[next]?.focus();
+  cells[next]?.select();
+};
 
 const HEADER_CLASS = "text-xs font-medium uppercase text-[var(--ink-muted)]";
 
@@ -102,6 +119,20 @@ export const GenerationMatrix = ({
   pictureEnabled,
 }: GenerationMatrixProps): ReactElement => {
   const [selectedOnly, setSelectedOnly] = useState(false);
+  const [removedName, setRemovedName] = useState<string | null>(null);
+  useEffect(() => {
+    if (removedName === null) return undefined;
+    const timer = window.setTimeout(() => setRemovedName(null), REMOVED_NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [removedName]);
+  // A removed row is easy to miss far down the table, so the removal is said (with its undo) where the user is.
+  const trackedState: GenerationSelectionState = {
+    ...state,
+    removeRow: (taskType) => {
+      state.removeRow(taskType);
+      setRemovedName(taskTypeLabel(taskType));
+    },
+  };
   const selectedCount = state.selection.rows.length;
   if (taskTypes.length === 0) return <Alert tone="warning">{messages.noTaskTypes}</Alert>;
   const sections = GENERATION_SECTIONS.filter((section) =>
@@ -126,7 +157,10 @@ export const GenerationMatrix = ({
           sticking), so the sticky headers need no corners of their own, which would show the rows behind. They stick
           at -top-4 (the modal body has 1rem of padding above, which would otherwise show scrolling rows) and every
           background is opaque so rows never show through. */}
-      <div className="overflow-clip rounded-lg border border-[var(--shell-border)]">
+      <div
+        className="overflow-clip rounded-lg border border-[var(--shell-border)]"
+        onKeyDown={moveBetweenCells}
+      >
       <div
         className={cn(
           MATRIX_ROW_GRID,
@@ -136,7 +170,7 @@ export const GenerationMatrix = ({
       >
         <span>{messages.taskTypeColumn}</span>
         {GENERATION_CEFR_LEVELS.map((level) => (
-          <span key={level} className="text-center">
+          <span key={level} title={messages[`cefrName${level}`]} className="text-center">
             {level}
           </span>
         ))}
@@ -148,13 +182,31 @@ export const GenerationMatrix = ({
           key={section}
           section={section}
           types={taskTypes.filter((type) => type.section === section)}
-          state={state}
+          state={trackedState}
           messages={messages}
           pictureEnabled={pictureEnabled}
           selectedOnly={selectedOnly && selectedCount > 0}
         />
       ))}
       </div>
+      {removedName !== null ? (
+        <div
+          role="status"
+          className="sticky -bottom-4 z-30 flex items-center justify-between gap-3 rounded-lg border border-[var(--shell-border)] bg-[var(--surface-card)] px-3 py-2 text-sm shadow-lg"
+        >
+          <span>{formatMessage(messages.rowRemovedNotice, { name: removedName })}</span>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => {
+              state.undo();
+              setRemovedName(null);
+            }}
+          >
+            {messages.rowRemovedUndo}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 };

@@ -24,7 +24,7 @@ interface BarListProps {
 }
 
 const BarList = ({ title, bars, max }: BarListProps): ReactElement => (
-  <section className="space-y-2">
+  <section className="space-y-1.5">
     <h3 className="text-xs font-medium uppercase text-[var(--ink-muted)]">{title}</h3>
     {bars.map((bar) => (
       <div
@@ -63,7 +63,7 @@ export const GenerationDistribution = ({
     value: sections[section] ?? 0,
   }));
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <BarList
         title={messages.sideDistribution}
         bars={levelBars}

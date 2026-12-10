@@ -156,6 +156,8 @@ export const GenerationMatrixRow = ({
               max={GENERATION_CELL_MAX}
               placeholder={MATRIX_EMPTY_CELL}
               aria-label={formatMessage(messages.matrixCellLabel, { taskType: name, level })}
+              title={value > 0 ? undefined : messages.matrixEmptyCellHint}
+              data-matrix-cell=""
               className={cn(
                 "text-center",
                 // Empty cells stay quiet (soft fill, no outline) so the filled ones stand out.
