@@ -25,7 +25,7 @@ import { GenerationDialogConfirms, type GenerationConfirm } from "./_GenerationD
 import { GenerationDialogFooter } from "./_GenerationDialogFooter";
 import { GenerationDialogNotices } from "./_GenerationDialogNotices";
 import { GenerationMatrix } from "./_GenerationMatrix";
-import { GenerationMixSlot, GenerationSharedTopics } from "./_GenerationMixNote";
+import { GenerationSharedTopics } from "./_GenerationMixNote";
 import { GenerationMatrixToolbar } from "./_GenerationMatrixToolbar";
 import { GenerationSidebar } from "./_GenerationSidebar";
 
@@ -126,7 +126,7 @@ const GenerationDialogContent = ({
       }
     >
       {/* Two columns only where the table and the 20rem side panel both fit. The modal body is the only scroll: the
-          side column is short enough to stay pinned whole (a scroll of its own would nest two). In one
+          side column is kept short enough to stay pinned whole, so it has no scroll of its own. In one
           column the side column dissolves (display: contents): the summary strip goes above the table, the rest
           below it. */}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
@@ -141,7 +141,6 @@ const GenerationDialogContent = ({
             state={state}
             messages={messages}
           />
-          <GenerationMixSlot mix={mix} shares={shares} state={state} messages={messages} />
           <GenerationMatrix
             taskTypes={taskTypes}
             state={state}
@@ -150,7 +149,7 @@ const GenerationDialogContent = ({
           />
           <GenerationSharedTopics state={state} messages={messages} />
         </div>
-        <div className="contents xl:sticky xl:-top-4 xl:flex xl:min-w-0 xl:flex-col xl:gap-4 xl:self-start xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
+        <div className="contents xl:sticky xl:-top-4 xl:flex xl:min-w-0 xl:flex-col xl:gap-3 xl:self-start xl:border-l xl:border-[var(--shell-border)] xl:pl-6">
           <GenerationSidebar
             state={state}
             total={total}
