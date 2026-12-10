@@ -6,7 +6,6 @@ export { ExamParticipantsTab } from "./ExamParticipantsTab";
 export { ExamSubmissionsTab } from "./ExamSubmissionsTab";
 export { ExaminerTab } from "./ExaminerTab";
 export { SessionTable } from "./SessionTable";
-export { CreateSessionModal } from "./CreateSessionModal";
 export { CreateExamWizard } from "./CreateExamWizard";
 export { ProctorAssignmentSection } from "./ProctorAssignmentSection";
 export { AssignProctorModal } from "./AssignProctorModal";
