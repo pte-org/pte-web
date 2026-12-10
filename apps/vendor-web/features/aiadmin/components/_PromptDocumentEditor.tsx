@@ -1,12 +1,14 @@
 "use client";
 
 import type { ReactElement } from "react";
+import type { PromptSectionUsage } from "@pte/api-client";
 import { Badge, Button, Input, SortableList } from "@pte/ui";
 import type { PromptEditCopy } from "../promptEditConstants";
 import { newSectionId, removeAt, reorderByIds, replaceAt } from "../promptEditing";
 import { LEVELS_SECTION_ID, parseLevelSection } from "../promptLevels";
 import type { DocumentSection, PromptDocumentDraft } from "../promptText";
 import { AutoGrowTextarea } from "./_AutoGrowTextarea";
+import { ChecklistRowsEditor } from "./_ChecklistRowsEditor";
 import { PromptLevelsView } from "./_PromptLevelsView";
 import { PromptOutputEditor } from "./_PromptOutputEditor";
 import { SectionFold, isLongSection } from "./_SectionFold";
@@ -19,8 +21,18 @@ interface PromptDocumentEditorProps {
   lockedIds: readonly string[];
   /** For a scoring prompt: its task type's scoring rubric page, linked from the level descriptions. */
   rubricHref?: string;
+  /** The pipeline step that reads each section, by id; a section without one (just added) takes `defaultUsage`. */
+  usage?: Readonly<Record<string, PromptSectionUsage>>;
+  defaultUsage?: PromptSectionUsage;
   onChange: (draft: PromptDocumentDraft) => void;
 }
+
+const USAGE_COPY: Record<PromptSectionUsage, keyof PromptEditCopy> = {
+  WRITE: "USAGE_WRITE",
+  WRITE_AND_REVIEW: "USAGE_WRITE_AND_REVIEW",
+  REVIEW: "USAGE_REVIEW",
+  SCORE: "USAGE_SCORE",
+};
 
 
 /** An output section lists the fields of the AI's reply; the code that reads the reply needs them as they are. */
@@ -32,9 +44,11 @@ const isOutput = (section: DocumentSection): boolean => section.fields !== null;
  * shown: its field names are read by code.
  */
 export const PromptDocumentEditor = ({
-  draft, copy, readOnly, lockedIds, rubricHref, onChange,
+  draft, copy, readOnly, lockedIds, rubricHref, usage, defaultUsage, onChange,
 }: PromptDocumentEditorProps): ReactElement => {
   const isLocked = (section: DocumentSection): boolean => lockedIds.includes(section.id);
+  const usageOf = (section: DocumentSection): PromptSectionUsage | undefined =>
+    usage && Object.keys(usage).length > 0 ? (usage[section.id] ?? defaultUsage) : undefined;
   return (
   <div className="space-y-5">
     <Input
@@ -51,6 +65,10 @@ export const PromptDocumentEditor = ({
       disabled={readOnly}
       onChange={(event) => onChange({ ...draft, intro: event.target.value })}
     />
+    {draft.checklist && (
+      <ChecklistRowsEditor rows={draft.checklist} copy={copy} readOnly={readOnly}
+        onChange={(checklist) => onChange({ ...draft, checklist })} />
+    )}
     <SortableList
       items={draft.sections}
       getId={(section) => section.id}
@@ -98,6 +116,7 @@ export const PromptDocumentEditor = ({
           <SectionFold long={isLongSection(section)} label={label} header={<>
             <Input aria-label={copy.SECTION_TITLE} placeholder={copy.SECTION_TITLE} className="flex-1 font-semibold"
               value={section.title} disabled={readOnly} onChange={(event) => update({ ...section, title: event.target.value })} />
+            {usageOf(section) && <Badge variant="info">{copy[USAGE_COPY[usageOf(section) as PromptSectionUsage]]}</Badge>}
             {!readOnly && (
               <Button variant="danger" appearance="ghost" size="sm" iconOnly aria-label={copy.DELETE_SECTION}
                 onClick={() => onChange({ ...draft, sections: removeAt(draft.sections, index) })}>✕</Button>

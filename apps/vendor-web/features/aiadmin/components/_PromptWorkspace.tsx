@@ -7,7 +7,9 @@ import { PROMPT_GUIDE_COPY } from "../promptGuide";
 import {
   getUserFacingApiErrorMessage,
   type CurrentUser,
+  type PromptChecklistRow,
   type PromptContent,
+  type PromptSectionUsage,
   type PromptCategory,
   type PromptTestResponse,
   type PromptWorkspaceResponse,
@@ -16,6 +18,7 @@ import { useChangePromptStatus, useSavePromptProposal, useTestPromptVersion } fr
 import { PROMPT_EDIT_COPY, fill } from "../promptEditConstants";
 import { hasPromptTest, mayPropose, promptActions } from "../promptEditing";
 import { scoringPromptTaskType } from "../promptLevels";
+import { fromChecklistDraft } from "../promptChecklist";
 import { draftChanged, draftIsComplete, toContent, toDraft, type PromptDocumentDraft } from "../promptText";
 import { PromptDiffView } from "./_PromptDiffView";
 import { PromptDocumentEditor } from "./_PromptDocumentEditor";
@@ -33,6 +36,14 @@ interface PromptWorkspaceProps {
 }
 
 type Tab = "content" | "changes" | "history";
+
+/** The step that reads a section an editor has just added, before the server labels it. */
+const DEFAULT_USAGE: Partial<Record<PromptCategory, PromptSectionUsage>> = {
+  GENERATION: "WRITE",
+  SHARED: "WRITE",
+  REVIEW: "REVIEW",
+  SCORING: "SCORE",
+};
 type Dialog = "accept" | "drop" | "return" | null;
 
 /**
@@ -49,7 +60,8 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
   const caller = { publicId: user.publicId, roles: user.roles };
   const actions = proposal ? promptActions(proposal, caller) : null;
   const canEdit = proposal ? (actions?.edit ?? false) : mayPropose(caller);
-  const saved = useMemo(() => toDraft((proposal ?? live).content), [proposal, live]);
+  const shown = proposal ?? live;
+  const saved = useMemo(() => toDraft(shown.content, shown.checklist), [shown]);
   const [draft, setDraft] = useState<PromptDocumentDraft>(saved);
   // A proposal waiting for a reviewer opens on its changes: that is what the reviewer came to read.
   const [tab, setTab] = useState<Tab>(proposal?.status === "PENDING" && actions?.approve ? "changes" : "content");
@@ -67,9 +79,9 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
 
   // An older version comes back into the editor as unsaved changes; saving it makes it the proposal, which is then
   // tested and accepted like any other change.
-  const restore = (content: PromptContent): void => {
+  const restore = (content: PromptContent, checklist?: PromptChecklistRow[]): void => {
     setError(null);
-    setDraft(toDraft(content));
+    setDraft(toDraft(content, checklist));
     setTab("content");
   };
 
@@ -113,7 +125,8 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
         {tab === "content" && (
           <div className="space-y-4">
             {notice && <Alert tone="info">{notice}</Alert>}
-            <PromptDocumentEditor draft={draft} copy={copy} readOnly={!canEdit} lockedIds={lockedIds} rubricHref={rubricHref} onChange={setDraft} />
+            <PromptDocumentEditor draft={draft} copy={copy} readOnly={!canEdit} lockedIds={lockedIds} rubricHref={rubricHref}
+              usage={shown.sectionUsage} defaultUsage={DEFAULT_USAGE[category]} onChange={setDraft} />
             {canEdit && dirty && (
               <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 rounded-lg border border-[var(--shell-border)] bg-[var(--surface-card)] p-3">
                 {!complete && <span className="mr-auto text-xs text-[var(--blush-action)]">{copy.INCOMPLETE}</span>}
@@ -125,13 +138,18 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
                   onClick={() => {
                     setError(null);
                     // The sample of the last run belongs to the content before this save.
-                    save.mutate({ content: toContent(draft), expectedLockVersion: proposal?.lockVersion, baseVersionNo: live.versionNo },
+                    save.mutate({
+                      content: toContent(draft),
+                      expectedLockVersion: proposal?.lockVersion,
+                      baseVersionNo: live.versionNo,
+                      checklist: draft.checklist ? fromChecklistDraft(draft.checklist) : undefined,
+                    },
                       {
                         // The server may tidy what it stores (locked sections, spacing): show what was saved, so the
                         // editor is not left marked unsaved after a save that went through.
                         onSuccess: (stored) => {
                           setLatestTest(null);
-                          setDraft(toDraft(stored.content));
+                          setDraft(toDraft(stored.content, stored.checklist));
                         },
                         onError: failure,
                       });

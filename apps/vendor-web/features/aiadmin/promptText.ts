@@ -1,4 +1,5 @@
-import type { PromptBlock, PromptContent } from "@pte/api-client";
+import type { PromptBlock, PromptChecklistRow, PromptContent } from "@pte/api-client";
+import { checklistIsComplete, toChecklistDraft, type ChecklistRowDraft } from "./promptChecklist";
 
 /** One row of a JSON reply; `id` only keeps the row in place while it is dragged or edited. */
 export interface FieldRow {
@@ -24,6 +25,8 @@ export interface PromptDocumentDraft {
   title: string;
   intro: string;
   sections: DocumentSection[];
+  /** The reviewer's criteria as name/question rows; absent for every other prompt. */
+  checklist?: ChecklistRowDraft[];
 }
 
 const BULLET = "- ";
@@ -120,7 +123,8 @@ const fieldsBlock = (rows: readonly FieldRow[]): PromptBlock => ({
   sentToAi: true,
 });
 
-export const toDraft = (content: PromptContent): PromptDocumentDraft => ({
+export const toDraft = (content: PromptContent, checklist?: readonly PromptChecklistRow[]): PromptDocumentDraft => ({
+  ...(checklist && checklist.length > 0 ? { checklist: toChecklistDraft(checklist) } : {}),
   title: content.title,
   intro: blocksToText(content.intro),
   sections: content.sections.map((section) => {
@@ -159,6 +163,7 @@ export function draftIsComplete(draft: PromptDocumentDraft): boolean {
   return (
     draft.title.trim() !== "" &&
     draft.sections.every(sectionIsComplete) &&
-    (draft.intro.trim() !== "" || draft.sections.length > 0)
+    checklistIsComplete(draft.checklist) &&
+    (draft.intro.trim() !== "" || draft.sections.length > 0 || (draft.checklist?.length ?? 0) > 0)
   );
 }
