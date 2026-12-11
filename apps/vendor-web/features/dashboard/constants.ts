@@ -7,10 +7,6 @@ export const ADMIN_DASHBOARD_QUERY_KEY = ["adminDashboard"] as const;
 /** Server aggregates are cached for 60 seconds (admin TTL). */
 export const ADMIN_DASHBOARD_STALE_TIME_MS = 60_000;
 
-export const RECENT_TENANTS_LIMIT = 5;
-export const TOP_UTILISATION_LIMIT = 5;
-export const OLDEST_APPLICATIONS_LIMIT = 5;
-export const OLDEST_TICKETS_LIMIT = 5;
 export const PERCENT_SCALE = 100;
 export const SEAT_NEAR_LIMIT_PERCENT = 90;
 

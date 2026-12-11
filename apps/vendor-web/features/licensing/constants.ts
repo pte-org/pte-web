@@ -1,66 +1,12 @@
-import type { BadgeVariant } from "@pte/ui";
-import type { GrantQuotaInput, LicenseStatus } from "./types";
-
 export const LICENSES_QUERY_KEY = ["licenses"] as const;
 export const QUOTA_HISTORY_QUERY_KEY = ["quotaHistory"] as const;
 
-export const LICENSING_TEXT = {
-  TITLE: "Licenses",
-  ACTION_RENEW: "Renew",
-  ACTION_HISTORY: "View History",
-  ACTION_EXPORT_PDF: "Export PDF",
-  STAT_TOTAL: "Total licenses",
-  STAT_ACTIVE: "Active",
-  STAT_SUSPENDED: "Suspended",
-  STAT_TOTAL_SEATS: "Total student seats",
-  EMPTY_TITLE: "No licenses found",
-  EMPTY_VALUE: "—",
-} as const;
 
-export const LICENSE_TABLE_HEADERS = {
-  TENANT: "Organization",
-  PLAN: "Plan",
-  STATUS: "Status",
-  SEATS: "Student Limit",
-  ACTIONS: "Actions",
-} as const;
 
-export const LICENSE_STATUS_LABELS: Record<LicenseStatus, string> = {
-  active: "Active",
-  suspended: "Suspended",
-};
 
-export const LICENSE_STATUS_VARIANT: Record<LicenseStatus, BadgeVariant> = {
-  active: "success",
-  suspended: "neutral",
-};
 
-export const GRANT_QUOTA_TEXT = {
-  TITLE: "Grant Quota",
-  PACKAGE_LABEL: "Package",
-  PACKAGE_PLACEHOLDER: "Select a package",
-  AMOUNT_LABEL: "Additional Seats",
-  AMOUNT_PLACEHOLDER: "e.g. 100",
-  AMOUNT_HELPER: "Added on top of the current student limit.",
-  NOTE_LABEL: "Note",
-  NOTE_PLACEHOLDER: "Optional reason for this grant...",
-  CANCEL: "Cancel",
-  SUBMIT: "Grant Quota",
-  SUCCESS: "Quota granted successfully.",
-  CONFLICT:
-    "This tenant's quota was just changed by someone else. Please review the current value and try again.",
-} as const;
 
-export const GRANT_QUOTA_ERRORS = {
-  REQUIRED: "This field is required.",
-  AMOUNT_INVALID: "Enter a whole number of at least 1.",
-} as const;
 
-export const EMPTY_GRANT_QUOTA: GrantQuotaInput = {
-  packageName: "",
-  amount: "",
-  note: "",
-};
 
 export const QUOTA_HISTORY_TEXT = {
   TITLE: "Quota History",

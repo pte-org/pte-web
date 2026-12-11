@@ -4,10 +4,6 @@ export const SUBSCRIPTIONS_QUERY_KEY = ["commercialization", "subscriptions"] as
 export const STUDENT_QUOTA_QUERY_KEY = ["commercialization", "student-quota"] as const;
 export const PLANS_HOME_HREF = "/#plans";
 
-export const CANCEL_ORDER_ERROR_MESSAGES: Record<string, string> = {
-  ORDER_NOT_FOUND: "Order not found. Please refresh and try again.",
-  ORDER_NOT_CANCELLABLE: "This order cannot be cancelled. Only pending orders can be cancelled.",
-};
 
 export const BILLING_TEXT = {
   BACK_TO_PLANS: "Back to Plans & billing",

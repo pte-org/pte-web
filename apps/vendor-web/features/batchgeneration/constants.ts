@@ -39,9 +39,6 @@ export const CANCELLABLE_BATCH_STATUSES: readonly QuestionGenerationBatchStatus[
   "PAUSED",
 ];
 export const PAUSABLE_BATCH_STATUSES: readonly QuestionGenerationBatchStatus[] = ["QUEUED", "RUNNING"];
-/** Stopping or stopped by a pause. */
-export const HALTED_BATCH_STATUSES: readonly QuestionGenerationBatchStatus[] = ["PAUSING", "PAUSED"];
-export const FINISHED_JOB_STATUSES: readonly QuestionGenerationJobStatus[] = ["COMPLETED", "FAILED", "CANCELLED"];
 
 export const BATCH_STATUS_VARIANT: Record<QuestionGenerationBatchStatus, BadgeVariant> = {
   QUEUED: "info",

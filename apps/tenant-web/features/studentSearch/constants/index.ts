@@ -125,34 +125,12 @@ export const STUDENT_ROSTER_FILTER_TEXT = {
   cancel: "Cancel",
 } as const;
 
-export const STUDENT_ROSTER_SORT_OPTIONS = [
-  { value: "CREATED_AT_DESC", label: "Recently added", sort: "CREATED_AT", direction: "DESC" },
-  { value: "FULL_NAME_ASC", label: "Full name: A–Z", sort: "FULL_NAME", direction: "ASC" },
-  { value: "FULL_NAME_DESC", label: "Full name: Z–A", sort: "FULL_NAME", direction: "DESC" },
-  {
-    value: "STUDENT_CODE_ASC",
-    label: "Student code: A–Z",
-    sort: "STUDENT_CODE",
-    direction: "ASC",
-  },
-  {
-    value: "STUDENT_CODE_DESC",
-    label: "Student code: Z–A",
-    sort: "STUDENT_CODE",
-    direction: "DESC",
-  },
-] as const;
 
 export const STUDENT_STATUS_LABELS = {
   ACTIVE: "Active",
   SUSPENDED: "Suspended",
 } as const;
 
-export const STUDENT_STATUS_FILTER_OPTIONS = [
-  { value: "", label: "All statuses" },
-  { value: "ACTIVE", label: STUDENT_STATUS_LABELS.ACTIVE },
-  { value: "SUSPENDED", label: STUDENT_STATUS_LABELS.SUSPENDED },
-] as const;
 
 export const STUDENT_STATUS_VARIANT = {
   ACTIVE: "success",
