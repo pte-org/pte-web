@@ -273,7 +273,8 @@ export type AudienceDecisionReason =
   | "ALREADY_STARTED"
   | "SCHEDULE_OVERLAP"
   | "OUTSIDE_TENANT"
-  | "CAPACITY_EXCEEDED";
+  | "CAPACITY_EXCEEDED"
+  | "MISSING_PHOTO";
 
 export interface AudienceMemberResponse {
   studentPublicId: string;

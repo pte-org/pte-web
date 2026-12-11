@@ -51,8 +51,10 @@ import {
   useClassMemberships,
   useCreateTenantStudents,
   useReactivateStudent,
+  useRemoveStudentPhoto,
   useStudentRoster,
   useSuspendStudent,
+  useUploadStudentPhoto,
 } from "../../../../features/studentSearch/api";
 import {
   CLASS_MEMBERSHIPS_QUERY_KEY,
@@ -89,6 +91,7 @@ describe("studentSearch Queries", () => {
       search: "alex",
       status: "ACTIVE",
       assignmentStatus: "ALL",
+      photoStatus: "MISSING",
       sort: "FULL_NAME",
       direction: "ASC",
     });
@@ -102,6 +105,7 @@ describe("studentSearch Queries", () => {
       "",
       "ACTIVE",
       "ALL",
+      "MISSING",
       "FULL_NAME",
       "ASC",
     ]);
@@ -113,6 +117,42 @@ describe("studentSearch Queries", () => {
 });
 
 describe("studentSearch Mutations", () => {
+  it("useUploadStudentPhoto uploads then attaches the photo and refreshes the roster", async () => {
+    api.uploadStudentPhoto.mockResolvedValue("media-1");
+    api.setStudentPhoto.mockResolvedValue({ publicId: "s1" });
+    useUploadStudentPhoto();
+    const file = new File(["x"], "face.png", { type: "image/png" });
+
+    await lastMutation().mutationFn?.({ publicId: "s1", file } as never);
+    expect(api.uploadStudentPhoto).toHaveBeenCalledWith(hoisted.apiClient, file);
+    expect(api.setStudentPhoto).toHaveBeenCalledWith(hoisted.apiClient, "s1", "media-1");
+
+    lastMutation().onSuccess?.();
+    expect(hoisted.invalidateQueries).toHaveBeenCalledWith({ queryKey: STUDENT_ROSTER_QUERY_KEY });
+    expect(hoisted.invalidateQueries).toHaveBeenCalledWith({ queryKey: TENANT_USERS_QUERY_KEY });
+  });
+
+  it("useUploadStudentPhoto does not attach anything when the upload fails", async () => {
+    api.uploadStudentPhoto.mockRejectedValue(new Error("cloudinary"));
+    api.setStudentPhoto.mockReset();
+    useUploadStudentPhoto();
+
+    await expect(
+      lastMutation().mutationFn?.({ publicId: "s1", file: new File(["x"], "a.png") } as never),
+    ).rejects.toThrow("cloudinary");
+    expect(api.setStudentPhoto).not.toHaveBeenCalled();
+  });
+
+  it("useRemoveStudentPhoto deletes the photo and refreshes the roster", async () => {
+    api.removeStudentPhoto.mockResolvedValue({ publicId: "s1" });
+    useRemoveStudentPhoto();
+
+    await lastMutation().mutationFn?.("s1" as never);
+    expect(api.removeStudentPhoto).toHaveBeenCalledWith(hoisted.apiClient, "s1");
+    lastMutation().onSuccess?.();
+    expect(hoisted.invalidateQueries).toHaveBeenCalledWith({ queryKey: STUDENT_ROSTER_QUERY_KEY });
+  });
+
   it("useCreateTenantStudents creates students and invalidates caches", async () => {
     api.bulkCreateUsers.mockResolvedValue({ createdCount: 1 });
     useCreateTenantStudents();

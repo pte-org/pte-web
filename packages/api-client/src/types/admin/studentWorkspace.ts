@@ -20,6 +20,9 @@ export interface StudentDetailResponse {
   dateOfBirth: string | null;
   mustChangePassword: boolean;
   assignment: StudentAssignmentView | null;
+  hasPhoto: boolean;
+  photoThumbnailUrl: string | null;
+  photoUrl: string | null;
 }
 
 export type StudentAttemptStatus = "CREATED" | "IN_PROGRESS" | "SUBMITTED";

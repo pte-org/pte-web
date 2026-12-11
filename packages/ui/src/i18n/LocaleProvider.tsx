@@ -543,6 +543,29 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.students.status": "Trạng thái",
     "tenant.students.allPrograms": "Tất cả chương trình",
     "tenant.students.allStatuses": "Tất cả trạng thái",
+    "tenant.studentPhoto.columnHeader": "Ảnh",
+    "tenant.studentPhoto.addOptional": "Thêm ảnh (không bắt buộc)",
+    "tenant.studentPhoto.change": "Đổi ảnh",
+    "tenant.studentPhoto.clear": "Xóa ảnh",
+    "tenant.studentPhoto.uploadFailedAfterCreate":
+      "Đã tạo học viên nhưng tải ảnh thất bại, hãy tải lại từ avatar trong bảng.",
+    "tenant.studentPhoto.upload": "Tải ảnh lên",
+    "tenant.studentPhoto.replace": "Thay ảnh",
+    "tenant.studentPhoto.remove": "Xóa ảnh",
+    "tenant.studentPhoto.uploading": "Đang tải lên...",
+    "tenant.studentPhoto.enlargeLabel": "Xem ảnh của {name}",
+    "tenant.studentPhoto.noPhotoLabel": "{name} chưa có ảnh",
+    "tenant.studentPhoto.closeLabel": "Đóng",
+    "tenant.studentPhoto.filterLabel": "Ảnh",
+    "tenant.studentPhoto.filterAll": "Tất cả ảnh",
+    "tenant.studentPhoto.filterHas": "Đã có ảnh",
+    "tenant.studentPhoto.filterMissing": "Chưa có ảnh",
+    "tenant.studentPhoto.invalidType": "Hãy chọn ảnh JPG hoặc PNG.",
+    "tenant.studentPhoto.tooLarge": "Ảnh không được vượt quá 5 MB.",
+    "tenant.studentPhoto.removeTitle": "Xóa ảnh học viên",
+    "tenant.studentPhoto.removeDescription": "Xóa ảnh của {name}? Học viên sẽ không thể được gán vào kỳ thi cho đến khi tải ảnh mới lên.",
+    "tenant.studentPhoto.removeConfirm": "Xóa ảnh",
+    "tenant.studentPhoto.cancel": "Hủy",
     "tenant.students.active": "Đang hoạt động",
     "tenant.students.suspended": "Tạm khóa",
     "tenant.students.unassigned": "Chưa phân lớp",
@@ -1174,6 +1197,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.SELECT_ALL_FILTERED": "Chọn tất cả học viên trong danh sách này",
     "tenant.createExam.SELECT_STUDENT": "Chọn học viên",
     "tenant.createExam.NO_CLASS_BADGE": "Chưa có lớp",
+    "tenant.createExam.MISSING_PHOTO_REASON":
+      "Chưa có ảnh — hãy tải ảnh lên ở trang Học viên",
     "tenant.createExam.BUSY_REASON":
       "Trùng giờ: {exam}",
     "tenant.createExam.BUSY_SELECTED":
@@ -1272,6 +1297,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
       "Tất cả học viên đã chọn đều đang có kỳ thi khác trùng giờ này, nên kỳ thi sẽ không có ai dự thi. Hãy đổi giờ hoặc thêm học viên khác.",
     "tenant.createExam.preflight.AUDIENCE_CONFLICT_BLOCKED":
       "Một số học viên bị trùng lịch với kỳ thi khác.",
+    "tenant.createExam.preflight.AUDIENCE_MISSING_PHOTO":
+      "Một số học viên chưa có ảnh đối chiếu. Hãy tải ảnh lên ở trang Học viên hoặc xóa họ khỏi kỳ thi.",
     "tenant.createExam.preflight.AUDIENCE_CHANGED_REQUIRES_REGENERATION":
       "Danh sách học viên đã thay đổi trong lúc chuẩn bị kỳ thi. Hãy tạo lại đề trước khi phát hành.",
     "tenant.createExam.preflight.SESSION_CAPACITY_EXCEEDED":

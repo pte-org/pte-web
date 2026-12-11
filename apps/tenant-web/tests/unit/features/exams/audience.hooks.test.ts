@@ -9,9 +9,9 @@ const hoisted = vi.hoisted(() => ({
     { classPublicId: "cls-2", className: "Class 10B", programPublicId: "prog-2", programName: "TOEIC", status: "INACTIVE" },
   ],
   tenantStudents: [
-    { publicId: "stu-1", fullName: "Alice Student", email: "alice@test.com", studentCode: "S001", status: "ACTIVE" },
-    { publicId: "stu-2", fullName: "Bob Student", email: "bob@test.com", studentCode: "S002", status: "ACTIVE" },
-    { publicId: "stu-3", fullName: "Charlie Inactive", email: "charlie@test.com", studentCode: "S003", status: "INACTIVE" },
+    { publicId: "stu-1", fullName: "Alice Student", email: "alice@test.com", studentCode: "S001", status: "ACTIVE", hasPhoto: true },
+    { publicId: "stu-2", fullName: "Bob Student", email: "bob@test.com", studentCode: "S002", status: "ACTIVE", hasPhoto: true },
+    { publicId: "stu-3", fullName: "Charlie Inactive", email: "charlie@test.com", studentCode: "S003", status: "INACTIVE", hasPhoto: true },
   ],
   organizations: [{ publicId: "org-1", name: "Test Org" }],
   programs: [
@@ -81,6 +81,37 @@ describe("features/exams/hooks - Audience & Timing", () => {
       expect(onSourcesChange).not.toHaveBeenCalled();
       picker.toggleAllFiltered();
       expect(onSourcesChange).toHaveBeenCalledWith([{ sourceType: "STUDENT", sourcePublicId: "stu-1" }]);
+    });
+
+    it("keeps a student without a photo out of a tick and of select-all, but lets a picked one be unticked", () => {
+      let picker!: ReturnType<typeof useAudienceStudentPicker>;
+      const onSourcesChange = vi.fn();
+      hoisted.tenantStudents[1].hasPhoto = false;
+      try {
+        renderToStaticMarkup(createElement(() => {
+          picker = useAudienceStudentPicker({ open: true, sources: [], onSourcesChange });
+          return null;
+        }));
+
+        expect(picker.students.find((student) => student.publicId === "stu-2")?.missingPhoto).toBe(true);
+        expect(picker.students.find((student) => student.publicId === "stu-1")?.missingPhoto).toBe(false);
+        expect(picker.selectableInFilterCount).toBe(1);
+        picker.toggleStudent("stu-2");
+        expect(onSourcesChange).not.toHaveBeenCalled();
+        picker.toggleAllFiltered();
+        expect(onSourcesChange).toHaveBeenCalledWith([{ sourceType: "STUDENT", sourcePublicId: "stu-1" }]);
+
+        const sources: AudienceSourceRequest[] = [{ sourceType: "STUDENT", sourcePublicId: "stu-2" }];
+        renderToStaticMarkup(createElement(() => {
+          picker = useAudienceStudentPicker({ open: true, sources, onSourcesChange });
+          return null;
+        }));
+        onSourcesChange.mockClear();
+        picker.toggleStudent("stu-2");
+        expect(onSourcesChange).toHaveBeenCalledWith([]);
+      } finally {
+        hoisted.tenantStudents[1].hasPhoto = true;
+      }
     });
 
     it("counts a busy student picked before the time changed, and still lets them be unticked", () => {
