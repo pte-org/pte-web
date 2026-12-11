@@ -23,18 +23,6 @@ export const ROSTER_TEXT = {
 
 export const ACCEPTED_FILE_TYPE = ".xlsx";
 
-export const ADD_STUDENT_TEXT = {
-  TITLE: "Add Student",
-  EMAIL_LABEL: "Email",
-  FULL_NAME_LABEL: "Full name",
-  STUDENT_CODE_LABEL: "Student code",
-  CLASS_LABEL: "Class",
-  PHONE_LABEL: "Phone",
-  DOB_LABEL: "Date of birth",
-  SUBMIT: "Add Student",
-  SUBMITTING: "Adding...",
-  SUCCESS: "Student account created and enrolled.",
-} as const;
 
 export const LEARNERS_OVERVIEW_TEXT = {
   TITLE: "Learners",
@@ -88,11 +76,6 @@ export const SKIPPED_ROW_REASON_MESSAGES: Record<string, string> = {
 export const SKIPPED_ROW_UNKNOWN_REASON =
   "This row could not be imported. Please review it and try again.";
 
-export const ROSTER_REVIEW_TABLE_HEADERS = {
-  EMAIL: "Email",
-  FULL_NAME: "Full Name",
-  CLASS_NAME: "Class",
-} as const;
 
 export const RESET_STUDENT_PASSWORD_TEXT = {
   TITLE: "Reset Password",

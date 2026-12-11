@@ -1,8 +1,4 @@
-import type {
-  QuestionGenerationCheckDetail,
-  QuestionGenerationCheckStep,
-  QuestionGenerationLiveCheck,
-} from "@pte/api-client";
+import type { QuestionGenerationCheckDetail, QuestionGenerationCheckStep } from "@pte/api-client";
 
 /** The words of the checks made while a draft is written (see the "check" event of the live view). */
 export interface CheckCopy {
@@ -187,5 +183,3 @@ export const REVIEW_STEPS: readonly QuestionGenerationCheckStep[] = [
   "REVIEW_WRITE",
   "REVIEW_VERDICT",
 ];
-export const isReviewCheck = (check: QuestionGenerationLiveCheck): boolean =>
-  REVIEW_STEPS.includes(check.step);

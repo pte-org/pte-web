@@ -1,6 +1,5 @@
 import { EXAM_TEMPLATE_SECTIONS } from "../scoretemplate/constants";
 
-export const EXAM_STUDIO_ROUTE = "/admin/exam-studio";
 export const QUESTION_ROUTE = "/admin/questions";
 export const QUESTION_TYPES_ROUTE = "/admin/question-types";
 export const NEW_QUESTION_ROUTE = `${QUESTION_ROUTE}/new`;
@@ -13,9 +12,6 @@ export const STUDIO_PERCENT_SCALE = 100;
 export const STUDIO_QUESTION_PAGE_SIZE = 20;
 /** How long a search stays quiet before it is sent, so typing does not send a request per key. */
 export const STUDIO_SEARCH_DELAY_MS = 300;
-export const STUDIO_MAX_COUNT_LIMIT = 20;
-export const STUDIO_PREP_OPTIONS_SECONDS = [3, 10, 20, 25, 30, 35, 40] as const;
-export const STUDIO_RESPONSE_OPTIONS_SECONDS = [10, 15, 40, 60, 90, 120, 600, 1200] as const;
 export const SECONDS_PER_MINUTE = 60;
 /** Cards a board column loads at first, and how many more each "show more" adds. */
 export const KANBAN_COLUMN_PAGE_SIZE = 20;
