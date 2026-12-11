@@ -188,6 +188,7 @@ export const CREATE_EXAM_WIZARD_TEXT = {
   SELECT_ALL_FILTERED: "Select all students in this list",
   SELECT_STUDENT: "Select student",
   NO_CLASS_BADGE: "No class",
+  MISSING_PHOTO_REASON: "Missing photo — upload one on the Students page",
   BUSY_REASON:
     "Busy: {exam}",
   BUSY_SELECTED:
@@ -246,6 +247,8 @@ export const CREATE_EXAM_WIZARD_TEXT = {
     AUDIENCE_EMPTY: "No students were found from the selected audience sources.",
     AUDIENCE_NO_ELIGIBLE: "No students remain eligible after applying the reuse rule.",
     AUDIENCE_CONFLICT_BLOCKED: "Some students have a schedule conflict with another exam.",
+    AUDIENCE_MISSING_PHOTO:
+      "Some students have no reference photo. Upload their photos on the Students page, or remove them from the exam.",
     AUDIENCE_ALL_TIME_CONFLICT:
       "Every selected student already has another exam at this time, so this exam would have nobody to sit it. Pick another time or add other students.",
     AUDIENCE_CHANGED_REQUIRES_REGENERATION:

@@ -121,7 +121,7 @@ export function AudienceStudentPicker({
               {students.map((student) => {
                 const picked = selectedIds.has(student.publicId);
                 // Another exam takes this student at the same time: shown with why, pickable only to untick.
-                const locked = Boolean(student.busy) && !picked;
+                const locked = Boolean(student.busy || student.missingPhoto) && !picked;
                 return (
                 <li key={student.publicId}>
                   <label
@@ -146,6 +146,11 @@ export function AudienceStudentPicker({
                       <span className="block truncate text-xs text-[var(--ink-muted)]">
                         {student.contact}
                       </span>
+                      {student.missingPhoto && (
+                        <span className="block truncate text-xs font-medium text-[var(--blush-action)]">
+                          {wizardText.MISSING_PHOTO_REASON}
+                        </span>
+                      )}
                       {student.busy && (
                         <span className="block truncate text-xs font-medium text-[var(--blush-action)]">
                           {fillTemplate(wizardText.BUSY_REASON, { exam: describeBusy(student.busy, locale) })}

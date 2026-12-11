@@ -22,6 +22,8 @@ export interface AudienceStudent {
   group?: { className: string; programName: string };
   /** The overlapping exam that already takes the student; they cannot be picked while it does. */
   busy?: BusyMember;
+  /** The student has no reference photo, so they cannot be assigned until the host uploads one. */
+  missingPhoto?: boolean;
 }
 
 export interface UseAudienceStudentPickerOptions {
@@ -157,6 +159,7 @@ export function useAudienceStudentPicker({
                 ? { className: membership.className, programName: membership.programName }
                 : undefined,
               busy: busyStudents?.get(student.publicId),
+              missingPhoto: !student.hasPhoto,
             },
           ];
         })
@@ -186,10 +189,17 @@ export function useAudienceStudentPicker({
     () => students.filter((student) => selectedIds.has(student.publicId)).length,
     [selectedIds, students],
   );
-  // A busy student stays tickable only to be unticked; select-all never adds one.
+  // A busy or photo-less student stays tickable only to be unticked; select-all never adds one.
   const selectableStudents = useMemo(
-    () => students.filter((student) => !student.busy || selectedIds.has(student.publicId)),
+    () =>
+      students.filter(
+        (student) => (!student.busy && !student.missingPhoto) || selectedIds.has(student.publicId),
+      ),
     [selectedIds, students],
+  );
+  const missingPhotoIds = useMemo(
+    () => new Set(students.filter((student) => student.missingPhoto).map((s) => s.publicId)),
+    [students],
   );
   const busySelectedCount = useMemo(
     () => [...selectedIds].filter((studentPublicId) => busyStudents?.has(studentPublicId)).length,
@@ -209,7 +219,12 @@ export function useAudienceStudentPicker({
 
   const toggleStudent = useCallback(
     (studentPublicId: string): void => {
-      if (!selectedIds.has(studentPublicId) && busyStudents?.has(studentPublicId)) return;
+      if (
+        !selectedIds.has(studentPublicId) &&
+        (busyStudents?.has(studentPublicId) || missingPhotoIds.has(studentPublicId))
+      ) {
+        return;
+      }
       onSourcesChange(
         selectedIds.has(studentPublicId)
           ? sources.filter(
@@ -219,7 +234,7 @@ export function useAudienceStudentPicker({
           : [...sources, { sourceType: "STUDENT", sourcePublicId: studentPublicId }],
       );
     },
-    [busyStudents, onSourcesChange, selectedIds, sources],
+    [busyStudents, missingPhotoIds, onSourcesChange, selectedIds, sources],
   );
 
   const toggleAllFiltered = useCallback((): void => {

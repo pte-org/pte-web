@@ -13,6 +13,7 @@ const student: UserResponse = {
   publicId: "student", username: "student", email: "student@example.test", fullName: "Student",
   tenantId: "tenant", status: "ACTIVE", roles: ["STUDENT"], studentCode: null, className: null,
   phone: null, dateOfBirth: null, mustChangePassword: false, archived: false,
+  hasPhoto: false,
 };
 const duplicate = (classPublicId?: string): ApiError => new ApiError(
   "conflict", 409, "Conflict", { data: classPublicId ? { existingClassPublicId: classPublicId } : null },

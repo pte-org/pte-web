@@ -26,6 +26,7 @@ export const USER_ENDPOINTS = {
   sendCredentialsEmail: (publicId: string) => `/api/v1/users/${publicId}/credentials/send-email`,
   generateCredentials: (publicId: string) => `/api/v1/users/${publicId}/credentials/generate`,
   status: (publicId: string) => `/api/v1/users/${publicId}/status`,
+  photo: (publicId: string) => `/api/v1/users/${publicId}/photo`,
 } as const;
 
 export const PLATFORM_USER_ENDPOINTS = {
@@ -148,6 +149,23 @@ export function generateStudentCredentials(
       method: "POST",
     },
   );
+}
+
+/** Binds a finished student-photo upload to a student, replacing any previous photo. Host only. */
+export function setStudentPhoto(
+  client: ApiClient,
+  publicId: string,
+  mediaPublicId: string,
+): Promise<UserResponse> {
+  return client.request<UserResponse>(USER_ENDPOINTS.photo(publicId), {
+    method: "PUT",
+    body: { mediaPublicId },
+  });
+}
+
+/** Removes the photo; refused with `PHOTO_IN_USE` while the student is in an unfinished exam. */
+export function removeStudentPhoto(client: ApiClient, publicId: string): Promise<UserResponse> {
+  return client.request<UserResponse>(USER_ENDPOINTS.photo(publicId), { method: "DELETE" });
 }
 
 export function suspendUser(client: ApiClient, publicId: string): Promise<UserResponse> {
