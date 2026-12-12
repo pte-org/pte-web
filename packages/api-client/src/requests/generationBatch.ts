@@ -15,6 +15,8 @@ export const QUESTION_GENERATION_BATCH_ENDPOINTS = {
   batches: BATCHES,
   batchById: (id: string) => `${BATCHES}/${encodeURIComponent(id)}`,
   batchCancel: (id: string) => `${BATCHES}/${encodeURIComponent(id)}/cancel`,
+  batchChildCancel: (id: string, jobId: string) =>
+    `${BATCHES}/${encodeURIComponent(id)}/jobs/${encodeURIComponent(jobId)}/cancel`,
   batchPause: (id: string) => `${BATCHES}/${encodeURIComponent(id)}/pause`,
   batchResume: (id: string) => `${BATCHES}/${encodeURIComponent(id)}/resume`,
   batchQuestions: (id: string) => `${BATCHES}/${encodeURIComponent(id)}/questions`,
@@ -68,6 +70,22 @@ export function cancelQuestionGenerationBatch(
   return client.request<QuestionGenerationBatchResponse>(
     QUESTION_GENERATION_BATCH_ENDPOINTS.batchCancel(id),
     payload === undefined ? { method: "POST" } : { method: "POST", body: payload },
+  );
+}
+
+/**
+ * Cancels one question (child job) of the batch; the rest goes on. The saved questions of that job the page had not
+ * shown yet (`payload`) are deleted with it.
+ */
+export function cancelQuestionGenerationBatchChild(
+  client: ApiClient,
+  id: string,
+  jobId: string,
+  payload: QuestionGenerationBatchCancelRequest = {},
+): Promise<QuestionGenerationBatchResponse> {
+  return client.request<QuestionGenerationBatchResponse>(
+    QUESTION_GENERATION_BATCH_ENDPOINTS.batchChildCancel(id, jobId),
+    { method: "POST", body: payload },
   );
 }
 

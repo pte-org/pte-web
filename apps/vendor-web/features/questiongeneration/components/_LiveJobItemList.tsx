@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import type { QuestionGenerationJobResponse } from "@pte/api-client";
 import { STAGE_LABELS, type LiveText } from "../liveConstants";
 import { useReplayActions } from "../hooks/useReplayActions";
@@ -22,6 +22,8 @@ interface LiveJobItemListProps {
   /** Told whether the replay of the question shown open is over. */
   onReplayDone?: (done: boolean) => void;
   jobId: string;
+  /** Buttons of the page beside the replay controls. */
+  pageActions?: ReactNode;
 }
 
 const sameStages = (left: (string | null)[], right: (string | null)[]): boolean =>
@@ -40,6 +42,7 @@ export const LiveJobItemList = ({
   needsImage,
   onReplayDone,
   jobId,
+  pageActions,
 }: LiveJobItemListProps): ReactElement => {
   const [picked, setPicked] = useState<number | null>(null);
   const actions = useReplayActions();
@@ -68,6 +71,7 @@ export const LiveJobItemList = ({
       taskType={job.taskType}
       stageChip={stageChip}
       onReplayDone={record.index === current ? onReplayDone : undefined}
+      pageActions={pageActions}
     />
   );
 

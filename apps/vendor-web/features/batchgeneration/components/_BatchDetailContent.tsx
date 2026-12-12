@@ -8,10 +8,11 @@ import type {
 import { useRouter } from "next/navigation";
 import { Alert, ConfirmDialog, DashboardCard, PageHeader, cn, useLocale, useToast } from "@pte/ui";
 import { useCancelQuestionGenerationBatch } from "../api";
-import { BATCH_CANCELLED_HREF, TERMINAL_BATCH_STATUSES } from "../constants";
+import { BATCH_CANCELLED_HREF, CANCELLABLE_BATCH_STATUSES, TERMINAL_BATCH_STATUSES } from "../constants";
 import { useBatchFocus } from "../hooks/useBatchFocus";
 import type { BatchMessages } from "../messages/en";
 import { batchAsWatched } from "../utils/batchAsWatched";
+import { slotsAsWatched } from "../utils/slotsAsWatched";
 import { batchErrorMessage } from "../utils/batchError";
 import { nextJobFilter, type JobFilter } from "../utils/jobFilter";
 import { failureLabel } from "../../questiongeneration/utils/failureLabel";
@@ -25,6 +26,7 @@ import { useReplayStoreInstance } from "../../questiongeneration/hooks/useReplay
 import { useBatchReplayMemory } from "../hooks/useBatchReplayMemory";
 import { readBatchReplay } from "../utils/replayMemory";
 import { BatchActions } from "./_BatchActions";
+import { CancelQuestionButton } from "./_CancelQuestionButton";
 import { BatchFocusNav } from "./_BatchFocusNav";
 import { BatchResults } from "./_BatchResults";
 import { BatchSidebar } from "./_BatchSidebar";
@@ -86,9 +88,16 @@ export const BatchDetailContent = ({
   // The server is done and the screen is not: every button acts on what the screen shows.
   const aheadOfScreen = TERMINAL_BATCH_STATUSES.includes(batch.status) && !shownFinished;
   const shown = aheadOfScreen && pausedOnScreen ? { ...watchedBatch, status: "PAUSED" as const, pauseExpiresAt: null } : watchedBatch;
+  // As the screen shows it: a question still being made on screen may be cancelled alone, in a batch still running.
+  const shownFocused = shown.children.find((job) => job.jobPublicId === focusedId);
+  const questionCancellable = shownFocused !== undefined && !TERMINAL_JOB_STATUSES.includes(shownFocused.status)
+    && shownFocused.status !== "CANCELLING" && CANCELLABLE_BATCH_STATUSES.includes(shown.status);
   const forgetReplay = useBatchReplayMemory({ batchId: batch.publicId, replaying: [...replaying], focusedId,
     paused: pausedOnScreen, done: shownFinished });
 
+  // The result cards never show a question the replay has not finished showing.
+  const shownSlots = useMemo(() => slotsAsWatched(slots, replaying,
+    Object.fromEntries(lanes.map((lane) => [lane.jobId, lane.stage]))), [slots, replaying, lanes]);
   const gridOnly = focus.showResults;
   const focusedEnded = focused !== undefined && TERMINAL_JOB_STATUSES.includes(focused.status);
   const panelView = panel.jobId === focusedId ? panel.view : "pending";
@@ -137,7 +146,7 @@ export const BatchDetailContent = ({
           {gridOnly || inGrid ? (
             <BatchResults
               batchId={batch.publicId}
-              slots={slots}
+              slots={shownSlots}
               messages={messages}
               onWatch={focus.focus}
               jobId={inGrid ? focused?.jobPublicId : undefined}
@@ -152,6 +161,14 @@ export const BatchDetailContent = ({
                 key={focused.jobPublicId}
                 jobId={focused.jobPublicId}
                 onView={onView}
+                actions={questionCancellable ? (
+                  <CancelQuestionButton batchId={batch.publicId} jobId={focused.jobPublicId} messages={messages}
+                    onCancelled={() => {
+                      // On to the next question still being made, so the results never show ahead of the replay.
+                      const next = watched.find((jobId) => jobId !== focused.jobPublicId && replaying.has(jobId));
+                      if (next) focus.focus(next);
+                    }} />
+                ) : undefined}
               />
             </div>
           ) : (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactElement } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
 import type { QuestionGenerationItemResponse } from "@pte/api-client";
 import { cn } from "@pte/ui";
 import { STAGE_LABELS, questionDetailHref, type LiveText } from "../liveConstants";
@@ -31,6 +31,8 @@ interface ReplayItemPanelProps {
   stageChip: boolean;
   /** Told whether the replay is over. */
   onReplayDone?: (done: boolean) => void;
+  /** Buttons of the page beside the replay controls. */
+  pageActions?: ReactNode;
 }
 
 /**
@@ -48,6 +50,7 @@ export const ReplayItemPanel = ({
   taskType,
   stageChip,
   onReplayDone,
+  pageActions,
 }: ReplayItemPanelProps): ReactElement | null => {
   const speed = useTypingSpeed();
   const { context, questionType } = useFrameContext(taskType, needsAudio, needsImage);
@@ -98,6 +101,7 @@ export const ReplayItemPanel = ({
               locale={locale}
             />
             <GenerationGuide locale={locale} />
+            {pageActions}
           </div>
         }
       />

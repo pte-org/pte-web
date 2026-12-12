@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-query";
 import {
   cancelQuestionGenerationBatch,
+  cancelQuestionGenerationBatchChild,
   pauseQuestionGenerationBatch,
   resumeQuestionGenerationBatch,
   createQuestionGenerationBatch,
@@ -96,6 +97,28 @@ export function useCreateQuestionGenerationBatch(): UseMutationResult<
       queryClient.setQueryData(batchDetailKey(batch.publicId), batch);
       void queryClient.invalidateQueries({ queryKey: [BATCHES_QUERY_KEY, "list"] });
       void queryClient.invalidateQueries({ queryKey: [GENERATION_QUOTA_QUERY_KEY] });
+    },
+  });
+}
+
+export interface CancelBatchQuestionVariables {
+  jobId: string;
+  /** The saved questions of that job the page had not shown yet; deleted with the cancel. */
+  discardQuestionIds: string[];
+}
+
+/** Cancels one question (child job) of the batch; the rest of the batch goes on. */
+export function useCancelBatchQuestion(
+  batchId: string,
+): UseMutationResult<QuestionGenerationBatchResponse, Error, CancelBatchQuestionVariables> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ jobId, discardQuestionIds }: CancelBatchQuestionVariables) =>
+      cancelQuestionGenerationBatchChild(apiClient, batchId, jobId, { discardQuestionIds }),
+    onSuccess: (batch) => {
+      queryClient.setQueryData(batchDetailKey(batch.publicId), batch);
+      void queryClient.invalidateQueries({ queryKey: [BATCHES_QUERY_KEY] });
+      void queryClient.invalidateQueries({ queryKey: [GENERATION_JOBS_QUERY_KEY] });
     },
   });
 }

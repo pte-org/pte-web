@@ -95,6 +95,7 @@ export const AUDIT_ACTION_LABELS: Record<string, AuditWord> = {
   TASK_TYPE_PUBLICATION_USAGE_RECORDED: { en: "Runtime lock usage recorded", vi: "Đã ghi nhận khóa phiên bản chạy bài" },
   QUESTION_GENERATION_BATCH_CREATED: { en: "Generation batch created", vi: "Đã tạo đợt sinh câu hỏi" },
   QUESTION_GENERATION_BATCH_CANCELLED: { en: "Generation batch cancelled", vi: "Đã hủy đợt sinh câu hỏi" },
+  QUESTION_GENERATION_BATCH_CHILD_CANCELLED: { en: "Question of a generation batch cancelled", vi: "Đã hủy một câu trong đợt sinh câu hỏi" },
   QUESTION_GENERATION_BATCH_DRAFTS_DELETED: { en: "Generation batch drafts deleted", vi: "Đã xóa bản nháp của đợt sinh" },
   VALIDATION_FAILED: { en: "Validation failed", vi: "Kiểm tra dữ liệu thất bại" },
   RUNTIME_CONTRACT_FAILURE: { en: "Runtime contract failure", vi: "Lỗi hợp đồng chạy bài" },

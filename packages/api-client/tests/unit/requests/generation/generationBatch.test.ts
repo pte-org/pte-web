@@ -5,6 +5,7 @@ import { getUserFacingApiErrorMessage } from "../../../../src/client/errorMessag
 import { listQuestionGenerationJobs } from "../../../../src/requests/generation";
 import {
   cancelQuestionGenerationBatch,
+  cancelQuestionGenerationBatchChild,
   createQuestionGenerationBatch,
   deleteQuestionGenerationBatchDrafts,
   getQuestionGenerationBatch,
@@ -52,6 +53,14 @@ describe("batch generation requests", () => {
   it("POSTs cancel without a body", async () => {
     await cancelQuestionGenerationBatch(client, "b-1");
     expect(request).toHaveBeenCalledWith(`${BASE}/b-1/cancel`, { method: "POST" });
+  });
+
+  it("POSTs the cancel of one question of the batch with the questions to discard", async () => {
+    await cancelQuestionGenerationBatchChild(client, "b-1", "j-1", { discardQuestionIds: ["q-1"] });
+    expect(request).toHaveBeenCalledWith(`${BASE}/b-1/jobs/j-1/cancel`, {
+      method: "POST",
+      body: { discardQuestionIds: ["q-1"] },
+    });
   });
 
   it("POSTs cancel with the questions to discard when given", async () => {

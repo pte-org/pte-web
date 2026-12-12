@@ -5,6 +5,7 @@ import type { QuestionGenerationJobResponse } from "@pte/api-client";
 import type { FrameContext } from "../replay";
 import {
   applyRecord,
+  cancelOnScreen,
   follow,
   release,
   restoreMarks,
@@ -26,6 +27,8 @@ export interface ReplayActions {
   setCharsPerSecond: (charsPerSecond: number) => void;
   /** Stop every replay where it is (a paused batch), or let it play again. */
   setFrozen: (frozen: boolean) => void;
+  /** The job was cancelled from the page: its questions stop on screen where they stand. */
+  cancelOnScreen: (jobId: string) => void;
   /** Where questions stood before a reload; each goes back there once its script is read again. */
   restoreMarks: (marks: Readonly<Record<string, ReplayMark>>) => void;
   focus: (question: FocusedQuestion | null) => void;
@@ -47,6 +50,7 @@ export function useReplayActions(): ReplayActions {
     },
     setCharsPerSecond: (charsPerSecond) => store.dispatch((state) => setPace(state, { charsPerSecond })),
     setFrozen: (frozen) => store.dispatch((state) => setPace(state, { frozen })),
+    cancelOnScreen: (jobId) => store.dispatch((state) => cancelOnScreen(state, jobId)),
     restoreMarks: (marks) => store.dispatch((state) => restoreMarks(state, marks)),
     focus: (question) => store.dispatch((state) => setFocus(state, question)),
     follow: (jobIds) => store.dispatch((state) => follow(state, jobIds)),

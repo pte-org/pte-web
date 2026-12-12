@@ -80,6 +80,7 @@ export {
   getQuestionGenerationBatchQuestions,
   listQuestionGenerationBatches,
   cancelQuestionGenerationBatch,
+  cancelQuestionGenerationBatchChild,
   pauseQuestionGenerationBatch,
   resumeQuestionGenerationBatch,
   deleteQuestionGenerationBatchDrafts,
