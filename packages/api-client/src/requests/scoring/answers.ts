@@ -20,6 +20,8 @@ export interface ListAnswersParams {
   attemptPublicId?: string;
   status?: string;
   search?: string;
+  /** Keeps the answers that count towards this skill score; only with attemptPublicId. */
+  skill?: string;
   page?: number;
   size?: number;
 }
@@ -34,6 +36,7 @@ export function listAnswers(
   if (params.status) query.set("status", params.status);
   const search = params.search?.trim();
   if (search) query.set("search", search);
+  if (params.skill) query.set("skill", params.skill);
   if (params.page !== undefined) query.set("page", String(params.page));
   if (params.size !== undefined || params.page !== undefined) {
     query.set("size", String(params.size ?? DEFAULT_PAGE_SIZE));
