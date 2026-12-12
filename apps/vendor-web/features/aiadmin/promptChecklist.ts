@@ -38,3 +38,33 @@ export function checklistRowProblem(row: ChecklistRowDraft): "name" | "question"
 
 export const checklistIsComplete = (rows: readonly ChecklistRowDraft[] | undefined): boolean =>
   !rows || (rows.length <= CHECKLIST_LIMITS.maxRows && rows.every((row) => checklistRowProblem(row) === null));
+
+const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+/;
+
+/** The criteria as the editor's text: one "- Name: question" line each. */
+export const checklistToText = (rows: readonly ChecklistRowDraft[]): string =>
+  rows.map((row) => `- ${row.name}: ${row.question}`).join("\n");
+
+/**
+ * The criteria an editor typed, one per line as "Name: question" (a line without a colon is both). A line keeps the
+ * criterion of the same name it had, so the reviewer goes on answering it under the same key; a new name is a new one.
+ */
+export function checklistFromText(text: string, previous: readonly ChecklistRowDraft[]): ChecklistRowDraft[] {
+  const byName = new Map(previous.map((row) => [row.name.trim().toLowerCase(), row]));
+  const rows: ChecklistRowDraft[] = [];
+  text.split("\n").forEach((raw) => {
+    const line = raw.replace(BULLET, "").trim();
+    if (line === "") return;
+    const colon = line.indexOf(":");
+    const name = (colon > 0 ? line.slice(0, colon) : line).trim();
+    const question = (colon > 0 ? line.slice(colon + 1) : line).trim() || name;
+    const known = byName.get(name.toLowerCase());
+    byName.delete(name.toLowerCase());
+    rows.push(
+      known
+        ? { ...known, name, question }
+        : { ...newChecklistRow([...previous, ...rows]), name, question },
+    );
+  });
+  return rows;
+}

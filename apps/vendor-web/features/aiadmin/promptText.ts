@@ -124,7 +124,8 @@ const fieldsBlock = (rows: readonly FieldRow[]): PromptBlock => ({
 });
 
 export const toDraft = (content: PromptContent, checklist?: readonly PromptChecklistRow[]): PromptDocumentDraft => ({
-  ...(checklist && checklist.length > 0 ? { checklist: toChecklistDraft(checklist) } : {}),
+  // An empty list is still the reviewer's checklist (every criterion removed): keep its editor so one can be added back.
+  ...(checklist ? { checklist: toChecklistDraft(checklist) } : {}),
   title: content.title,
   intro: blocksToText(content.intro),
   sections: content.sections.map((section) => {

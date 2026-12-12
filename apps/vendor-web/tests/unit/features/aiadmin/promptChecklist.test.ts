@@ -49,3 +49,23 @@ describe("reviewer criteria rows", () => {
     expect(toDraft(CONTENT).checklist).toBeUndefined();
   });
 });
+
+describe("checklist as text", () => {
+  const stored = [
+    { uid: "row-a", rowId: "row-a", name: "CEFR fit", question: "Right level?", builtIn: true },
+    { uid: "row-b", rowId: "row-b", name: "Clarity", question: "Clear?", builtIn: true },
+  ];
+
+  it("keeps a criterion whose name stays, drops a removed one and adds a new one", async () => {
+    const { checklistFromText, checklistToText } = await import("../../../../features/aiadmin/promptChecklist");
+    expect(checklistToText(stored)).toBe("- CEFR fit: Right level?\n- Clarity: Clear?");
+
+    const rows = checklistFromText("- Clarity: Is the wording clear?\n\n- Ocean topic: About sea life?", stored);
+
+    expect(rows.map((row) => [row.rowId, row.name, row.question])).toEqual([
+      ["row-b", "Clarity", "Is the wording clear?"],
+      [null, "Ocean topic", "About sea life?"],
+    ]);
+    expect(checklistFromText("   \n", stored)).toEqual([]);
+  });
+});

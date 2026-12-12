@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState, type ReactElement } from "react";
-import { Alert, Button, ConfirmDialog, DashboardCard, Tabs, useLocale } from "@pte/ui";
+import { Alert, Button, ConfirmDialog, DashboardCard, Tabs, useLocale, useToast } from "@pte/ui";
 import { scoringRubricDetailHref } from "@/features/scoringrubric/constants";
 import { PROMPT_GUIDE_COPY } from "../promptGuide";
 import {
+  ApiError,
   getUserFacingApiErrorMessage,
   type CurrentUser,
   type PromptChecklistRow,
@@ -46,6 +47,9 @@ const DEFAULT_USAGE: Partial<Record<PromptCategory, PromptSectionUsage>> = {
 };
 type Dialog = "accept" | "drop" | "return" | null;
 
+/** The server's code for a save made from a prompt that changed meanwhile. */
+const CONCURRENT_CHANGE = "AI_PROMPT_CONCURRENT_CHANGE";
+
 /**
  * One prompt as one form. It shows the version in use, or the open proposal when there is one; saving writes the
  * proposal, never the version in use, which only changes when a proposal is accepted.
@@ -75,7 +79,15 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
   const dirty = draftChanged(saved, draft);
   const complete = draftIsComplete(draft);
   const busy = save.isPending || test.isPending || change.isPending;
-  const failure = (cause: unknown): void => setError(getUserFacingApiErrorMessage(cause, copy.SAVE_ERROR));
+  const { showToast } = useToast();
+  // A failure is a toast in the page's language; the return dialog also shows it next to the reason being typed.
+  const failure = (cause: unknown): void => {
+    const message = cause instanceof ApiError && cause.code === CONCURRENT_CHANGE
+      ? copy.BASE_CHANGED
+      : getUserFacingApiErrorMessage(cause, copy.SAVE_ERROR);
+    showToast(message, { tone: "error" });
+    setError(message);
+  };
 
   // An older version comes back into the editor as unsaved changes; saving it makes it the proposal, which is then
   // tested and accepted like any other change.
@@ -121,7 +133,6 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
             { id: "history", label: copy.TAB_HISTORY },
           ]}
         />
-        {error && <Alert tone="error">{error}</Alert>}
         {tab === "content" && (
           <div className="space-y-4">
             {notice && <Alert tone="info">{notice}</Alert>}
