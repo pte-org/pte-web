@@ -8,10 +8,8 @@ import { CHECK_COPY } from "../liveCheckCopy";
 import { REVIEW_CHECK_LABELS } from "../liveConstants";
 import type { ActivePiece } from "../utils/livePieces";
 import { humanizeKey } from "../utils/draftFields";
-import { reviewChecklist, type ReviewSummary } from "../utils/reviewSummary";
+import { reviewChecklist, reviewNotRun, reviewRequirements, type ReviewSummary } from "../utils/reviewSummary";
 import { MakingMedia } from "./_MakingMedia";
-import { PromptChangesPanel } from "./_PromptChangesPanel";
-import { livePromptChanges } from "../utils/promptChanges";
 
 interface PieceActivityProps {
   active: ActivePiece;
@@ -23,6 +21,12 @@ interface PieceActivityProps {
   typed: unknown;
 }
 
+/** A requirement chip shows the start of its line; the whole line is in its tooltip. */
+const REQUIREMENT_CHIP_CHARS = 40;
+
+const shortened = (line: string): string =>
+  line.length > REQUIREMENT_CHIP_CHARS ? `${line.slice(0, REQUIREMENT_CHIP_CHARS - 1)}…` : line;
+
 /** The checks the validator runs on a written draft, in the order it runs them. */
 const VALIDATE_STEPS: readonly QuestionGenerationCheckStep[] = ["JSON", "RULES", "DUPLICATE"];
 
@@ -33,12 +37,15 @@ const Chip = ({
   label,
   state,
   next,
+  title,
 }: {
   label: string;
   state: ChipState;
   next: boolean;
+  title?: string;
 }): ReactElement => (
   <span
+    title={title}
     data-cursor-target={next ? label : undefined}
     className={cn(
       "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs transition-colors duration-500",
@@ -122,37 +129,42 @@ export const PieceActivity = ({
     );
   }
   if (active.phase === "review") {
+    if (reviewNotRun(checks)) {
+      return <p className="text-xs text-[var(--ink-muted)]">{text.notReviewed}</p>;
+    }
     const known = REVIEW_CHECK_LABELS[locale];
-    // Every criterion of the reviewer prompt in use from the start (sent before the reviewer answers), then any the
-    // reviewer answered that the list did not name; an older server sends no list, so the built-in six stand in.
+    // Every criterion of the reviewer prompt in use from the start (sent before the reviewer answers), then each
+    // requirement line of the task prompt, then any the reviewer answered that neither named; an older server sends
+    // no list, so the built-in six stand in.
     const listed = reviewChecklist(checks);
+    const requirements = reviewRequirements(checks);
     const keys = [...(listed.length > 0 ? listed : Object.keys(known)), ...review.checks.map((check) => check.key)];
     const labels: Record<string, string> = {};
+    const titles: Record<string, string> = {};
+    requirements.forEach((requirement) => {
+      labels[requirement.key] = shortened(requirement.text);
+      titles[requirement.key] = requirement.text;
+    });
     keys.forEach((key) => {
       labels[key] ??= known[key] ?? humanizeKey(key);
     });
+    const order = [
+      ...keys.filter((key) => !(key in titles)),
+      ...requirements.map((requirement) => requirement.key),
+    ].filter((key, at, all) => all.indexOf(key) === at);
     const stateOf = (key: string): ChipState => {
       const found = review.checks.find((check) => check.key === key);
       if (found && !found.applicable) return "skipped";
       return found?.ok === true ? "done" : found?.ok === false ? "failed" : "pending";
     };
+    const next = order.find((candidate) => stateOf(candidate) === "pending");
     return (
       <div>
         <Heading>{text.reviewing}</Heading>
         <div className="flex flex-wrap gap-1.5">
-          {Object.entries(labels).map(([key, label]) => (
-            <Chip
-              key={key}
-              label={label}
-              state={stateOf(key)}
-              next={
-                key === Object.keys(labels).find((candidate) => stateOf(candidate) === "pending")
-              }
-            />
+          {order.map((key) => (
+            <Chip key={key} label={labels[key] ?? key} title={titles[key]} state={stateOf(key)} next={key === next} />
           ))}
-        </div>
-        <div className="mt-2">
-          <PromptChangesPanel changes={livePromptChanges(checks, review)} locale={locale} />
         </div>
       </div>
     );

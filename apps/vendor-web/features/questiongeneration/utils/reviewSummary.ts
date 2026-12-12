@@ -12,18 +12,16 @@ export interface ReviewCheck {
   applicable: boolean;
 }
 
-/** The reviewer's view of one prompt line just added (`requirements` list of its reply). */
-export interface RequirementAnswer {
-  id: string;
-  verdict: "met" | "notMet" | "notApplicable";
-  note: string | null;
-}
-
 export interface ReviewSummary {
   verdict: ReviewVerdict | null;
   checks: ReviewCheck[];
   fixSuggestion: string | null;
-  requirements?: RequirementAnswer[];
+}
+
+/** One requirement line of the task prompt, answered by the reviewer as a check under `key`. */
+export interface ReviewRequirement {
+  key: string;
+  text: string;
 }
 
 
@@ -33,22 +31,38 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const text = (value: unknown): string | null =>
   typeof value === "string" && value.trim() ? value : null;
 
-const REQUIREMENT_VERDICTS: readonly RequirementAnswer["verdict"][] = ["met", "notMet", "notApplicable"];
+const REQUIREMENT_PREFIX = "requirement.";
 
-function requirementAnswers(value: unknown): RequirementAnswer[] {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((entry): RequirementAnswer[] => {
-    if (!isRecord(entry) || typeof entry.id !== "string") return [];
-    const verdict = REQUIREMENT_VERDICTS.find((candidate) => candidate === entry.verdict);
-    return verdict ? [{ id: entry.id, verdict, note: text(entry.note) }] : [];
-  });
-}
+const promptDetails = (checks: readonly QuestionGenerationLiveCheck[], step: "PROMPT" | "REVIEW_PROMPT") =>
+  checks.find((check) => check.step === step)?.details ?? [];
+
+const reviewPromptDetails = (checks: readonly QuestionGenerationLiveCheck[]) => promptDetails(checks, "REVIEW_PROMPT");
+
+/** A detail key that carries a requirement line, or null. */
+export const requirementKeyOf = (detailKey: string): string | null =>
+  detailKey.startsWith(REQUIREMENT_PREFIX) ? detailKey.slice(REQUIREMENT_PREFIX.length) : null;
 
 /** The criteria the reviewer was asked to answer, sent before it answers (absent from an older server). */
 export function reviewChecklist(checks: readonly QuestionGenerationLiveCheck[]): string[] {
-  const listed = checks.find((check) => check.step === "REVIEW_PROMPT")?.details
-    ?.find((detail) => detail.key === "checklist")?.text;
+  const listed = reviewPromptDetails(checks).find((detail) => detail.key === "checklist")?.text;
   return listed ? listed.split(",").map((key) => key.trim()).filter((key) => key.length > 0) : [];
+}
+
+/** The task prompt's requirement lines the reviewer answers as checks, in prompt order. */
+export function reviewRequirements(
+  checks: readonly QuestionGenerationLiveCheck[],
+  step: "PROMPT" | "REVIEW_PROMPT" = "REVIEW_PROMPT",
+): ReviewRequirement[] {
+  return promptDetails(checks, step).flatMap((detail): ReviewRequirement[] =>
+    detail.key.startsWith(REQUIREMENT_PREFIX) && detail.text
+      ? [{ key: detail.key.slice(REQUIREMENT_PREFIX.length), text: detail.text }]
+      : [],
+  );
+}
+
+/** True when the reviewer prompt had no criterion left, so the question is kept without a review. */
+export function reviewNotRun(checks: readonly QuestionGenerationLiveCheck[]): boolean {
+  return reviewPromptDetails(checks).some((detail) => detail.key === "notReviewed" && detail.text === "true");
 }
 
 /** The reviewer's (possibly half-written) answer: its verdict, every check it wrote so far and what to fix. */
@@ -67,11 +81,5 @@ export function reviewSummary(answer: unknown): ReviewSummary {
         };
       })
     : [];
-  const requirements = requirementAnswers(answer.requirements);
-  return {
-    verdict,
-    checks,
-    fixSuggestion: text(answer.fixSuggestion),
-    ...(requirements.length > 0 ? { requirements } : {}),
-  };
+  return { verdict, checks, fixSuggestion: text(answer.fixSuggestion) };
 }

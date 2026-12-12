@@ -137,6 +137,7 @@ export const generationMessages = {
   // Review page: Review AI tab
   reviewAiTabLabel: "Review AI",
   reviewCheckTitle: "AI Checks",
+  notReviewed: "Not reviewed: the reviewer prompt had no criteria.",
   checkTaskFidelity: "Task Fidelity",
   checkCefrFit: "CEFR Fit",
   checkAnswerKey: "Answer Key",

@@ -6,7 +6,7 @@ import { CHECK_COPY, detailValue } from "../liveCheckCopy";
 import { DRAFT_FIELD_LABELS, LANE_LABELS, REVIEW_CHECK_LABELS } from "../liveConstants";
 import { humanizeKey } from "../utils/draftFields";
 import type { StepId, StepView } from "../replay";
-import type { ReviewSummary } from "../utils/reviewSummary";
+import { requirementKeyOf, reviewRequirements, type ReviewSummary } from "../utils/reviewSummary";
 
 export interface StepDetailProps {
   step: StepView;
@@ -46,8 +46,9 @@ function rowsOf({
   const steps = STEP_CHECKS[step.id];
   if (step.id === "review") {
     const labels = REVIEW_CHECK_LABELS[locale];
+    const requirements = new Map(reviewRequirements(live?.checks ?? []).map((line) => [line.key, line.text]));
     const criteria: Row[] = review.checks.map((check) => [
-      labels[check.key] ?? humanizeKey(check.key),
+      requirements.get(check.key) ?? labels[check.key] ?? humanizeKey(check.key),
       <span key={check.key}
         className={!check.applicable ? "text-[var(--ink-muted)]" : check.ok === false ? "text-rose-700" : "text-emerald-700"}>
         {!check.applicable ? "⊘" : check.ok === null ? text.checking : check.ok ? "✓" : "✕"} {check.note}
@@ -56,8 +57,11 @@ function rowsOf({
     return review.fixSuggestion ? [...criteria, [text.verdictFix, review.fixSuggestion]] : criteria;
   }
   if (steps) {
-    const label = (key: string): string =>
-      copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
+    const label = (key: string): string => {
+      const requirement = requirementKeyOf(key);
+      if (requirement) return `${text.requirementLabel} ${requirement.replace(/^req-/, "")}`;
+      return copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
+    };
     return (live?.checks ?? [])
       .filter((check) => steps.includes(check.step))
       .flatMap((check): Row[] => [

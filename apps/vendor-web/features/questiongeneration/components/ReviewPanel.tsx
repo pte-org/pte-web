@@ -1,9 +1,6 @@
 "use client";
 
-import { useLocale } from "@pte/ui";
 import { generationMessages } from "../messages/en";
-import { savedPromptChanges } from "../utils/promptChanges";
-import { PromptChangesPanel } from "./_PromptChangesPanel";
 import type { GenerationMetaResponse } from "@pte/api-client";
 
 interface ReviewPanelProps {
@@ -16,8 +13,6 @@ interface ReviewPanelProps {
  * Renders AI review results when generation metadata is available
  */
 export const ReviewPanel = ({ meta, isLoading }: ReviewPanelProps) => {
-  const { locale: current } = useLocale();
-  const locale = current === "vi" ? "vi" : "en";
   if (isLoading) {
     return (
       <div className="space-y-4 p-4">
@@ -48,7 +43,8 @@ export const ReviewPanel = ({ meta, isLoading }: ReviewPanelProps) => {
     };
     return {
       key: checkName,
-      label: labels[checkName] ?? checkName,
+      // A requirement of the task prompt is shown by its own text.
+      label: review?.requirements?.[checkName] ?? labels[checkName] ?? checkName,
       passed: checkResult?.ok ?? false,
       applicable: checkResult?.applicable !== false,
     };
@@ -83,6 +79,7 @@ export const ReviewPanel = ({ meta, isLoading }: ReviewPanelProps) => {
       {/* Checks */}
       <div>
         <h3 className="text-sm font-semibold mb-3">{generationMessages.reviewCheckTitle}</h3>
+        {review?.skipped && <p className="text-sm text-gray-600">{generationMessages.notReviewed}</p>}
         <div className="grid grid-cols-2 gap-3">
           {checkList.map((check) => (
             <div
@@ -102,8 +99,6 @@ export const ReviewPanel = ({ meta, isLoading }: ReviewPanelProps) => {
           ))}
         </div>
       </div>
-
-      <PromptChangesPanel changes={savedPromptChanges(review?.trace)} locale={locale} />
 
       {/* Review Notes & Fix Suggestion */}
       {review?.fixSuggestion && (

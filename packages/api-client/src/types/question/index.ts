@@ -105,27 +105,10 @@ export interface ReviewVerdictResponse {
   verdict: string;
   checks: Record<string, CheckResultResponse>;
   fixSuggestion?: string | null;
-  /** Advisory, AI-assessed: the prompt lines added before this question was made; absent for older questions. */
-  trace?: PromptTraceResponse | null;
-}
-
-/** The prompt versions used (by role), the lines added since the version before, and the removed ones. */
-export interface PromptTraceResponse {
-  versions: Record<string, number>;
-  added: TracedLineResponse[];
-  removed: string[];
-  notTraced: number;
-}
-
-export type TracedLineVerdict = "met" | "notMet" | "notApplicable" | "notReported";
-
-/** `id` is r1..rn for a writer line, or the criterion key for a reviewer criterion. */
-export interface TracedLineResponse {
-  id: string;
-  source: "WRITER" | "SHARED" | "REVIEWER";
-  text: string;
-  verdict: TracedLineVerdict;
-  note?: string | null;
+  /** The task prompt's requirements judged as checks: check key (req-1, req-2...) to the requirement's text. */
+  requirements?: Record<string, string>;
+  /** True when the reviewer prompt had no criteria, so the question was kept without a review. */
+  skipped?: boolean;
 }
 
 export interface GenerationMetaResponse {
