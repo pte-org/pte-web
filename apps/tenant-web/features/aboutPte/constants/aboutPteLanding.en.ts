@@ -37,7 +37,7 @@ export const ABOUT_PTE_LANDING_EN = {
       { title: "Your answer", text: "Spoken or written response, or the options chosen." },
       { title: "Scoring criteria", text: "Traits such as Content, Pronunciation, Fluency — or a count of correct answers." },
       { title: "Item score 0–100", text: "Points achieved ÷ maximum × 100, with the Content/Form zero gate." },
-      { title: "Skill & Overall 10–90", text: "Weighted by question type, then mapped to 10–90." },
+      { title: "Skill & Overall", text: "Weighted by question type with the platform's formula; Overall is the average of four skills." },
     ],
     exampleTitle: "Example · Describe Image",
     exampleNote: "Example in Score Guide p. 8",

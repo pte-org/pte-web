@@ -7,6 +7,7 @@ import { PTE_SCORE_EXAMPLES } from "../constants/scoreConversion";
 import { useAboutPteExtras } from "../hooks/useAboutPteCopy";
 import { useScoreLab } from "../hooks/useScoreLab";
 import { cefrLevelFor } from "../utils/scoreConversion";
+import { isPteScale } from "../utils/scoringEngine";
 import { LabMiniBar } from "./_LabMiniBar";
 import { LabScoreboard } from "./_LabScoreboard";
 import { LabTaskList } from "./_LabTaskList";
@@ -15,17 +16,19 @@ interface ScoreLabProps {
   copy: AboutPteCopy;
 }
 
-/** Interactive lab: change any question type's result and watch the 10–90 scores react instantly. */
+/** Interactive lab: change any question type's result and watch the platform's scores react. */
 export const ScoreLab = ({ copy }: ScoreLabProps): ReactElement => {
   const lab = useScoreLab();
   const text = copy.simulation.lab;
   const { labPresets } = useAboutPteExtras();
+  // The target scores are PTE ones; on another scale they would mean nothing.
+  const presets = lab.result.overall.scaleMin === null || isPteScale(lab.result.overall) ? PTE_SCORE_EXAMPLES : [];
   return (
     <div className="space-y-4">
       <p className="text-sm leading-6 text-slate-600">{text.intro}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-semibold text-[var(--ink-primary)]">{labPresets.label}</span>
-        {PTE_SCORE_EXAMPLES.map((score) => (
+        {presets.length > 0 && <span className="text-sm font-semibold text-[var(--ink-primary)]">{labPresets.label}</span>}
+        {presets.map((score) => (
           <Button
             key={score}
             size="sm"

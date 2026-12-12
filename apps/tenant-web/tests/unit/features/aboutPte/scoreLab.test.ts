@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { initialLabValues, scoreLab } from "../../../../features/aboutPte/hooks/useScoreLab";
+import { initialLabValues } from "../../../../features/aboutPte/hooks/useScoreLab";
+import { labAverages } from "../../../../features/aboutPte/utils/labScoring";
 import { LAB_SPECS, labItemScore } from "../../../../features/aboutPte/constants/labItems";
-import { SKILLS, STANDARD_TASK_WEIGHTS } from "../../../../features/aboutPte/constants/scoringWeights";
+import { STANDARD_TASK_WEIGHTS } from "../../../../features/aboutPte/constants/scoringWeights";
 
 const extreme = (best: boolean) =>
   Object.fromEntries(
@@ -38,16 +39,18 @@ describe("score lab item rules", () => {
   });
 });
 
-describe("score lab totals", () => {
-  it("maps best and worst answers to 90 and 10", () => {
-    expect(scoreLab(extreme(true)).overall.score).toBe(90);
-    expect(scoreLab(extreme(false)).overall.score).toBe(10);
-    for (const skill of SKILLS) expect(scoreLab(extreme(true)).skills[skill].score).toBe(90);
+describe("score lab averages", () => {
+  it("gives 100 for every question type at its best and 0 at its worst", () => {
+    for (const task of STANDARD_TASK_WEIGHTS) {
+      expect(labAverages(extreme(true))[task.key], task.key).toBe(100);
+      expect(labAverages(extreme(false))[task.key], task.key).toBe(0);
+    }
   });
 
   it("starts strictly between the extremes", () => {
-    const overall = scoreLab(initialLabValues()).overall.score ?? 0;
-    expect(overall).toBeGreaterThan(10);
-    expect(overall).toBeLessThan(90);
+    const averages = Object.values(labAverages(initialLabValues()));
+    const mean = averages.reduce((sum, average) => sum + average, 0) / averages.length;
+    expect(mean).toBeGreaterThan(0);
+    expect(mean).toBeLessThan(100);
   });
 });

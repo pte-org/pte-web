@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { LAB_SPECS, startingValues } from "../constants/labItems";
 import { contributingSkills, STANDARD_TASK_WEIGHTS, type SkillKey } from "../constants/scoringWeights";
-import { labItemScores, scoreLab, valuesForTarget, type LabValues } from "../utils/labScoring";
-import type { ScoredResult } from "../utils/scoringEngine";
+import { labAverages, labItemScores, valuesForTarget, type LabValues } from "../utils/labScoring";
+import { evaluateRequest, type ScoredResult } from "../utils/scoringEngine";
+import { scoresQuery, useFormulaScores } from "./useFormulaScores";
 
-export { labItemScores, scoreLab, type LabValues };
+export { labItemScores, type LabValues };
 
 export const initialLabValues = (): LabValues =>
   Object.fromEntries(STANDARD_TASK_WEIGHTS.map((task) => [task.key, startingValues(LAB_SPECS[task.key])]));
@@ -23,6 +25,8 @@ export interface ScoreLab {
   values: LabValues;
   itemScores: Record<string, number>;
   result: ScoredResult;
+  /** The server could not be asked for scores. */
+  failed: boolean;
   focused: string | null;
   open: string | null;
   highlighted: ReadonlySet<SkillKey>;
@@ -45,16 +49,26 @@ export const useScoreLab = (): ScoreLab => {
   const [activeExtreme, setActiveExtreme] = useState<"best" | "worst" | null>(null);
   const [open, setOpen] = useState<string | null>("DESCRIBE_IMAGE");
   const focusedTask = STANDARD_TASK_WEIGHTS.find((task) => task.key === (focused ?? open));
+  const { results, failed } = useFormulaScores(STANDARD_TASK_WEIGHTS, [labAverages(values)]);
+  const client = useQueryClient();
+  // Only the latest choice may set the values: a preset is found over several requests.
+  const latestChange = useRef(0);
+  const overallOf = async (candidate: LabValues): Promise<number | null> => {
+    const [scored] = await client.fetchQuery(scoresQuery([evaluateRequest(STANDARD_TASK_WEIGHTS, labAverages(candidate))]));
+    return scored.overall.score;
+  };
   return {
     values,
     itemScores: labItemScores(values),
-    result: scoreLab(values),
+    result: results[0],
+    failed,
     focused,
     open,
     highlighted: new Set(focusedTask ? contributingSkills(focusedTask) : []),
     activePreset,
     activeExtreme,
     setValue: (taskKey, index, value) => {
+      latestChange.current += 1;
       setActivePreset(null);
       setActiveExtreme(null);
       setValues((current) => ({
@@ -63,16 +77,22 @@ export const useScoreLab = (): ScoreLab => {
       }));
     },
     setAll: (best) => {
+      latestChange.current += 1;
       setActivePreset(null);
       setActiveExtreme(best ? "best" : "worst");
       setValues(extremeValues(best));
     },
     applyPreset: (targetScore) => {
+      const change = ++latestChange.current;
       setActivePreset(targetScore);
       setActiveExtreme(null);
-      setValues(valuesForTarget(targetScore));
+      valuesForTarget(targetScore, overallOf).then(
+        (found) => { if (change === latestChange.current) setValues(found); },
+        () => { if (change === latestChange.current) setActivePreset(null); },
+      );
     },
     reset: () => {
+      latestChange.current += 1;
       setActivePreset(null);
       setActiveExtreme(null);
       setValues(initialLabValues());
