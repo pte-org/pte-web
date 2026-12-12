@@ -7,7 +7,8 @@ import { STAGE_LABELS, questionDetailHref, type LiveText } from "../liveConstant
 import { ITEM_CHIP_TONES } from "../liveTones";
 import { useFrameContext } from "../hooks/useFrameContext";
 import { useReplayActions } from "../hooks/useReplayActions";
-import { useReplayFrame, useReplayPace } from "../hooks/useReplayStore";
+import { useReplayFrame } from "../hooks/useReplayStore";
+import { useServerStepGate } from "../hooks/useServerStepGate";
 import { useTypingSpeed } from "../hooks/useTypingSpeed";
 import { gateRankOf } from "../replay";
 import { TYPING_SPEEDS, type TypingSpeed } from "../typingConstants";
@@ -50,8 +51,8 @@ export const ReplayItemPanel = ({
   const speed = useTypingSpeed();
   const { context, questionType } = useFrameContext(taskType, needsAudio, needsImage);
   const frame = useReplayFrame(jobId, record.index);
-  const { pauseEachStep } = useReplayPace();
   const actions = useReplayActions();
+  const gate = useServerStepGate(jobId);
   const done = frame?.done ?? false;
   useEffect(() => onReplayDone?.(done), [done, onReplayDone]);
   if (!frame) return null;
@@ -81,11 +82,11 @@ export const ReplayItemPanel = ({
         </div>
       )}
       <StepGateBar
-        enabled={pauseEachStep}
-        onToggle={actions.setPauseEachStep}
+        enabled={gate.enabled}
+        onToggle={gate.toggle}
         heldRank={heldRank}
         mediaShown={context.needsMedia}
-        onContinue={() => actions.release(jobId, record.index)}
+        onContinue={() => gate.release(record.index, heldRank)}
         locale={locale}
         text={text}
         extra={

@@ -20,7 +20,7 @@ export function playingJobs(state: ReplayState): string[] {
  * the one clock of the page. Returns the same state when nothing moved.
  */
 export function tick(state: ReplayState, elapsedMs: number): ReplayState {
-  if (elapsedMs <= 0) return state;
+  if (elapsedMs <= 0 || state.pace.frozen) return state;
   const settings = settingsOf(state);
   let playheads: Record<string, Playhead> | null = null;
   for (const jobId of playingJobs(state)) {
@@ -50,6 +50,7 @@ export function release(state: ReplayState, jobId: string, index: number): Repla
 export function setPace(state: ReplayState, pace: Partial<ReplayPace>): ReplayState {
   const next = { ...state.pace, ...pace };
   return next.charsPerSecond === state.pace.charsPerSecond && next.pauseEachStep === state.pace.pauseEachStep
+    && Boolean(next.frozen) === Boolean(state.pace.frozen)
     ? state
     : { ...state, pace: next };
 }

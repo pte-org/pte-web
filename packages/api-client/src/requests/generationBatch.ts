@@ -77,7 +77,7 @@ export function deleteQuestionGenerationBatchDrafts(
   );
 }
 
-/** Stops a running batch at once; the questions being written start over when it is resumed. Idempotent. */
+/** Stops a running batch at once; on resume each question goes on from its last finished step. Idempotent. */
 export function pauseQuestionGenerationBatch(
   client: ApiClient,
   id: string,

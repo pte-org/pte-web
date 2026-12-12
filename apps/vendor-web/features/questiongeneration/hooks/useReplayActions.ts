@@ -22,6 +22,8 @@ export interface ReplayActions {
   /** Pause after each step, for every question of the page; remembered in this browser. */
   setPauseEachStep: (on: boolean) => void;
   setCharsPerSecond: (charsPerSecond: number) => void;
+  /** Stop every replay where it is (a paused batch), or let it play again. */
+  setFrozen: (frozen: boolean) => void;
   focus: (question: FocusedQuestion | null) => void;
   /** The jobs the page replays, in run order. */
   follow: (jobIds: readonly string[]) => void;
@@ -40,6 +42,7 @@ export function useReplayActions(): ReplayActions {
       store.dispatch((state) => setPace(state, { pauseEachStep: on }));
     },
     setCharsPerSecond: (charsPerSecond) => store.dispatch((state) => setPace(state, { charsPerSecond })),
+    setFrozen: (frozen) => store.dispatch((state) => setPace(state, { frozen })),
     focus: (question) => store.dispatch((state) => setFocus(state, question)),
     follow: (jobIds) => store.dispatch((state) => follow(state, jobIds)),
     setCapacity: (capacity) => store.dispatch((state) => setCapacity(state, capacity)),

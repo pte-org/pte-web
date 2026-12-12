@@ -71,6 +71,10 @@ export interface QuestionGenerationJobResponse {
   batchPublicId?: string | null;
   /** The run order of the job inside its batch. */
   batchSeq?: number | null;
+  /** Stops after each step and waits for Continue (the batch's setting for a batch child). */
+  stepByStep?: boolean;
+  /** Where the job waits for Continue, "index:STAGE"; null while it does not. */
+  heldStage?: string | null;
 }
 
 /** The agent that wrote a piece of text in the live view of a job. */
@@ -229,3 +233,6 @@ export type GenerationJobStatus = QuestionGenerationJobStatus;
 
 /** @deprecated Use QuestionGenerationJobResponse */
 export type GenerationJobResponse = QuestionGenerationJobResponse;
+
+/** A step a step-by-step job waits after: written and checked, reviewed, or its media made. */
+export type QuestionGenerationHoldStage = "WRITTEN" | "REVIEWED" | "MEDIA";

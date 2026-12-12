@@ -35,6 +35,8 @@ interface BatchDetailContentProps {
  * The loaded batch. The job being watched stays on screen until the person moves on, even after the server finished
  * it or the whole batch; the other jobs keep running meanwhile.
  */
+const PAUSED_BATCH_STATUSES: readonly string[] = ["PAUSING", "PAUSED"];
+
 export const BatchDetailContent = ({
   batch,
   slots,
@@ -56,6 +58,9 @@ export const BatchDetailContent = ({
   const replayActions = useReplayActions();
   const { watched } = focus;
   useEffect(() => replayActions.follow(watched), [replayActions, watched]);
+  // A paused batch stops its running round on the server, so the screen stops where it is instead of playing it out.
+  const paused = PAUSED_BATCH_STATUSES.includes(batch.status);
+  useEffect(() => replayActions.setFrozen(paused), [replayActions, paused]);
   const lanes = useReplayLanes();
   const replayingKey = useReplaySelector(`replaying:${watched.join(",")}`,
     (state) => watched.filter((jobId) => isReplaying(state, jobId)).join(","));

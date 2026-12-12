@@ -38,6 +38,7 @@ export type {
 export type {
   QuestionGenerationJobStatus,
   QuestionGenerationItemStage,
+  QuestionGenerationHoldStage,
   QuestionGenerationJobAction,
   QuestionGenerationTaskTypeResponse,
   QuestionGenerationItemResponse,

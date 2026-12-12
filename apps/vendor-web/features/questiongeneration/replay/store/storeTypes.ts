@@ -20,6 +20,8 @@ export interface JobReplay {
 export interface ReplayPace {
   charsPerSecond: number;
   pauseEachStep: boolean;
+  /** Nothing plays: the batch was paused, so the round the server stopped must not go on on screen. */
+  frozen?: boolean;
 }
 
 export interface FocusedQuestion {
