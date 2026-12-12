@@ -5,9 +5,10 @@ import type {
   QuestionGenerationBatchQuestion,
   QuestionGenerationBatchResponse,
 } from "@pte/api-client";
+import { useRouter } from "next/navigation";
 import { Alert, ConfirmDialog, DashboardCard, PageHeader, cn, useLocale, useToast } from "@pte/ui";
 import { useCancelQuestionGenerationBatch } from "../api";
-import { TERMINAL_BATCH_STATUSES } from "../constants";
+import { BATCH_CANCELLED_HREF, TERMINAL_BATCH_STATUSES } from "../constants";
 import { useBatchFocus } from "../hooks/useBatchFocus";
 import type { BatchMessages } from "../messages/en";
 import { batchAsWatched } from "../utils/batchAsWatched";
@@ -44,6 +45,7 @@ export const BatchDetailContent = ({
 }: BatchDetailContentProps): ReactElement => {
   const { locale } = useLocale();
   const { showToast } = useToast();
+  const router = useRouter();
   const cancel = useCancelQuestionGenerationBatch();
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [jobFilter, setJobFilter] = useState<JobFilter>("all");
@@ -79,7 +81,11 @@ export const BatchDetailContent = ({
 
   const handleCancel = (): void =>
     cancel.mutate(batch.publicId, {
-      onSuccess: () => showToast(messages.cancelled, { tone: "success" }),
+      onSuccess: () => {
+        showToast(messages.cancelled, { tone: "success" });
+        // Nothing is left to watch: back to the question bank the batch was started from.
+        router.push(BATCH_CANCELLED_HREF);
+      },
       onError: (cancelError) =>
         showToast(batchErrorMessage(cancelError, messages, "cancelError"), { tone: "error" }),
       onSettled: () => setConfirmingCancel(false),
