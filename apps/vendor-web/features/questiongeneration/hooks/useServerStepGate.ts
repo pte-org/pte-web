@@ -1,25 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import type { QuestionGenerationHoldStage } from "@pte/api-client";
 import { useQuestionGenerationJob } from "../api";
 import { useContinueJob, useSetJobStepByStep } from "../stepApi";
+import { heldStageOf, isAtServerHold, serverStageOfGate } from "../replay/serverStage";
 import { useReplayActions } from "./useReplayActions";
-import { useReplayPace } from "./useReplayStore";
-
-/**
- * The steps where the server itself waits, by the rank of the pause bar's step: after the checks, the review and the
- * media. After writing the screen waits alone; the server goes on to the checks.
- */
-const SERVER_STAGE_OF_GATE: Readonly<Record<number, QuestionGenerationHoldStage>> = {
-  2: "WRITTEN",
-  3: "REVIEWED",
-  4: "MEDIA",
-};
-
-/** The server step a Continue at the bar's step `heldRank` releases; null when only the screen waits there. */
-export const serverStageOfGate = (heldRank: number | null): QuestionGenerationHoldStage | null =>
-  heldRank === null ? null : (SERVER_STAGE_OF_GATE[heldRank] ?? null);
+import { useReplayPace, useReplayStoreInstance } from "./useReplayStore";
+import { jobOf } from "../replay/store";
 
 export interface ServerStepGate {
   enabled: boolean;
@@ -36,6 +23,7 @@ export function useServerStepGate(jobId: string): ServerStepGate {
   const { pauseEachStep } = useReplayPace();
   const actions = useReplayActions();
   const serverOn = useQuestionGenerationJob(jobId).data?.stepByStep;
+  const store = useReplayStoreInstance();
   const setOnServer = useSetJobStepByStep(jobId);
   const continueOnServer = useContinueJob(jobId);
   useEffect(() => {
@@ -48,8 +36,12 @@ export function useServerStepGate(jobId: string): ServerStepGate {
       setOnServer.mutate(on);
     },
     release: (index, heldRank) => {
+      const state = store.getState();
+      // Read from the store, the same record that made the screen stop here.
+      const serverHeld = isAtServerHold(state, jobId, index) ? heldStageOf(jobOf(state, jobId).record?.heldStage) : null;
       actions.release(jobId, index);
-      const stage = serverStageOfGate(heldRank);
+      // At the end of what the screen has, the server waits too: Continue releases the step it waits at.
+      const stage = serverHeld ?? serverStageOfGate(heldRank);
       if (stage) continueOnServer.mutate({ index, stage });
     },
   };

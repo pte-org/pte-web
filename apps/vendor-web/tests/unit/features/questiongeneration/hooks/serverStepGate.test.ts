@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { serverStageOfGate } from "../../../../../features/questiongeneration/hooks/useServerStepGate";
+import { serverStageOfGate } from "../../../../../features/questiongeneration/replay/serverStage";
 
 describe("serverStageOfGate", () => {
   it("releases the server after the checks, the review and the media", () => {

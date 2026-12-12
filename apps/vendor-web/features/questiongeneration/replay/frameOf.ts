@@ -57,7 +57,10 @@ export function frameOf(
   const hasNext = playhead.step + 1 < item.steps.length;
   const text = step && (step.kind === "write" || step.kind === "review") ? step.text : null;
   const halted = item.halted === true && !item.ended && !hasNext;
-  const held = settings.pauseEachStep && complete && endsStage(item, playhead.step) && playhead.released <= playhead.step;
+  // The server waiting at the end of what the screen has always shows Continue, whatever the screen's own setting.
+  const atServerHold = Boolean(item.heldOnServer) && !hasNext;
+  const held = (settings.pauseEachStep || atServerHold) && complete && endsStage(item, playhead.step)
+    && playhead.released <= playhead.step;
   return {
     stepIndex: playhead.step,
     step,
