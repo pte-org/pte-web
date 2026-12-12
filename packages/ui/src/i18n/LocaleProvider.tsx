@@ -1067,8 +1067,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.attemptScore.unselectedAiNote":
       "Câu giám khảo chưa chấm đang tạm tính theo điểm AI. Điểm giám khảo là điểm chính thức và sẽ thay thế điểm này.",
     "tenant.attemptScore.overallNote": "Tổng điểm chỉ được tính khi bài thi có đủ 4 kỹ năng.",
-    "tenant.attemptScore.scaleNote": "Điểm kỹ năng theo thang PTE từ 10 đến 90: dù mọi câu đều 0 điểm, kỹ năng vẫn được 10.",
     "tenant.attemptScore.overall": "Tổng điểm",
+    "tenant.attemptScore.scale": "Thang điểm",
     "tenant.attemptScore.insufficient": "Chưa đủ dữ liệu",
     "tenant.attemptScore.error": "Không tải được tổng kết điểm của thí sinh này.",
     "tenant.attemptScore.skill.SPEAKING": "Nói",
@@ -2532,10 +2532,9 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
       "Answers an examiner has not scored yet are counted by their AI score for now. The examiner's score is the official one and replaces it.",
     "tenant.attemptScore.overallNote":
       "Overall is only calculated when the exam covers all 4 skills.",
-    "tenant.attemptScore.scaleNote":
-      "Skill scores use the PTE scale of 10 to 90: answers that all score 0 still give 10.",
     "tenant.attemptScore.overall": "Overall",
     "tenant.attemptScore.insufficient": "Insufficient data",
+    "tenant.attemptScore.scale": "Score scale",
     "tenant.attemptScore.error": "Unable to load this student's score summary.",
     "tenant.attemptScore.skill.SPEAKING": "Speaking",
     "tenant.attemptScore.skill.WRITING": "Writing",

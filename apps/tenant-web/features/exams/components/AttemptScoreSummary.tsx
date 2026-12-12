@@ -1,37 +1,76 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Alert, LoadingState, useLocale } from "@pte/ui";
+import type { SkillScoreResponse } from "@pte/api-client";
+import {
+  Alert,
+  AllSectionsIcon,
+  BookOpenIcon,
+  HeadphoneIcon,
+  LoadingState,
+  MicIcon,
+  PencilIcon,
+  useLocale,
+} from "@pte/ui";
 import { useAttemptReport } from "../api/attemptReport";
-import { ATTEMPT_SCORE_TEXT as T } from "../constants/attemptReviews";
+import { ATTEMPT_SCORE_TEXT as T, SKILL_TONES } from "../constants/attemptReviews";
 
 interface AttemptScoreSummaryProps {
   attemptPublicId: string;
 }
 
+interface CardStyle {
+  icon: typeof MicIcon;
+  tone: string;
+}
+
+/** The same icons and colours as the section tabs of the admin pages. */
+const OVERALL_STYLE: CardStyle = {
+  icon: AllSectionsIcon,
+  tone: "bg-[var(--surface-card)] text-[var(--ink-secondary)]",
+};
+const SKILL_STYLES: Record<string, CardStyle> = {
+  SPEAKING: { icon: MicIcon, tone: SKILL_TONES.SPEAKING },
+  WRITING: { icon: PencilIcon, tone: SKILL_TONES.WRITING },
+  READING: { icon: BookOpenIcon, tone: SKILL_TONES.READING },
+  LISTENING: { icon: HeadphoneIcon, tone: SKILL_TONES.LISTENING },
+};
+
 interface ScoreCardProps {
+  style: CardStyle;
   label: string;
-  score: number | null;
-  sufficient: boolean;
+  result: SkillScoreResponse;
   insufficientLabel: string;
 }
 
-const ScoreCard = ({
-  label,
-  score,
-  sufficient,
-  insufficientLabel,
-}: ScoreCardProps): ReactElement => (
+const ScoreCard = ({ style, label, result, insufficientLabel }: ScoreCardProps): ReactElement => (
   <div className="rounded-md bg-[var(--surface-subtle)] p-4">
-    <div className="text-xs font-medium uppercase tracking-wide text-[var(--ink-secondary)]">
-      {label}
+    <div className="flex items-center gap-2.5">
+      <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${style.tone}`}>
+        <style.icon className="h-4 w-4" />
+      </span>
+      <span className="text-xs font-medium uppercase tracking-wide text-[var(--ink-secondary)]">
+        {label}
+      </span>
     </div>
     <div className="mt-2 text-2xl font-semibold text-[var(--ink-primary)]">
-      {sufficient && score !== null ? score : T.NO_SCORE}
+      {result.sufficientData && result.score !== null ? result.score : T.NO_SCORE}
     </div>
-    {!sufficient && <div className="mt-1 text-xs text-[var(--ink-muted)]">{insufficientLabel}</div>}
+    {!result.sufficientData && (
+      <div className="mt-1 text-xs text-[var(--ink-muted)]">{insufficientLabel}</div>
+    )}
   </div>
 );
+
+/** The one scale every score is on; null when the report has none or the scores are on different ones. */
+const sharedScale = (results: SkillScoreResponse[]): string | null => {
+  const scales = new Set(
+    results.flatMap(({ scaleMin, scaleMax }) =>
+      scaleMin != null && scaleMax != null ? [`${scaleMin} – ${scaleMax}`] : [],
+    ),
+  );
+  return scales.size === 1 ? [...scales][0] : null;
+};
 
 /** One student's overall and per-skill scores, shown above the answers of that attempt. */
 export const AttemptScoreSummary = ({
@@ -43,6 +82,9 @@ export const AttemptScoreSummary = ({
   const skillLabel = (skill: string): string =>
     t(`tenant.attemptScore.skill.${skill}`, T.SKILL_LABELS[skill] ?? skill);
   const insufficientLabel = t("tenant.attemptScore.insufficient", T.INSUFFICIENT);
+  const scale = report
+    ? sharedScale([...(report.overall ? [report.overall] : []), ...report.communicativeSkills])
+    : null;
 
   return (
     <section className="flex flex-col gap-3 rounded-xl border border-[var(--shell-border)] bg-[var(--surface-card)] p-5">
@@ -62,26 +104,26 @@ export const AttemptScoreSummary = ({
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {report.overall && (
             <ScoreCard
+              style={OVERALL_STYLE}
               label={t("tenant.attemptScore.overall", T.OVERALL)}
-              score={report.overall.score}
-              sufficient={report.overall.sufficientData}
+              result={report.overall}
               insufficientLabel={insufficientLabel}
             />
           )}
           {report.communicativeSkills.map((skill) => (
             <ScoreCard
               key={skill.skill}
+              style={SKILL_STYLES[skill.skill] ?? OVERALL_STYLE}
               label={skillLabel(skill.skill)}
-              score={skill.score}
-              sufficient={skill.sufficientData}
+              result={skill}
               insufficientLabel={insufficientLabel}
             />
           ))}
         </div>
       )}
-      {report && (
+      {scale && (
         <p className="text-xs text-[var(--ink-secondary)]">
-          {t("tenant.attemptScore.scaleNote", T.SCALE_NOTE)}
+          {t("tenant.attemptScore.scale", T.SCALE)}: {scale}
         </p>
       )}
       {report?.includesUnselectedAiScores && (
