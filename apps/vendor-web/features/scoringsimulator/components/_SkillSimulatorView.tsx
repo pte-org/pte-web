@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { Button, Chip, ErrorState, Input, LoadingState, Select, useLocale } from "@pte/ui";
 import type { ScoreTemplateResponse } from "@pte/api-client";
 import { useScoreTemplates } from "@/features/scoretemplate/api";
+import { useSkillFormulaVersions } from "@/features/skillformula/api";
 import { useTaskTypeName } from "@/features/scoringrubric/hooks/useTaskTypeName";
 import { sectionTone } from "../../../lib/chipTones";
 import { useSimulateSkillScores } from "../api";
@@ -17,6 +18,8 @@ import {
   type AverageInputs,
 } from "../skillSimulatorState";
 import { SimulatorFrame } from "./_SimulatorFrame";
+import { FormulaPicker } from "./_FormulaPicker";
+import { FormulaUsedLine } from "./_FormulaUsedLine";
 import { SkillScoreCards } from "./_SkillScoreCards";
 
 const fill = (template: string, values: Record<string, string | number>): string =>
@@ -24,17 +27,20 @@ const fill = (template: string, values: Record<string, string | number>): string
 
 interface SkillSimulatorFormProps {
   template: ScoreTemplateResponse;
-  templatePicker: ReactElement;
+  pickers: ReactElement;
+  /** Empty for the active formula. */
+  formulaId: string;
   text: SkillSimulatorText;
 }
 
 /** Task-type averages of one template in, the server's skill and Overall scores out (debounced as the admin types). */
-const SkillSimulatorForm = ({ template, templatePicker, text: T }: SkillSimulatorFormProps): ReactElement => {
+const SkillSimulatorForm = ({ template, pickers, formulaId, text: T }: SkillSimulatorFormProps): ReactElement => {
   const taskTypeName = useTaskTypeName();
   const taskTypes = useMemo(() => templateTaskTypes(template), [template]);
   const [inputs, setInputs] = useState<AverageInputs>(() => exampleInputs(taskTypes));
   const { mutate, data, variables, isPending, isError, reset } = useSimulateSkillScores();
-  const request = useMemo(() => skillSimulationRequest(template.publicId, inputs), [template.publicId, inputs]);
+  const request = useMemo(() => skillSimulationRequest(template.publicId, inputs, formulaId),
+    [template.publicId, inputs, formulaId]);
 
   useEffect(() => {
     reset();
@@ -47,7 +53,7 @@ const SkillSimulatorForm = ({ template, templatePicker, text: T }: SkillSimulato
 
   const controls = (
     <div className="flex flex-wrap items-end justify-between gap-3">
-      {templatePicker}
+      {pickers}
       <div className="flex gap-2">
         <Button variant="secondary" size="sm" onClick={() => setInputs(exampleInputs(taskTypes))}>{T.example}</Button>
         <Button variant="ghost" size="sm" onClick={() => setInputs({})}>{T.reset}</Button>
@@ -57,7 +63,12 @@ const SkillSimulatorForm = ({ template, templatePicker, text: T }: SkillSimulato
   const resultPanel = (
     <div className="rounded-xl border border-[var(--shell-border)] bg-[var(--surface-subtle)] p-5 shadow-2xs">
       <h3 className="mb-4 text-base font-semibold text-[var(--ink-primary)]">{T.result}</h3>
-      {result ? <SkillScoreCards result={result} taskTypeName={taskTypeName} text={T} />
+      {result ? (
+        <div className="space-y-3">
+          <FormulaUsedLine result={result} text={T} />
+          <SkillScoreCards result={result} taskTypeName={taskTypeName} text={T} />
+        </div>
+      )
         : isError ? <ErrorState title={T.error} />
         : <p className="text-sm text-[var(--ink-muted)]">{request ? T.pending : T.empty}</p>}
     </div>
@@ -96,7 +107,7 @@ const SkillSimulatorForm = ({ template, templatePicker, text: T }: SkillSimulato
   );
 };
 
-/** The skill and Overall simulator: pick a platform exam template, then type each task type's score. */
+/** The skill and Overall simulator: pick a platform exam template and a formula, then type each task type's score. */
 export const SkillSimulatorView = (): ReactElement => {
   const { locale } = useLocale();
   const lang = locale === "vi" ? "vi" : "en";
@@ -104,18 +115,25 @@ export const SkillSimulatorView = (): ReactElement => {
   const templatesQuery = useScoreTemplates();
   const templates = templatesQuery.data ?? [];
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
+  const versions = useSkillFormulaVersions();
+  const [formulaId, setFormulaId] = useState("");
   const template = templates.find((candidate) => candidate.publicId === selectedId) ?? defaultTemplate(templates);
 
   if (templatesQuery.isLoading) return <LoadingState rows={6} />;
   if (templatesQuery.isError || !template) return <ErrorState title={T.loadError} />;
 
-  const picker = (
-    <div className="w-80 max-w-full">
+  const pickers = (
+    <div className="flex flex-wrap items-end gap-3">
+      <div className="w-80 max-w-full">
       <Select label={T.template} size="sm" value={template.publicId} onChange={(event) => setSelectedId(event.target.value)}
         options={templates.map((candidate) => ({ value: candidate.publicId, label: fill(T.templateOption, {
           name: candidate.name, version: candidate.version,
           status: SIMULATOR_STATUS_LABELS[candidate.status]?.[lang] ?? candidate.status }) }))} />
+      </div>
+      <FormulaPicker versions={versions.data ?? []} value={formulaId} onChange={setFormulaId} lang={lang} text={T} />
     </div>
   );
-  return <SkillSimulatorForm key={template.publicId} template={template} templatePicker={picker} text={T} />;
+  return (
+    <SkillSimulatorForm key={template.publicId} template={template} pickers={pickers} formulaId={formulaId} text={T} />
+  );
 };

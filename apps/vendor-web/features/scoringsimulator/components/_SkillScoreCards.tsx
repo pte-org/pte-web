@@ -3,6 +3,7 @@
 import { useState, type ReactElement } from "react";
 import { Alert, Button, Chip, Modal } from "@pte/ui";
 import type { ScoreSimulationResponse, SkillExplanationResponse } from "@pte/api-client";
+import { useSkillFormulaText } from "../../skillformula/hooks/useSkillFormulaText";
 import { sectionTone } from "../../../lib/chipTones";
 import type { SkillSimulatorText } from "../constants";
 import { SkillCalculationSteps } from "./_SkillCalculationSteps";
@@ -13,11 +14,12 @@ interface SkillScoreCardsProps {
   text: SkillSimulatorText;
 }
 
-/** The simulated 10-90 score of each skill and Overall, each opening its own step-by-step calculation. */
+/** The simulated score of each skill and Overall, each opening its own step-by-step calculation. */
 export const SkillScoreCards = ({ result, taskTypeName, text: T }: SkillScoreCardsProps): ReactElement => {
   const [open, setOpen] = useState<SkillExplanationResponse | null>(null);
   // Skill codes from the API (SPEAKING … OVERALL) are keys of the copy; an unknown one is shown as it is.
   const nameOf = (skill: string): string => (T as Record<string, string>)[skill] ?? skill;
+  const formulaText = useSkillFormulaText();
   const cards = result.overall ? [result.overall, ...result.skills] : result.skills;
 
   return (
@@ -35,7 +37,7 @@ export const SkillScoreCards = ({ result, taskTypeName, text: T }: SkillScoreCar
             </div>
             <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--ink-primary)]">
               {skill.score === null ? <span className="text-sm font-medium text-[var(--ink-muted)]">{T.insufficient}</span>
-                : <>{skill.score} <span className="text-sm font-medium text-[var(--ink-muted)]">{T.scale}</span></>}
+                : <>{skill.score}{skill.scaleMax != null && <span className="text-sm font-medium text-[var(--ink-muted)]"> / {skill.scaleMax}</span>}</>}
             </p>
           </div>
         ))}
@@ -44,7 +46,10 @@ export const SkillScoreCards = ({ result, taskTypeName, text: T }: SkillScoreCar
       <Modal open={open !== null} title={open ? `${T.details} · ${nameOf(open.skill)}` : T.details} size="xl"
         closeOnBackdropClick onClose={() => setOpen(null)}
         footer={<Button variant="ghost" onClick={() => setOpen(null)}>{T.close}</Button>}>
-        {open && <SkillCalculationSteps skill={open} skillName={nameOf(open.skill)} taskTypeName={taskTypeName} text={T} />}
+        {open && (
+          <SkillCalculationSteps skill={open} skillName={nameOf(open.skill)} expression={result.formulaExpression}
+            roundingName={formulaText.label(`rounding${result.formulaRounding}`)} taskTypeName={taskTypeName} text={T} />
+        )}
       </Modal>
     </div>
   );
