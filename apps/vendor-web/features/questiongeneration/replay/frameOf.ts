@@ -2,6 +2,7 @@ import type { QuestionGenerationLiveItem } from "@pte/api-client";
 import { isStepComplete } from "./advance";
 import { chipOfStep } from "./chip";
 import type { Frame, FrameContext, Playhead, ReplaySettings } from "./frameTypes";
+import { pastReviewOf } from "./pastReview";
 import { piecesOf } from "./piecesOf";
 import { endsStage } from "./releaseGate";
 import type { ItemScript } from "./scriptTypes";
@@ -72,6 +73,7 @@ export function frameOf(
     stepComplete: complete,
     held,
     atLiveEdge: !hasNext && !item.ended,
+    pastReview: pastReviewOf(item, playhead),
     done: step?.kind === "outcome",
     typing: !halted && text !== null && typedChars(playhead) < text.length,
     halted,
