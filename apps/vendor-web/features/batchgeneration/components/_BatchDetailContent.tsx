@@ -20,7 +20,10 @@ import { JobFeed } from "../../questiongeneration/components/JobFeed";
 import { LiveJobPanel, type LiveJobView } from "../../questiongeneration/components/LiveJobPanel";
 import { useReplayActions } from "../../questiongeneration/hooks/useReplayActions";
 import { useReplayLanes, useReplaySelector } from "../../questiongeneration/hooks/useReplayStore";
-import { isReplaying } from "../../questiongeneration/replay/store";
+import { isReplaying, unshownQuestionIds } from "../../questiongeneration/replay/store";
+import { useReplayStoreInstance } from "../../questiongeneration/hooks/useReplayStore";
+import { useBatchReplayMemory } from "../hooks/useBatchReplayMemory";
+import { readBatchReplay } from "../utils/replayMemory";
 import { BatchActions } from "./_BatchActions";
 import { BatchFocusNav } from "./_BatchFocusNav";
 import { BatchResults } from "./_BatchResults";
@@ -49,7 +52,10 @@ export const BatchDetailContent = ({
   const cancel = useCancelQuestionGenerationBatch();
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [jobFilter, setJobFilter] = useState<JobFilter>("all");
-  const focus = useBatchFocus(batch);
+  // Where the replay stood before a reload of the page, read once.
+  const [saved] = useState(() => readBatchReplay(batch.publicId));
+  const focus = useBatchFocus(batch, saved);
+  const replayStore = useReplayStoreInstance();
   // What the panel of the focused job can show. A finished job stays in the results grid until the panel knows it has
   // something to play, so picking one never flashes a loading frame or the job buttons.
   const [panel, setPanel] = useState<{ jobId: string | null; view: LiveJobView }>({ jobId: null, view: "pending" });
@@ -60,9 +66,14 @@ export const BatchDetailContent = ({
   const replayActions = useReplayActions();
   const { watched } = focus;
   useEffect(() => replayActions.follow(watched), [replayActions, watched]);
+  useEffect(() => {
+    if (saved) replayActions.restoreMarks(saved.marks);
+  }, [replayActions, saved]);
   // A paused batch stops its running round on the server, so the screen stops where it is instead of playing it out.
   const paused = PAUSED_BATCH_STATUSES.includes(batch.status);
-  useEffect(() => replayActions.setFrozen(paused), [replayActions, paused]);
+  // Paused on screen only: the server was already done, so only the replay stops.
+  const [pausedOnScreen, setPausedOnScreen] = useState(saved?.paused ?? false);
+  useEffect(() => replayActions.setFrozen(paused || pausedOnScreen), [replayActions, paused, pausedOnScreen]);
   const lanes = useReplayLanes();
   const replayingKey = useReplaySelector(`replaying:${watched.join(",")}`,
     (state) => watched.filter((jobId) => isReplaying(state, jobId)).join(","));
@@ -70,8 +81,13 @@ export const BatchDetailContent = ({
   const laneIds = useMemo(() => new Set(lanes.map((lane) => lane.jobId)), [lanes]);
   const laneStates = useMemo(() => Object.fromEntries(lanes.map((lane) => [lane.jobId, lane])), [lanes]);
   // What the sidebar and the notice say follows the replay, not the server running ahead of it.
-  const shown = batchAsWatched(batch, replaying, laneIds);
-  const shownFinished = TERMINAL_BATCH_STATUSES.includes(shown.status);
+  const watchedBatch = batchAsWatched(batch, replaying, laneIds);
+  const shownFinished = TERMINAL_BATCH_STATUSES.includes(watchedBatch.status);
+  // The server is done and the screen is not: every button acts on what the screen shows.
+  const aheadOfScreen = TERMINAL_BATCH_STATUSES.includes(batch.status) && !shownFinished;
+  const shown = aheadOfScreen && pausedOnScreen ? { ...watchedBatch, status: "PAUSED" as const, pauseExpiresAt: null } : watchedBatch;
+  const forgetReplay = useBatchReplayMemory({ batchId: batch.publicId, replaying: [...replaying], focusedId,
+    paused: pausedOnScreen, done: shownFinished });
 
   const gridOnly = focus.showResults;
   const focusedEnded = focused !== undefined && TERMINAL_JOB_STATUSES.includes(focused.status);
@@ -80,8 +96,9 @@ export const BatchDetailContent = ({
   const inGrid = !gridOnly && focusedEnded && (!replayingFocused || panelView !== "live");
 
   const handleCancel = (): void =>
-    cancel.mutate(batch.publicId, {
+    cancel.mutate({ id: batch.publicId, discardQuestionIds: unshownQuestionIds(replayStore.getState(), [...replaying]) }, {
       onSuccess: () => {
+        forgetReplay();
         showToast(messages.cancelled, { tone: "success" });
         // Nothing is left to watch: back to the question bank the batch was started from.
         router.push(BATCH_CANCELLED_HREF);
@@ -91,7 +108,8 @@ export const BatchDetailContent = ({
       onSettled: () => setConfirmingCancel(false),
     });
   const actions = (
-    <BatchActions batch={batch} messages={messages} onCancel={() => setConfirmingCancel(true)} />
+    <BatchActions batch={aheadOfScreen ? shown : batch} messages={messages} onCancel={() => setConfirmingCancel(true)}
+      local={aheadOfScreen ? { onPause: () => setPausedOnScreen(true), onResume: () => setPausedOnScreen(false) } : undefined} />
   );
 
   return (

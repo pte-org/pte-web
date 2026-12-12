@@ -1,6 +1,7 @@
 import { type ApiClient, type PagedResult } from "../client/client";
 import type {
   QuestionGenerationBatchCreateRequest,
+  QuestionGenerationBatchCancelRequest,
   QuestionGenerationBatchDraftDeleteRequest,
   QuestionGenerationBatchDraftDeleteResponse,
   QuestionGenerationBatchListParams,
@@ -55,14 +56,19 @@ export function listQuestionGenerationBatches(
   );
 }
 
-/** Idempotent: a batch already stopping or stopped answers with its current state. */
+/**
+ * Idempotent: a batch already stopping or stopped answers with its current state. With `payload` (the batch page),
+ * the questions not shown yet are deleted too and a batch the server already finished closes as cancelled.
+ */
 export function cancelQuestionGenerationBatch(
   client: ApiClient,
   id: string,
+  payload?: QuestionGenerationBatchCancelRequest,
 ): Promise<QuestionGenerationBatchResponse> {
-  return client.request<QuestionGenerationBatchResponse>(QUESTION_GENERATION_BATCH_ENDPOINTS.batchCancel(id), {
-    method: "POST",
-  });
+  return client.request<QuestionGenerationBatchResponse>(
+    QUESTION_GENERATION_BATCH_ENDPOINTS.batchCancel(id),
+    payload === undefined ? { method: "POST" } : { method: "POST", body: payload },
+  );
 }
 
 /** Soft-deletes the drafts of the batch (or the given ones); repeat while `remaining > 0`. */

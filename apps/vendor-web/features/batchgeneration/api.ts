@@ -100,14 +100,21 @@ export function useCreateQuestionGenerationBatch(): UseMutationResult<
   });
 }
 
+export interface CancelBatchVariables {
+  id: string;
+  /** The saved questions the page had not shown yet; deleted with the cancel. */
+  discardQuestionIds: string[];
+}
+
 export function useCancelQuestionGenerationBatch(): UseMutationResult<
   QuestionGenerationBatchResponse,
   Error,
-  string
+  CancelBatchVariables
 > {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => cancelQuestionGenerationBatch(apiClient, id),
+    mutationFn: ({ id, discardQuestionIds }: CancelBatchVariables) =>
+      cancelQuestionGenerationBatch(apiClient, id, { discardQuestionIds }),
     onSuccess: (batch) => {
       queryClient.setQueryData(batchDetailKey(batch.publicId), batch);
       void queryClient.invalidateQueries({ queryKey: [BATCHES_QUERY_KEY] });

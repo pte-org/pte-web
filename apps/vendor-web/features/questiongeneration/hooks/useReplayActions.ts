@@ -7,11 +7,13 @@ import {
   applyRecord,
   follow,
   release,
+  restoreMarks,
   setCapacity,
   setContext,
   setFocus,
   setPace,
   type FocusedQuestion,
+  type ReplayMark,
 } from "../replay/store";
 import { storePauseEachStep } from "./usePauseEachStep";
 import { useReplayStoreInstance } from "./useReplayStore";
@@ -24,6 +26,8 @@ export interface ReplayActions {
   setCharsPerSecond: (charsPerSecond: number) => void;
   /** Stop every replay where it is (a paused batch), or let it play again. */
   setFrozen: (frozen: boolean) => void;
+  /** Where questions stood before a reload; each goes back there once its script is read again. */
+  restoreMarks: (marks: Readonly<Record<string, ReplayMark>>) => void;
   focus: (question: FocusedQuestion | null) => void;
   /** The jobs the page replays, in run order. */
   follow: (jobIds: readonly string[]) => void;
@@ -43,6 +47,7 @@ export function useReplayActions(): ReplayActions {
     },
     setCharsPerSecond: (charsPerSecond) => store.dispatch((state) => setPace(state, { charsPerSecond })),
     setFrozen: (frozen) => store.dispatch((state) => setPace(state, { frozen })),
+    restoreMarks: (marks) => store.dispatch((state) => restoreMarks(state, marks)),
     focus: (question) => store.dispatch((state) => setFocus(state, question)),
     follow: (jobIds) => store.dispatch((state) => follow(state, jobIds)),
     setCapacity: (capacity) => store.dispatch((state) => setCapacity(state, capacity)),

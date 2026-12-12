@@ -3,6 +3,7 @@ import type { Playhead, ReplaySettings } from "../frameTypes";
 import { playheadKey, samePlayhead } from "../playhead";
 import { nextReleased } from "../releaseGate";
 import { jobOf } from "./jobAccess";
+import { placeMarks } from "./marks";
 import { itemsOf, playheadOf } from "./progress";
 import { refreshSlots } from "./slots";
 import type { FocusedQuestion, ReplayPace, ReplayState } from "./storeTypes";
@@ -19,7 +20,9 @@ export function playingJobs(state: ReplayState): string[] {
  * Plays `elapsedMs` of every question of every playing job, on screen or not, with the same pace and the same stops:
  * the one clock of the page. Returns the same state when nothing moved.
  */
-export function tick(state: ReplayState, elapsedMs: number): ReplayState {
+export function tick(given: ReplayState, elapsedMs: number): ReplayState {
+  // A question read again after a reload goes back where it stood first, even while nothing plays.
+  const state = placeMarks(given);
   if (elapsedMs <= 0 || state.pace.frozen) return state;
   const settings = settingsOf(state);
   let playheads: Record<string, Playhead> | null = null;

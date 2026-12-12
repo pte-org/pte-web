@@ -54,6 +54,14 @@ describe("batch generation requests", () => {
     expect(request).toHaveBeenCalledWith(`${BASE}/b-1/cancel`, { method: "POST" });
   });
 
+  it("POSTs cancel with the questions to discard when given", async () => {
+    await cancelQuestionGenerationBatch(client, "b-1", { discardQuestionIds: ["q-1"] });
+    expect(request).toHaveBeenCalledWith(`${BASE}/b-1/cancel`, {
+      method: "POST",
+      body: { discardQuestionIds: ["q-1"] },
+    });
+  });
+
   it("POSTs a draft delete with an empty body by default and given ids otherwise", async () => {
     await deleteQuestionGenerationBatchDrafts(client, "b-1");
     expect(request).toHaveBeenCalledWith(`${BASE}/b-1/drafts/delete`, { method: "POST", body: {} });

@@ -75,7 +75,7 @@ describe("batch polling", () => {
 describe("batch hooks", () => {
   it("stores the cancelled batch and refreshes batches and quota", () => {
     useCancelQuestionGenerationBatch();
-    hoisted.mutations[0]?.onSuccess?.(batch("CANCELLING"), "b-1");
+    hoisted.mutations[0]?.onSuccess?.(batch("CANCELLING"), { id: "b-1", discardQuestionIds: [] });
     expect(hoisted.setData).toHaveBeenCalledWith(batchDetailKey("b-1"), batch("CANCELLING"));
     expect(hoisted.invalidated).toContainEqual(["generationBatches"]);
     expect(hoisted.invalidated).toContainEqual([GENERATION_QUOTA_QUERY_KEY]);
