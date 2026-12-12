@@ -192,6 +192,9 @@ export interface QuestionGenerationQuotaResponse {
   pictureEnabled?: boolean;
   /** False while question generation is switched off (deployment or the platform admin's AI switch). */
   generationEnabled?: boolean;
+  /** Provider calls one question may make, and the writing rounds they allow (a first write and its rewrites). */
+  maxCallsPerItem?: number;
+  maxRounds?: number;
 }
 
 /** One task type of the active exam template and how many items one exam uses. */

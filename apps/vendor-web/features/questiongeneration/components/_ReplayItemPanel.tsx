@@ -13,6 +13,7 @@ import { useTypingSpeed } from "../hooks/useTypingSpeed";
 import { gateRankOf } from "../replay";
 import { TYPING_SPEEDS, type TypingSpeed } from "../typingConstants";
 import { ReplayAssembly } from "./_ReplayAssembly";
+import { GenerationGuide } from "./_GenerationGuide";
 import { ReplayControls } from "./_ReplayControls";
 import { StepGateBar } from "./_StepGateBar";
 
@@ -90,11 +91,14 @@ export const ReplayItemPanel = ({
         locale={locale}
         text={text}
         extra={
-          <ReplayControls
-            speed={speed.speed}
-            onSpeed={setSpeed}
-            locale={locale}
-          />
+          <div className="flex items-center gap-2">
+            <ReplayControls
+              speed={speed.speed}
+              onSpeed={setSpeed}
+              locale={locale}
+            />
+            <GenerationGuide locale={locale} />
+          </div>
         }
       />
       <ReplayAssembly
