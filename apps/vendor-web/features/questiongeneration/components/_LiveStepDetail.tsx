@@ -8,6 +8,9 @@ import { humanizeKey } from "../utils/draftFields";
 import type { StepId, StepView } from "../replay";
 import { requirementKeyOf, reviewRequirements, type ReviewSummary } from "../utils/reviewSummary";
 
+/** Detail key of a section an editor wrote in the writer prompt: "section.<title>". */
+const SECTION_PREFIX = "section.";
+
 export interface StepDetailProps {
   step: StepView;
   live: QuestionGenerationLiveItem | undefined;
@@ -60,6 +63,8 @@ function rowsOf({
     const label = (key: string): string => {
       const requirement = requirementKeyOf(key);
       if (requirement) return `${text.requirementLabel} ${requirement.replace(/^req-/, "")}`;
+      // A section an editor wrote in the writer prompt is named by its own title.
+      if (key.startsWith(SECTION_PREFIX)) return key.slice(SECTION_PREFIX.length);
       return copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
     };
     return (live?.checks ?? [])
