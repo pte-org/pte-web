@@ -170,22 +170,6 @@ export const HostTemplatesListView = (): ReactElement => {
         searchAriaLabel={text.SEARCH_ARIA_LABEL}
         columns={[
           {
-            key: "code",
-            label: text.COL_CODE,
-            header: text.COL_CODE,
-            filterAccessor: (row: TemplateRow) => row.template.code,
-            cell: (row: TemplateRow) => (
-              <span className="font-mono text-xs">{row.template.code}</span>
-            ),
-          },
-          {
-            key: "version",
-            label: text.COL_VERSION,
-            header: text.COL_VERSION,
-            filterAccessor: (row: TemplateRow) => row.template.version,
-            cell: (row: TemplateRow) => row.template.version,
-          },
-          {
             key: "name",
             label: text.COL_NAME,
             header: text.COL_NAME,
@@ -212,6 +196,14 @@ export const HostTemplatesListView = (): ReactElement => {
                 )}
               </div>
             ),
+          },
+          {
+            key: "version",
+            label: text.COL_VERSION,
+            header: text.COL_VERSION,
+            // The default's number belongs to the platform's line, so it could repeat one of the host's own.
+            filterAccessor: (row: TemplateRow) => (row.isDefault ? null : row.template.version),
+            cell: (row: TemplateRow) => (row.isDefault ? "—" : row.template.version),
           },
           {
             key: "status",

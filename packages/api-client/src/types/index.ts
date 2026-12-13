@@ -16,6 +16,7 @@ export * from "./scoring";
 export * from "./reporting";
 export * from "./scoretemplate";
 export * from "./scoringrubric";
+export * from "./skillformula";
 export * from "./scoreexplanation";
 export * from "./assessment";
 export * from "./admin";

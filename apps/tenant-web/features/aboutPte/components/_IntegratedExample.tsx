@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import type { AboutPteCopy } from "../constants/aboutPteCopy.en";
 import { SIM_TASKS, TASK_NAMES } from "../constants/miniExam";
 import { contributingSkills } from "../constants/scoringWeights";
-import { formatNumber, type ScoredResult } from "../utils/scoringEngine";
+import { filledBody, formatNumber, type ScoredResult } from "../utils/scoringEngine";
 
 interface IntegratedExampleProps {
   result: ScoredResult;
@@ -17,16 +17,18 @@ export const IntegratedExample = ({ result, copy }: IntegratedExampleProps): Rea
   if (!task) return null;
   const text = copy.simulation;
   const average = result.taskAverages[task.key] ?? 0;
-  const parts = contributingSkills(task)
-    .map(
-      (skill) =>
-        `${formatNumber((average * task[skill]) / 100)} ${text.to} ${copy.skills[skill]} (${formatNumber(average)} × ${formatNumber(task[skill])} ÷ 100)`,
-    )
-    .join(text.and);
+  const parts = contributingSkills(task).flatMap((skill) => {
+    const sum = result.skills[skill].sums[0];
+    const found = sum?.values.find((value) => value.taskType === task.key);
+    return sum && found
+      ? [`${formatNumber(found.value)} ${text.to} ${copy.skills[skill]} (${filledBody(sum.expression, found.weight, found.average)})`]
+      : [];
+  });
+  if (parts.length === 0) return null;
   return (
     <p className="rounded-lg border border-action/30 bg-action/5 p-3 text-sm text-slate-700">
       <strong className="mr-1">{`${text.example}:`}</strong>
-      {text.exampleText(TASK_NAMES[task.key], formatNumber(average), parts)}
+      {text.exampleText(TASK_NAMES[task.key], formatNumber(average), parts.join(text.and))}
     </p>
   );
 };

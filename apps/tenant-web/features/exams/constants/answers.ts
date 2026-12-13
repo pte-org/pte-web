@@ -7,6 +7,7 @@ export const ANSWERS_SECTION_TEXT = {
   EMPTY_TITLE: "No answers submitted yet",
   STATUS_FILTER_LABEL: "Status",
   STATUS_FILTER_ALL: "All statuses",
+  SKILL_FILTER_ALL: "All skills",
   VIEW: "View",
   FINAL_SCORE_PROVISIONAL: "Provisional: AI score until an examiner scores this answer",
   COVERAGE: "The student answered {answered}/{expected} questions, {blank} left blank",
@@ -15,6 +16,7 @@ export const ANSWERS_SECTION_TEXT = {
 export const ANSWER_TABLE_HEADERS = {
   QUESTION_NUMBER: "No.",
   TASK_TYPE: "Task Type",
+  COUNTS_FOR: "Counts for",
   STATUS: "Status",
   EXAMINER_SCORE: "Examiner score",
   FINAL_SCORE: "Score",

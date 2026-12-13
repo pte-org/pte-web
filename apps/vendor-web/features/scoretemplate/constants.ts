@@ -180,7 +180,6 @@ export const SCORE_TEMPLATE_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export const SCORE_TEMPLATE_LIST_HEADERS = {
-  CODE: "Code",
   VERSION: "Version",
   NAME: "Name",
   STATUS: "Status",

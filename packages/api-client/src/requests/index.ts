@@ -20,6 +20,7 @@ export * from "./reporting/reports";
 export * from "./scoring/examiner";
 export * from "./scoretemplate";
 export * from "./scoringrubric";
+export * from "./skillformula";
 export * from "./hostexamtemplate";
 export * from "./assessment";
 export * from "./admin/organizations";

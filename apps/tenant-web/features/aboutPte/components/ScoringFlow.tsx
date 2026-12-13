@@ -15,6 +15,7 @@ import {
 import { THEMED_CARD } from "../constants/aboutPteLayout";
 import { useAboutPteCopy, useAboutPteExtras, useAboutPteLanding } from "../hooks/useAboutPteCopy";
 import { AboutSection } from "./_AboutSection";
+import { ActiveFormulaNote } from "./_ActiveFormulaNote";
 import { ScoringRules } from "./_ScoringRules";
 import { ScoringStory } from "./_ScoringStory";
 import { SkillFlowDiagram } from "./_SkillFlowDiagram";
@@ -110,6 +111,7 @@ export const ScoringFlow = (): ReactElement => {
         </CollapsibleSection>
         <CollapsibleSection title={scoring.technical} chevronAtEnd defaultExpanded={false} className={`${THEMED_CARD} p-5`}>
           <ScoringStory copy={copy} />
+          <ActiveFormulaNote copy={copy} />
           <div className="mt-8">
             <h3 className="font-semibold text-[var(--ink-primary)]">{flow.integratedTitle}</h3>
             <p className="mb-4 mt-1 text-sm text-[var(--ink-muted)]">{flow.integratedNote}</p>

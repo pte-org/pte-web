@@ -28,8 +28,8 @@ export const ATTEMPT_SCORE_TEXT = {
   UNSELECTED_AI_NOTE:
     "Answers an examiner has not scored yet are counted by their AI score for now. The examiner's score is the official one and replaces it.",
   OVERALL_NOTE: "Overall is only calculated when the exam covers all 4 skills.",
-  SCALE_NOTE: "Skill scores use the PTE scale of 10 to 90: answers that all score 0 still give 10.",
   OVERALL: "Overall",
+  SCALE: "Score scale",
   INSUFFICIENT: "Insufficient data",
   ERROR: "Unable to load this student's score summary.",
   NO_SCORE: "—",
@@ -40,6 +40,14 @@ export const ATTEMPT_SCORE_TEXT = {
     LISTENING: "Listening",
   } as Record<string, string>,
 } as const;
+
+/** Colours of the four skills, the same as the section tabs of the admin pages. */
+export const SKILL_TONES: Record<string, string> = {
+  SPEAKING: "bg-[var(--sky-tint)] text-[var(--sky-action)]",
+  WRITING: "bg-[var(--mint-tint)] text-[var(--mint-action)]",
+  READING: "bg-[var(--cream-tint)] text-[var(--cream-action)]",
+  LISTENING: "bg-[var(--blush-tint)] text-[var(--blush-action)]",
+};
 
 export const ATTEMPT_TABLE_HEADERS = {
   STUDENT: "Student",

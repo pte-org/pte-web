@@ -38,6 +38,8 @@ export interface AnswerListItemResponse {
   unscored: boolean;
   /** 1-based position of the item in the exam; only filled when the list is narrowed to one attempt. */
   questionNumber: number | null;
+  /** Skill scores the answer counts towards; filled in the same case, empty when it counts towards none. */
+  skills?: string[];
 }
 
 /** Matches scoring's real `AttemptReviewItemResponse` record exactly. */

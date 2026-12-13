@@ -40,8 +40,8 @@ const ADMIN_SEARCH_COPY = {
     ariaLabel: "Search recent tenants by name",
   },
   scoreTemplates: {
-    placeholder: "Search by template name, code, or version",
-    ariaLabel: "Search score templates by name, code, or version",
+    placeholder: "Search by template name or version",
+    ariaLabel: "Search score templates by name or version",
   },
   questionContent: {
     placeholder: "Search by question content",
