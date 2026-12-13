@@ -13,6 +13,8 @@ interface FormFieldProps {
   labelHint?: string;
   children: ReactNode;
   className?: string;
+  /** Where the error or helper text goes: under the control (default), or after it on the same line. */
+  messagePlacement?: "below" | "end";
 }
 
 export const FormField = ({
@@ -25,7 +27,12 @@ export const FormField = ({
   labelHint,
   children,
   className,
-}: FormFieldProps): ReactElement => (
+  messagePlacement = "below",
+}: FormFieldProps): ReactElement => {
+  const message = error
+    ? <span className="text-xs text-[var(--blush-action)]">{error}</span>
+    : helperText ? <span className="text-xs text-[var(--ink-muted)]">{helperText}</span> : null;
+  return (
   <div className={cn("flex flex-col gap-1", className)}>
     {label && (
       <label
@@ -49,8 +56,17 @@ export const FormField = ({
         )}
       </label>
     )}
-    {children}
-    {helperText && !error && <span className="text-xs text-[var(--ink-muted)]">{helperText}</span>}
-    {error && <span className="text-xs text-[var(--blush-action)]">{error}</span>}
+    {messagePlacement === "end" ? (
+      <div className="flex items-center gap-3">
+        {children}
+        {message}
+      </div>
+    ) : (
+      <>
+        {children}
+        {message}
+      </>
+    )}
   </div>
-);
+  );
+};
