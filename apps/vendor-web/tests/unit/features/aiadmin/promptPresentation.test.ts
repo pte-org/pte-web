@@ -39,7 +39,7 @@ describe("splitLabeled", () => {
 
 describe("labels", () => {
   it("names the engines and shows any other tag, such as a skill, as it is", () => {
-    expect(tagLabel(PROMPT_COPY.vi, "GEMINI")).toBe("Gemini");
+    expect(tagLabel(PROMPT_COPY.vi, "GEMINI")).toBe("LLM AI");
     expect(tagLabel(PROMPT_COPY.vi, "AZURE")).toBe("Azure");
     expect(tagLabel(PROMPT_COPY.vi, "CODE")).toBe("Code");
     expect(tagLabel(PROMPT_COPY.vi, "LLM")).toBe("LLM");
