@@ -50,7 +50,7 @@ export const SelectableCard = ({ toneIndex, icon, title, subtitle, badges, selec
         <div className="min-w-0 flex-1">
           <h3 className="text-base font-semibold text-[var(--ink-primary)]">{title}</h3>
           {subtitle && <p className="font-mono text-xs text-[var(--ink-muted)]">{subtitle}</p>}
-          {badges && <div className="mt-1 flex flex-wrap gap-1">{badges}</div>}
+          {badges && <div className="mt-1 flex flex-wrap gap-1 [&>*]:max-w-full [&>*]:whitespace-normal">{badges}</div>}
         </div>
         {pickable && (
           <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${
