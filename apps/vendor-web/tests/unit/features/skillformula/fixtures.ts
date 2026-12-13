@@ -36,6 +36,7 @@ export const formulaVersion = (
   updatedByUserPublicId: null,
   updatedByName: null,
   approverUserPublicId: null,
+  approverName: null,
   submittedAt: null,
   decidedAt: null,
   activatedAt: null,

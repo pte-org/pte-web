@@ -4,9 +4,8 @@ import { useState, type ReactElement } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Alert, Button, ConfirmDialog, DashboardCard, ErrorState, LoadingState, formatShortDateTime, useDashboardBreadcrumbLabel,
+  Alert, Button, ConfirmDialog, DashboardCard, ErrorState, LoadingState, useDashboardBreadcrumbLabel,
 } from "@pte/ui";
-import type { SkillFormulaVersionResponse } from "@pte/api-client";
 import { useCurrentUser } from "@/features/auth/api";
 import { useSkillFormulaStatus, useSkillFormulaVersion } from "../api";
 import { skillFormulaEditHref } from "../constants";
@@ -15,32 +14,8 @@ import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
 import { formulaActions } from "../permissions";
 import { ActivateFormulaDialog } from "./_ActivateFormulaDialog";
 import { FormulaHeader } from "./_FormulaHeader";
+import { FormulaInfoButton } from "./_FormulaInfoButton";
 import { FormulaSummary } from "./_FormulaSummary";
-
-/** Who wrote the version and when it moved on. */
-const FormulaFacts = ({ version }: { version: SkillFormulaVersionResponse }): ReactElement => {
-  const { messages: M, locale } = useSkillFormulaText();
-  const when = (value: string | null): string | null =>
-    value ? formatShortDateTime(value, locale === "vi" ? "vi" : "en") : null;
-  const facts = [
-    { name: M.author, value: version.authorName },
-    { name: M.updatedBy, value: version.updatedByName },
-    { name: M.submittedAt, value: when(version.submittedAt) },
-    { name: M.activatedAt, value: when(version.activatedAt) },
-    { name: M.retiredAt, value: when(version.retiredAt) },
-  ].filter((fact) => fact.value);
-
-  return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
-      {facts.map((fact) => (
-        <div key={fact.name} className="flex gap-2">
-          <dt className="text-[var(--ink-secondary)]">{fact.name}</dt>
-          <dd className="text-[var(--ink-primary)]">{fact.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-};
 
 /** One version, read only; approving and rejecting a pending one happen here. */
 export const SkillFormulaView = ({ id }: { id: string }): ReactElement => {
@@ -75,11 +50,11 @@ export const SkillFormulaView = ({ id }: { id: string }): ReactElement => {
         </>
       } />
       {version.status === "PENDING" && <Alert>{M.pendingNote}</Alert>}
-      <DashboardCard>
+      <DashboardCard className="relative">
+        <FormulaInfoButton version={version} />
         <FormulaSummary blocks={version.blocks} expression={version.expression} rounding={version.rounding}
           scaleMin={version.scaleMin} scaleMax={version.scaleMax} />
       </DashboardCard>
-      <FormulaFacts version={version} />
       {dialog === "ACTIVATE" && (
         <ActivateFormulaDialog candidate={version} pending={status.isPending} error={failure} onClose={close}
           onConfirm={(activeVersionId) => status.mutate({ id, request: {

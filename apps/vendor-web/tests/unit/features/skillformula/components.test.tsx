@@ -36,6 +36,7 @@ import { SkillFormulaEditor } from "../../../../features/skillformula/components
 import { SkillFormulaEditView } from "../../../../features/skillformula/components/SkillFormulaEditView";
 import { SkillFormulaListView } from "../../../../features/skillformula/components/SkillFormulaListView";
 import { SkillFormulaView } from "../../../../features/skillformula/components/SkillFormulaView";
+import { FormulaInfoList } from "../../../../features/skillformula/components/_FormulaInfoButton";
 
 const render = (node: React.ReactElement): string => renderToStaticMarkup(<LocaleProvider>{node}</LocaleProvider>);
 
@@ -144,6 +145,40 @@ describe("skill formula pages", () => {
 
     expect(html).not.toContain(`>${M.activate}<`);
     expect(html).toContain(M.reject);
+  });
+});
+
+describe("formula version information", () => {
+  const approved = formulaVersion(1, "ACTIVE", {
+    authorName: "An Author", approverName: "An Approver", updatedByName: "An Editor",
+    submittedAt: "2026-12-13T02:00:00Z", activatedAt: "2026-12-13T02:12:00Z",
+  });
+
+  it("stays behind the (i) button of the card until it is pressed", () => {
+    hoisted.one = approved;
+
+    const html = render(<SkillFormulaView id="id-1" />);
+
+    expect(html).toContain(`aria-label="${M.versionInfo}"`);
+    expect(html).toContain('aria-expanded="false"');
+    for (const text of [M.author, M.approver, "An Author", "An Approver"]) expect(html).not.toContain(text);
+  });
+
+  it("lists who wrote and approved the version and when", () => {
+    const html = render(<FormulaInfoList version={approved} />);
+
+    for (const text of [M.author, "An Author", M.approver, "An Approver", M.submittedAt, M.activatedAt]) {
+      expect(html).toContain(text);
+    }
+    expect(html).not.toContain("An Editor");
+    expect(html).not.toContain(M.retiredAt);
+  });
+
+  it("leaves out what a draft does not have yet", () => {
+    const html = render(<FormulaInfoList version={formulaVersion(2, "DRAFT", { authorName: "An Author" })} />);
+
+    expect(html).toContain("An Author");
+    for (const text of [M.approver, M.submittedAt, M.activatedAt]) expect(html).not.toContain(text);
   });
 });
 

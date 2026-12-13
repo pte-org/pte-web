@@ -30,6 +30,7 @@ export interface SkillFormulaVersionResponse {
   updatedByUserPublicId: string | null;
   updatedByName: string | null;
   approverUserPublicId: string | null;
+  approverName: string | null;
   submittedAt: string | null;
   decidedAt: string | null;
   activatedAt: string | null;
