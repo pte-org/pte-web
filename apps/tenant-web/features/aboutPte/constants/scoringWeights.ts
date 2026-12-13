@@ -19,9 +19,6 @@ export interface TaskWeight {
 
 export const SKILLS: readonly SkillKey[] = ["speaking", "writing", "reading", "listening"];
 
-export const SCORE_FLOOR = 10;
-export const SCORE_SPAN = 80;
-
 export const STANDARD_TASK_WEIGHTS: readonly TaskWeight[] = [
   { key: "READ_ALOUD", section: "speakingWriting", items: 6, speaking: 14, writing: 0, reading: 0, listening: 0, overall: 3.5 },
   { key: "REPEAT_SENTENCE", section: "speakingWriting", items: 10, speaking: 20, writing: 0, reading: 0, listening: 19, overall: 9.75 },

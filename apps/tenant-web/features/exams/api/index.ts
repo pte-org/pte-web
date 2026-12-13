@@ -576,6 +576,7 @@ export function useAnswers(
   size = DEFAULT_PAGE_SIZE,
   attemptPublicId?: string,
   search = "",
+  skill = "",
 ): UseQueryResult<AnswerListResponse> {
   return useQuery({
     queryKey: [
@@ -584,6 +585,7 @@ export function useAnswers(
       attemptPublicId ?? "",
       statusFilter,
       search,
+      skill,
       page,
       size,
     ],
@@ -593,6 +595,7 @@ export function useAnswers(
         attemptPublicId,
         status: statusFilter || undefined,
         search,
+        skill: skill || undefined,
         page,
         size,
       }),

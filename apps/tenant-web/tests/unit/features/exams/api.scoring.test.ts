@@ -84,7 +84,7 @@ beforeEach(() => {
 describe("Answers and Score Review", () => {
   it("useAnswers queries answers with full filtering", async () => {
     api.listAnswers.mockResolvedValue({ items: [] });
-    useAnswers("ses-1", "SCORED", 0, 10, "att-1", "john");
+    useAnswers("ses-1", "SCORED", 0, 10, "att-1", "john", "READING");
 
     expect(query().queryKey).toEqual([
       ...ANSWERS_QUERY_KEY,
@@ -92,6 +92,7 @@ describe("Answers and Score Review", () => {
       "att-1",
       "SCORED",
       "john",
+      "READING",
       0,
       10,
     ]);
@@ -103,6 +104,7 @@ describe("Answers and Score Review", () => {
       attemptPublicId: "att-1",
       status: "SCORED",
       search: "john",
+      skill: "READING",
       page: 0,
       size: 10,
     });

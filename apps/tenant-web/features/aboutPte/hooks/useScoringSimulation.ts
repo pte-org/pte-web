@@ -8,13 +8,16 @@ import {
   toItemScores,
   type StudentAnswers,
 } from "../constants/miniExam";
-import { scoreAttempt, type ScoredResult } from "../utils/scoringEngine";
+import { taskAverages, type ScoredResult } from "../utils/scoringEngine";
+import { useFormulaScores } from "./useFormulaScores";
 
 export const LAST_STAGE = 3;
 
 export interface ScoringSimulation {
   answers: readonly StudentAnswers[];
   results: ScoredResult[];
+  /** The server could not be asked for scores. */
+  failed: boolean;
   stage: number;
   selected: number;
   toggle: (student: number, taskKey: string, item: number) => void;
@@ -28,6 +31,9 @@ export const useScoringSimulation = (): ScoringSimulation => {
   const [answers, setAnswers] = useState<readonly StudentAnswers[]>(INITIAL_ANSWERS);
   const [stage, setStageState] = useState(0);
   const [selected, setSelected] = useState(0);
+  const { results, failed } = useFormulaScores(
+    SIM_TASKS, answers.map((studentAnswers) => taskAverages(toItemScores(studentAnswers))),
+  );
 
   const toggle = (student: number, taskKey: string, item: number): void =>
     setAnswers((current) =>
@@ -45,7 +51,8 @@ export const useScoringSimulation = (): ScoringSimulation => {
 
   return {
     answers,
-    results: answers.map((studentAnswers) => scoreAttempt(SIM_TASKS, toItemScores(studentAnswers))),
+    results,
+    failed,
     stage,
     selected,
     toggle,

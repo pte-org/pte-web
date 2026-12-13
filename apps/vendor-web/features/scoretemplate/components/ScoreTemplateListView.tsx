@@ -281,13 +281,11 @@ export const ScoreTemplateListView = (): ReactElement => {
         searchAriaLabel={searchText.ariaLabel}
         columns={[
           {
-            key: "code",
-            label: H.CODE,
-            header: H.CODE,
-            filterAccessor: (template: ScoreTemplateResponse) => template.code,
-            cell: (template: ScoreTemplateResponse) => (
-              <span className="font-mono text-xs">{template.code}</span>
-            ),
+            key: "name",
+            label: H.NAME,
+            header: H.NAME,
+            filterAccessor: (template: ScoreTemplateResponse) => template.name,
+            cell: (template: ScoreTemplateResponse) => template.name,
           },
           {
             key: "version",
@@ -295,13 +293,6 @@ export const ScoreTemplateListView = (): ReactElement => {
             header: H.VERSION,
             filterAccessor: (template: ScoreTemplateResponse) => template.version,
             cell: (template: ScoreTemplateResponse) => template.version,
-          },
-          {
-            key: "name",
-            label: H.NAME,
-            header: H.NAME,
-            filterAccessor: (template: ScoreTemplateResponse) => template.name,
-            cell: (template: ScoreTemplateResponse) => template.name,
           },
           {
             key: "status",

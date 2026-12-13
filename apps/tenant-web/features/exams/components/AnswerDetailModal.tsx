@@ -7,6 +7,7 @@ import { AiScoreDetail } from "@/features/aiScore";
 import { ANSWER_DETAIL_TEXT, ANSWER_STATUS_LABELS, ANSWER_STATUS_VARIANT } from "../constants";
 import { useAnswer } from "../api";
 import { ReorderReview, TypeInReview, WordIndicesReview } from "./AnswerPayloadSections";
+import { taskTypeLabel } from "@/features/hostTemplates/utils/taskTypeLabel";
 
 interface AnswerDetailModalProps {
   answerPublicId: string | null;
@@ -97,7 +98,7 @@ export const AnswerDetailModal = ({
           <dl className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <dt className="text-[var(--ink-secondary)]">{text.taskType}</dt>
-              <dd className="font-medium text-[var(--ink-primary)]">{answer.taskType}</dd>
+              <dd className="font-medium text-[var(--ink-primary)]">{taskTypeLabel(answer.taskType)}</dd>
             </div>
             <div>
               <dt className="text-[var(--ink-secondary)]">{text.status}</dt>

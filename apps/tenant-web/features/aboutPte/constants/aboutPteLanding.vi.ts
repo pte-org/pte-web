@@ -38,7 +38,7 @@ export const ABOUT_PTE_LANDING_VI: AboutPteLanding = {
       { title: "Câu trả lời", text: "Bài nói, bài viết, hoặc các lựa chọn đã chọn." },
       { title: "Chấm tiêu chí", text: "Các tiêu chí như Content, Pronunciation, Fluency — hoặc đếm số ý đúng." },
       { title: "Điểm câu 0–100", text: "Điểm đạt ÷ điểm tối đa × 100, có cổng điểm 0 của Content/Form." },
-      { title: "Kỹ năng & Overall 10–90", text: "Nhân trọng số theo dạng câu rồi quy đổi ra 10–90." },
+      { title: "Kỹ năng & Overall", text: "Tính theo trọng số dạng câu bằng công thức của nền tảng; Overall là trung bình bốn kỹ năng." },
     ],
     exampleTitle: "Ví dụ · Describe Image",
     exampleNote: "Ví dụ trong Score Guide tr. 8",

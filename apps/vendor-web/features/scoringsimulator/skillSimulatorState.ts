@@ -43,15 +43,18 @@ export function parseAverage(text: string | undefined): number | null | undefine
   return Number.isFinite(value) && value >= 0 && value <= TASK_TYPE_AVERAGE_MAX ? value : undefined;
 }
 
-/** The request for the typed averages, or null while one is invalid or none is given. */
-export function skillSimulationRequest(templatePublicId: string, inputs: AverageInputs): ScoreSimulationRequest | null {
+/** The request for the typed averages, or null while one is invalid or none is given. No formula means the active one. */
+export function skillSimulationRequest(
+  templatePublicId: string, inputs: AverageInputs, formulaVersionPublicId?: string,
+): ScoreSimulationRequest | null {
   const taskTypeAverages: Record<string, number> = {};
   for (const [taskType, text] of Object.entries(inputs)) {
     const value = parseAverage(text);
     if (value === undefined) return null;
     if (value !== null) taskTypeAverages[taskType] = value;
   }
-  return Object.keys(taskTypeAverages).length === 0 ? null : { templatePublicId, taskTypeAverages };
+  if (Object.keys(taskTypeAverages).length === 0) return null;
+  return { templatePublicId, taskTypeAverages, ...(formulaVersionPublicId ? { formulaVersionPublicId } : {}) };
 }
 
 /** Every task type of the template at the example average. */

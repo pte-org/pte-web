@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 import { CircularProgressChart, MotionReveal, ProgressBar } from "@pte/ui";
 import type { AboutPteCopy } from "../constants/aboutPteCopy.en";
-import { INITIAL_ANSWERS, SIM_TASKS, toItemScores } from "../constants/miniExam";
-import { SCORE_FLOOR, SCORE_SPAN, SKILLS } from "../constants/scoringWeights";
-import { scoreAttempt } from "../utils/scoringEngine";
+import { SKILLS } from "../constants/scoringWeights";
+import { useSampleResult } from "../hooks/useFormulaScores";
+import { scaleProgress } from "../utils/scoringEngine";
 
 interface StoryVisualProps {
   step: number;
@@ -19,7 +19,6 @@ const TRAITS = [
 const ITEM_SCORE = 56;
 const SECOND_ITEM = 94;
 const AVERAGE = (ITEM_SCORE + SECOND_ITEM) / 2;
-const SAMPLE = scoreAttempt(SIM_TASKS, toItemScores(INITIAL_ANSWERS[1]));
 const SKILL_TONE = { speaking: "brand", writing: "violet", reading: "success", listening: "warning" } as const;
 
 const TraitBars = (): ReactElement => (
@@ -50,10 +49,9 @@ const Aside = ({ title, text, mono = false }: { title: string; text: string; mon
   </div>
 );
 
-const scoreRing = (score: number | null): number | null => (score === null ? null : score - SCORE_FLOOR);
-
 export const StoryVisual = ({ step, copy }: StoryVisualProps): ReactElement => {
   const story = copy.flow.story;
+  const sample = useSampleResult();
   return (
     <MotionReveal key={step}>
       <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-action">{story.captions[step]}</p>
@@ -92,9 +90,8 @@ export const StoryVisual = ({ step, copy }: StoryVisualProps): ReactElement => {
             <CircularProgressChart
               key={skill}
               className="h-24 w-24"
-              value={scoreRing(SAMPLE.skills[skill].score)}
-              max={SCORE_SPAN}
-              valueLabel={String(SAMPLE.skills[skill].score ?? "—")}
+              {...scaleProgress(sample.skills[skill])}
+              valueLabel={String(sample.skills[skill].score ?? "—")}
               ariaLabel={copy.skills[skill]}
               caption={copy.skills[skill]}
               tone={SKILL_TONE[skill]}
@@ -103,7 +100,7 @@ export const StoryVisual = ({ step, copy }: StoryVisualProps): ReactElement => {
         </div>
       )}
       {step === 3 && (
-        <p className="mt-4 text-center text-sm font-medium text-[var(--ink-secondary)]">{`${copy.skills.overall}: ${SAMPLE.overall.score ?? "—"} · ${story.sampleNote}`}</p>
+        <p className="mt-4 text-center text-sm font-medium text-[var(--ink-secondary)]">{`${copy.skills.overall}: ${sample.overall.score ?? "—"} · ${story.sampleNote}`}</p>
       )}
     </MotionReveal>
   );

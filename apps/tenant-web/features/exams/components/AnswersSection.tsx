@@ -19,6 +19,9 @@ import {
 } from "../constants";
 import { useAnswers, useHostScoreReview } from "../api";
 import { AnswerDetailModal } from "./AnswerDetailModal";
+import { AnswerSkillChips } from "./_AnswerSkillChips";
+import { AnswerSkillFilter } from "./_AnswerSkillFilter";
+import { taskTypeLabel } from "@/features/hostTemplates/utils/taskTypeLabel";
 import { useTenantSearchText } from "@/features/search/useTenantSearchText";
 import { useDebouncedSearch } from "@/features/search/useDebouncedSearch";
 
@@ -53,6 +56,7 @@ export const AnswersSection = ({
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [skillFilter, setSkillFilter] = useState("");
   const debouncedSearch = useDebouncedSearch(search);
   const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
 
@@ -109,6 +113,7 @@ export const AnswersSection = ({
     size,
     attemptPublicId,
     debouncedSearch,
+    skillFilter,
   );
 
   const columns: DataTableColumn<AnswerListItemResponse>[] = [
@@ -120,7 +125,14 @@ export const AnswersSection = ({
     {
       key: "taskType",
       header: t("tenant.answers.taskType", ANSWER_TABLE_HEADERS.TASK_TYPE),
-      cell: (row) => <span className="font-medium text-[var(--ink-primary)]">{row.taskType}</span>,
+      cell: (row) => (
+        <span className="font-medium text-[var(--ink-primary)]">{taskTypeLabel(row.taskType)}</span>
+      ),
+    },
+    {
+      key: "skills",
+      header: t("tenant.answers.countsFor", ANSWER_TABLE_HEADERS.COUNTS_FOR),
+      cell: (row) => <AnswerSkillChips skills={row.skills} />,
     },
     {
       key: "status",
@@ -191,15 +203,24 @@ export const AnswersSection = ({
         searchPlaceholder={searchText.placeholder}
         searchAriaLabel={searchText.ariaLabel}
         filters={
-          <Select
-            aria-label={t("tenant.answers.status", ANSWER_TABLE_HEADERS.STATUS)}
-            value={statusFilter}
-            options={statusOptions}
-            onChange={(event) => {
-              setStatusFilter(event.target.value);
-              setPage(0);
-            }}
-          />
+          <>
+            <Select
+              aria-label={t("tenant.answers.status", ANSWER_TABLE_HEADERS.STATUS)}
+              value={statusFilter}
+              options={statusOptions}
+              onChange={(event) => {
+                setStatusFilter(event.target.value);
+                setPage(0);
+              }}
+            />
+            <AnswerSkillFilter
+              value={skillFilter}
+              onChange={(skill) => {
+                setSkillFilter(skill);
+                setPage(0);
+              }}
+            />
+          </>
         }
         searchValue={search}
         onSearchChange={(value) => {
