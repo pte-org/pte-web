@@ -80,7 +80,6 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
   return <div className="space-y-5">
     <VersionStatusBar version={version} actions={actions} dirty={dirty} valid={valid} busy={busy} text={T} onSave={save} onAction={action}
       onClone={author ? () => create.mutate({ parameters }, { onSuccess: (created) => router.push(versionEditHref(created.publicId)) }) : undefined} />
-    {!valid && <Alert tone="error">{T.invalid}</Alert>}
     {message && <ErrorState title={message} />}
     {version.status === "PENDING" && <Alert>{T.pending}</Alert>}
     {["ACTIVE", "RETIRED"].includes(version.status) && <Alert>{T.readonly}</Alert>}
