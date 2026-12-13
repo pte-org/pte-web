@@ -2,7 +2,7 @@ import type { SkillFormulaMessages } from "./en";
 
 export const SKILL_FORMULA_VI: SkillFormulaMessages = {
   tabsLabel: "Phần của tiêu chí chấm",
-  tabItems: "Tiêu chí từng câu",
+  tabItems: "Tiêu chí từng dạng",
   tabSkill: "Thang điểm kỹ năng",
   name: "Tên",
   nameRequired: "Nhập tên để lưu.",
