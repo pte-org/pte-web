@@ -1,12 +1,11 @@
-import { Badge, formatShortDateTime, type DataTableColumn } from "@pte/ui";
+import { Badge, type DataTableColumn } from "@pte/ui";
 import type { SkillFormulaVersionResponse } from "@pte/api-client";
 import { FORMULA_STATUS_VARIANTS } from "../constants";
 import { readableExpression, scaleText } from "../display";
 import type { SkillFormulaText } from "../hooks/useSkillFormulaText";
 
 export function formulaColumns(text: SkillFormulaText): DataTableColumn<SkillFormulaVersionResponse>[] {
-  const { messages: M, locale, label } = text;
-  const lang = locale === "vi" ? "vi" : "en";
+  const { messages: M, label } = text;
   return [
     { key: "name", label: M.name, header: M.name, filterAccessor: (version) => version.name,
       cell: (version) => <span className="block max-w-xs truncate font-medium" title={version.name}>{version.name}</span> },
@@ -27,11 +26,5 @@ export function formulaColumns(text: SkillFormulaText): DataTableColumn<SkillFor
       cell: (version) => <span className="whitespace-nowrap">{scaleText(version.scaleMin, version.scaleMax, text)}</span> },
     { key: "rounding", label: M.columnRounding, header: M.columnRounding,
       cell: (version) => label(`rounding${version.rounding}`) },
-    { key: "updatedBy", label: M.columnUpdatedBy, header: M.columnUpdatedBy,
-      filterAccessor: (version) => version.updatedByName ?? "",
-      cell: (version) => version.updatedByName ?? version.authorName ?? "—" },
-    { key: "updatedAt", label: M.columnUpdatedAt, header: M.columnUpdatedAt,
-      filterAccessor: (version) => version.updatedAt ?? "",
-      cell: (version) => (version.updatedAt ? formatShortDateTime(version.updatedAt, lang) : "—") },
   ];
 }

@@ -9,8 +9,6 @@ export const SKILL_FORMULA_EN = {
   columnFormula: "Formula",
   columnScale: "Scale",
   columnRounding: "Rounding",
-  columnUpdatedBy: "Updated by",
-  columnUpdatedAt: "Last change",
   actionsHeader: "Actions",
   rowActions: "Formula actions",
   allStatuses: "All statuses",

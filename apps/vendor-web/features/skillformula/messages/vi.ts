@@ -11,8 +11,6 @@ export const SKILL_FORMULA_VI: SkillFormulaMessages = {
   columnFormula: "Công thức",
   columnScale: "Thang",
   columnRounding: "Làm tròn",
-  columnUpdatedBy: "Người cập nhật",
-  columnUpdatedAt: "Cập nhật gần nhất",
   actionsHeader: "Thao tác",
   rowActions: "Thao tác công thức",
   allStatuses: "Tất cả trạng thái",
