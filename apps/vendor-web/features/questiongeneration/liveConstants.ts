@@ -7,9 +7,6 @@ export const formFillHref = (jobId: string): string => `/admin/questions/new?fro
 export const IMAGE_FAILED_CODE = "GENERATION_IMAGE_FAILED";
 export const generationLiveHref = (jobId: string): string =>
   `/admin/questions/ai-generation/${jobId}`;
-/** The page where the drafts of a finished job are reviewed. */
-export const generationReviewHref = (jobId: string): string =>
-  `/admin/questions/ai-review?job=${jobId}`;
 /** The detail page of an AI batch, where the header pill leads while a batch runs. */
 export const batchDetailHref = (batchId: string): string =>
   `/admin/questions/ai-batches/${batchId}`;

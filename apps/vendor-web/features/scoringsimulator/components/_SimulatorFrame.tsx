@@ -2,7 +2,6 @@
 
 import type { ReactElement, ReactNode } from "react";
 
-export const SIMULATOR_TABS_ID = "scoring-simulator-skill-tabs";
 
 interface SimulatorFrameProps {
   /** The top toolbar controls (Task Type, Version, and Quick Actions) */

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useRef, useSyncExternalStore } from "react";
-import type { QuestionGenerationJobResponse } from "@pte/api-client";
+
 import { frameOf, type Frame, type FrameContext, type ItemScript, type Playhead } from "../replay";
 import type { ReplayStore } from "../replay/runtime";
 import {
@@ -77,8 +77,5 @@ export const useReplayLanes = (): LaneView[] => useReplaySelector("lanes", lanes
 /** What the page has received of one job: its stream, its record and its connection. */
 export const useJobReplay = (jobId: string): JobReplay => useReplaySelector(jobId, (state) => jobOf(state, jobId));
 
-/** The job record last loaded, or null. */
-export const useJobRecord = (jobId: string): QuestionGenerationJobResponse | null =>
-  useReplaySelector(`record:${jobId}`, (state) => jobOf(state, jobId).record);
 
 export const useReplayPace = (): ReplayPace => useReplaySelector("pace", (state) => state.pace);

@@ -38,12 +38,6 @@ export const formatElapsed = (value: string, locale: string, nowMs: number): str
   return formatter.format(-Math.floor(elapsedMs / MS_PER_MINUTE), "minute");
 };
 
-export const formatHours = (hours: number, locale: string): string =>
-  new Intl.NumberFormat(dateLocaleTag(locale), {
-    style: "unit",
-    unit: "hour",
-    unitDisplay: "long",
-  }).format(hours);
 
 /**
  * Length of the response window in whole hours: from when the application arrived to its due time. Null when there

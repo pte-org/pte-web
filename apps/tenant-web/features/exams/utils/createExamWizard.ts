@@ -71,13 +71,3 @@ export function getCreateExamStepFields(
   return CREATE_EXAM_STEP_FIELDS[step];
 }
 
-export function localizeOptionLabels<T extends { value: string; label: string }>(
-  options: readonly T[],
-  translate: (key: string, fallback: string) => string,
-  keyPrefix: string,
-): T[] {
-  return options.map((option) => ({
-    ...option,
-    label: translate(`${keyPrefix}.${option.value}`, option.label),
-  }));
-}

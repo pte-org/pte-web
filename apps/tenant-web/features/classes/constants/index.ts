@@ -9,12 +9,6 @@ export const CLASS_STATUS_LABELS = {
   SUSPENDED: "Suspended",
 } as const;
 
-export const CLASS_STATUS_FILTER_OPTIONS = [
-  { value: "", label: "All statuses" },
-  { value: "ACTIVE", label: CLASS_STATUS_LABELS.ACTIVE },
-  { value: "INACTIVE", label: CLASS_STATUS_LABELS.INACTIVE },
-  { value: "SUSPENDED", label: CLASS_STATUS_LABELS.SUSPENDED },
-] as const;
 
 export const CLASS_STATUS_VARIANT = {
   ACTIVE: "success",
@@ -81,23 +75,7 @@ export const CLASS_ROW_ACTIONS_TEXT = {
   archive: "Remove",
 } as const;
 
-export const CREATE_CLASS_TEXT = {
-  title: (label: string) => `Create ${label}`,
-  nameLabel: (label: string) => `${label} name`,
-  namePlaceholder: "e.g. 12A1",
-  cancel: "Cancel",
-  submit: (label: string) => `Create ${label}`,
-  submitting: "Creating...",
-} as const;
 
-export const EDIT_CLASS_TEXT = {
-  title: (label: string) => `Edit ${label}`,
-  nameLabel: (label: string) => `${label} name`,
-  namePlaceholder: "e.g. 12A1",
-  cancel: "Cancel",
-  submit: "Save changes",
-  submitting: "Saving...",
-} as const;
 
 export const CREATE_CLASS_ERRORS = {
   nameRequired: (label: string) => `${label} name is required.`,
@@ -116,17 +94,7 @@ export const CLASS_ROSTER_TEXT = {
   emptyValue: "—",
 } as const;
 
-export const CLASS_ROSTER_TABLE_HEADERS = {
-  FULL_NAME: "Full name",
-  EMAIL: "Email",
-  PHONE: "Phone",
-  ACTIONS: "Actions",
-} as const;
 
-export const CLASS_ROSTER_ROW_ACTIONS_TEXT = {
-  transfer: "Transfer",
-  unassign: "Unassign",
-} as const;
 
 export const IMPORT_OR_ASSIGN_TEXT = {
   title: "Add Students",
@@ -180,65 +148,9 @@ export const ADD_STUDENT_ERRORS = {
   fullNameRequired: "Full name is required.",
 } as const;
 
-export const TRANSFER_STUDENT_TEXT = {
-  title: (label: string) => `Transfer from ${label}`,
-  targetLabel: "Target Class",
-  targetPlaceholder: "Select a Class",
-  cancel: "Cancel",
-  submit: "Transfer",
-  submitting: "Transferring...",
-  pendingEnrollmentTitle: "This student has upcoming exam enrollment(s)",
-  pendingEnrollmentText:
-    "Transferring will not change or cancel these — the Host may want to review them separately:",
-} as const;
 
-/** Shown directly under the Excel dropzone in "Add Students → Import Excel". */
-export const IMPORT_HELP = {
-  classNameOverride:
-    "If your file has a className column, it overrides the target class. Leave it blank to assign rows into the current class.",
-} as const;
 
-export const MERGE_CLASSES_SELECTION_TEXT = {
-  startButton: (label: string) => `Merge ${pluralize(label)}`,
-  cancelSelection: "Cancel",
-  selectedCount: (count: number) => `${count} selected`,
-  confirmButton: "Merge Selected",
-  needAtLeastTwo: "Select at least 2 to merge.",
-} as const;
 
-export const MERGE_CLASSES_TEXT = {
-  title: (label: string) => `Merge ${pluralize(label)}`,
-  destinationLabel: (label: string) => `Merge into which ${label.toLowerCase()}?`,
-  sourcesLabel: (label: string) =>
-    `The rest will be merged into it and their students moved. Source ${label.toLowerCase()}(s) are not removed automatically. Remove them separately afterward if needed.`,
-  cancel: "Cancel",
-  submit: "Merge",
-  submitting: "Merging...",
-  successTitle: (count: number) => `${count} student(s) moved.`,
-  done: "Done",
-} as const;
 
-export const SPLIT_CLASS_SELECTION_TEXT = {
-  startButton: "Split Class",
-  cancelSelection: "Cancel",
-  selectedCount: (count: number) => `${count} selected`,
-  confirmButton: "Split Selected",
-  needAtLeastOne: "Select at least 1 student to move into the new Class.",
-} as const;
 
-export const SPLIT_CLASS_TEXT = {
-  title: (label: string) => `Split ${label}`,
-  newClassNameLabel: (label: string) => `New ${label} name`,
-  newClassNamePlaceholder: "e.g. 12A2",
-  movingCount: (count: number) => `${count} student(s) will move to the new Class.`,
-  cancel: "Cancel",
-  submit: "Split",
-  submitting: "Splitting...",
-  successTitle: (count: number, className: string) =>
-    `${count} student(s) moved to "${className}".`,
-  done: "Done",
-} as const;
 
-export const SPLIT_CLASS_ERRORS = {
-  newClassNameRequired: (label: string) => `New ${label.toLowerCase()} name is required.`,
-} as const;

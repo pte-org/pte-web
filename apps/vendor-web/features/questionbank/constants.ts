@@ -1,12 +1,6 @@
 import type { BadgeVariant } from "@pte/ui";
 import type { QuestionPool as ApiQuestionPool } from "@pte/api-client";
-import type {
-  QuestionPool,
-  QuestionSkill,
-  QuestionSkillFilter,
-  QuestionStatus,
-  QuestionStatusFilter,
-} from "./types";
+import type { QuestionPool, QuestionSkill, QuestionStatus } from "./types";
 
 export const QUESTIONS_QUERY_KEY = ["questions"] as const;
 export const QUESTION_STATS_QUERY_KEY = ["questionStats"] as const;
@@ -118,9 +112,6 @@ export const QUESTION_DETAIL_TEXT = {
 /** The CEFR levels a question can be written for, easiest first. */
 export const CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
 
-export const QUESTIONBANK_OVERVIEW_TEXT = {
-  EMPTY_VALUE: "—",
-} as const;
 
 export const QUESTION_EDITOR_TEXT = {
   NEW_TITLE: "New question",
@@ -275,24 +266,4 @@ export const QUESTION_STATUS_VARIANT: Record<QuestionStatus, BadgeVariant> = {
   archived: "neutral",
 };
 
-export const SKILL_FILTER_OPTIONS: {
-  value: QuestionSkillFilter;
-  label: string;
-}[] = [
-  { value: "all", label: "All skills" },
-  { value: "listening", label: "Listening" },
-  { value: "reading", label: "Reading" },
-  { value: "writing", label: "Writing" },
-  { value: "speaking", label: "Speaking" },
-];
 
-export const QUESTION_STATUS_FILTER_OPTIONS: {
-  value: QuestionStatusFilter;
-  label: string;
-}[] = [
-  { value: "all", label: "All statuses" },
-  { value: "draft", label: "Draft" },
-  { value: "pending_approval", label: "Pending approval" },
-  { value: "published", label: "Published" },
-  { value: "archived", label: "Archived" },
-];

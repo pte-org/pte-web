@@ -5,7 +5,6 @@ export interface ProctorSessionRoute {
   tab: ProctorSessionTab;
 }
 
-export const PROCTOR_SESSION_LIST_HREF = "/proctor/sessions?scope=ALL";
 
 export const getProctorSessionRoute = (pathname: string): ProctorSessionRoute | null => {
   const match = /^\/proctor\/(attendance|incidents)\/([^/]+)(?:\/[^/]+)?$/.exec(pathname);

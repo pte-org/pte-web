@@ -1,4 +1,3 @@
-export const MATRIX_ARROW_KEYS = ["ArrowUp", "ArrowDown", "Enter"] as const;
 
 /**
  * Spreadsheet-style move between the cells of the matrix, which are laid out row after row: up and down go to the

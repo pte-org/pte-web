@@ -63,25 +63,4 @@ export const EXAM_STAFF_TEXT = {
   close: "Close",
 } as const;
 
-export const EXAM_STAFF_ROLE_OPTIONS = [
-  { label: EXAM_STAFF_TEXT.proctor, value: "PROCTOR" },
-  { label: EXAM_STAFF_TEXT.examiner, value: "EXAMINER" },
-] as const;
 
-export const EXAM_STAFF_SORT_OPTIONS = [
-  {
-    value: "CREATED_AT_DESC",
-    label: EXAM_STAFF_TEXT.recentlyAdded,
-    sort: "CREATED_AT",
-    direction: "DESC",
-  },
-  { value: "FULL_NAME_ASC", label: EXAM_STAFF_TEXT.nameAsc, sort: "FULL_NAME", direction: "ASC" },
-  {
-    value: "FULL_NAME_DESC",
-    label: EXAM_STAFF_TEXT.nameDesc,
-    sort: "FULL_NAME",
-    direction: "DESC",
-  },
-  { value: "EMAIL_ASC", label: EXAM_STAFF_TEXT.emailAsc, sort: "EMAIL", direction: "ASC" },
-  { value: "EMAIL_DESC", label: EXAM_STAFF_TEXT.emailDesc, sort: "EMAIL", direction: "DESC" },
-] as const;
