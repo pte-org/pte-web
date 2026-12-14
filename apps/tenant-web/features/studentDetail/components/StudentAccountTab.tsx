@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactElement } from "react";
 import type { StudentDetailResponse } from "@pte/api-client";
-import { Alert, Button, Input, PencilIcon, ProfileAccountPanel, useToast } from "@pte/ui";
+import { Button, Input, PencilIcon, ProfileAccountPanel, useToast, useToastOnChange } from "@pte/ui";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { useUpdateStudentProfile } from "../api";
 import type { StudentDetailText } from "../hooks/useStudentDetailText";
@@ -28,6 +28,7 @@ export const StudentAccountTab = ({
   const original = useMemo(() => formFromAccount(account), [account]);
   const isDirty = JSON.stringify(form) !== JSON.stringify(original);
   const error = update.error ? getUserFacingApiErrorMessage(update.error, text.genericError) : null;
+  useToastOnChange(update.error, error, "error");
 
   const reset = (): void => {
     setForm(original);
@@ -58,7 +59,6 @@ export const StudentAccountTab = ({
           </Button>
       )}
     >
-        {error && <Alert tone="error">{error}</Alert>}
 
         {editing ? (
           <div className="flex flex-col gap-5">
