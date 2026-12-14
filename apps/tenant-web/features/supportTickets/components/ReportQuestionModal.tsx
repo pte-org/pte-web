@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Modal, Textarea, useLocale } from "@pte/ui";
+import { Modal, Textarea, useLocale, useToastOnChange } from "@pte/ui";
+import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { useReportQuestion } from "../api";
 
 interface ReportQuestionModalProps {
@@ -22,6 +23,7 @@ export const ReportQuestionModal = ({
   const { t } = useLocale();
   const [description, setDescription] = useState("");
   const report = useReportQuestion(questionPublicId);
+  useToastOnChange(report.error, getUserFacingApiErrorMessage(report.error), "error");
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -70,8 +72,6 @@ export const ReportQuestionModal = ({
       }
     >
       <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-4">
-        {report.isError && <Alert tone="error">{report.error.message}</Alert>}
-
         <div className="flex flex-col gap-1">
           <label
             className="text-sm font-medium text-[var(--ink-primary)]"
