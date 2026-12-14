@@ -1,19 +1,18 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Alert, Button, Modal, Textarea } from "@pte/ui";
+import { Button, Modal, Textarea } from "@pte/ui";
 import { PROMPT_EDIT_CONFIG, type PromptEditCopy } from "../promptEditConstants";
 
 interface PromptRejectDialogProps {
   copy: PromptEditCopy;
   pending: boolean;
-  error: string | null;
   onClose: () => void;
   onReject: (reason: string) => void;
 }
 
 /** Asks for the reason a manager or admin sends a version back; the author sees it above the editor. */
-export const PromptRejectDialog = ({ copy, pending, error, onClose, onReject }: PromptRejectDialogProps): ReactElement => {
+export const PromptRejectDialog = ({ copy, pending, onClose, onReject }: PromptRejectDialogProps): ReactElement => {
   const [reason, setReason] = useState("");
   return (
     <Modal open title={copy.RETURN} onClose={onClose} isDismissDisabled={pending}>
@@ -26,7 +25,6 @@ export const PromptRejectDialog = ({ copy, pending, error, onClose, onReject }: 
           disabled={pending}
           onChange={(event) => setReason(event.target.value)}
         />
-        {error && <Alert tone="error">{error}</Alert>}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose} disabled={pending}>
             {copy.CANCEL}

@@ -71,7 +71,6 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
   const [tab, setTab] = useState<Tab>(proposal?.status === "PENDING" && actions?.approve ? "changes" : "content");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [latestTest, setLatestTest] = useState<PromptTestResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const save = useSavePromptProposal(category, promptKey);
   const test = useTestPromptVersion(proposal?.publicId ?? "");
   const change = useChangePromptStatus(proposal?.publicId ?? "");
@@ -80,25 +79,22 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
   const complete = draftIsComplete(draft);
   const busy = save.isPending || test.isPending || change.isPending;
   const { showToast } = useToast();
-  // A failure is a toast in the page's language; the return dialog also shows it next to the reason being typed.
+  // A failure is a toast in the page's language.
   const failure = (cause: unknown): void => {
     const message = cause instanceof ApiError && cause.code === CONCURRENT_CHANGE
       ? copy.BASE_CHANGED
       : getUserFacingApiErrorMessage(cause, copy.SAVE_ERROR);
     showToast(message, { tone: "error" });
-    setError(message);
   };
 
   // An older version comes back into the editor as unsaved changes; saving it makes it the proposal, which is then
   // tested and accepted like any other change.
   const restore = (content: PromptContent, checklist?: PromptChecklistRow[]): void => {
-    setError(null);
     setDraft(toDraft(content, checklist));
     setTab("content");
   };
 
   const move = (action: "SUBMIT" | "APPROVE" | "DISCARD" | "REJECT", reason?: string): void => {
-    setError(null);
     change.mutate({ action, reason }, { onSuccess: () => setDialog(null), onError: failure });
   };
 
@@ -147,7 +143,6 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
                   isLoading={save.isPending}
                   loadingText={copy.SAVING}
                   onClick={() => {
-                    setError(null);
                     // The sample of the last run belongs to the content before this save.
                     save.mutate({
                       content: toContent(draft),
@@ -208,8 +203,7 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
             latest={latestTest}
             canTest={Boolean(actions?.edit) && !dirty}
             running={test.isPending}
-            error={test.isError ? getUserFacingApiErrorMessage(test.error, copy.SAVE_ERROR) : null}
-            onRun={() => test.mutate(undefined, { onSuccess: setLatestTest })}
+            onRun={() => test.mutate(undefined, { onSuccess: setLatestTest, onError: failure })}
           />
         )}
       </div>
@@ -242,7 +236,6 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
         <PromptRejectDialog
           copy={copy}
           pending={change.isPending}
-          error={error}
           onClose={() => setDialog(null)}
           onReject={(reason) => move("REJECT", reason)}
         />
