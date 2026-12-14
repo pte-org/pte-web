@@ -47,7 +47,6 @@ export const ActivationHistory = ({ id, text: T }: ActivationHistoryProps): Reac
             <TableRow>
               <TableHead>{T.actor}</TableHead>
               <TableHead>{T.time}</TableHead>
-              <TableHead>{T.reasonColumn}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -55,7 +54,6 @@ export const ActivationHistory = ({ id, text: T }: ActivationHistoryProps): Reac
               <TableRow key={row.publicId}>
                 <TableCell>{row.actorUserPublicId}</TableCell>
                 <TableCell>{formatShortDateTime(row.activatedAt, locale === "vi" ? "vi" : "en")}</TableCell>
-                <TableCell>{row.reason ?? "—"}</TableCell>
               </TableRow>
             ))}
           </TableBody>
