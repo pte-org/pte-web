@@ -55,6 +55,7 @@ vi.mock("../../../../features/licenseGrant/api", () => ({
   useGrantLicense: () => ({ reset: vi.fn(), mutateAsync: harness.grant }),
 }));
 vi.mock("@pte/ui", () => ({
+  useToastOnChange: () => undefined,
   BuildingIcon: () => null,
   PackageIcon: () => null,
   DocumentIcon: () => null,
