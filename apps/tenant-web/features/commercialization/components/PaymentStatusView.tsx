@@ -3,7 +3,7 @@
 import { useState, type ReactElement } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Alert, Button, CheckCircleIcon, ConfirmDialog } from "@pte/ui";
+import { Alert, Button, CheckCircleIcon, ConfirmDialog, useToastOnChange } from "@pte/ui";
 import { useOrderQuery, useTenantPlansQuery, useCancelOrder } from "../api";
 import { BILLING_TEXT as T, PAYMENT_STATE_MESSAGES } from "../constants";
 import { BillingPanel } from "./BillingPanel";
@@ -16,6 +16,7 @@ export const PaymentStatusView = (): ReactElement => {
   const exactOrderQuery = useOrderQuery(selectedOrderId, Boolean(selectedOrderId));
   const { data: plans = [] } = useTenantPlansQuery();
   const { mutate: cancelOrderMutate, isPending: isCancelling, error: cancelError } = useCancelOrder();
+  useToastOnChange(cancelError, T.ORDER_ERROR, "error");
   const order = exactOrderQuery.data;
   const isLoading = exactOrderQuery.isLoading;
   const isError = exactOrderQuery.isError;
@@ -84,7 +85,6 @@ export const PaymentStatusView = (): ReactElement => {
               {PAYMENT_STATE_MESSAGES[order.status] ?? T.PAYMENT_PROCESSING}
             </p>
           </div>
-          {cancelError ? <Alert className="mt-5" tone="error">{T.ORDER_ERROR}</Alert> : null}
           {order.status === "PENDING" && (
             <Alert className="mt-5" tone="info">
               {T.PENDING_STATUS_NOTICE}

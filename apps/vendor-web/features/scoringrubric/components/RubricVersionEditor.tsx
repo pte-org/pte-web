@@ -1,9 +1,10 @@
 "use client";
-import { useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Alert, ErrorState, Select, TabPanel, Tabs, UnsavedChangesGuard, useDashboardBreadcrumbLabel, useLeaveAfterSave, useLocale } from "@pte/ui";
+import { Alert, ErrorState, TabPanel, Tabs, UnsavedChangesGuard, useDashboardBreadcrumbLabel, useLeaveAfterSave, useLocale } from "@pte/ui";
 import type { RubricStatusRequest, RubricVersionResponse, TaskTypeRubricResponse } from "@pte/api-client";
 import { useCurrentUser } from "@/features/auth/api";
+import { useRubricTaskTypes } from "../api";
 import { useCreateRubricVersion, useUpdateRubricVersion, useRubricVersionStatus } from "../versionApi";
 import { parametersFromRubrics, parametersLookValid, versionActions } from "../versionEditing";
 import { SCORING_RUBRIC_BASE_PATH } from "../constants";
@@ -17,8 +18,8 @@ import { ActivateConfirmDialog } from "./_ActivateConfirmDialog";
 import { RejectDialog } from "./_RejectDialog";
 import { ActivationHistory } from "./_ActivationHistory";
 import { VersionInfoPanel } from "./_VersionInfoPanel";
-import { useTaskTypeName } from "../hooks/useTaskTypeName";
-import { useScoringRubricText } from "../hooks/useScoringRubricText";
+import { editedTaskTypes } from "../taskTypePicker";
+import { TaskTypePicker } from "./_TaskTypePicker";
 
 const EDITOR_TABS_ID = "rubric-version-editor-tabs";
 interface RubricVersionEditorProps { version: RubricVersionResponse; rubrics: TaskTypeRubricResponse[] }
@@ -26,11 +27,12 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
   const { locale } = useLocale();
   const T = RUBRIC_EDIT_TEXT[locale === "vi" ? "vi" : "en"];
   const router = useRouter();
-  const taskName = useTaskTypeName();
-  const { codeLabel } = useScoringRubricText();
   const current = useCurrentUser();
   const leaveAfterSave = useLeaveAfterSave();
   const [parameters, setParameters] = useState(() => parametersFromRubrics(rubrics));
+  const active = useRubricTaskTypes();
+  const edited = useMemo(() => editedTaskTypes(parameters, active.data ? parametersFromRubrics(active.data) : null),
+    [parameters, active.data]);
   const [baseline, setBaseline] = useState(() => JSON.stringify(parameters));
   // Capture the version that produced this editor, not a background query's newer lock version.
   const [expectedLockVersion, setExpectedLockVersion] = useState(version.lockVersion ?? 0);
@@ -80,7 +82,6 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
   return <div className="space-y-5">
     <VersionStatusBar version={version} actions={actions} dirty={dirty} valid={valid} busy={busy} text={T} onSave={save} onAction={action}
       onClone={author ? () => create.mutate({ parameters }, { onSuccess: (created) => router.push(versionEditHref(created.publicId)) }) : undefined} />
-    {!valid && <Alert tone="error">{T.invalid}</Alert>}
     {message && <ErrorState title={message} />}
     {version.status === "PENDING" && <Alert>{T.pending}</Alert>}
     {["ACTIVE", "RETIRED"].includes(version.status) && <Alert>{T.readonly}</Alert>}
@@ -89,16 +90,13 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
       items={[{ id: "criteria", label: T.criteria }, { id: "info", label: T.tabInfo }]}
       onChange={(next) => setTab(next === "info" ? "info" : "criteria")} />
     <TabPanel id={`${EDITOR_TABS_ID}-criteria`} active={tab === "criteria"}>
+    <TaskTypePicker rubrics={rubrics.filter((entry) => entry.traits.length > 0)} selected={selected} edited={edited} text={T}
+      onSelect={setSelected} />
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="space-y-5">
         {rubric && value && <>
           <TraitWeightEditor rubric={rubric} value={value} disabled={!actions.edit || busy} text={T}
-            selectedKey={trait?.key} onSelect={setTraitKey}
-            taskSelector={<Select size="sm" className="w-64 max-w-full" aria-label={T.task} value={selected}
-              options={rubrics.filter((entry) => entry.traits.length > 0).map((entry) => ({ value: entry.taskType,
-                label: `${entry.skills[0] ? `${codeLabel("skill", entry.skills[0])} · ` : ""}${taskName(entry.taskType)}` }))}
-              onChange={(event) => setSelected(event.target.value)} />}
-            onChange={setTask} />
+            selectedKey={trait?.key} onSelect={setTraitKey} onChange={setTask} />
           {value.formBands && <FormBandEditor bands={value.formBands} maxBand={rubric.traits.find((trait) => trait.key === "FORM")?.maxScore ?? 0}
             disabled={!actions.edit || busy} text={T} onChange={(bands) => setParameters({ ...parameters,
               taskTypes: { ...parameters.taskTypes, [selected]: { ...value, formBands: bands } } })} />}

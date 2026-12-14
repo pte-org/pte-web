@@ -1,7 +1,15 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Select, LoadingState, Modal, isTypedConfirmValid, useLocale } from "@pte/ui";
+import {
+  Alert,
+  Select,
+  LoadingState,
+  Modal,
+  isTypedConfirmValid,
+  useLocale,
+  useToastOnChange,
+} from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { CLASS_STATUS_LABELS } from "../constants";
 import { useClassFlowText } from "../hooks/useClassFlowText";
@@ -44,6 +52,7 @@ export const TransferStudentModal = ({
   const { data: enrollments, isLoading: enrollmentsLoading } =
     useStudentEnrollments(studentPublicId);
   const transfer = useTransferStudent(organizationPublicId, programPublicId, classPublicId);
+  useToastOnChange(transfer.error, errorMessage(transfer.error), "error");
 
   const targetOptions = (classes ?? [])
     .filter((option) => option.classPublicId !== classPublicId)
@@ -102,11 +111,6 @@ export const TransferStudentModal = ({
         </>
       }
     >
-      {!!transfer.error && (
-        <div className="mb-4">
-          <Alert tone="error">{errorMessage(transfer.error)}</Alert>
-        </div>
-      )}
 
       {enrollmentsLoading ? (
         <LoadingState rows={1} />

@@ -10,6 +10,7 @@ import {
   Select,
   Tabs,
   type TabItem,
+  useToastOnChange,
 } from "@pte/ui";
 import { ApiError } from "@pte/api-client";
 import type { TenantClassOption } from "@/features/classes/api";
@@ -68,6 +69,14 @@ export const ManageStudentsModal = ({
   const photoText = useStudentPhotoText();
   const MANAGE_STUDENTS_TEXT = useManageStudentsText();
   const rosterText = useRosterImportText();
+  // Field issues the server returns stay listed in the form; any other rejection is reported as a toast.
+  const serverIssues = createStudents.error ? rosterServerIssues(createStudents.error, [form]) : [];
+  useToastOnChange(
+    serverIssues.length === 0 ? createStudents.error : null,
+    createFailureMessage(createStudents.error, rosterText),
+    "error",
+  );
+  useToastOnChange(uploadPhoto.error, photoText.uploadFailedAfterCreate, "warning");
   const modeTabs: readonly TabItem[] = [
     { id: "add", label: MANAGE_STUDENTS_TEXT.tabAdd },
     { id: "import", label: MANAGE_STUDENTS_TEXT.tabImport },
@@ -141,34 +150,18 @@ export const ManageStudentsModal = ({
           ariaLabel={MANAGE_STUDENTS_TEXT.title}
           activeVariant="primary"
         />
-        {!!createStudents.error && mode === "add" && (() => {
-          const serverIssues = rosterServerIssues(createStudents.error, [form]);
-          if (serverIssues.length > 0) {
-            return (
-              <Alert tone="error">
-                <ul className="list-disc pl-4">
-                  {serverIssues.map((issue) => (
-                    <li key={`${issue.row}-${issue.field}`}>
-                      <span className="font-medium">{rosterText.fieldLabel(issue.field)}:</span>{" "}
-                      {rosterText.issueMessage(issue.message)}
-                    </li>
-                  ))}
-                </ul>
-              </Alert>
-            );
-          }
-          let message = errorMessage(createStudents.error, rosterText.genericError);
-          if (rosterText.locale === "vi" && createStudents.error instanceof ApiError) {
-            if (createStudents.error.code === "EMAIL_ALREADY_USED") {
-              message = rosterText.skippedReasonMessage("EMAIL_ALREADY_USED");
-            } else if (createStudents.error.kind === "network" || createStudents.error.status === 0) {
-              message = "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.";
-            } else {
-              message = rosterText.genericError;
-            }
-          }
-          return <Alert tone="error">{message}</Alert>;
-        })()}
+        {serverIssues.length > 0 && mode === "add" && (
+          <Alert tone="error">
+            <ul className="list-disc pl-4">
+              {serverIssues.map((issue) => (
+                <li key={`${issue.row}-${issue.field}`}>
+                  <span className="font-medium">{rosterText.fieldLabel(issue.field)}:</span>{" "}
+                  {rosterText.issueMessage(issue.message)}
+                </li>
+              ))}
+            </ul>
+          </Alert>
+        )}
 
         {mode === "add" ? (
           <form onSubmit={handleAdd} noValidate className="flex flex-col gap-4">
@@ -237,11 +230,24 @@ export const ManageStudentsModal = ({
           <ImportStudentsPanel onCreated={(created, skipped) => setResult({ created, skipped })} />
         )}
 
-        {uploadPhoto.isError && mode === "add" && (
-          <Alert tone="warning">{photoText.uploadFailedAfterCreate}</Alert>
-        )}
         {result && <CreationResult result={result} />}
       </div>
     </Modal>
   );
 };
+
+/** The message for a rejected add that carries no field issues. */
+function createFailureMessage(
+  error: unknown,
+  rosterText: ReturnType<typeof useRosterImportText>,
+): string | undefined {
+  if (!error) return undefined;
+  if (rosterText.locale !== "vi" || !(error instanceof ApiError)) {
+    return errorMessage(error, rosterText.genericError);
+  }
+  if (error.code === "EMAIL_ALREADY_USED") return rosterText.skippedReasonMessage("EMAIL_ALREADY_USED");
+  if (error.kind === "network" || error.status === 0) {
+    return "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.";
+  }
+  return rosterText.genericError;
+}

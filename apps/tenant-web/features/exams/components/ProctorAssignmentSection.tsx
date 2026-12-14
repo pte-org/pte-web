@@ -10,6 +10,7 @@ import {
   TrashIcon,
   useLocale,
   type DataTableColumn,
+  useToastOnChange,
 } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useTenantSearchText } from "@/features/search/useTenantSearchText";
@@ -40,7 +41,7 @@ export const ProctorAssignmentSection = ({
   const unassign = useUnassignProctor(sessionPublicId);
   const [addOpen, setAddOpen] = useState(false);
 
-  const unassignError = errorMessage(unassign.error);
+  useToastOnChange(unassign.error, errorMessage(unassign.error), "error");
   const text = {
     section: t("tenant.participants.proctors", SESSION_DETAIL_TEXT.PROCTORS_SECTION),
     assign: t("tenant.proctor.assign", T.ASSIGN_PROCTOR),
@@ -80,7 +81,6 @@ export const ProctorAssignmentSection = ({
         }
       >
         {assignLockedNotice && <Alert tone="warning">{assignLockedNotice}</Alert>}
-        {unassignError && <Alert tone="error">{unassignError}</Alert>}
 
         <DataTable
           columns={columns}

@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Input, Select, Textarea, UnsavedChangesGuard, useLeaveAfterSave, useToast } from "@pte/ui";
+import {
+  Alert,
+  Button,
+  Input,
+  Select,
+  Textarea,
+  UnsavedChangesGuard,
+  useLeaveAfterSave,
+  useToast,
+  useToastOnChange,
+} from "@pte/ui";
 import {
   completeCloudinaryUpload,
   getUserFacingApiErrorMessage,
@@ -126,7 +136,10 @@ export const QuestionEditorForm = ({
         { text: "", correct: false, orderIndex: 1 },
       ],
   );
+  // Field problems stay on the form; a failed save, revision or upload is reported as a toast.
   const [error, setError] = useState<string | null>(null);
+  useToastOnChange(revisionMutation.error, E.CREATE_REVISION, "error");
+  useToastOnChange(createMutation.error ?? updateMutation.error, E.SAVE, "error");
   const marks = agent?.marks ?? {};
   useAgentValues(agent?.values, {
     setTaskType, setPool, setCefrLevel, setPromptText, setReferenceAnswerText, setCorrectAnswerText,
@@ -226,7 +239,7 @@ export const QuestionEditorForm = ({
       if (kind === "AUDIO_PROMPT") setAudioPromptRef(signed.mediaPublicId);
       else setImagePromptRef(signed.mediaPublicId);
     } catch (uploadError) {
-      setError(getUserFacingApiErrorMessage(uploadError, E.MEDIA_UPLOAD));
+      showToast(getUserFacingApiErrorMessage(uploadError, E.MEDIA_UPLOAD), { tone: "error" });
     } finally {
       setUploadingKind(null);
     }
@@ -342,8 +355,6 @@ export const QuestionEditorForm = ({
       <fieldset disabled={agent?.locked} className="contents">
       {error && <Alert tone="error">{error}</Alert>}
       {questionTypesError && <Alert tone="error">{E.LOAD_TYPES}</Alert>}
-      {revisionMutation.isError && <Alert tone="error">{E.CREATE_REVISION}</Alert>}
-      {(createMutation.isError || updateMutation.isError) && <Alert tone="error">{E.SAVE}</Alert>}
       <Select
         id="question-task-type"
         label={T.TASK_TYPE}

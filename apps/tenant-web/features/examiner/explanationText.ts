@@ -7,6 +7,9 @@ export const EXAMINER_EXPLANATION_TEXT = {
     contentCounts: "Words read correctly", errors: "Replaced · omitted · inserted",
     criteria: "Criteria", criteriaTitle: "Scoring criteria", criteriaSource: "Quoted in English from the Pearson Score Guide.",
     noCriteria: "This trait has no level descriptions.",
+    bandRange: "within {from} to below {below} of the scoring criteria", bandTop: "{from} or above in the scoring criteria",
+    bandBottom: "below {below} in the scoring criteria",
+    promptUsed: "Scoring prompt sent: version {version} · check code {hash}", promptUsedCatalog: "Scoring prompt sent: built-in catalog · check code {hash}",
   },
   vi: {
     title: "Vì sao AI cho điểm này", level: "Mức", noAiScore: "AI chưa có điểm cho tiêu chí này.",
@@ -15,6 +18,9 @@ export const EXAMINER_EXPLANATION_TEXT = {
     contentCounts: "Số từ đọc đúng", errors: "Thay · bỏ sót · thêm",
     criteria: "Tiêu chí", criteriaTitle: "Tiêu chí chấm", criteriaSource: "Trích nguyên văn tiếng Anh từ Pearson Score Guide.",
     noCriteria: "Tiêu chí này không có mô tả mức.",
+    bandRange: "nằm trong khoảng {from} đến dưới {below} của tiêu chí chấm", bandTop: "từ {from} trở lên theo tiêu chí chấm",
+    bandBottom: "dưới {below} theo tiêu chí chấm",
+    promptUsed: "Prompt chấm đã gửi: phiên bản {version} · mã kiểm tra {hash}", promptUsedCatalog: "Prompt chấm đã gửi: bản dựng sẵn · mã kiểm tra {hash}",
   },
 };
 

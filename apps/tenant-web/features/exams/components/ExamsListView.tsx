@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Alert, Button, ErrorState, useLocale, useToast } from "@pte/ui";
+import { Button, ErrorState, useLocale, useToast } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { EXAMS_TEXT } from "../constants";
 import { useCreateExamWorkflow, useSelectableTemplates, useSessions } from "../api";
@@ -28,11 +28,9 @@ export const ExamsListView = (): ReactElement => {
     });
   };
 
-  const createErrorMessage = errorMessage(create.error);
 
   return (
     <div className="flex flex-col gap-5">
-      {createErrorMessage && !createOpen && <Alert tone="error">{createErrorMessage}</Alert>}
 
       {isError && !sessions ? (
         <ErrorState

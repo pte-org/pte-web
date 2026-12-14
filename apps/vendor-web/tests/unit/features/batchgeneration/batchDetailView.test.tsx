@@ -62,7 +62,10 @@ const BATCH: QuestionGenerationBatchResponse = {
 
 const mutation = { mutate: vi.fn(), reset: vi.fn(), isPending: false, error: null };
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/admin/questions/ai-batches/b-1" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/admin/questions/ai-batches/b-1",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
 vi.mock("../../../../features/batchgeneration/api", () => ({
   useQuestionGenerationBatch: () => ({ data: BATCH, isLoading: false, error: null }),
   useCancelQuestionGenerationBatch: () => mutation,

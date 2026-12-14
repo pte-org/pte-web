@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Alert, Button, useToast } from "@pte/ui";
+import { Alert, Button, useToast, useToastOnChange } from "@pte/ui";
 import {
   RosterColumnWarnings,
   RosterCreateControls,
@@ -60,6 +60,7 @@ export const ImportExcelTab = ({
 
   const createAccounts = useCreateRosterAccountsForClass();
   const bulkAssign = useBulkAssignStudents(organizationPublicId, programPublicId, classPublicId);
+  useToastOnChange(bulkAssign.error, errorMessage(bulkAssign.error), "error", text.assignErrorTitle);
 
   const handleReview = async (): Promise<void> => {
     if (!file) return;
@@ -161,11 +162,6 @@ export const ImportExcelTab = ({
             </Button>
           </div>
           {bulkAssign.isPending && <p className="text-sm text-gray-500">{text.assigningAll}</p>}
-          {!!bulkAssign.error && (
-            <Alert tone="error" title={text.assignErrorTitle}>
-              {errorMessage(bulkAssign.error)}
-            </Alert>
-          )}
         </div>
       )}
     </div>

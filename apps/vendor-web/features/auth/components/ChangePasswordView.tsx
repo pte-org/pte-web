@@ -10,6 +10,7 @@ import {
   useToast,
   validateNewPassword,
   type NewPasswordProblem,
+  useToastOnChange,
 } from "@pte/ui";
 import { getUserFacingApiErrorMessage, refreshAuth, decodeAccessTokenClaims } from "@pte/api-client";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
@@ -49,7 +50,9 @@ export const ChangePasswordView = (): ReactElement => {
     TOO_LONG: T.TOO_LONG,
     MISMATCH: T.MISMATCH,
   };
-  const formError = problem ? problemText[problem] : serverError;
+  // The new password's own problems stay on the form; a rejected change is reported as a toast.
+  const formError = problem ? problemText[problem] : undefined;
+  useToastOnChange(serverError, serverError, "error");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();

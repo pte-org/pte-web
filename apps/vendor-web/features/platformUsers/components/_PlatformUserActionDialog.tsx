@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, ConfirmDialog } from "@pte/ui";
+import { ConfirmDialog, useToastOnChange } from "@pte/ui";
 import { getUserFacingApiErrorMessage, type UserResponse } from "@pte/api-client";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { PLATFORM_USER_TEXT as RAW_PLATFORM_USER_TEXT } from "../constants";
@@ -27,6 +27,7 @@ export const PlatformUserActionDialog = ({
 }: ActionDialogProps) => {
   const T = useAdminCopy(RAW_PLATFORM_USER_TEXT);
   const open = action !== null && target !== null;
+  useToastOnChange(error, getUserFacingApiErrorMessage(error, T.FORM_ERROR), "error");
   const isDanger = action === "suspend" || action === "archive";
   const title =
     action === "reset"
@@ -65,9 +66,6 @@ export const PlatformUserActionDialog = ({
       title={title}
       description={
         <div className="space-y-3">
-          {Boolean(error) && (
-            <Alert tone="error">{getUserFacingApiErrorMessage(error, T.FORM_ERROR)}</Alert>
-          )}
           <p>{description}</p>
           {target?.email && <p className="font-medium text-[var(--ink-primary)]">{target.email}</p>}
         </div>

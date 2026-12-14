@@ -9,6 +9,7 @@ import { useBatchQuestions, useQuestionGenerationBatch } from "../api";
 import { DEFAULT_BATCH_LANES } from "../constants";
 import { useBatchMessages } from "../messages/useBatchMessages";
 import { batchErrorMessage } from "../utils/batchError";
+import { heldAsRunning } from "../utils/heldAsRunning";
 import { BatchDetailContent } from "./_BatchDetailContent";
 
 interface BatchDetailViewProps {
@@ -31,7 +32,7 @@ export const BatchDetailView = ({ batchId }: BatchDetailViewProps): ReactElement
   }
   return (
     <ReplayStoreProvider capacity={lanes}>
-      <BatchDetailContent batch={batch} slots={slots} messages={messages} />
+      <BatchDetailContent batch={heldAsRunning(batch)} slots={slots} messages={messages} />
     </ReplayStoreProvider>
   );
 };

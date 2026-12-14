@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Modal, PasswordInput, useLocale } from "@pte/ui";
+import { Modal, PasswordInput, useLocale, useToastOnChange } from "@pte/ui";
 import { RESET_STUDENT_PASSWORD_TEXT } from "./constants";
 
 interface ResetStudentPasswordModalProps {
@@ -22,6 +22,7 @@ export const ResetStudentPasswordModal = ({
   error,
   isSubmitting = false,
 }: ResetStudentPasswordModalProps): ReactElement => {
+  useToastOnChange(error, error, "error");
   const { t } = useLocale();
   const [password, setPassword] = useState("");
   const [validationError, setValidationError] = useState<string | undefined>();
@@ -75,11 +76,6 @@ export const ResetStudentPasswordModal = ({
         </>
       }
     >
-      {error && (
-        <div className="mb-4">
-          <Alert tone="error">{error}</Alert>
-        </div>
-      )}
       <form id="reset-student-password-form" onSubmit={handleSubmit} noValidate>
         <PasswordInput
           label={text.newPassword}

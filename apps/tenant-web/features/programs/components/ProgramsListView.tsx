@@ -4,7 +4,6 @@ import { useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import {
   ActionMenu,
-  Alert,
   Badge,
   Button,
   DataTable,
@@ -182,7 +181,6 @@ export const ProgramsListView = (): ReactElement => {
         />
       )}
 
-      {createErrorMessage && !createOpen && <Alert tone="error">{createErrorMessage}</Alert>}
 
       <DataTable
         columns={columns}

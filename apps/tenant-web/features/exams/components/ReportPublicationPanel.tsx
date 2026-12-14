@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
+import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { Alert, Button, ConfirmDialog, useLocale, useToast } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { usePublishSessionReports, useReportPublicationSummary } from "../api";
@@ -28,7 +29,8 @@ export const ReportPublicationPanel = ({
     sessionPublicId,
     closed && publicationLocked,
   );
-  const error = errorMessage(publicationSummary.error ?? preflight.error ?? publish.error);
+  // Load failures stay on the panel; a failed publish is an action result and goes to a toast.
+  const error = errorMessage(publicationSummary.error ?? preflight.error);
   const text = {
     title: t("tenant.publication.title", "Review and publish reports"),
     closeBeforeReadiness: t(
@@ -149,6 +151,9 @@ export const ReportPublicationPanel = ({
         onConfirm={() =>
           publish.mutate(undefined, {
             onSuccess: () => showToast(text.success, { tone: "success" }),
+            onError: (publishError) => showToast(errorMessage(publishError) ?? getUserFacingApiErrorMessage(publishError), {
+              tone: "error",
+            }),
             onSettled: () => setConfirmOpen(false),
           })
         }

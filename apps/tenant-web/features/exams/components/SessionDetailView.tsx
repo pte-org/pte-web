@@ -9,6 +9,7 @@ import {
   useLocale,
   useDashboardBreadcrumbLabel,
   useToast,
+  useToastOnChange,
 } from "@pte/ui";
 import { errorMessage as mutationErrorMessage } from "@/features/examoperations/errorMessage";
 import { useCancelSession, useCloseSession, useOpenSession, useSession } from "../api";
@@ -28,15 +29,20 @@ export const SessionDetailView = ({ sessionPublicId }: SessionDetailViewProps): 
   const close = useCloseSession(sessionPublicId);
   const cancel = useCancelSession(sessionPublicId);
   const [pendingAction, setPendingAction] = useState<"close" | "cancel" | null>(null);
+  const lifecycleFailure = open.error ?? close.error ?? cancel.error;
+  useToastOnChange(
+    lifecycleFailure,
+    mutationErrorMessage(
+      lifecycleFailure,
+      t("tenant.examOverview.lifecycleError", "Unable to update the exam status."),
+    ),
+    "error",
+  );
 
   if (isLoading || !session) {
     return <LoadingState rows={4} />;
   }
 
-  const lifecycleError = mutationErrorMessage(
-    open.error ?? close.error ?? cancel.error,
-    t("tenant.examOverview.lifecycleError", "Unable to update the exam status."),
-  );
   const canOpen = session.status === "SCHEDULED";
   const canClose = session.status === "OPEN";
   const canCancel = ["READY", "SCHEDULED"].includes(session.status);
@@ -47,7 +53,6 @@ export const SessionDetailView = ({ sessionPublicId }: SessionDetailViewProps): 
         session={session}
         sessionPublicId={sessionPublicId}
         lifecycle={{
-          lifecycleError,
           onOpen: () =>
             open.mutate(undefined, {
               onSuccess: () =>

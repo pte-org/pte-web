@@ -22,6 +22,7 @@ import {
   cn,
   useToast,
   useRememberedState,
+  useToastOnChange,
 } from "@pte/ui";
 import type { ActionMenuItem, DataTableColumn } from "@pte/ui";
 import {
@@ -83,6 +84,12 @@ export const QuestionTypeView = (): ReactElement => {
   const submitMutation = useSubmitTaskTypeApproval();
   const approveMutation = useApproveTaskType();
   const { showToast } = useToast();
+  const workflowFailure = deleteMutation.error ?? submitMutation.error ?? approveMutation.error;
+  useToastOnChange(
+    workflowFailure,
+    errorMessage(workflowFailure, deleteMutation.isError ? T.DELETE_ERROR : T.WORKFLOW_ERROR),
+    "error",
+  );
   const [section, setSection] = useRememberedState<string>("section", SCORE_TEMPLATE_ALL_TAB);
   const allSectionsLabel = useAdminCopy("All sections");
 
@@ -255,14 +262,6 @@ export const QuestionTypeView = (): ReactElement => {
   return (
     <div className="space-y-6">
       {(isError || capabilitiesError) && <Alert tone="error">{T.LOAD_ERROR}</Alert>}
-      {(deleteMutation.isError || submitMutation.isError || approveMutation.isError) && (
-        <Alert tone="error">
-          {errorMessage(
-            deleteMutation.error ?? submitMutation.error ?? approveMutation.error,
-            deleteMutation.isError ? T.DELETE_ERROR : T.WORKFLOW_ERROR,
-          )}
-        </Alert>
-      )}
       {/* Horizontal Section Filter Tabs */}
       <div
         role="tablist"

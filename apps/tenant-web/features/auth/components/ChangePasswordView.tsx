@@ -10,6 +10,7 @@ import {
   useToast,
   validateNewPassword,
   type NewPasswordProblem,
+  useToastOnChange,
 } from "@pte/ui";
 import { refreshAuth, decodeAccessTokenClaims } from "@pte/api-client";
 import { useChangePassword } from "../api";
@@ -44,7 +45,9 @@ export const ChangePasswordView = (): ReactElement => {
     TOO_LONG: PASSWORD_CHANGE_TEXT.TOO_LONG,
     MISMATCH: PASSWORD_CHANGE_TEXT.MISMATCH,
   };
-  const formError = problem ? problemText[problem] : serverError;
+  // The new password's own problems stay on the form; a rejected change is reported as a toast.
+  const formError = problem ? problemText[problem] : undefined;
+  useToastOnChange(serverError, serverError, "error");
   const homeRoute = resolveWorkspace(session?.roles ?? []).defaultRoute || AUTH_ROUTES.login;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {

@@ -62,3 +62,6 @@ export const JOB_STATUS_VARIANT: Record<QuestionGenerationJobStatus, BadgeVarian
   FAILED: "danger",
   CANCELLED: "neutral",
 };
+
+/** Where a cancelled batch leaves to: the question bank it was started from. */
+export const BATCH_CANCELLED_HREF = "/admin/questions";

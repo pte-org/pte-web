@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, type ReactElement } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
 import type { QuestionGenerationItemResponse } from "@pte/api-client";
 import { cn } from "@pte/ui";
 import { STAGE_LABELS, questionDetailHref, type LiveText } from "../liveConstants";
 import { ITEM_CHIP_TONES } from "../liveTones";
 import { useFrameContext } from "../hooks/useFrameContext";
 import { useReplayActions } from "../hooks/useReplayActions";
-import { useReplayFrame, useReplayPace } from "../hooks/useReplayStore";
+import { useReplayFrame } from "../hooks/useReplayStore";
+import { useServerStepGate } from "../hooks/useServerStepGate";
 import { useTypingSpeed } from "../hooks/useTypingSpeed";
 import { gateRankOf } from "../replay";
 import { TYPING_SPEEDS, type TypingSpeed } from "../typingConstants";
 import { ReplayAssembly } from "./_ReplayAssembly";
+import { GenerationGuide } from "./_GenerationGuide";
 import { ReplayControls } from "./_ReplayControls";
 import { StepGateBar } from "./_StepGateBar";
 
@@ -29,6 +31,8 @@ interface ReplayItemPanelProps {
   stageChip: boolean;
   /** Told whether the replay is over. */
   onReplayDone?: (done: boolean) => void;
+  /** Buttons of the page beside the replay controls. */
+  pageActions?: ReactNode;
 }
 
 /**
@@ -46,12 +50,13 @@ export const ReplayItemPanel = ({
   taskType,
   stageChip,
   onReplayDone,
+  pageActions,
 }: ReplayItemPanelProps): ReactElement | null => {
   const speed = useTypingSpeed();
   const { context, questionType } = useFrameContext(taskType, needsAudio, needsImage);
   const frame = useReplayFrame(jobId, record.index);
-  const { pauseEachStep } = useReplayPace();
   const actions = useReplayActions();
+  const gate = useServerStepGate(jobId);
   const done = frame?.done ?? false;
   useEffect(() => onReplayDone?.(done), [done, onReplayDone]);
   if (!frame) return null;
@@ -81,19 +86,23 @@ export const ReplayItemPanel = ({
         </div>
       )}
       <StepGateBar
-        enabled={pauseEachStep}
-        onToggle={actions.setPauseEachStep}
+        enabled={gate.enabled}
+        onToggle={gate.toggle}
         heldRank={heldRank}
         mediaShown={context.needsMedia}
-        onContinue={() => actions.release(jobId, record.index)}
+        onContinue={() => gate.release(record.index, heldRank)}
         locale={locale}
         text={text}
         extra={
-          <ReplayControls
-            speed={speed.speed}
-            onSpeed={setSpeed}
-            locale={locale}
-          />
+          <div className="flex items-center gap-2">
+            <ReplayControls
+              speed={speed.speed}
+              onSpeed={setSpeed}
+              locale={locale}
+            />
+            <GenerationGuide locale={locale} />
+            {pageActions}
+          </div>
         }
       />
       <ReplayAssembly

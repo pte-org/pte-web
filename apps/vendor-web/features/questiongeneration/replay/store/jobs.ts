@@ -33,8 +33,26 @@ function settle(job: JobReplay): JobReplay {
     const outcome = outcomeOfStage(item.stage);
     if (outcome && !script.items[item.index]?.ended) script = settleOutcome(script, item.index, outcome, reason);
   }
-  if (isWaiting(record) && script.streamEnded) script = haltRun(script, true);
+  // A job held at a step (step by step) also waits, but it was not paused: it goes on at Continue.
+  if (isWaiting(record) && !record.heldStage && script.streamEnded) script = haltRun(script, true);
+  script = markHeld(script, heldIndexOf(record.heldStage));
   return script === job.script ? job : { ...job, script };
+}
+
+/** The question the server waits at, from "index:STAGE"; null when it waits at none. */
+export const heldIndexOf = (heldStage: string | null | undefined): number | null => {
+  const index = Number.parseInt(heldStage?.split(":")[0] ?? "", 10);
+  return Number.isNaN(index) ? null : index;
+};
+
+function markHeld(script: Script, heldIndex: number | null): Script {
+  let items = script.items;
+  for (const item of Object.values(script.items)) {
+    const held = item.index === heldIndex;
+    if (Boolean(item.heldOnServer) === held) continue;
+    items = { ...items, [item.index]: { ...item, heldOnServer: held } };
+  }
+  return items === script.items ? script : { ...script, items };
 }
 
 /** One event of the job's stream. A snapshot means the connection is open. */

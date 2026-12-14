@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ExamStaffAccountResponse } from "@pte/api-client";
-import { BanIcon, MailIcon, ShieldIcon, type DropdownItem } from "@pte/ui";
+import { BanIcon, MailIcon, ShieldIcon, type DropdownItem, useToastOnChange } from "@pte/ui";
 import {
   useGenerateStudentCredentials, useSendUserCredentials, type GeneratedCredentials,
 } from "@/features/userManagement";
@@ -33,6 +33,8 @@ export const useStaffAccountActions = (
   const error = generate.error ? text.generateFailed
     : send.error ? text.credentialsFailed
       : suspend.error || reactivate.error ? text.genericError : null;
+  // One toast per failed command, wherever the actions are shown (row menu or detail page).
+  useToastOnChange(generate.error ?? send.error ?? suspend.error ?? reactivate.error, error, "error");
   const confirm = (): void => {
     if (!account || pending || !command) return;
     // The emailed password is never shown on screen; only the generate action reveals it.

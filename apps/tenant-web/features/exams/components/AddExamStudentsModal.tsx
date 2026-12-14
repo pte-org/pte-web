@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactElement } from "react";
 import type { AudienceSourceRequest } from "@pte/api-client";
-import { Alert, Button, Modal, useLocale } from "@pte/ui";
+import { Button, Modal, useLocale, useToastOnChange } from "@pte/ui";
 import { EnrollmentConflictNotice } from "@/features/examoperations/components/EnrollmentConflictNotice";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useEnrollExistingStudents, useSessionRoster } from "@/features/examoperations/api";
@@ -45,6 +45,7 @@ export const AddExamStudentsModal = ({
   });
   const selectedCount = picker.selectedIds.size;
   const enrollError = errorMessage(enroll.error);
+  useToastOnChange(enroll.error, enrollError, "error");
 
   const handleClose = (): void => {
     enroll.reset();
@@ -94,7 +95,6 @@ export const AddExamStudentsModal = ({
       }
     >
       <div className="flex flex-col gap-3">
-        {enrollError && <Alert tone="error">{enrollError}</Alert>}
         <EnrollmentConflictNotice
           conflicts={enroll.data?.skippedByConflict}
           studentLabels={Object.fromEntries(

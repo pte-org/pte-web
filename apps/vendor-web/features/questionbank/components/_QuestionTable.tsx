@@ -2,7 +2,6 @@ import { useState, type ReactElement, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   ActionMenu,
-  Alert,
   BanIcon,
   CheckCircleIcon,
   ConfirmDialog,
@@ -13,6 +12,7 @@ import {
   UploadIcon,
   useToast,
   type ActionMenuItem,
+  useToastOnChange,
 } from "@pte/ui";
 import {
   useApproveQuestion,
@@ -86,6 +86,12 @@ export const QuestionTable = ({
     deleteMutation,
     unarchiveMutation,
   ].sort((a, b) => b.submittedAt - a.submittedAt)[0];
+  // Archive and delete are among these, so their confirm dialogs need no message of their own.
+  useToastOnChange(
+    latestMutation?.error,
+    getUserFacingApiErrorMessage(latestMutation?.error, T.STATUS_UPDATE_ERROR),
+    "error",
+  );
 
   const buildActions = (question: Question): ActionMenuItem[] => {
     const actions: ActionMenuItem[] = [
@@ -204,11 +210,6 @@ export const QuestionTable = ({
 
   return (
     <div className="space-y-4">
-      {latestMutation?.isError && (
-        <Alert tone="error">
-          {getUserFacingApiErrorMessage(latestMutation.error, T.STATUS_UPDATE_ERROR)}
-        </Alert>
-      )}
       <DataTable
         toolbarActions={toolbarActions}
         columns={columns}
@@ -232,11 +233,6 @@ export const QuestionTable = ({
         description={
           <>
             <p>{T.ARCHIVE_CONFIRM_DESCRIPTION}</p>
-            {archiveMutation.error && (
-              <Alert tone="error">
-                {getUserFacingApiErrorMessage(archiveMutation.error, T.STATUS_UPDATE_ERROR)}
-              </Alert>
-            )}
           </>
         }
         confirmLabel={T.ARCHIVE_CONFIRM_BUTTON}
@@ -253,11 +249,6 @@ export const QuestionTable = ({
         description={
           <>
             <p>{T.DELETE_CONFIRM_DESCRIPTION}</p>
-            {deleteMutation.error && (
-              <Alert tone="error">
-                {getUserFacingApiErrorMessage(deleteMutation.error, T.STATUS_UPDATE_ERROR)}
-              </Alert>
-            )}
           </>
         }
         confirmLabel={T.ROW_DELETE_DRAFT}

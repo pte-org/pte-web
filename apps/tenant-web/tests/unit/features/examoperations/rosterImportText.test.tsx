@@ -9,6 +9,7 @@ vi.mock("@pte/ui", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@pte/ui")>();
   return {
     ...actual,
+    useToastOnChange: () => undefined,
     useLocale: () => ({
       locale: hoisted.locale,
       t: (_key: string, fallback?: string, values?: Record<string, string | number>) =>

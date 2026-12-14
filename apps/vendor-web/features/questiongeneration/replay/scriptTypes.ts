@@ -118,6 +118,11 @@ export interface ItemScript {
    */
   runBase?: { round: number; writes: number };
   /**
+   * Step by step: the server waits for Continue after this question's last step so far. The end of what the screen
+   * has is then a stop too, since nothing more comes before Continue. Absent otherwise.
+   */
+  heldOnServer?: boolean;
+  /**
    * The stream ended while the question was being written or reviewed (a pause or a cancel cut it). The text that
    * came is shown at once instead of being typed on, since nothing follows it. Absent while the run goes on.
    */

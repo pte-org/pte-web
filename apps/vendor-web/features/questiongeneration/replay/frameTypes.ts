@@ -1,4 +1,4 @@
-import type { QuestionGenerationLiveItem } from "@pte/api-client";
+import type { QuestionGenerationLiveCheck, QuestionGenerationLiveItem } from "@pte/api-client";
 import type { LaneStatus } from "../liveConstants";
 import type { LivePiece, PieceKey, PieceNeeds } from "../utils/livePieces";
 import type { ItemOutcome, ScriptStep } from "./scriptTypes";
@@ -69,6 +69,15 @@ export interface DropState {
   idle: boolean;
 }
 
+/** The review of an earlier round: why the draft was written again. */
+export interface PastReview {
+  round: number;
+  /** The reviewer's answer, as it streamed. */
+  text: string;
+  /** The reviewer's own checks of that round (its prompt carries the criteria and the requirement lines). */
+  checks: QuestionGenerationLiveCheck[];
+}
+
 /** Everything the screen shows of one question at one moment of the replay. */
 export interface Frame {
   stepIndex: number;
@@ -95,4 +104,6 @@ export interface Frame {
   typing: boolean;
   /** The question's run was stopped (paused or cancelled) and the playhead caught up: nothing moves until it runs again. */
   halted: boolean;
+  /** While a new round has not reached its own review: the last review of an earlier round. */
+  pastReview?: PastReview | null;
 }

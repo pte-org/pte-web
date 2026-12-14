@@ -146,7 +146,6 @@ export const ExamInformationPanel = ({
         )
       }
     >
-      {lifecycle.lifecycleError && <Alert tone="error">{lifecycle.lifecycleError}</Alert>}
       {editing ? (
         <>
           <ExamEditForm
