@@ -12,6 +12,7 @@ import {
   useLocale,
   useToast,
   XIcon,
+  useToastOnChange,
 } from "@pte/ui";
 import { ApiError, getUserFacingApiErrorMessage } from "@pte/api-client";
 import { useApplicationQuery, useApproveApplication, useRejectApplication } from "../api";
@@ -61,6 +62,7 @@ const AdminApplicationDetailContent = ({
           : T.UPDATE_ERROR,
       )
     : undefined;
+  useToastOnChange(mutationError, errorMessage, "error");
 
   if (applicationQuery.isLoading) return <LoadingState label={T.LOADING} rows={6} />;
 
@@ -195,7 +197,6 @@ const AdminApplicationDetailContent = ({
         )}
       </div>
 
-      {errorMessage && lastAction !== "reject" && <Alert tone="error">{errorMessage}</Alert>}
 
       <ApplicationInfoSections
         application={application}
@@ -214,7 +215,6 @@ const AdminApplicationDetailContent = ({
         pendingLabel={T.REJECTING}
         cancelLabel={T.CANCEL}
         isRejecting={reject.isPending}
-        errorMessage={lastAction === "reject" ? errorMessage : undefined}
         onConfirm={rejectApplication}
         onClose={() => setIsRejectOpen(false)}
       />
