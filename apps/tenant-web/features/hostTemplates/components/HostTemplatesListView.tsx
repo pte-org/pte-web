@@ -23,6 +23,7 @@ import {
   BanIcon,
   type ActionMenuItem,
   type BadgeVariant,
+  useToastOnChange,
 } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useActiveScoreTemplate } from "@/features/exams/api";
@@ -129,9 +130,9 @@ export const HostTemplatesListView = (): ReactElement => {
     }
     return actions;
   };
-  const actionError = [clone.error, activate.error, retire.error, remove.error]
-    .map((error) => templateActionError(error, text))
-    .find(Boolean);
+  const actionFailure = clone.error ?? activate.error ?? retire.error ?? remove.error;
+  useToastOnChange(actionFailure, templateActionError(actionFailure, text), "error");
+  useToastOnChange(create.error, errorMessage(create.error), "error");
 
   const closeCreate = (): void => {
     setCreateOpen(false);
@@ -163,7 +164,6 @@ export const HostTemplatesListView = (): ReactElement => {
   return (
     <div className="flex flex-col gap-5">
       {Boolean(error) && <Alert tone="error">{errorMessage(error, text.LOAD_FAILED)}</Alert>}
-      {actionError && <Alert tone="error">{actionError}</Alert>}
 
       <DataTable
         searchPlaceholder={text.SEARCH_PLACEHOLDER}
@@ -274,7 +274,6 @@ export const HostTemplatesListView = (): ReactElement => {
             autoFocus
             onChange={(event) => setName(event.target.value)}
           />
-          {Boolean(create.error) && <Alert tone="error">{errorMessage(create.error)}</Alert>}
         </form>
       </Modal>
 
