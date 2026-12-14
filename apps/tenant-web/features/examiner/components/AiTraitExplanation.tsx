@@ -1,6 +1,6 @@
 "use client";
 import type { ReactElement } from "react";
-import type { ExaminerAnswerDetailResponse } from "@pte/api-client";
+import type { AiScoreDetailResponse, ExaminerRubricResponse } from "@pte/api-client";
 import { Disclosure, cn, levelDotClass, traitTone, useLocale } from "@pte/ui";
 import { EXAMINER_EXPLANATION_TEXT, type ExaminerExplanationText } from "../explanationText";
 import { readAiRationales, type AiTraitRationale } from "../utils/aiRationale";
@@ -8,35 +8,41 @@ import { readAiSpeechInputs, type AiSpeechInputs } from "../utils/aiSpeechInputs
 import { readAiPromptUsed, readAzureBandRange, type AzureBandRange } from "../utils/aiScoreBasis";
 import { EXAMINER_TRAIT_TEXT, type ExaminerTraitText } from "../traitText";
 
-type RubricTrait = NonNullable<ExaminerAnswerDetailResponse["rubric"]>["traits"][number];
+type RubricTrait = ExaminerRubricResponse["traits"][number];
 
 const PRONUNCIATION = "PRONUNCIATION";
 const ORAL_FLUENCY = "ORAL_FLUENCY";
 const CONTENT = "CONTENT";
 const AZURE_SOURCE = "AZURE";
 
-interface AiTraitExplanationProps { answer: ExaminerAnswerDetailResponse }
+interface AiTraitExplanationProps {
+  rubric: ExaminerRubricResponse | null | undefined;
+  ai: AiScoreDetailResponse | null;
+  traitScores: Record<string, number> | undefined;
+}
 
-/** Per trait of the current answer: the band the AI chose, what that band means, and what the AI based it on. */
-export const AiTraitExplanation = ({ answer }: AiTraitExplanationProps): ReactElement | null => {
+/**
+ * Per trait of an answer: the band the AI chose, what that band means, and what the AI based it on. Read by the
+ * assigned examiner and by the host reviewing the answer.
+ */
+export const AiTraitExplanation = ({ rubric, ai, traitScores }: AiTraitExplanationProps): ReactElement | null => {
   const { locale } = useLocale();
   const vi = locale === "vi";
   const text = EXAMINER_EXPLANATION_TEXT[vi ? "vi" : "en"];
   const traitText = EXAMINER_TRAIT_TEXT[vi ? "vi" : "en"];
-  const rubric = answer.rubric;
   if (!rubric || rubric.traits.length === 0) return null;
-  const scores = answer.aiReference?.traitScores ?? {};
-  const rationales = readAiRationales(answer.ai);
-  const speech = readAiSpeechInputs(answer.ai);
+  const scores = traitScores ?? {};
+  const rationales = readAiRationales(ai);
+  const speech = readAiSpeechInputs(ai);
   const hasAzure = rubric.traits.some((trait) => trait.source === AZURE_SOURCE);
-  const promptLine = promptUsedLine(readAiPromptUsed(answer.ai), text);
+  const promptLine = promptUsedLine(readAiPromptUsed(ai), text);
 
   return <Disclosure title={text.title} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1">
     <div className="space-y-3 px-2 pb-2 text-sm">
       {hasAzure && <p className="text-xs text-[var(--ink-secondary)]">{text.azureHow}</p>}
       {rubric.traits.map((trait, index) => <TraitExplanation key={trait.key} trait={trait} index={index}
         label={vi ? trait.displayNameVi : trait.displayNameEn} band={scores[trait.key]} rationale={rationales[trait.key]}
-        speech={speech} range={readAzureBandRange(answer.ai, trait.key, azureValue(trait.key, speech))}
+        speech={speech} range={readAzureBandRange(ai, trait.key, azureValue(trait.key, speech))}
         text={text} traitText={traitText} />)}
       {promptLine && <p className="text-xs text-[var(--ink-muted)]">{promptLine}</p>}
     </div>
