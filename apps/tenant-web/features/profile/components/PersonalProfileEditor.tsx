@@ -4,7 +4,15 @@ import { useMemo, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import type { CurrentUser } from "@pte/api-client";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
-import { Alert, Button, Input, UnsavedChangesGuard, useLeaveAfterSave, useLocale } from "@pte/ui";
+import {
+  Alert,
+  Button,
+  Input,
+  UnsavedChangesGuard,
+  useLeaveAfterSave,
+  useLocale,
+  useToastOnChange,
+} from "@pte/ui";
 import { useUpdateOwnProfile } from "../api";
 import { PROFILE_TEXT } from "../constants";
 
@@ -41,6 +49,7 @@ export const PersonalProfileEditor = ({
   const error = update.error
     ? getUserFacingApiErrorMessage(update.error, t("tenant.profile.personal.saveFailed", text.saveFailed))
     : null;
+  useToastOnChange(update.error, error, "error");
   const isDirty = JSON.stringify(form) !== JSON.stringify(original);
   const updateField = (field: keyof PersonalProfileForm, value: string): void => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -76,7 +85,6 @@ export const PersonalProfileEditor = ({
         save();
       }}
     >
-      {error && <Alert tone="error">{error}</Alert>}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Input
           label={t("tenant.profile.personal.fullName", text.fullName)}

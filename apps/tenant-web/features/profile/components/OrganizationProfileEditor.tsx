@@ -4,7 +4,16 @@ import { useMemo, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import type { FacilityType, OrganizationResponse } from "@pte/api-client";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
-import { Alert, Button, Input, Select, UnsavedChangesGuard, useLeaveAfterSave, useLocale } from "@pte/ui";
+import {
+  Alert,
+  Button,
+  Input,
+  Select,
+  UnsavedChangesGuard,
+  useLeaveAfterSave,
+  useLocale,
+  useToastOnChange,
+} from "@pte/ui";
 import { useUpdateMyOrganization } from "../api";
 import { PROFILE_LABEL_KEYS, PROFILE_TEXT } from "../constants";
 import { OrganizationLocationFields } from "./OrganizationLocationFields";
@@ -48,6 +57,7 @@ export const OrganizationProfileEditor = ({
   const error = update.error
     ? getUserFacingApiErrorMessage(update.error, t("tenant.profile.organization.saveFailed", text.saveFailed))
     : null;
+  useToastOnChange(update.error, error, "error");
   const isDirty = JSON.stringify(form) !== JSON.stringify(original);
   const facilityOptions = FACILITY_TYPES.map((value) => {
     const label = PROFILE_LABEL_KEYS.facilityTypes[value];
@@ -99,7 +109,6 @@ export const OrganizationProfileEditor = ({
         save();
       }}
     >
-      {error && <Alert tone="error">{error}</Alert>}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Input
           label={t("tenant.profile.organization.name", text.name)}
