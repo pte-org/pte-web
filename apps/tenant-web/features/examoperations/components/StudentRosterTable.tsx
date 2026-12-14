@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { ActionMenu, Alert, DataTable, useLocale, XIcon, type DataTableColumn } from "@pte/ui";
+import { ActionMenu, DataTable, useLocale, XIcon, type DataTableColumn, useToastOnChange } from "@pte/ui";
 import { useSessionRoster, useUnenroll, type RosterEntry } from "../api";
 import { errorMessage } from "../errorMessage";
 import { useTenantSearchText } from "@/features/search/useTenantSearchText";
@@ -59,11 +59,10 @@ export const StudentRosterTable = ({
     },
   ];
 
-  const unenrollErrorMessage = errorMessage(unenrollMutation.error);
+  useToastOnChange(unenrollMutation.error, errorMessage(unenrollMutation.error), "error");
 
   return (
     <div className="flex flex-col gap-3">
-      {unenrollErrorMessage && <Alert tone="error">{unenrollErrorMessage}</Alert>}
       <DataTable
         columns={columns}
         rows={roster ?? []}

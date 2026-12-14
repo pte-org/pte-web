@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Alert, Button, Checkbox } from "@pte/ui";
+import { Button, Checkbox, useToastOnChange } from "@pte/ui";
 import { errorMessage } from "../errorMessage";
 import { useRosterImportText } from "../hooks/useRosterImportText";
 import { rosterServerIssues } from "../rosterServerIssues";
@@ -40,6 +40,8 @@ export const RosterCreateControls = ({
 }: RosterCreateControlsProps): ReactElement => {
   const text = useRosterImportText();
   const serverIssues = rosterServerIssues(error, rows);
+  // Row-level issues stay beside their rows; any other rejection is reported as a toast.
+  useToastOnChange(serverIssues.length === 0 ? error : null, errorMessage(error, text.genericError), "error");
   const issues = rowIssues.length > 0 ? rowIssues : serverIssues;
   const hasIssues = issues.length > 0;
 
@@ -54,9 +56,6 @@ export const RosterCreateControls = ({
         onChange={(event) => onSendCredentialsEmailChange(event.target.checked)}
         disabled={hasIssues}
       />
-      {!!error && serverIssues.length === 0 && (
-        <Alert tone="error">{errorMessage(error, text.genericError)}</Alert>
-      )}
       <Button
         type="button"
         onClick={onCreate}
