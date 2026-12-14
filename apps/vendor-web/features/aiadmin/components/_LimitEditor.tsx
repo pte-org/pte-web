@@ -21,7 +21,7 @@ export const LimitEditor = ({ limit, value, invalid, copy, hint, conflict, onCha
     : conflict ?? hint;
   return (
     <div className="flex flex-col gap-1">
-      <Input aria-label={copy[limit.label]} type="number" min={limit.min} max={limit.max} className="w-28"
+      <Input aria-label={copy[limit.label]} type="number" min={limit.min} max={limit.max} className="w-full"
         value={value} onChange={(event) => onChange(event.target.value)} />
       {message ? (
         <p className={conflict && !invalid ? "text-xs text-[var(--blush-action)]" : "text-xs text-[var(--ink-muted)]"}>
