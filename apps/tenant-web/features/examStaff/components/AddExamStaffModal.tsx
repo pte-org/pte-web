@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Button, Input, Modal, Select, useLocale, useToast } from "@pte/ui";
+import { Button, Input, Modal, Select, useLocale, useToast, useToastOnChange } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { EXAM_STAFF_TEXT } from "../constants";
 import { useCreateExamStaff } from "../api";
@@ -42,6 +42,7 @@ export const AddExamStaffModal = ({ open, onClose }: AddExamStaffModalProps): Re
   const [form, setForm] = useState<CreateExamStaffInput>(EMPTY_FORM);
   const [errors, setErrors] = useState<CreateExamStaffErrors>({});
   const create = useCreateExamStaff();
+  useToastOnChange(create.error, errorMessage(create.error) ?? text.createFailed, "error");
 
   const handleChange = (field: keyof CreateExamStaffInput, value: string): void => {
     setForm((previous) => ({ ...previous, [field]: value }));
@@ -104,9 +105,6 @@ export const AddExamStaffModal = ({ open, onClose }: AddExamStaffModalProps): Re
         className="flex flex-col gap-4"
       >
         <p className="text-sm text-gray-600">{text.description}</p>
-        {Boolean(create.error) && (
-          <Alert tone="error">{errorMessage(create.error) ?? text.createFailed}</Alert>
-        )}
         <Select
           id="exam-staff-role"
           label={text.role}

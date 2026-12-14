@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, type ExamStaffAccountResponse } from "@pte/api-client";
 
 const hoisted = vi.hoisted(() => ({
+  toastOnChange: vi.fn(),
   locale: "en" as "en" | "vi",
   t: vi.fn((key: string, fallback?: string, values?: Record<string, string | number>) => {
     const text = fallback ?? key;
@@ -40,6 +41,7 @@ vi.mock("@pte/ui", () => ({
   BanIcon: () => null,
   MailIcon: () => null,
   ShieldIcon: () => null,
+  useToastOnChange: hoisted.toastOnChange,
 }));
 
 vi.mock("@/features/userManagement", () => ({
@@ -318,14 +320,16 @@ describe("features/examStaff/detail/hooks", () => {
         return null;
       }));
 
-      expect(formHandler.error).toBe(text.emailConflict);
+      // A rejected save is a toast; the form keeps only its own validation message.
+      expect(formHandler.error).toBeNull();
+      expect(hoisted.toastOnChange).toHaveBeenLastCalledWith(hoisted.updateError, text.emailConflict, "error");
 
       hoisted.updateError = new Error("Generic");
       renderToStaticMarkup(createElement(() => {
         formHandler = useStaffAccountForm(dummyAccount, text);
         return null;
       }));
-      expect(formHandler.error).toBe(text.genericError);
+      expect(hoisted.toastOnChange).toHaveBeenLastCalledWith(hoisted.updateError, text.genericError, "error");
     });
   });
 });

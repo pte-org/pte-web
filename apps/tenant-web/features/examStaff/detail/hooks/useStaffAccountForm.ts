@@ -1,5 +1,6 @@
 "use client";
 
+import { useToastOnChange } from "@pte/ui";
 import { useState } from "react";
 import { ApiError, type ExamStaffAccountResponse } from "@pte/api-client";
 import { useUpdateStaffProfile } from "../api";
@@ -44,11 +45,14 @@ export const useStaffAccountForm = (account: ExamStaffAccountResponse, text: Sta
       setSaved(true); setEditing(false); onSaved?.();
     } });
   };
+  // A rejected save is reported as a toast; only the form's own validation stays on the form.
+  const saveError = update.error instanceof ApiError && update.error.kind === "conflict"
+    ? text.emailConflict : update.error instanceof ApiError && update.error.kind === "forbidden"
+      ? text.forbiddenEdit : update.error ? text.genericError : null;
+  useToastOnChange(update.error, saveError, "error");
   return {
     form, editing, dirty, pending: update.isPending, saved, save,
-    error: invalid ? text.invalidProfile : update.error instanceof ApiError && update.error.kind === "conflict"
-      ? text.emailConflict : update.error instanceof ApiError && update.error.kind === "forbidden"
-        ? text.forbiddenEdit : update.error ? text.genericError : null,
+    error: invalid ? text.invalidProfile : null,
     start: () => { reset(); setEditing(true); },
     cancel: () => { if (!update.isPending) { reset(); setEditing(false); } },
     change: (key, value) => { setInvalid(false); setForm((current) => ({ ...current, [key]: value })); },

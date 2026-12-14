@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Alert, ConfirmDialog } from "@pte/ui";
+import { ConfirmDialog } from "@pte/ui";
 import { GeneratedCredentialsModal } from "@/features/userManagement";
 import type { useStaffAccountActions } from "../hooks/useStaffAccountActions";
 import type { StaffDetailText } from "../hooks/useStaffDetailText";
@@ -19,7 +19,6 @@ export const StaffActionDialogs = ({ actions, name, text }: StaffActionDialogsPr
     <ConfirmDialog open={actions.command !== null} title={title}
       description={<div className="flex flex-col gap-2">
         <span>{description}</span>
-        {actions.error && <Alert tone="error">{actions.error}</Alert>}
       </div>}
       confirmLabel={send ? text.sendCredentials : suspend ? text.suspend : text.reactivate}
       cancelLabel={text.cancel} tone={suspend ? "danger" : "primary"}
