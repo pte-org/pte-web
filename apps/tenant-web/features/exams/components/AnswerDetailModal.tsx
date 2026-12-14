@@ -91,7 +91,7 @@ export const AnswerDetailModal = ({
   };
 
   return (
-    <Modal open={answerPublicId !== null} onClose={onClose} title={text.title} size="lg">
+    <Modal open={answerPublicId !== null} onClose={onClose} title={text.title} size="full">
       {isLoading || !answer ? (
         <LoadingState rows={4} />
       ) : (
