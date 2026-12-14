@@ -52,7 +52,8 @@ export const TraitEditCard = ({ trait, name, index, value, gated, selected, disa
       <TraitWeightInput label={`${name} · ${T.weight}`} value={value.traitWeights[trait.key]} gated={gated} disabled={disabled} text={T}
         onChange={(weight) => onChange({ ...value, traitWeights: { ...value.traitWeights, [trait.key]: weight } })} />
     </div>
-    {gated && <Checkbox label={T.gate} helperText={value.gateEnabled[trait.key] ? undefined : T.gateWarning}
+    {gated && <Checkbox label={T.gate}
+      helperText={value.gateEnabled[trait.key] ? T.gateHint.replace("{trait}", name) : `${T.gateHint.replace("{trait}", name)} ${T.gateWarning}`}
       checked={value.gateEnabled[trait.key]} disabled={disabled}
       onChange={(event) => onChange({ ...value, gateEnabled: { ...value.gateEnabled, [trait.key]: event.target.checked } })} />}
   </SelectableCard>;
