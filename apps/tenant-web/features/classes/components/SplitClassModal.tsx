@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Button, Input, Modal, useToast } from "@pte/ui";
+import { Button, Input, Modal, useToast, useToastOnChange } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useClassFlowText } from "../hooks/useClassFlowText";
 import { useSplitClass } from "../api";
@@ -35,6 +35,7 @@ export const SplitClassModal = ({
   const split = useSplitClass(organizationPublicId, programPublicId, sourceClassPublicId);
 
   const submitError = errorMessage(split.error);
+  useToastOnChange(split.error, submitError, "error");
 
   const handleClose = (): void => {
     split.reset();
@@ -105,11 +106,6 @@ export const SplitClassModal = ({
         </>
       }
     >
-      {submitError && (
-        <div className="mb-4">
-          <Alert tone="error">{submitError}</Alert>
-        </div>
-      )}
       <p className="mb-4 text-sm text-gray-600">{tf("splitMovingCount", { count: selectedStudentPublicIds.length })}</p>
       <form id="split-class-form" onSubmit={handleSubmit} noValidate>
         <Input
