@@ -20,6 +20,7 @@ import {
   UploadIcon,
   useToast,
   type ActionMenuItem,
+  useToastOnChange,
 } from "@pte/ui";
 import { getScoreTemplateErrorMessage } from "../errorMessage";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
@@ -84,6 +85,25 @@ export const ScoreTemplateListView = (): ReactElement => {
   const [rejectTarget, setRejectTarget] = useState<ScoreTemplateResponse | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectError, setRejectError] = useState<string | null>(null);
+  // The result of every template action is a toast; only the reject reason's own check stays in its dialog.
+  useToastOnChange(createError, createError, "error");
+  useToastOnChange(deleteMutation.error, getScoreTemplateErrorMessage(deleteMutation.error, T.DELETE_ERROR), "error");
+  useToastOnChange(cloneMutation.error, getScoreTemplateErrorMessage(cloneMutation.error, T.CLONE_ERROR), "error");
+  useToastOnChange(
+    submitApprovalMutation.error,
+    getScoreTemplateErrorMessage(submitApprovalMutation.error, T.NOT_DRAFT_ERROR),
+    "error",
+  );
+  useToastOnChange(
+    approveMutation.error,
+    getScoreTemplateErrorMessage(approveMutation.error, T.CONCURRENT_MODIFICATION_ERROR),
+    "error",
+  );
+  useToastOnChange(
+    rejectMutation.error,
+    getScoreTemplateErrorMessage(rejectMutation.error, T.CONCURRENT_MODIFICATION_ERROR),
+    "error",
+  );
 
   const closeCreate = (): void => {
     if (createMutation.isPending) return;
@@ -226,32 +246,6 @@ export const ScoreTemplateListView = (): ReactElement => {
   return (
     <div className="space-y-6">
       {isError && <Alert tone="error">{T.LOAD_ERROR}</Alert>}
-      {createError && <Alert tone="error">{createError}</Alert>}
-      {createMutation.isError && !createError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(createMutation.error, T.CREATE_ERROR)}
-        </Alert>
-      )}
-      {deleteMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(deleteMutation.error, T.DELETE_ERROR)}
-        </Alert>
-      )}
-      {cloneMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(cloneMutation.error, T.CLONE_ERROR)}
-        </Alert>
-      )}
-      {submitApprovalMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(submitApprovalMutation.error, T.NOT_DRAFT_ERROR)}
-        </Alert>
-      )}
-      {approveMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(approveMutation.error, T.CONCURRENT_MODIFICATION_ERROR)}
-        </Alert>
-      )}
       <ActivateTemplateModal
         template={activateTarget}
         isActivating={activateMutation.isPending}
@@ -270,11 +264,6 @@ export const ScoreTemplateListView = (): ReactElement => {
           })
         }
       />
-      {rejectMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(rejectMutation.error, T.CONCURRENT_MODIFICATION_ERROR)}
-        </Alert>
-      )}
 
       <DataTable
         searchPlaceholder={searchText.placeholder}
@@ -360,7 +349,6 @@ export const ScoreTemplateListView = (): ReactElement => {
             required
             maxLength={255}
           />
-          {createError && <Alert tone="error">{createError}</Alert>}
         </form>
       </Modal>
 

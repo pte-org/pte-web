@@ -2,7 +2,16 @@
 
 import { useState, type ReactElement } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Alert, Badge, Button, Chip, LoadingState, PageHeader, useDashboardBreadcrumbLabel } from "@pte/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Chip,
+  LoadingState,
+  PageHeader,
+  useDashboardBreadcrumbLabel,
+  useToastOnChange,
+} from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { getScoreTemplateErrorMessage } from "../errorMessage";
 import {
@@ -46,6 +55,11 @@ export const ScoreTemplateDetailView = ({
   );
   const cloneMutation = useCloneScoreTemplate();
   const activateMutation = useActivateScoreTemplate();
+  useToastOnChange(
+    cloneMutation.error,
+    getScoreTemplateErrorMessage(cloneMutation.error, SCORE_TEMPLATE_TEXT.CLONE_ERROR),
+    "error",
+  );
   const [isActivateOpen, setIsActivateOpen] = useState(false);
 
   if (isLoading) {
@@ -103,11 +117,6 @@ export const ScoreTemplateDetailView = ({
         </Alert>
       )}
 
-      {cloneMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(cloneMutation.error, SCORE_TEMPLATE_TEXT.CLONE_ERROR)}
-        </Alert>
-      )}
 
       <ScoreTemplateItemTable
         editable={false}
