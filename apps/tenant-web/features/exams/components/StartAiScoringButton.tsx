@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Alert, Button, ConfirmDialog } from "@pte/ui";
+import { getUserFacingApiErrorMessage } from "@pte/api-client";
+import { Button, ConfirmDialog, useToast } from "@pte/ui";
 import { useRescoreSession } from "../api/rescore";
 import { useAiScoringGate } from "../hooks/useAiScoringGate";
 import { useScoringActionText } from "../hooks/useScoringActionText";
@@ -18,16 +19,19 @@ export const StartAiScoringButton = ({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const scoring = useRescoreSession(sessionPublicId);
   const gate = useAiScoringGate(sessionPublicId);
+  const { showToast } = useToast();
 
   const confirm = (): void => {
     setConfirmOpen(false);
-    scoring.mutate();
+    // mutateAsync, not mutate callbacks: the result still reaches the toast if this button unmounts meanwhile.
+    scoring.mutateAsync().then(
+      () => showToast(text.startQueued, { tone: "success" }),
+      (error: unknown) => showToast(gate.scoringErrorMessage(error) ?? getUserFacingApiErrorMessage(error), { tone: "error" }),
+    );
   };
 
   return (
     <div className="flex flex-col items-end gap-2">
-      {scoring.isSuccess && <Alert tone="success">{text.startQueued}</Alert>}
-      {scoring.isError && <Alert tone="error">{gate.scoringErrorMessage(scoring.error)}</Alert>}
       <div>
         <Button
           type="button"
