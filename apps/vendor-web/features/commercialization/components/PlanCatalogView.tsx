@@ -15,6 +15,7 @@ import {
   PencilIcon,
   TrashIcon,
   useToast,
+  useToastOnChange,
 } from "@pte/ui";
 import {
   ApiError,
@@ -229,11 +230,9 @@ export const PlanCatalogView = (): ReactElement => {
             : lastAction === "delete"
               ? deletePlan.error
               : null;
-  const errorMessage = actionError
-    ? getUserFacingApiErrorMessage(actionError, T.ERROR)
-    : isError
-      ? T.ERROR
-      : undefined;
+  // A failed plan action is a toast; a failed catalog load stays on the page.
+  useToastOnChange(actionError, getUserFacingApiErrorMessage(actionError, T.ERROR), "error");
+  const errorMessage = isError ? T.ERROR : undefined;
 
   const clearErrors = (): void => {
     createPlan.reset();
@@ -387,7 +386,6 @@ export const PlanCatalogView = (): ReactElement => {
           className="flex flex-col gap-6"
           onSubmit={(event) => void save(event)}
         >
-          {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
           {versionConflict && (
             <Alert tone="warning" title={T.STALE_VERSION_TITLE}>
               <p>{T.STALE_VERSION_DESCRIPTION}</p>
@@ -653,9 +651,6 @@ export const PlanCatalogView = (): ReactElement => {
           <>
             <p>{planToArchive?.name}</p>
             <p>{T.ARCHIVE_CONFIRM_DESCRIPTION}</p>
-            {lastAction === "archive" && archivePlan.error && (
-              <Alert tone="error">{getUserFacingApiErrorMessage(archivePlan.error, T.ERROR)}</Alert>
-            )}
           </>
         }
         confirmLabel={T.ARCHIVE_CONFIRM_BUTTON}
@@ -673,9 +668,6 @@ export const PlanCatalogView = (): ReactElement => {
           <>
             <p>{planToDelete?.name}</p>
             <p>{T.DELETE_CONFIRM_DESCRIPTION}</p>
-            {lastAction === "delete" && deletePlan.error && (
-              <Alert tone="error">{getUserFacingApiErrorMessage(deletePlan.error, T.ERROR)}</Alert>
-            )}
           </>
         }
         confirmLabel={T.DELETE_DRAFT}
