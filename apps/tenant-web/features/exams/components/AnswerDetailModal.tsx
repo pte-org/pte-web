@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { Alert, Badge, LoadingState, Modal, cn, useLocale } from "@pte/ui";
 import type { AnswerOptionView } from "@pte/api-client";
 import { AiScoreDetail } from "@/features/aiScore";
+import { AiTraitExplanation } from "@/features/examiner/components/AiTraitExplanation";
 import { ANSWER_DETAIL_TEXT, ANSWER_STATUS_LABELS, ANSWER_STATUS_VARIANT } from "../constants";
 import { useAnswer } from "../api";
 import { ReorderReview, TypeInReview, WordIndicesReview } from "./AnswerPayloadSections";
@@ -185,6 +186,7 @@ export const AnswerDetailModal = ({
           </div>
 
           {answer.ai && <AiScoreDetail ai={answer.ai} />}
+          <AiTraitExplanation rubric={answer.rubric} ai={answer.ai} traitScores={answer.aiTraitScores} />
         </div>
       )}
     </Modal>
