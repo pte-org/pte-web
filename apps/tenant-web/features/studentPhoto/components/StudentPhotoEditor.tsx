@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type ReactElement } from "react";
-import { ConfirmDialog } from "@pte/ui";
+import { ConfirmDialog, useToastOnChange } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useRemoveStudentPhoto, useUploadStudentPhoto } from "@/features/studentSearch/api";
 import { STUDENT_PHOTO_ACCEPT_ATTRIBUTE } from "../constants";
@@ -45,7 +45,9 @@ export function StudentPhotoEditor({ student, size }: StudentPhotoEditorProps): 
     upload.mutate({ publicId: student.studentPublicId, file });
   };
 
-  const error = localError ?? errorMessage(upload.error ?? remove.error);
+  // A rejected file is explained beside the picture; a failed upload or removal is reported as a toast.
+  const error = localError;
+  useToastOnChange(upload.error ?? remove.error, errorMessage(upload.error ?? remove.error), "error");
   const busy = upload.isPending || remove.isPending;
 
   const clearErrors = (): void => {
