@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import Link from "next/link";
-import { Alert, Button, Input, ProgressBar } from "@pte/ui";
+import { Alert, Button, Input, ProgressBar, useToastOnChange } from "@pte/ui";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { useStudentImportPreview, useStudentQuotaQuery } from "../api";
 import { BILLING_TEXT as T, PLANS_HOME_HREF } from "../constants";
@@ -14,11 +14,9 @@ export const QuotaView = (): ReactElement => {
   const [adding, setAdding] = useState("18");
   const usedPercentage =
     quota && quota.limit > 0 ? Math.min(100, Math.round((quota.current / quota.limit) * 100)) : 0;
-  const errorMessage = preview.error
-    ? getUserFacingApiErrorMessage(preview.error, T.QUOTA_ERROR)
-    : isError
-      ? T.QUOTA_ERROR
-      : undefined;
+  // A failed preview is the result of the host's request; a failed quota load is the page's own state.
+  useToastOnChange(preview.error, getUserFacingApiErrorMessage(preview.error, T.QUOTA_ERROR), "error");
+  const errorMessage = isError ? T.QUOTA_ERROR : undefined;
 
   const runPreview = (): void => {
     const count = Number(adding);
