@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, DateInput, Input, Modal } from "@pte/ui";
+import { DateInput, Input, Modal, useToastOnChange } from "@pte/ui";
 import { EMPTY_CREATE_PROGRAM } from "../constants";
 import { useCreateProgramText } from "../hooks/useCreateProgramText";
 import { validateCreateProgram } from "../utils/validateCreateProgram";
@@ -28,6 +28,7 @@ export const CreateProgramModal = ({
 }: CreateProgramModalProps): ReactElement => {
   const [form, setForm] = useState<CreateProgramInput>(EMPTY_CREATE_PROGRAM);
   const [errors, setErrors] = useState<CreateProgramErrors>({});
+  useToastOnChange(error, error, "error");
   const [submitted, setSubmitted] = useState(false);
   const text = useCreateProgramText(programLabel);
 
@@ -93,11 +94,6 @@ export const CreateProgramModal = ({
         </>
       }
     >
-      {error && (
-        <div className="mb-4">
-          <Alert tone="error">{error}</Alert>
-        </div>
-      )}
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <Input
           label={text.nameLabel}

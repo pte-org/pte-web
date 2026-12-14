@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { LocaleProvider } from "@pte/ui";
+import { LocaleProvider, ToastProvider } from "@pte/ui";
 import { CreateProgramModal } from "../../../../features/programs/components/CreateProgramModal";
 
 vi.mock("@pte/ui", async (importOriginal) => ({
@@ -20,12 +20,14 @@ describe("CreateProgramModal", () => {
   it("renders in Vietnamese by default inside LocaleProvider", () => {
     const html = renderToStaticMarkup(
       <LocaleProvider>
-        <CreateProgramModal
-          open={true}
-          onClose={vi.fn()}
-          onSubmit={vi.fn()}
-          programLabel="Chương trình"
-        />
+        <ToastProvider>
+          <CreateProgramModal
+            open={true}
+            onClose={vi.fn()}
+            onSubmit={vi.fn()}
+            programLabel="Chương trình"
+          />
+        </ToastProvider>
       </LocaleProvider>,
     );
 
