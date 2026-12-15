@@ -117,7 +117,7 @@ export const AiLimitsPanel = ({ limits, usage, copy }: AiLimitsPanelProps): Reac
 
   return (
     <DashboardPanel title={copy.LIMITS_PANEL} actions={actions}>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-0 lg:divide-x lg:divide-[var(--shell-border)]">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-x-0 lg:divide-x lg:divide-[var(--shell-border)]">
         {GENERATION_LIMITS.map((limit) => (
           <div key={limit.field} className="min-w-0 lg:px-6 lg:first:pl-0 lg:last:pr-0">
             {/* Two lines tall for every label, so the fields below line up whether the label wraps or not. */}
