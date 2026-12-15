@@ -32,10 +32,16 @@ export interface FormulaScores {
   failed: boolean;
 }
 
-/** The server's scores of several sets of averages; the last answer stays on screen while the next one loads. */
-export function useFormulaScores(tasks: readonly TaskWeight[], averages: readonly Averages[]): FormulaScores {
+/**
+ * The server's scores of several sets of averages; the last answer stays on screen while the next one loads.
+ * `ready` is false while the averages are not all known yet.
+ */
+export function useFormulaScores(
+  tasks: readonly TaskWeight[], averages: readonly Averages[], ready = true,
+): FormulaScores {
   const query = useQuery({
     ...scoresQuery(averages.map((entry) => evaluateRequest(tasks, entry))),
+    enabled: ready,
     placeholderData: keepPreviousData,
   });
   return { results: averages.map((entry, index) => scoredResult(entry, query.data?.[index])), failed: query.isError };

@@ -8,6 +8,7 @@ import { TASK_NAMES } from "../constants/miniExam";
 import { OFFICIAL_RULES } from "../constants/officialScoring";
 import { traitInfoFor, type TraitLevel } from "../constants/traitLevels";
 import { useAboutPteExtras } from "../hooks/useAboutPteCopy";
+import { useItemRules } from "../hooks/useItemScores";
 import { GATED_TRAITS, ruleFormula } from "./_RuleDetail";
 
 export interface TraitDetailTarget {
@@ -36,11 +37,12 @@ const levelTone = (index: number, count: number, isGateZero: boolean): string =>
 export const TraitDrawer = ({ target, onChange, onClose, copy, locale }: TraitDrawerProps): ReactElement => {
   const { scoringRules } = useAboutPteExtras();
   const { flow } = copy;
+  const { rules } = useItemRules();
   const rule = target ? OFFICIAL_RULES[target.taskKey] : null;
   const traits = rule ? rule.traits.filter((trait) => traitInfoFor(target!.taskKey, trait.name)) : [];
   const selected = traits.find((trait) => trait.name === target?.trait) ?? traits[0];
   const info = target && selected ? traitInfoFor(target.taskKey, selected.name) : null;
-  const formula = target ? ruleFormula(target.taskKey, flow.itemFormula) : null;
+  const formula = target ? ruleFormula(target.taskKey, flow.itemFormula, rules?.[target.taskKey]) : null;
   return (
     <Drawer
       open={target !== null}

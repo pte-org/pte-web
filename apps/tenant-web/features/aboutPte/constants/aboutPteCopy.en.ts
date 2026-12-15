@@ -114,7 +114,7 @@ export const ABOUT_PTE_EN = {
       "Scoring happens in four layers. Layers 1–2 follow Pearson's official Score Guide question by question; layers 3–4 are how this platform combines the results.",
     steps: [
       { title: "1 · Score each trait", text: "Speaking and writing answers are judged on several traits, e.g. Content 0–6, Pronunciation 0–5, Oral Fluency 0–5. On this platform the traits come from Azure Speech, an LLM, automatic word counting, or an examiner." },
-      { title: "2 · Item score 0–100", text: "Points achieved ÷ maximum points × 100. If a gated trait (Content, or Form for writing) is 0, the whole item scores 0. Objective items use the points in the rules table above." },
+      { title: "2 · Item score 0–100", text: "Worked out from the trait points with each question type's formula (by default: points achieved ÷ maximum points × 100). If a gated trait (Content, or Form for writing) is 0, the whole item scores 0. Objective items use the points in the rules table above." },
       { title: "3 · Average per question type", text: "All items of the same question type are averaged. A skipped item counts as 0." },
       { title: "4 · Skill and Overall", text: "For every skill the platform's formula (shown below) combines the averages with each question type's weight. Overall is the average of the four skills." },
     ],
@@ -126,7 +126,7 @@ export const ABOUT_PTE_EN = {
       sampleNote: "from the simulation below",
       itemLabel: (index: number): string => `Item ${index}`,
       average: "Average",
-      itemFormulaLine: "(4 + 3 + 2) ÷ 16 × 100 = 56.25 → 56",
+      itemFormulaLine: "(4 + 3 + 2) ÷ 16 × 100 = 56.25 → 56 (default formula)",
       gateExampleTitle: "If Content were 0",
       gateExample: "(0 + 5 + 5) ÷ 16 = 62.5% → because of the gate, the item = 0",
       blankExampleTitle: "If a third item is left blank",
@@ -136,7 +136,7 @@ export const ABOUT_PTE_EN = {
     roundings: { HALF_UP: "half-up rounding", HALF_EVEN: "half-even rounding", FLOOR: "rounded down", CEILING: "rounded up" },
     exampleTitle: "Worked example (Score Guide p. 8)",
     example: [
-      "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56.25% → item score 56.",
+      "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56.25% → item score 56 (default formula).",
       "If Content is 0 (off-topic or memorised answer), Pearson stops scoring: the item gets 0 no matter how good the pronunciation is.",
     ],
     rulesTitle: "Scoring rule of each question type",
@@ -176,7 +176,7 @@ export const ABOUT_PTE_EN = {
         incorrect: "Incorrect",
       },
       ruleHint: {
-        traits: "Set each trait level. The item score is points achieved ÷ maximum × 100; a gated trait at 0 makes the whole item 0.",
+        traits: "Set each trait level. The item score follows each question type's formula (by default: points achieved ÷ maximum × 100); a gated trait at 0 makes the whole item 0.",
         readAloudNote: " Read Aloud uses a 10-word sample passage.",
         ratio: "One point per correct blank, pair or word; the item score is the share of points achieved.",
         plusMinus: "+1 for each correct option, −1 for each wrong one, never below 0.",
