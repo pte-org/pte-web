@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Modal } from "@pte/ui";
+import { Modal, useToastOnChange } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import {
   CREATE_LOGIN_ACCOUNT_TEXT as RAW_CREATE_LOGIN_ACCOUNT_TEXT,
@@ -28,6 +28,7 @@ export const CreateLoginAccountModal = ({
   error,
   isSubmitting = false,
 }: CreateLoginAccountModalProps): ReactElement => {
+  useToastOnChange(error, error, "error");
   const T = useAdminCopy(RAW_CREATE_LOGIN_ACCOUNT_TEXT);
   const creatingLabel = useAdminCopy("Creating...");
   const [form, setForm] = useState<CreateLoginAccountInput>(EMPTY_CREATE_LOGIN_ACCOUNT);
@@ -69,11 +70,6 @@ export const CreateLoginAccountModal = ({
         </>
       }
     >
-      {error && (
-        <div className="mb-4">
-          <Alert tone="error">{error}</Alert>
-        </div>
-      )}
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <TenantFormField
           label={T.EMAIL_LABEL}

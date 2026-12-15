@@ -99,8 +99,8 @@ export const AI_ADMIN_COPY = {
     LIMIT_USER_ABOVE_GLOBAL: "Not above the platform's daily limit ({ceiling}).",
     LIMIT_BATCH_ABOVE_PLATFORM: "Not above the platform concurrency ({ceiling}).",
     LIMIT_ERROR: "The limits could not be saved. Please try again.",
-    MAX_JOBS_HINT: "Platform concurrency: generation jobs running at once across the platform. Set it to what the AI provider's rate limit allows.",
-    MAX_JOBS_PER_BATCH_HINT: "Concurrency per batch: jobs of one batch running at once; each row is cut into that many jobs. When several batches run, free lanes are shared out evenly.",
+    MAX_JOBS_HINT: "Generation jobs running at once across the platform. Set it to what the AI provider's rate limit allows.",
+    MAX_JOBS_PER_BATCH_HINT: "Jobs of one batch running at once; each row is cut into that many jobs. When several batches run, free lanes are shared out evenly.",
     MAX_CALLS_HINT: "Writing, review and media all count. When a question runs out, it stops rewriting.",
     PAUSED_EXPIRY_HINT: "A paused batch is cancelled after this many hours (0 = never); batches already paused follow the new value.",
     LOAD_ERROR_TITLE: "Could not load the AI settings",
@@ -189,8 +189,8 @@ export const AI_ADMIN_COPY = {
     LIMIT_USER_ABOVE_GLOBAL: "Không được lớn hơn giới hạn toàn hệ thống ({ceiling}).",
     LIMIT_BATCH_ABOVE_PLATFORM: "Không được lớn hơn luồng song song toàn hệ thống ({ceiling}).",
     LIMIT_ERROR: "Không lưu được giới hạn. Vui lòng thử lại.",
-    MAX_JOBS_HINT: "Luồng song song toàn hệ thống: tổng số tác vụ sinh đề chạy cùng lúc. Đặt theo giới hạn tốc độ của nhà cung cấp AI.",
-    MAX_JOBS_PER_BATCH_HINT: "Luồng song song mỗi lô: số tác vụ của một lô chạy cùng lúc; mỗi dòng của lô được chia thành ngần ấy tác vụ. Khi nhiều lô cùng chạy, luồng trống được chia đều cho các lô.",
+    MAX_JOBS_HINT: "Tổng số tác vụ sinh đề chạy cùng lúc. Đặt theo giới hạn tốc độ của nhà cung cấp AI.",
+    MAX_JOBS_PER_BATCH_HINT: "Số tác vụ của một lô chạy cùng lúc; mỗi dòng của lô được chia thành ngần ấy tác vụ. Khi nhiều lô cùng chạy, luồng trống được chia đều cho các lô.",
     MAX_CALLS_HINT: "Tính cả lần viết, duyệt và tạo media. Hết lượt thì câu đó dừng viết lại.",
     PAUSED_EXPIRY_HINT: "Lô tạm dừng quá số giờ này sẽ tự hủy (0 = không tự hủy); áp dụng cả cho lô đang dừng.",
     LOAD_ERROR_TITLE: "Không tải được cấu hình AI",
@@ -286,6 +286,12 @@ export const LIMIT_CEILINGS = [
 export type LimitCeiling = (typeof LIMIT_CEILINGS)[number];
 
 /** The help lines under the limits while they are edited, in the order of the fields. */
-export const LIMIT_HINTS = ["MAX_JOBS_HINT", "MAX_JOBS_PER_BATCH_HINT", "MAX_CALLS_HINT", "PAUSED_EXPIRY_HINT"] as const;
+/** Each explained limit with its explanation: the panel shows the limit's name in front of the sentence. */
+export const LIMIT_HINTS = [
+  { label: "MAX_JOBS", hint: "MAX_JOBS_HINT" },
+  { label: "MAX_JOBS_PER_BATCH", hint: "MAX_JOBS_PER_BATCH_HINT" },
+  { label: "MAX_CALLS", hint: "MAX_CALLS_HINT" },
+  { label: "PAUSED_EXPIRY", hint: "PAUSED_EXPIRY_HINT" },
+] as const;
 
 export type AiAdminCopy = { readonly [K in keyof (typeof AI_ADMIN_COPY)["en"]]: string };

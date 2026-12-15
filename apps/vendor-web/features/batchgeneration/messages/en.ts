@@ -107,6 +107,13 @@ export const batchMessages = {
   cancelKeep: "Keep running",
   cancelled: "Cancel requested.",
   cancelError: "The batch could not be cancelled.",
+  cancelQuestion: "Cancel this question",
+  cancelQuestionTitle: "Cancel this question?",
+  cancelQuestionDescription:
+    "The AI stops working on this question; the other questions of the batch go on. A question not saved yet is not kept.",
+  cancelQuestionConfirm: "Cancel question",
+  cancelQuestionDone: "Question cancelled.",
+  cancelQuestionError: "The question could not be cancelled.",
   resultsTitle: "Results",
   filterAll: "All {count}",
   filterSaved: "Saved {count}",

@@ -135,6 +135,7 @@ export const generationMessages = {
   // Review page: Review AI tab
   reviewAiTabLabel: "Duyệt AI",
   reviewCheckTitle: "Kiểm tra AI",
+  notReviewed: "Không review: prompt duyệt không có tiêu chí nào.",
   checkTaskFidelity: "Độ trung thực dạng bài",
   checkCefrFit: "Độ phù hợp CEFR",
   checkAnswerKey: "Đáp án",

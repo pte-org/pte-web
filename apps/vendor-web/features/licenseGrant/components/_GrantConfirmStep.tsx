@@ -12,6 +12,7 @@ import {
   LoadingState,
   PackageIcon,
   type DescriptionItem,
+  useToastOnChange,
 } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { FACILITY_TYPE_LABELS, GRANT_TEXT } from "../constants";
@@ -26,6 +27,7 @@ interface GrantConfirmStepProps {
 export const GrantConfirmStep = ({ flow }: GrantConfirmStepProps): ReactElement | null => {
   const T = useAdminCopy(GRANT_TEXT);
   const facilityLabels = useAdminCopy(FACILITY_TYPE_LABELS);
+  useToastOnChange(flow.grant.error, getUserFacingApiErrorMessage(flow.grant.error, T.ERROR), "error");
   const tenant = flow.tenant;
   if (!tenant) return null;
   const preview = flow.preview.data;
@@ -140,9 +142,6 @@ export const GrantConfirmStep = ({ flow }: GrantConfirmStepProps): ReactElement 
         </section>
       </div>
       {!flow.examPackage && <Alert tone="warning">{T.CAPACITY_WARNING}</Alert>}
-      {flow.grant.error != null && (
-        <Alert tone="error">{getUserFacingApiErrorMessage(flow.grant.error, T.ERROR)}</Alert>
-      )}
     </div>
   );
 };

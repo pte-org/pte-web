@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactElement, type ReactNode } from "react";
+import { useState, type ReactElement } from "react";
 import { ConfirmDialog, RadioCard, Select, useLocale } from "@pte/ui";
 import type { FormulaBlock, RubricTaskParameters, ScoreRounding, TaskTypeRubricResponse } from "@pte/api-client";
 import { FormulaFraction } from "../../formulaBuilder/components/_FormulaFraction";
@@ -21,7 +21,6 @@ interface ItemFormulaTabProps {
   input: TryInput;
   disabled: boolean;
   text: RubricEditText;
-  taskSelector: ReactNode;
   onChange: (value: RubricTaskParameters) => void;
   onInput: (input: TryInput) => void;
 }
@@ -30,7 +29,7 @@ interface ItemFormulaTabProps {
  * How one task type's item score is worked out: the default formula or one built from blocks, and the rounding.
  * A version that can no longer change shows the same, drawn and without the blocks.
  */
-export const ItemFormulaTab = ({ rubric, value, check, input, disabled, text: T, taskSelector, onChange, onInput }: ItemFormulaTabProps): ReactElement => {
+export const ItemFormulaTab = ({ rubric, value, check, input, disabled, text: T, onChange, onInput }: ItemFormulaTabProps): ReactElement => {
   const { locale } = useLocale();
   const copy = ITEM_FORMULA_TEXT[locale === "vi" ? "vi" : "en"];
   const [resetting, setResetting] = useState(false);
@@ -47,7 +46,6 @@ export const ItemFormulaTab = ({ rubric, value, check, input, disabled, text: T,
   return <section className="rounded-lg border border-[var(--shell-border)] bg-[var(--surface-card)] shadow-card">
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--shell-border)] px-5 py-3">
       <h2 className="text-base font-semibold text-[var(--ink-primary)]">{T.tabFormula}</h2>
-      {taskSelector}
     </div>
     <div className="space-y-5 p-5">
       <div className="flex flex-wrap items-end justify-between gap-4">

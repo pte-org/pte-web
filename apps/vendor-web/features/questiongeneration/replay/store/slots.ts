@@ -9,7 +9,9 @@ const sameList = (left: readonly string[], right: readonly string[]): boolean =>
 /** The job has run (or is running): it has a record past waiting, or its stream has sent something. */
 function hasRun(state: ReplayState, jobId: string): boolean {
   const job = jobOf(state, jobId);
-  return job.record !== null && (!isWaiting(job.record) || Object.keys(job.script.items).length > 0);
+  // A job held at a step (step by step) waits as PENDING on the server, but it has run.
+  return job.record !== null
+    && (!isWaiting(job.record) || Boolean(job.record.heldStage) || Object.keys(job.script.items).length > 0);
 }
 
 /**

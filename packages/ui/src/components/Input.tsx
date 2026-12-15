@@ -14,6 +14,8 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean;
   leftIcon?: ReactNode;
   rightAction?: ReactNode;
+  /** See FormField: the error or helper text under the field (default) or after it on the same line. */
+  messagePlacement?: "below" | "end";
 }
 
 export const Input = ({
@@ -28,6 +30,7 @@ export const Input = ({
   rightAction,
   className,
   required,
+  messagePlacement,
   ...props
 }: InputProps): ReactElement => {
   const controlId = id ?? props.name?.toString() ?? label?.toLowerCase().replace(/\s+/g, "-");
@@ -41,6 +44,7 @@ export const Input = ({
       required={required}
       plainLabel={plainLabel}
       labelHint={labelHint}
+      messagePlacement={messagePlacement}
     >
       <div
         className={cn(

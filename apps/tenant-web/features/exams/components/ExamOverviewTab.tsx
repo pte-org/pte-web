@@ -7,7 +7,6 @@ import type { ExamSession } from "../types";
 import { ExamInformationPanel } from "./ExamInformationPanel";
 
 export interface ExamOverviewLifecycle {
-  lifecycleError: string | undefined;
   onOpen: () => void;
   onClose: () => void;
   onCancel: () => void;

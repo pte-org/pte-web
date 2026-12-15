@@ -45,7 +45,8 @@ export const TraitEditCard = ({ trait, name, index, value, gated, selected, disa
         : <span className="pt-2 font-mono text-[var(--ink-primary)]">{trait.perWord ? T.perWordScale : top}</span>}
     </div>
     {!trait.scaleEditable && <p className="text-xs text-[var(--ink-muted)]">{trait.perWord ? T.perWord : T.topLevelLocked}</p>}
-    {gated && <Checkbox label={T.gate} helperText={value.gateEnabled[trait.key] ? undefined : T.gateWarning}
+    {gated && <Checkbox label={T.gate}
+      helperText={value.gateEnabled[trait.key] ? T.gateHint.replace("{trait}", name) : `${T.gateHint.replace("{trait}", name)} ${T.gateWarning}`}
       checked={value.gateEnabled[trait.key]} disabled={disabled}
       onChange={(event) => onChange({ ...value, gateEnabled: { ...value.gateEnabled, [trait.key]: event.target.checked } })} />}
   </SelectableCard>;

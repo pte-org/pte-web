@@ -17,6 +17,7 @@ import {
   useLocale,
   useSessionManager,
   useToast,
+  useToastOnChange,
 } from "@pte/ui";
 import {
   ApiError,
@@ -71,6 +72,11 @@ type LicenseCodeRevealTarget = Pick<AdminLicenseCodeSummary, "publicId">;
 
 const safeOperationMessage = (error: unknown, fallback: string): string =>
   getUserFacingApiErrorMessage(error, fallback);
+
+/** A revoke refused because its preview went stale: the screen reloads the preview and says why. */
+const isRevokeRetry = (error: unknown): boolean =>
+  error instanceof ApiError &&
+  (error.code === "LICENSE_CODE_REVOKE_SCOPE_CHANGED" || error.code === "LICENSE_CODE_REVOKE_PREVIEW_EXPIRED");
 
 export const LicenseCodesView = (): ReactElement => {
   const T = useAdminCopy(RAW_LICENSE_CODES_TEXT);
@@ -130,10 +136,21 @@ export const LicenseCodesView = (): ReactElement => {
       : []
     : codePageQuery.data?.data ?? [];
   const isFiltered = Boolean(search.trim());
-  const error = revoke.error ?? revokePreviewRequest.error ?? codePageQuery.error ?? codeSearchError;
-  const errorMessage =
-    localError ||
-    (error ? safeOperationMessage(error, T.ERROR) : codePageQuery.isError ? T.ERROR : undefined);
+  // Loading failures stay on the page; the result of a revoke, a lookup or a reveal is a toast.
+  const loadError = codePageQuery.error ?? codeSearchError;
+  const errorMessage = loadError
+    ? safeOperationMessage(loadError, T.ERROR)
+    : codePageQuery.isError ? T.ERROR : undefined;
+  const actionFailure = revoke.error ?? revokePreviewRequest.error;
+  // A stale revoke preview is explained by its own message (localError) and reloaded, so it gets no generic toast.
+  useToastOnChange(
+    isRevokeRetry(actionFailure) ? null : actionFailure,
+    safeOperationMessage(actionFailure, T.ERROR),
+    "error",
+  );
+  useToastOnChange(localError, localError, "error");
+  useToastOnChange(lookupError, lookupError, "error");
+  useToastOnChange(revealError, revealError, "error");
 
   const clearReveal = (): void => {
     setRevealTarget(null);
@@ -253,11 +270,7 @@ export const LicenseCodesView = (): ReactElement => {
       setCodeToRevoke(null);
       setRevokePreview(null);
     } catch (caught) {
-      if (
-        caught instanceof ApiError &&
-        (caught.code === "LICENSE_CODE_REVOKE_SCOPE_CHANGED" ||
-          caught.code === "LICENSE_CODE_REVOKE_PREVIEW_EXPIRED")
-      ) {
+      if (caught instanceof ApiError && isRevokeRetry(caught)) {
         setLocalError(
           caught.code === "LICENSE_CODE_REVOKE_PREVIEW_EXPIRED"
             ? T.REVOKE_PREVIEW_EXPIRED
@@ -526,7 +539,6 @@ export const LicenseCodesView = (): ReactElement => {
             {T.LOOKUP}
           </Button>
         </form>
-        {lookupError && <Alert tone="error">{lookupError}</Alert>}
         {lookupResult && (
           <div className="mt-4 rounded-md border border-[var(--shell-border)] bg-[var(--surface-subtle)] p-4 text-sm">
             <div className="flex items-start justify-between gap-3">
@@ -596,7 +608,6 @@ export const LicenseCodesView = (): ReactElement => {
         <div className="flex flex-col gap-3">
           <p className="text-sm text-slate-600">{T.REVEAL_DESCRIPTION}</p>
           {revealBusy && <p className="text-sm text-slate-600">{T.REVEAL}...</p>}
-          {revealError && <Alert tone="error">{revealError}</Alert>}
           {revealedCode && (
             <div className="rounded-md border border-amber-200 bg-amber-50 p-3 font-mono text-sm font-semibold text-slate-900">
               {revealedCode}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import { usePathname } from "next/navigation";
 import { ApiError } from "@pte/api-client";
-import { Alert, DashboardLoadingState, ProfileLayout, TabPanel, UnsavedChangesDialog, useDashboardBreadcrumbLabel, useToast } from "@pte/ui";
+import { DashboardLoadingState, ProfileLayout, TabPanel, UnsavedChangesDialog, useDashboardBreadcrumbLabel, useToast } from "@pte/ui";
 import { useStaffDetail } from "../api";
 import { useStaffAccountActions } from "../hooks/useStaffAccountActions";
 import { useStaffDetailText } from "../hooks/useStaffDetailText";
@@ -51,7 +51,6 @@ export const StaffDetailView = ({ staffPublicId }: StaffDetailViewProps): ReactE
   return <div className="flex flex-col gap-5">
     {query.isError && <StaffWorkspaceError error={query.error} text={text}
       retry={() => { void query.refetch(); }} />}
-    {actions.error && actions.command === null && <Alert tone="error">{actions.error}</Alert>}
     <StaffProfileHeader account={account} text={text}
       items={actions.items.map((item) => "separator" in item ? item : { ...item,
         disabled: item.disabled || editState.pending, onSelect: () => guard.request(() => {

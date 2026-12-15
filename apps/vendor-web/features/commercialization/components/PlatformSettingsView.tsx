@@ -80,9 +80,6 @@ export const PlatformSettingsView = ({ actionsSlot = null }: PlatformSettingsVie
       ? [{ key: setting.key, label: presentation.label, warning: presentation.offWarning }]
       : [];
   });
-  const updateError = update.error
-    ? getUserFacingApiErrorMessage(update.error, T.ERROR)
-    : undefined;
 
   const persist = async (): Promise<void> => {
     update.reset();
@@ -150,7 +147,6 @@ export const PlatformSettingsView = ({ actionsSlot = null }: PlatformSettingsVie
 
   return (
     <div className="flex flex-col gap-4">
-      {updateError && <Alert tone="error">{updateError}</Alert>}
       {/* A risky action, so it sits up with the tabs, away from Save, and asks first. */}
       {actionsSlot &&
         createPortal(

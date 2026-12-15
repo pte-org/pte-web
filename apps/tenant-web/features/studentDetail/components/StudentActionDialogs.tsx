@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Alert, ConfirmDialog } from "@pte/ui";
+import { ConfirmDialog } from "@pte/ui";
 import { GeneratedCredentialsModal } from "@/features/userManagement/components";
 import { SendPasswordEmailDialog } from "@/features/studentSearch/components/SendPasswordEmailDialog";
 import type { useStudentDetailActions } from "../hooks/useStudentDetailActions";
@@ -16,7 +16,6 @@ export const StudentActionDialogs = ({ name, text, actions }: StudentActionDialo
     <ConfirmDialog open={actions.suspendOpen} title={text.suspendDialog.title}
       description={<div className="flex flex-col gap-2">
         <span>{text.suspendDialog.description(name)}</span>
-        {actions.suspendError && <Alert tone="error">{actions.suspendError}</Alert>}
       </div>}
       confirmLabel={text.suspendDialog.confirm} cancelLabel={text.suspendDialog.cancel}
       tone="danger" isConfirming={actions.suspending}

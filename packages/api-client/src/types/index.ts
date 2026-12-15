@@ -39,6 +39,7 @@ export type {
 export type {
   QuestionGenerationJobStatus,
   QuestionGenerationItemStage,
+  QuestionGenerationHoldStage,
   QuestionGenerationJobAction,
   QuestionGenerationTaskTypeResponse,
   QuestionGenerationItemResponse,
@@ -92,6 +93,8 @@ export type {
   PromptVersionSummary,
   PromptVersionResponse,
   PromptProposalRequest,
+  PromptSectionUsage,
+  PromptChecklistRow,
   PromptProposalStatus,
   PromptWorkspaceResponse,
   PromptStatusRequest,

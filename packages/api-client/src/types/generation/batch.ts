@@ -48,6 +48,8 @@ export interface QuestionGenerationBatchChildResponse {
   failureCode: string | null;
   startedAt: string | null;
   finishedAt: string | null;
+  /** Step by step: where the job waits for Continue, "index:STAGE" (it is PENDING meanwhile); null otherwise. */
+  heldStage?: string | null;
 }
 
 export interface QuestionGenerationBatchResponse {
@@ -102,6 +104,14 @@ export interface QuestionGenerationBatchQuestion {
   /** Criteria the reviewer passed, out of `reviewTotal`; null when the question has no review. */
   reviewPassed: number | null;
   reviewTotal: number | null;
+}
+
+/**
+ * Cancel body sent by the batch page: the saved questions its replay had not shown yet. They are deleted with the
+ * cancel, and a batch the server already finished closes as cancelled.
+ */
+export interface QuestionGenerationBatchCancelRequest {
+  discardQuestionIds?: string[];
 }
 
 export interface QuestionGenerationBatchDraftDeleteRequest {

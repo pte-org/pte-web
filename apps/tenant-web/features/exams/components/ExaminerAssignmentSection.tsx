@@ -15,6 +15,7 @@ import {
   UsersIcon,
   useToast,
   type DataTableColumn,
+  useToastOnChange,
 } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useTenantSearchText } from "@/features/search/useTenantSearchText";
@@ -233,7 +234,7 @@ export const ExaminerAssignmentSection = ({
 
   const loadError = errorMessage(rosterQuery.error);
   const examinersError = errorMessage(examinersQuery.error);
-  const commitError = errorMessage(commit.error) ?? errorMessage(reassign.error);
+  useToastOnChange(commit.error ?? reassign.error, errorMessage(commit.error) ?? errorMessage(reassign.error), "error");
 
   return (
     <CollapsibleSection
@@ -243,7 +244,6 @@ export const ExaminerAssignmentSection = ({
     >
       {examinersQuery.isError && <Alert tone="error">{examinersError}</Alert>}
       {rosterQuery.isError && <Alert tone="error">{loadError}</Alert>}
-      {commitError && <Alert tone="error">{commitError}</Alert>}
       {sessionStatus !== "CLOSED" && !committed && (
         <Alert tone="warning">{text.requiresClosed}</Alert>
       )}

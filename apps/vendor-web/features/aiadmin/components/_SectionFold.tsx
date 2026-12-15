@@ -22,12 +22,13 @@ interface SectionFoldProps {
 const CONTROLS = "input, textarea, select, a, button";
 
 /**
- * A section header with the common chevron; the body of a long section is folded until it is opened. A click anywhere
+ * A section header with the common chevron; every section starts open and a long one can be folded. A click anywhere
  * on the header of a long section folds or opens it, as on the history tab; the chevron button keeps it reachable by
  * keyboard, and the header's own fields (a section title being edited) keep their clicks.
  */
 export const SectionFold = ({ long, label, header, children }: SectionFoldProps): ReactElement => {
-  const [open, setOpen] = useState(!long);
+  // Every section starts open so its text is in view; a long one can still be folded by hand.
+  const [open, setOpen] = useState(true);
   const toggleFromHeader = (event: MouseEvent<HTMLDivElement>): void => {
     if (event.target instanceof Element && event.target.closest(CONTROLS)) return;
     setOpen((value) => !value);

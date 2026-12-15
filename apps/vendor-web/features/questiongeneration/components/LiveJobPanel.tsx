@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactElement } from "react";
+import { useEffect, type ReactElement, type ReactNode } from "react";
 import { Alert, Skeleton, useLocale } from "@pte/ui";
 import { useQuestionGenerationTaskTypes } from "../api";
 import { useStoreJob } from "../hooks/useJobFeed";
@@ -19,6 +19,8 @@ interface LiveJobPanelProps {
    * closed with nothing in it, "pending" until either is known.
    */
   onView?: (view: LiveJobView) => void;
+  /** Buttons of the page beside the replay controls (the batch page's cancel of this question). */
+  actions?: ReactNode;
 }
 
 /**
@@ -26,7 +28,7 @@ interface LiveJobPanelProps {
  * ended while the stream still holds them; otherwise what it saved and why the rest failed. The job's stream and
  * replay belong to the page's replay store, so mounting or leaving this panel changes neither.
  */
-export const LiveJobPanel = ({ jobId, onReplayDone, onView }: LiveJobPanelProps): ReactElement => {
+export const LiveJobPanel = ({ jobId, onReplayDone, onView, actions }: LiveJobPanelProps): ReactElement => {
   const { locale } = useLocale();
   const lang = locale === "vi" ? "vi" : "en";
   const text = LIVE_TEXT[lang];
@@ -78,6 +80,7 @@ export const LiveJobPanel = ({ jobId, onReplayDone, onView }: LiveJobPanelProps)
           needsImage={taskType?.needsImage ?? false}
           onReplayDone={onReplayDone}
           jobId={jobId}
+          pageActions={actions}
         />
       )}
     </div>

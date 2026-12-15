@@ -170,6 +170,7 @@ export { HeaderSearch } from "./HeaderSearch";
 export type { HeaderSearchItem, HeaderSearchProps } from "./HeaderSearch";
 export { DEFAULT_TOAST_DURATION_MS, ToastProvider, useToast } from "./Toast";
 export type { ShowToastOptions, ToastTone } from "./Toast";
+export { useToastOnChange } from "./useToastOnChange";
 export * from "./icons";
 export * from "./dashboardIcons";
 export { useInboxItemText } from "./useInboxItemText";

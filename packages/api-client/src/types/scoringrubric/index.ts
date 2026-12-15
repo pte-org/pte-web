@@ -224,6 +224,7 @@ export interface RubricParametersDocument {
 export interface RubricWriteRequest { parameters: RubricParametersDocument; expectedLockVersion?: number }
 export interface RubricStatusRequest {
   action: "SUBMIT" | "ACTIVATE" | "REJECT" | "DISCARD";
+  /** Read for REJECT only. */
   reason?: string;
   expectedActiveVersionPublicId?: string;
   confirmedDiffDigest?: string;
@@ -240,5 +241,4 @@ export interface RubricActivationAuditResponse {
   actorUserPublicId: string;
   activatedAt: string;
   diffSummary: string | null;
-  reason: string | null;
 }

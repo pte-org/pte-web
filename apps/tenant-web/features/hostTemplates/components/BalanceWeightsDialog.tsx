@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactElement } from "react";
 import type { ScoreTemplateItemRequest, SkillWeightSuggestion } from "@pte/api-client";
-import { Alert, Button, Modal, RadioCard } from "@pte/ui";
+import { Alert, Button, Modal, RadioCard, useToastOnChange } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useSuggestSkillWeights } from "../api";
 import { DEFAULT_REDISTRIBUTION_MODE, type RedistributionMode } from "../constants";
@@ -39,6 +39,7 @@ const BalanceWeightsContent = ({
   const modeText = useModeText();
   const [mode, setMode] = useState<RedistributionMode>(DEFAULT_REDISTRIBUTION_MODE);
   const { mutate, data, error, isPending, reset } = useSuggestSkillWeights();
+  useToastOnChange(error, errorMessage(error, text.SUGGEST_FAILED), "error");
 
   useEffect(() => {
     mutate({ items: toSuggestionItems(items) });
@@ -94,7 +95,6 @@ const BalanceWeightsContent = ({
         </fieldset>
 
         {isPending && <p className="text-sm text-[var(--ink-muted)]">…</p>}
-        {Boolean(error) && <Alert tone="error">{errorMessage(error, text.SUGGEST_FAILED)}</Alert>}
         {data && unbalanced.length === 0 && <Alert tone="success">{text.BALANCE_ALREADY}</Alert>}
 
         {mode === "MANUAL" && unbalanced.length > 0 && (

@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
-import { Alert, Button, DashboardLoadingState, MotionReveal, useToast } from "@pte/ui";
+import { Button, DashboardLoadingState, MotionReveal, useToast, useToastOnChange } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { TENANCY_TEXT as RAW_TENANCY_TEXT } from "../constants";
 import { useReactivateTenant, useSuspendTenant, useTenants } from "../api";
@@ -37,6 +37,7 @@ export const TenantManagementView = (): ReactElement => {
 
   const [suspendTarget, setSuspendTarget] = useState<Tenant | null>(null);
   const [lifecycleError, setLifecycleError] = useState<string | undefined>();
+  useToastOnChange(lifecycleError, lifecycleError, "error");
   const [historyTarget, setHistoryTarget] = useState<Tenant | null>(null);
   /** Code of a just-created tenant whose package grant wizard is open. */
   const [packageGrantCode, setPackageGrantCode] = useState<string | null>(null);
@@ -64,11 +65,6 @@ export const TenantManagementView = (): ReactElement => {
 
   return (
     <div className="flex flex-col gap-5">
-      {lifecycleError && (
-        <MotionReveal delayMs={100}>
-          <Alert tone="error">{lifecycleError}</Alert>
-        </MotionReveal>
-      )}
 
       {allTenants.length > 0 ? (
         <MotionReveal delayMs={120}>

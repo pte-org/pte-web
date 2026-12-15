@@ -1,9 +1,10 @@
 "use client";
-import { useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Alert, ErrorState, TabPanel, Tabs, UnsavedChangesGuard, useDashboardBreadcrumbLabel, useLeaveAfterSave, useLocale } from "@pte/ui";
 import type { RubricStatusRequest, RubricVersionResponse, TaskTypeRubricResponse } from "@pte/api-client";
 import { useCurrentUser } from "@/features/auth/api";
+import { useRubricTaskTypes } from "../api";
 import { useCreateRubricVersion, useUpdateRubricVersion, useRubricVersionStatus } from "../versionApi";
 import { parametersFromRubrics, parametersLookValid, versionActions } from "../versionEditing";
 import { SCORING_RUBRIC_BASE_PATH } from "../constants";
@@ -11,13 +12,14 @@ import { RUBRIC_EDIT_TEXT, versionEditHref } from "../versionConstants";
 import { rubricVersionError } from "../versionErrorMessage";
 import { CriteriaPanel } from "./_CriteriaPanel";
 import { ItemFormulaTab } from "./_ItemFormulaTab";
-import { TaskSelector } from "./_TaskSelector";
 import { VersionStatusBar } from "./_VersionStatusBar";
 import { ActivateConfirmDialog } from "./_ActivateConfirmDialog";
 import { RejectDialog } from "./_RejectDialog";
 import { ActivationHistory } from "./_ActivationHistory";
 import { VersionInfoPanel } from "./_VersionInfoPanel";
 import { useItemFormulaState } from "../hooks/useItemFormulaState";
+import { editedTaskTypes } from "../taskTypePicker";
+import { TaskTypePicker } from "./_TaskTypePicker";
 
 const EDITOR_TABS_ID = "rubric-version-editor-tabs";
 type EditorTab = "criteria" | "formula" | "info";
@@ -29,6 +31,9 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
   const current = useCurrentUser();
   const leaveAfterSave = useLeaveAfterSave();
   const [parameters, setParameters] = useState(() => parametersFromRubrics(rubrics));
+  const active = useRubricTaskTypes();
+  const edited = useMemo(() => editedTaskTypes(parameters, active.data ? parametersFromRubrics(active.data) : null),
+    [parameters, active.data]);
   const [baseline, setBaseline] = useState(() => JSON.stringify(parameters));
   // Capture the version that produced this editor, not a background query's newer lock version.
   const [expectedLockVersion, setExpectedLockVersion] = useState(version.lockVersion ?? 0);
@@ -54,7 +59,8 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
   const value = parameters.taskTypes[selected];
   const [traitKey, setTraitKey] = useState<string | undefined>(undefined);
   const setTask = (changed: typeof value): void => setParameters((before) => ({ ...before, taskTypes: { ...before.taskTypes, [selected]: changed } }));
-  const taskSelector = <TaskSelector rubrics={rubrics} value={selected} label={T.task} onChange={setSelected} />;
+  const picker = <TaskTypePicker rubrics={rubrics.filter((entry) => entry.traits.length > 0)} selected={selected} edited={edited} text={T}
+    onSelect={setSelected} />;
   const save = (): void => update.mutate({ parameters, expectedLockVersion }, { onSuccess: (saved) => {
     setExpectedLockVersion(saved.lockVersion ?? expectedLockVersion);
     setBaseline(JSON.stringify(parameters));
@@ -79,7 +85,6 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
   return <div className="space-y-5">
     <VersionStatusBar version={version} actions={actions} dirty={dirty} valid={valid} busy={busy} text={T} onSave={save} onAction={action}
       onClone={author ? () => create.mutate({ parameters }, { onSuccess: (created) => router.push(versionEditHref(created.publicId)) }) : undefined} />
-    {!complete && <Alert tone="error">{T.invalid}</Alert>}
     {message && <ErrorState title={message} />}
     {version.status === "PENDING" && <Alert>{T.pending}</Alert>}
     {["ACTIVE", "RETIRED"].includes(version.status) && <Alert>{T.readonly}</Alert>}
@@ -88,12 +93,14 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
       items={[{ id: "criteria", label: T.criteria }, { id: "formula", label: T.tabFormula }, { id: "info", label: T.tabInfo }]}
       onChange={(next) => setTab(next as EditorTab)} />
     <TabPanel id={`${EDITOR_TABS_ID}-criteria`} active={tab === "criteria"}>
+      {picker}
       {rubric && value && <CriteriaPanel rubric={rubric} value={value} disabled={!actions.edit || busy} text={T}
-        taskSelector={taskSelector} traitKey={traitKey} onSelectTrait={setTraitKey} onChange={setTask} />}
+        traitKey={traitKey} onSelectTrait={setTraitKey} onChange={setTask} />}
     </TabPanel>
     <TabPanel id={`${EDITOR_TABS_ID}-formula`} active={tab === "formula"}>
+      {picker}
       {rubric && value && <ItemFormulaTab rubric={rubric} value={value} check={formulas.check} input={formulas.input}
-        disabled={!actions.edit} text={T} taskSelector={taskSelector} onChange={setTask} onInput={formulas.setInput} />}
+        disabled={!actions.edit} text={T} onChange={setTask} onInput={formulas.setInput} />}
     </TabPanel>
     <TabPanel id={`${EDITOR_TABS_ID}-info`} active={tab === "info"}>
       <div className="grid items-start gap-5 lg:grid-cols-2">

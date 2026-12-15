@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getUserFacingApiErrorMessage, type StudentDetailResponse } from "@pte/api-client";
-import { BanIcon, MailIcon, ShieldIcon, type DropdownItem } from "@pte/ui";
+import { BanIcon, MailIcon, ShieldIcon, type DropdownItem, useToastOnChange } from "@pte/ui";
 import { useGenerateStudentCredentials, type GeneratedCredentials } from "@/features/userManagement";
 import { useReactivateStudent, useSuspendStudent } from "@/features/studentSearch/api";
 import {
@@ -34,6 +34,8 @@ export const useStudentDetailActions = (
   };
   const suspendError = suspend.error ? getUserFacingApiErrorMessage(suspend.error, text.genericError) : null;
   const rawError = suspend.error ?? reactivate.error ?? generate.error;
+  // One toast per failed action, whether it ran from the menu or from the suspend dialog.
+  useToastOnChange(rawError, getUserFacingApiErrorMessage(rawError, text.genericError), "error");
   const emailCandidate = buildSendPasswordEmailTarget(
     publicId, account?.fullName || account?.username || "", account?.email ?? null,
   );

@@ -17,14 +17,12 @@ import { useItemFormulaState } from "../../../../features/scoringrubric/hooks/us
 import type { ItemCheck } from "../../../../features/scoringrubric/hooks/useItemFormulaChecks";
 import { RUBRIC_EDIT_TEXT } from "../../../../features/scoringrubric/versionConstants";
 import { parametersFromRubrics } from "../../../../features/scoringrubric/versionEditing";
-import { impactScenarios } from "../../../../features/scoringrubric/versionImpact";
 import { rubric, trait } from "./fixtures";
 
 const hoisted = vi.hoisted(() => ({
   answer: ((): ItemFormulaCheckResponse | undefined => undefined) as (request: ItemFormulaCheckRequest) => ItemFormulaCheckResponse | undefined,
 }));
 vi.mock("../../../../features/scoringrubric/versionApi", () => ({
-  useImpactSamples: () => [],
   useItemFormulaCheckQueries: (requests: ItemFormulaCheckRequest[]) => requests.map((request) => {
     const data = hoisted.answer(request);
     return { data, isPending: data === undefined, isError: false };
@@ -47,7 +45,7 @@ const answer = (overrides: Partial<ItemFormulaCheckResponse> = {}): ItemFormulaC
 
 const tab = (value: RubricTaskParameters, check: ItemCheck | undefined, disabled = false): string => renderToStaticMarkup(
   <LocaleProvider><ItemFormulaTab rubric={image} value={value} check={check} input={EMPTY_TRY} disabled={disabled} text={T}
-    taskSelector={null} onChange={() => undefined} onInput={() => undefined} /></LocaleProvider>,
+    onChange={() => undefined} onInput={() => undefined} /></LocaleProvider>,
 );
 const checked = (result: ItemFormulaCheckResponse): ItemCheck => ({ checking: false, failed: false, result });
 
@@ -242,7 +240,7 @@ describe("item formula changes", () => {
   const names = new Map([["DESCRIBE_IMAGE.CONTENT", "Nội dung"]]);
 
   it("are shown in words in the diff", () => {
-    const html = renderToStaticMarkup(<VersionDiffPanel traitNames={names} text={T} diff={{
+    const html = renderToStaticMarkup(<VersionDiffPanel traitNames={names} activeLevels={new Map()} text={T} diff={{
       expectedActiveVersionPublicId: "active", diffDigest: "digest", changes: [
         { path: "taskTypes.DESCRIBE_IMAGE.itemFormula", beforeValue: null, afterValue: '"score:CONTENT / max:CONTENT * 100"' },
         { path: "taskTypes.DESCRIBE_IMAGE.itemRounding", beforeValue: null, afterValue: '"CEILING"' },
@@ -254,14 +252,5 @@ describe("item formula changes", () => {
     expect(html).toContain(T.changeFormula);
     expect(html).toContain(T.roundingCEILING);
     expect(html).toContain("Half-up");
-  });
-
-  it("add a sample with uneven points when a formula changed", () => {
-    const changes = [{ path: "taskTypes.DESCRIBE_IMAGE.itemFormula", beforeValue: null, afterValue: '"1"' }];
-
-    const uneven = impactScenarios(image, changes).find((entry) => entry.kind === "UNEVEN");
-
-    expect(uneven?.request.traitScores).toEqual({ CONTENT: 6, PRONUNCIATION: 1 });
-    expect(impactScenarios(image, []).map((entry) => entry.kind)).toEqual(["MAX", "MID"]);
   });
 });

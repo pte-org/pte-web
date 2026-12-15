@@ -97,12 +97,18 @@ export interface GenerationMediaResponse {
 export interface CheckResultResponse {
   ok: boolean;
   note?: string | null;
+  /** False for a checklist line the reviewer could not judge; absent (applicable) from an older server. */
+  applicable?: boolean;
 }
 
 export interface ReviewVerdictResponse {
   verdict: string;
   checks: Record<string, CheckResultResponse>;
   fixSuggestion?: string | null;
+  /** The task prompt's requirements judged as checks: check key (req-1, req-2...) to the requirement's text. */
+  requirements?: Record<string, string>;
+  /** True when the reviewer prompt had no criteria, so the question was kept without a review. */
+  skipped?: boolean;
 }
 
 export interface GenerationMetaResponse {

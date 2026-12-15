@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
-import { DEFAULT_PAGE_SIZE } from "@pte/api-client";
+import { DEFAULT_PAGE_SIZE, getUserFacingApiErrorMessage } from "@pte/api-client";
 import {
   ActionMenu,
   Alert,
@@ -235,7 +235,7 @@ export const SupportTicketsView = (): ReactElement => {
           submit.reset();
         }}
         onSubmit={handleCreate}
-        error={submit.error?.message}
+        error={submit.error ? getUserFacingApiErrorMessage(submit.error) : undefined}
         isSubmitting={submit.isPending}
       />
 

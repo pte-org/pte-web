@@ -1,12 +1,19 @@
 import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
-import type { QuestionGenerationCheckStep, QuestionGenerationLiveItem } from "@pte/api-client";
+import type {
+  QuestionGenerationCheckStep,
+  QuestionGenerationLiveCheck,
+  QuestionGenerationLiveItem,
+} from "@pte/api-client";
 import type { AssemblyText } from "../assemblyConstants";
 import { CHECK_COPY, detailValue } from "../liveCheckCopy";
 import { DRAFT_FIELD_LABELS, LANE_LABELS, REVIEW_CHECK_LABELS } from "../liveConstants";
 import { humanizeKey } from "../utils/draftFields";
 import type { StepId, StepView } from "../replay";
-import type { ReviewSummary } from "../utils/reviewSummary";
+import { requirementKeyOf, reviewRequirements, type ReviewSummary } from "../utils/reviewSummary";
+
+/** Detail key of a section an editor wrote in the writer prompt: "section.<title>". */
+const SECTION_PREFIX = "section.";
 
 export interface StepDetailProps {
   step: StepView;
@@ -19,6 +26,8 @@ export interface StepDetailProps {
   saved: { href: string; label: string } | null;
   /** The media is a chart or picture (else audio). */
   imageMedia: boolean;
+  /** The review of an earlier round, shown on the review step until the new round reaches its own. */
+  pastReview?: { round: number; review: ReviewSummary; checks: QuestionGenerationLiveCheck[] } | null;
   onClose?: () => void;
 }
 
@@ -35,28 +44,36 @@ type Row = [label: string, value: ReactNode];
 function rowsOf({
   step,
   live,
+  reviewChecks,
   review,
   locale,
   text,
   placedLabels,
   saved,
   imageMedia,
-}: StepDetailProps): Row[] {
+}: StepDetailProps & { reviewChecks: readonly QuestionGenerationLiveCheck[] }): Row[] {
   const copy = CHECK_COPY[locale];
   const steps = STEP_CHECKS[step.id];
   if (step.id === "review") {
     const labels = REVIEW_CHECK_LABELS[locale];
+    const requirements = new Map(reviewRequirements(reviewChecks).map((line) => [line.key, line.text]));
     const criteria: Row[] = review.checks.map((check) => [
-      labels[check.key] ?? humanizeKey(check.key),
-      <span key={check.key} className={check.ok === false ? "text-rose-700" : "text-emerald-700"}>
-        {check.ok === null ? text.checking : check.ok ? "✓" : "✕"} {check.note}
+      requirements.get(check.key) ?? labels[check.key] ?? humanizeKey(check.key),
+      <span key={check.key}
+        className={!check.applicable ? "text-[var(--ink-muted)]" : check.ok === false ? "text-rose-700" : "text-emerald-700"}>
+        {!check.applicable ? "⊘" : check.ok === null ? text.checking : check.ok ? "✓" : "✕"} {check.note}
       </span>,
     ]);
     return review.fixSuggestion ? [...criteria, [text.verdictFix, review.fixSuggestion]] : criteria;
   }
   if (steps) {
-    const label = (key: string): string =>
-      copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
+    const label = (key: string): string => {
+      const requirement = requirementKeyOf(key);
+      if (requirement) return `${text.requirementLabel} ${requirement.replace(/^req-/, "")}`;
+      // A section an editor wrote in the writer prompt is named by its own title.
+      if (key.startsWith(SECTION_PREFIX)) return key.slice(SECTION_PREFIX.length);
+      return copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
+    };
     return (live?.checks ?? [])
       .filter((check) => steps.includes(check.step))
       .flatMap((check): Row[] => [
@@ -89,13 +106,22 @@ function rowsOf({
 
 /** What one step did, opened from the step bar: its checks and their findings, the reviewer's criteria, or the save. */
 export const LiveStepDetail = (props: StepDetailProps): ReactElement => {
-  const { step, text, onClose } = props;
-  const rows = step.status === "waiting" ? [] : rowsOf(props);
+  const { step, text, onClose, live } = props;
+  // A round written again has not reached its review yet: the review that sent it back is shown meanwhile.
+  const past = step.id === "review" && step.status === "waiting" ? props.pastReview ?? null : null;
+  const rows = past
+    ? rowsOf({ ...props, review: past.review, reviewChecks: past.checks })
+    : step.status === "waiting" ? [] : rowsOf({ ...props, reviewChecks: live?.checks ?? [] });
   return (
     <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-[13px]">
       <div className="mb-2 flex items-center gap-2">
-        {step.status === "waiting" && (
+        {step.status === "waiting" && !past && (
           <span className="text-[var(--ink-muted)]">{text.notReached}</span>
+        )}
+        {past && (
+          <span className="font-medium text-[var(--ink-secondary)]">
+            {text.pastReview.replace("{n}", text.round.replace("{n}", String(past.round)))}
+          </span>
         )}
         {step.flagged && <span className="text-orange-700">⚑ {text.sentBack}</span>}
         <button type="button" onClick={onClose} className="ml-auto text-xs text-[var(--action)]">

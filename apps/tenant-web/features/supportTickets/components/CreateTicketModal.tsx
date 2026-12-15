@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Modal, Select, Textarea, useLocale } from "@pte/ui";
+import { Modal, Select, Textarea, useLocale, useToastOnChange } from "@pte/ui";
 import {
   CATEGORY_LABELS,
   CREATE_TICKET_ERRORS,
@@ -28,6 +28,7 @@ export const CreateTicketModal = ({
   error,
   isSubmitting = false,
 }: CreateTicketModalProps): ReactElement => {
+  useToastOnChange(error, error, "error");
   const { t } = useLocale();
   const T = {
     title: t("tenant.support.create.title", CREATE_TICKET_TEXT.TITLE),
@@ -106,7 +107,6 @@ export const CreateTicketModal = ({
       }
     >
       <form id={FORM_ID} onSubmit={handleSubmit} className="flex flex-col gap-4">
-        {error && <Alert tone="error">{error}</Alert>}
 
         <div className="flex flex-col gap-1">
           <label className="text-sm font-medium text-gray-700" htmlFor="ticket-category">

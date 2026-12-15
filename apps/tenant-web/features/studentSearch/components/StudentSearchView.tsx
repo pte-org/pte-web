@@ -21,6 +21,7 @@ import {
   StatusBadge,
   useLocale,
   type DataTableColumn,
+  useToastOnChange,
 } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useOrgLabels } from "@/features/orgLabels/useOrgLabels";
@@ -245,9 +246,8 @@ export const StudentSearchView = (): ReactElement => {
   const visibleResult = isNewFilterPending ? undefined : roster.data;
   const rows = visibleResult?.data ?? [];
   const queryError = errorMessage(roster.error);
-  const mutationError = errorMessage(
-    suspend.error ?? reactivate.error ?? generateCredentials.error,
-  );
+  const mutationFailure = suspend.error ?? reactivate.error ?? generateCredentials.error;
+  useToastOnChange(mutationFailure, errorMessage(mutationFailure), "error");
 
   const resetPage = (): void => {
     setKeepPreviousRows(false);
@@ -385,7 +385,6 @@ export const StudentSearchView = (): ReactElement => {
       )}
 
       {queryError && <Alert tone="error">{queryError || text.loadFailed}</Alert>}
-      {mutationError && <Alert tone="error">{mutationError}</Alert>}
       {roster.isFetching && visibleResult && <Alert tone="info">{text.syncing}</Alert>}
       {guardOpen && (
         <div className="flex items-start justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">

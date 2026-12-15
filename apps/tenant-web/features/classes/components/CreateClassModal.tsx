@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Input, Modal, Select } from "@pte/ui";
+import { Input, Modal, Select, useToastOnChange } from "@pte/ui";
 import { useClassFlowText } from "../hooks/useClassFlowText";
 import { validateClassName } from "../utils/validateClassName";
 
@@ -33,6 +33,7 @@ export const CreateClassModal = ({
   selectedProgramPublicId,
   onProgramChange,
 }: CreateClassModalProps): ReactElement => {
+  useToastOnChange(error, error, "error");
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | undefined>();
   const [programError, setProgramError] = useState<string | undefined>();
@@ -88,11 +89,6 @@ export const CreateClassModal = ({
         </>
       }
     >
-      {error && (
-        <div className="mb-4">
-          <Alert tone="error">{error}</Alert>
-        </div>
-      )}
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         {showPicker && (
           <Select

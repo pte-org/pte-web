@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Alert, Button } from "@pte/ui";
+import { Alert, Button, useToastOnChange } from "@pte/ui";
 import type { CreatedAccount } from "@/features/examoperations/types";
 import { downloadCredentials } from "@/features/examoperations/downloadCredentials";
 import { errorMessage } from "@/features/examoperations/errorMessage";
@@ -24,6 +24,7 @@ export const PendingClassAssignmentBanner = ({
   assignError,
 }: PendingClassAssignmentBannerProps): ReactElement => {
   const text = useStudentImportText();
+  useToastOnChange(assignError, errorMessage(assignError), "error");
 
   return (
     <Alert tone="warning" title={text.recoveryTitle}>
@@ -45,7 +46,6 @@ export const PendingClassAssignmentBanner = ({
             {text.dismiss}
           </Button>
         </div>
-        {!!assignError && <Alert tone="error">{errorMessage(assignError)}</Alert>}
       </div>
     </Alert>
   );

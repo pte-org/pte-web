@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { QuestionGenerationBatchResponse } from "@pte/api-client";
 import { TERMINAL_BATCH_STATUSES } from "../constants";
 import { opensLive } from "../utils/replayingJobs";
+import type { SavedBatchReplay } from "../utils/replayMemory";
 import { focusedJobId, nextJobId, previousJobId, runningJobs, unseenJobIds } from "../utils/jobExpansion";
 
 export interface BatchFocus {
@@ -26,14 +27,18 @@ export interface BatchFocus {
  * Which job the batch page shows. The first job followed is kept on screen whatever the server does next (the server
  * is often done long before the replay), and the page only moves to another job or to the results when asked to.
  */
-export function useBatchFocus(batch: QuestionGenerationBatchResponse): BatchFocus {
-  const [picked, setPicked] = useState<string | null>(null);
+export function useBatchFocus(
+  batch: QuestionGenerationBatchResponse,
+  saved: SavedBatchReplay | null = null,
+): BatchFocus {
+  // After a reload, the replay goes on where it stood: the same job on screen, the same jobs still replayed.
+  const [picked, setPicked] = useState<string | null>(saved?.focusedId ?? null);
   // The whole batch's results were asked for (a results filter was picked). Kept apart from "nothing picked yet",
   // which follows the running job: while the batch is still open (running or paused), dropping the pick alone would
   // only follow the server's current job again.
   const [showingAll, setShowingAll] = useState(false);
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
-  const [watchedLive, setWatchedLive] = useState<ReadonlySet<string>>(new Set());
+  const [watchedLive, setWatchedLive] = useState<ReadonlySet<string>>(() => new Set(saved?.watched ?? []));
   const finished = TERMINAL_BATCH_STATUSES.includes(batch.status);
   const jobs = batch.children;
   // Opened while the batch runs: the job followed first is pinned. Opened after it ended: the results come first.

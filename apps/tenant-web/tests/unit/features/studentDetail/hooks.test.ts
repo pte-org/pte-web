@@ -22,6 +22,7 @@ vi.mock("@pte/ui", async (importOriginal) => ({
   BanIcon: () => null,
   MailIcon: () => null,
   ShieldIcon: () => null,
+  useToastOnChange: () => undefined,
 }));
 
 vi.mock("@tanstack/react-query", async (importOriginal) => ({

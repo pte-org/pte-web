@@ -2,13 +2,13 @@
 
 import { useState, type ReactElement } from "react";
 import { Badge, Button, ConfirmDialog, DisclosureChevron, LoadingState } from "@pte/ui";
-import type { PromptContent, PromptVersionSummary } from "@pte/api-client";
+import type { PromptChecklistRow, PromptContent, PromptVersionSummary } from "@pte/api-client";
 import { usePromptVersion } from "../api";
 import { fill, type PromptEditCopy } from "../promptEditConstants";
 import { PromptDiffView } from "./_PromptDiffView";
 
 /** Puts an older version's content back as the proposal; absent when the caller may not propose now. */
-type RestoreHandler = (content: PromptContent) => void;
+type RestoreHandler = (content: PromptContent, checklist?: PromptChecklistRow[]) => void;
 
 interface PromptHistoryTabProps {
   history: PromptVersionSummary[];
@@ -73,7 +73,7 @@ const HistoryEntry = ({ entry, previous, copy, onRestore, restoring }: EntryProp
         cancelLabel={copy.CANCEL}
         isConfirming={restoring}
         onConfirm={() => {
-          if (after.data && onRestore) onRestore(after.data.content);
+          if (after.data && onRestore) onRestore(after.data.content, after.data.checklist);
           setConfirming(false);
         }}
         onClose={() => setConfirming(false)}

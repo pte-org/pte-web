@@ -120,7 +120,10 @@ export const AiLimitsPanel = ({ limits, usage, copy }: AiLimitsPanelProps): Reac
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-0 lg:divide-x lg:divide-[var(--shell-border)]">
         {GENERATION_LIMITS.map((limit) => (
           <div key={limit.field} className="min-w-0 lg:px-6 lg:first:pl-0 lg:last:pr-0">
-            <dt className="text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]">{copy[limit.label]}</dt>
+            {/* Two lines tall for every label, so the fields below line up whether the label wraps or not. */}
+            <dt className="flex min-h-8 items-end text-xs font-semibold uppercase leading-4 tracking-wide text-[var(--ink-muted)]">
+              {copy[limit.label]}
+            </dt>
             <dd className="mt-1.5">
               {edit.editing ? (
                 <LimitEditor limit={limit} copy={copy} value={edit.drafts[limit.field] ?? String(limits[limit.field])}
@@ -135,9 +138,14 @@ export const AiLimitsPanel = ({ limits, usage, copy }: AiLimitsPanelProps): Reac
       </dl>
       {/* The explanations are one sentence each for the whole strip, not for the one narrow cell they belong to. */}
       {edit.editing && (
-        <div className="mt-4 space-y-1 text-xs text-[var(--ink-muted)]">
-          {LIMIT_HINTS.map((hint) => <p key={hint}>{copy[hint]}</p>)}
-        </div>
+        <dl className="mt-5 grid gap-x-6 gap-y-3 rounded-lg bg-[var(--surface-subtle)] p-4 text-xs sm:grid-cols-2">
+          {LIMIT_HINTS.map(({ label, hint }) => (
+            <div key={hint}>
+              <dt className="font-semibold text-[var(--ink-secondary)]">{copy[label]}</dt>
+              <dd className="mt-0.5 leading-5 text-[var(--ink-muted)]">{copy[hint]}</dd>
+            </div>
+          ))}
+        </dl>
       )}
       <UnsavedChangesDialog open={leaving} isSaving={update.isPending} onSaveAndLeave={save} onLeave={discard}
         onStay={() => setLeaving(false)} />
