@@ -16,7 +16,8 @@ const walk = (directory: string): string[] =>
   });
 
 const name = (path: string): string => relative(VENDOR_ROOT, path).split(sep).join("/");
-const SOURCES = walk(FEATURE_ROOT).filter((path) => /\.tsx?$/.test(path));
+const BUILDER_ROOT = join(FEATURE_ROOT, "..", "formulaBuilder");
+const SOURCES = [...walk(FEATURE_ROOT), ...walk(BUILDER_ROOT)].filter((path) => /\.tsx?$/.test(path));
 
 describe("vendor skill formula hygiene", () => {
   it("has loading and error states on both dynamic routes", () => {

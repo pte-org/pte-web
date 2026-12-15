@@ -48,16 +48,9 @@ export const SimulationTrace = ({ result, rubric, text: T }: SimulationTraceProp
 
   let totalAchieved = 0;
   let totalMax = 0;
-  let totalContribution = 0;
-  let hasValidContribution = (result.scoreTrace.contributions?.length ?? 0) > 0;
   for (const c of result.scoreTrace.contributions ?? []) {
     totalAchieved += c.achieved;
     totalMax += c.max;
-    if (typeof c.weightedContribution === "number") {
-      totalContribution += c.weightedContribution;
-    } else {
-      hasValidContribution = false;
-    }
   }
 
   return (
@@ -150,8 +143,6 @@ export const SimulationTrace = ({ result, rubric, text: T }: SimulationTraceProp
                 <TableRow>
                   <TableHead className="text-xs">{T.trait}</TableHead>
                   <TableHead className="text-center text-xs">{T.achieved}</TableHead>
-                  <TableHead className="text-center text-xs">{T.weight}</TableHead>
-                  <TableHead className="text-right text-xs">{T.contribution}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -163,26 +154,19 @@ export const SimulationTrace = ({ result, rubric, text: T }: SimulationTraceProp
                     <TableCell className="text-center text-xs tabular-nums text-[var(--ink-secondary)]">
                       {row.achieved} / {row.max}
                     </TableCell>
-                    <TableCell className="text-center text-xs tabular-nums text-[var(--ink-secondary)]">
-                      {row.effectiveWeight}
-                    </TableCell>
-                    <TableCell className="text-right text-xs font-medium tabular-nums text-[var(--ink-primary)]">
-                      {row.weightedContribution ?? T.noValue}
-                    </TableCell>
                   </TableRow>
                 ))}
-                <TableRow className="border-t-2 border-[var(--shell-border)] bg-[var(--surface-subtle)]/70">
-                  <TableCell className="text-xs font-semibold text-[var(--ink-primary)]">
-                    {locale === "vi" ? "Tổng cộng" : "Total"}
-                  </TableCell>
-                  <TableCell className="text-center text-xs font-bold tabular-nums text-blue-700 dark:text-blue-300">
-                    {totalAchieved} / {totalMax}
-                  </TableCell>
-                  <TableCell className="text-center text-xs text-[var(--ink-tertiary)]">—</TableCell>
-                  <TableCell className="text-right text-xs font-bold tabular-nums text-blue-700 dark:text-blue-300">
-                    {hasValidContribution ? totalContribution : T.noValue}
-                  </TableCell>
-                </TableRow>
+                {/* A task type's own formula need not add the points up, so a total would say nothing about the score. */}
+                {!result.scoreTrace.formula && (
+                  <TableRow className="border-t-2 border-[var(--shell-border)] bg-[var(--surface-subtle)]/70">
+                    <TableCell className="text-xs font-semibold text-[var(--ink-primary)]">
+                      {locale === "vi" ? "Tổng cộng" : "Total"}
+                    </TableCell>
+                    <TableCell className="text-center text-xs font-bold tabular-nums text-blue-700 dark:text-blue-300">
+                      {totalAchieved} / {totalMax}
+                    </TableCell>
+                  </TableRow>
+                )}
               </TableBody>
             </TableRoot>
           </div>
@@ -211,7 +195,7 @@ export const SimulationTrace = ({ result, rubric, text: T }: SimulationTraceProp
           </Button>
         }
       >
-        <CalculationSteps result={result} rubric={rubric} traitLabel={traitLabel} text={T} />
+        <CalculationSteps result={result} traitLabel={traitLabel} text={T} />
       </Modal>
     </div>
   );

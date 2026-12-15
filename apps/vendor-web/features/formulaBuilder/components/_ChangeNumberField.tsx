@@ -3,11 +3,11 @@
 import type { ReactElement } from "react";
 import { Input } from "@pte/ui";
 import type { FormulaDraft } from "../hooks/useFormulaDraft";
-import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
+import type { FormulaKit } from "../kit";
 
 /** The value of the selected number block; nothing for any other selection. */
-export const ChangeNumberField = ({ draft }: { draft: FormulaDraft }): ReactElement | null => {
-  const { messages: M } = useSkillFormulaText();
+export const ChangeNumberField = ({ draft, kit }: { draft: FormulaDraft; kit: FormulaKit }): ReactElement | null => {
+  const M = kit.messages;
   const block = draft.selected;
   if (block?.type !== "NUMBER") return null;
 

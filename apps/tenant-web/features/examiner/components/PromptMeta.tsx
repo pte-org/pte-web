@@ -15,7 +15,7 @@ export const PromptMeta = ({ prompt }: PromptMetaProps): ReactElement => {
   const words = prompt.minWordCount !== null || prompt.maxWordCount !== null
     ? `${prompt.minWordCount ?? 0}–${prompt.maxWordCount ?? "∞"}` : null;
   const entries: [string, string | null | undefined][] = [
-    [text.metaOrder, String(prompt.orderIndex)],
+    [text.metaOrder, String(prompt.orderIndex + 1)],
     [text.metaTask, prompt.taskType.replaceAll("_", " ")],
     [text.metaSection, prompt.section],
     [text.metaCefr, prompt.cefrLevel ?? text.metaCefrNone],

@@ -5,14 +5,20 @@ import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { cn } from "@pte/ui";
 import { blockName, blockText } from "../blockLabel";
 import type { FormulaDraft } from "../hooks/useFormulaDraft";
-import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
+import { fill, type FormulaKit } from "../kit";
 import type { EditorBlock, Slot } from "../types";
 
 interface CanvasState {
   draft: FormulaDraft;
   /** Blocks the server reported as wrong. */
   invalid: ReadonlySet<string>;
+  kit: FormulaKit;
+  /** No level wraps; the canvas around them scrolls instead. */
+  singleLine?: boolean;
 }
+
+/** A level wraps within the canvas unless the formula is kept on one line. */
+const flow = (singleLine: boolean | undefined): string => (singleLine ? "flex-nowrap" : "max-w-full flex-wrap");
 
 export const CanvasContext = createContext<CanvasState | null>(null);
 
@@ -43,8 +49,7 @@ const chipTone = (selected: boolean, invalid: boolean): string =>
 
 /** A place between blocks: a drop target while dragging and the insertion cursor on click. */
 const Gap = ({ slot, empty }: { slot: Slot; empty: boolean }): ReactElement => {
-  const { draft } = useCanvas();
-  const text = useSkillFormulaText();
+  const { draft, kit } = useCanvas();
   const { setNodeRef, isOver } = useDroppable({
     id: `gap:${slot.containerId ?? "root"}:${slot.index}`, data: { slot },
   });
@@ -54,7 +59,7 @@ const Gap = ({ slot, empty }: { slot: Slot; empty: boolean }): ReactElement => {
     <button
       ref={setNodeRef}
       type="button"
-      aria-label={empty ? text.messages.dropHere : text.format("insertHere", { position: slot.index + 1 })}
+      aria-label={empty ? kit.messages.dropHere : fill(kit.messages.insertHere, { position: slot.index + 1 })}
       aria-pressed={atCursor}
       onClick={() => draft.placeCursor(slot)}
       className={cn(
@@ -69,8 +74,7 @@ const Gap = ({ slot, empty }: { slot: Slot; empty: boolean }): ReactElement => {
 };
 
 const Block = ({ block, depth }: { block: EditorBlock; depth: number }): ReactElement => {
-  const { draft, invalid } = useCanvas();
-  const text = useSkillFormulaText();
+  const { draft, invalid, kit, singleLine } = useCanvas();
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
     id: block.id, data: { blockId: block.id, template: block },
   });
@@ -86,14 +90,14 @@ const Block = ({ block, depth }: { block: EditorBlock; depth: number }): ReactEl
   };
   const handle = (content: string, className: string): ReactElement => (
     <button type="button" {...attributes} {...listeners} onKeyDown={onKeyDown} onClick={() => draft.select(block.id)}
-      aria-label={blockName(block, text)} aria-pressed={selected} className={cn(CHIP_CLASS, "cursor-grab", className)}>
+      aria-label={blockName(block, kit)} aria-pressed={selected} className={cn(CHIP_CLASS, "cursor-grab", className)}>
       {content}
     </button>
   );
 
   // Only the selected block offers to be removed, at its own corner; Delete on the keyboard does the same.
   const removeButton = selected && !isDragging && (
-    <button type="button" aria-label={text.messages.remove} title={text.messages.remove} className={REMOVE_CLASS}
+    <button type="button" aria-label={kit.messages.remove} title={kit.messages.remove} className={REMOVE_CLASS}
       onClick={() => draft.remove(block.id)}>
       ×
     </button>
@@ -102,7 +106,7 @@ const Block = ({ block, depth }: { block: EditorBlock; depth: number }): ReactEl
   if (!block.children) {
     return (
       <span ref={setNodeRef} className={cn("relative inline-flex", isDragging && "opacity-40")}>
-        {handle(blockText(block), chipTone(selected, invalid.has(block.id)))}
+        {handle(blockText(block, kit), chipTone(selected, invalid.has(block.id)))}
         {removeButton}
       </span>
     );
@@ -113,7 +117,8 @@ const Block = ({ block, depth }: { block: EditorBlock; depth: number }): ReactEl
       ref={setNodeRef}
       data-container
       className={cn(
-        "relative inline-flex max-w-full flex-wrap items-center rounded-lg p-1 [&:hover:not(:has([data-container]:hover))]:ring-2",
+        "relative inline-flex items-center rounded-lg p-1 [&:hover:not(:has([data-container]:hover))]:ring-2",
+        flow(singleLine),
         "[&:hover:not(:has([data-container]:hover))]:ring-[var(--brand)]/40",
         DEPTH_CLASS[depth % DEPTH_CLASS.length],
         isDragging && "opacity-40",
@@ -134,14 +139,17 @@ interface BlockRowProps {
 }
 
 /** The blocks of one level on one line, with a gap before, between and after them. */
-export const BlockRow = ({ blocks, containerId, depth }: BlockRowProps): ReactElement => (
-  <span className="inline-flex max-w-full flex-wrap items-center gap-y-1.5">
-    <Gap slot={{ containerId, index: 0 }} empty={blocks.length === 0} />
-    {blocks.map((block, index) => (
-      <Fragment key={block.id}>
-        <Block block={block} depth={depth} />
-        <Gap slot={{ containerId, index: index + 1 }} empty={false} />
-      </Fragment>
-    ))}
-  </span>
-);
+export const BlockRow = ({ blocks, containerId, depth }: BlockRowProps): ReactElement => {
+  const { singleLine } = useCanvas();
+  return (
+    <span className={cn("inline-flex items-center gap-y-1.5", flow(singleLine))}>
+      <Gap slot={{ containerId, index: 0 }} empty={blocks.length === 0} />
+      {blocks.map((block, index) => (
+        <Fragment key={block.id}>
+          <Block block={block} depth={depth} />
+          <Gap slot={{ containerId, index: index + 1 }} empty={false} />
+        </Fragment>
+      ))}
+    </span>
+  );
+};

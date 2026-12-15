@@ -1,5 +1,7 @@
 import type { RubricDiffResponse } from "@pte/api-client";
 import type { RubricEditText } from "./versionTypes";
+import { variablesInWords } from "./itemFormula";
+import { variableWording } from "./itemFormulaKit";
 
 type Change = RubricDiffResponse["changes"][number];
 
@@ -10,11 +12,27 @@ export interface DescribedChange {
   after: string;
 }
 
-const CHANGE_PATH = /^taskTypes\.([A-Z0-9_]+)\.(traitWeights|traitScales|gateEnabled)\.([A-Z0-9_]+)$/;
+const CHANGE_PATH = /^taskTypes\.([A-Z0-9_]+)\.(traitScales|gateEnabled)\.([A-Z0-9_]+)$/;
 const FORM_BAND_PATH = /^taskTypes\.([A-Z0-9_]+)\.formBands\[(\d+)]\.(\w+)$/;
+const FORMULA_PATH = /^taskTypes\.([A-Z0-9_]+)\.(itemFormula|itemRounding)$/;
 const TASK_TYPE_PATH = /^taskTypes\.([A-Z0-9_]+)\./;
 
 const unquote = (value: string | null): string => (value === null ? "—" : value.replace(/^"|"$/g, ""));
+
+/** The formula as the server writes it in a diff, with trait names and the screen's signs. */
+function formulaWords(value: string | null, taskType: string, traitNames: ReadonlyMap<string, string>, text: RubricEditText): string {
+  if (value === null) return text.defaultFormula;
+  const prefix = `${taskType}.`;
+  const names = new Map([...traitNames].flatMap(([key, name]) =>
+    key.startsWith(prefix) ? [[key.slice(prefix.length), name] as const] : []));
+  return variablesInWords(unquote(value), variableWording(names, text)).replace(/ \* /g, " × ").replace(/ \/ /g, " ÷ ");
+}
+
+/** A rounding the version does not name is half up. */
+function roundingWords(value: string | null, text: RubricEditText): string {
+  const rounding = value === null ? "HALF_UP" : unquote(value);
+  return (text as Readonly<Record<string, string | undefined>>)[`rounding${rounding}`] ?? rounding;
+}
 
 /** A diff line in words: which task type, which trait, what kind of setting, and the two values. */
 export function describeChange(
@@ -26,10 +44,23 @@ export function describeChange(
   if (setting) {
     const [, taskType, kind, trait] = setting;
     const name = traitNames.get(`${taskType}.${trait}`) ?? trait;
-    const label = kind === "traitWeights" ? text.changeWeight : kind === "traitScales" ? text.changeScale : text.changeGate;
+    const label = kind === "traitScales" ? text.changeScale : text.changeGate;
     const show = (value: string | null): string =>
       kind === "gateEnabled" ? (value === "true" ? text.on : value === "false" ? text.off : "—") : unquote(value);
     return { taskType, what: `${name} · ${label}`, before: show(change.beforeValue), after: show(change.afterValue) };
+  }
+  const formula = FORMULA_PATH.exec(change.path);
+  if (formula) {
+    const [, taskType, kind] = formula;
+    const show = (value: string | null): string => kind === "itemFormula"
+      ? formulaWords(value, taskType, traitNames, text)
+      : roundingWords(value, text);
+    return {
+      taskType,
+      what: kind === "itemFormula" ? text.changeFormula : text.changeRounding,
+      before: show(change.beforeValue),
+      after: show(change.afterValue),
+    };
   }
   const band = FORM_BAND_PATH.exec(change.path);
   if (band) {

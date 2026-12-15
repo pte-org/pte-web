@@ -2,10 +2,10 @@
 
 import type { ReactElement } from "react";
 import type { FormulaBlock } from "@pte/api-client";
-import { layoutFormula } from "../formulaLayout";
+import { FormulaFraction } from "../../formulaBuilder/components/_FormulaFraction";
+import { layoutFormula } from "../../formulaBuilder/formulaLayout";
 import type { FormulaCheck } from "../hooks/useFormulaCheck";
 import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
-import { FormulaFraction } from "./_FormulaFraction";
 
 /** What the blocks make, drawn, once they can be; what is wrong with them is said under the canvas. */
 export const FormulaPreview = ({ blocks, check }: { blocks: readonly FormulaBlock[]; check: FormulaCheck }): ReactElement | null => {

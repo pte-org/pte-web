@@ -1,12 +1,11 @@
 "use client";
 import type { ReactElement } from "react";
-import { Badge, Button, useLocale } from "@pte/ui";
+import { useLocale } from "@pte/ui";
 import type { RubricTaskParameters, TaskTypeRubricResponse } from "@pte/api-client";
-import { matchesPearson, resetToPearson } from "../traitWeights";
 import type { RubricEditText } from "../versionTypes";
 import { TraitEditCard } from "./_TraitEditCard";
 
-interface TraitWeightEditorProps {
+interface TraitEditorProps {
   rubric: TaskTypeRubricResponse;
   value: RubricTaskParameters;
   disabled: boolean;
@@ -18,11 +17,10 @@ interface TraitWeightEditorProps {
 }
 
 /**
- * The traits of one task type laid out as on the detail screen: one card per trait with its top level, weight and
- * gate editable in place; the levels of the card picked open beside them. Only what the Score
- * Guide states is shown next to the draft; nothing (shares, totals) is worked out here.
+ * The traits of one task type laid out as on the detail screen: one card per trait with its top level and gate
+ * editable in place; the levels of the card picked open beside them.
  */
-export const TraitWeightEditor = ({ rubric, value, disabled, text: T, selectedKey, onSelect, onChange }: TraitWeightEditorProps): ReactElement => {
+export const TraitEditor = ({ rubric, value, disabled, text: T, selectedKey, onSelect, onChange }: TraitEditorProps): ReactElement => {
   const { locale } = useLocale();
   const nameOf = (trait: (typeof rubric.traits)[number]): string => (locale === "vi" ? trait.displayNameVi : trait.displayNameEn);
   return <section className="rounded-lg border border-[var(--shell-border)] bg-[var(--surface-card)] shadow-card">
@@ -36,11 +34,6 @@ export const TraitWeightEditor = ({ rubric, value, disabled, text: T, selectedKe
           disabled={disabled} text={T} onSelect={() => onSelect(trait.key)}
           onChange={(changed) => { onSelect(trait.key); onChange(changed); }} />)}
       </div>
-    </div>
-    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[var(--shell-border)] px-5 py-3">
-      {matchesPearson(rubric, value)
-        ? <Badge variant="success">{T.matchesPearson}</Badge>
-        : <Button type="button" size="sm" variant="secondary" disabled={disabled} onClick={() => onChange(resetToPearson(rubric, value))}>{T.resetPearson}</Button>}
     </div>
   </section>;
 };

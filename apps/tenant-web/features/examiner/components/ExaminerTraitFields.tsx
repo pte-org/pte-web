@@ -48,10 +48,7 @@ interface SummaryProps { text: ExaminerTraitText; itemScore?: number | null; tra
 const ItemScoreSummary = ({ text, itemScore, trace, readOnly }: SummaryProps): ReactElement => <div className="space-y-2">
   <p className="text-sm font-semibold">{text.server}: {itemScore ?? "—"} / 100</p>
   {trace?.gateTriggeredBy && <Alert tone="warning" title={text.gate}>{trace.gateTriggeredBy}</Alert>}
-  {trace && <>
-    <p className="text-xs text-[var(--ink-muted)]">{text.formula}</p>
-    <ul className="space-y-1 text-xs tabular-nums">{trace.contributions.map((entry) =>
-      <li key={entry.key}>{entry.key}: {entry.achieved}/{entry.max} · {text.weight}: {entry.effectiveWeight} · {text.contribution}: {entry.weightedContribution ?? "—"}</li>)}</ul>
-  </>}
+  {trace && <ul className="space-y-1 text-xs tabular-nums">{trace.contributions.map((entry) =>
+    <li key={entry.key}>{entry.key}: {entry.achieved}/{entry.max}</li>)}</ul>}
   {!readOnly && <p className="text-xs text-[var(--ink-muted)]">{itemScore === null || itemScore === undefined ? text.pending : text.autosave}</p>}
 </div>;

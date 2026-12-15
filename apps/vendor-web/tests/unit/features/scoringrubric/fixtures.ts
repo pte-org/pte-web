@@ -15,7 +15,6 @@ export const trait = (
   maxScore,
   perWord,
   source: "AI_LLM",
-  weight: maxScore ?? 1,
   levels: [],
   ...overrides,
 });

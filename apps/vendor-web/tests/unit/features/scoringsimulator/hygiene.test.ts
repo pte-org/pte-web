@@ -16,7 +16,7 @@ describe("simulator boundaries", () => {
       expect(text.split(/\r?\n/).length, path).toBeLessThanOrEqual(300);
       expect(text, path).not.toMatch(/\bany\b|@ts-ignore|style=|bg-\[#|fetch\(/);
       // Labels may describe the formula; production expressions may not implement it.
-      expect(text, path).not.toMatch(/Math\.round|reduce\(|\.achieved\s*\/|\.effectiveWeight\s*\*/);
+      expect(text, path).not.toMatch(/Math\.round|reduce\(|\.achieved\s*\/|\.max\s*\*/);
     }
   });
   it("provides matching translated keys and the page that redirects to the rubric screen", () => {

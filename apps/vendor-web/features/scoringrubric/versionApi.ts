@@ -1,7 +1,7 @@
 "use client";
-import { listRubricTaskTypes, createRubricVersion, updateRubricVersion, changeRubricVersionStatus, getRubricVersion, getRubricVersionDiff, getRubricActivations,
+import { checkItemFormula, type ItemFormulaCheckRequest, type ItemFormulaCheckResponse, listRubricTaskTypes, createRubricVersion, updateRubricVersion, changeRubricVersionStatus, getRubricVersion, getRubricVersionDiff, getRubricActivations,
   type RubricVersionResponse, type RubricWriteRequest, type RubricStatusRequest, type RubricDiffResponse, type RubricActivationAuditResponse } from "@pte/api-client";
-import { useQuery, useMutation, useQueryClient, type UseQueryResult, type UseMutationResult } from "@tanstack/react-query";
+import { useQueries, useQuery, useMutation, useQueryClient, type UseQueryResult, type UseMutationResult } from "@tanstack/react-query";
 import { apiClient } from "@/lib/apiClient";
 import { SCORING_RUBRIC_QUERY_KEYS } from "./constants";
 import { parametersFromRubrics } from "./versionEditing";
@@ -42,6 +42,20 @@ export function useRubricVersionStatus(id: string): UseMutationResult<RubricVers
   }, onError: async () => {
     await query.invalidateQueries({ queryKey: [...SCORING_RUBRIC_QUERY_KEYS.all, "diff", id] });
   } });
+}
+
+/** One formula check per request; the same request always gets the same answer, so it is asked once. */
+export function useItemFormulaCheckQueries(
+  requests: readonly ItemFormulaCheckRequest[],
+): UseQueryResult<ItemFormulaCheckResponse>[] {
+  return useQueries({
+    queries: requests.map((request) => ({
+      queryKey: [...SCORING_RUBRIC_QUERY_KEYS.all, "itemFormula", request],
+      queryFn: () => checkItemFormula(apiClient, request),
+      staleTime: Infinity,
+      retry: false,
+    })),
+  });
 }
 
 /** A new draft that starts from the numbers of the given version, active or past. */

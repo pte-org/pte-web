@@ -14,7 +14,7 @@ const azureLevels = levels(["p0", "p1", "p2", "p3", "p4", "p5"]);
 const azure = trait("PRONUNCIATION", 5, false, { source: "AZURE", levels: azureLevels, pearsonLevels: azureLevels, scaleEditable: true,
   thresholdKind: "AZURE_SCORE", thresholds: [30, 45, 60, 75, 90], pearsonThresholds: [30, 45, 60, 75, 90] });
 const form = trait("FORM", 2, false, { source: "MECHANICAL", levels: levels(["f0", "f1", "f2"]), scaleEditable: false, thresholdKind: "NONE" });
-const base = (): RubricTaskParameters => ({ traitWeights: { CONTENT: 3, PRONUNCIATION: 5 }, traitScales: { CONTENT: 3, PRONUNCIATION: 5 },
+const base = (): RubricTaskParameters => ({ traitScales: { CONTENT: 3, PRONUNCIATION: 5 },
   formBands: null, gateEnabled: {} });
 
 describe("level editing", () => {

@@ -26,10 +26,11 @@ vi.mock("../../../../features/skillformula/api", () => ({
   useDiscardSkillFormula: () => idle,
 }));
 
-import { toEditorBlocks } from "../../../../features/skillformula/blockTree";
-import { BlockRow, CanvasContext } from "../../../../features/skillformula/components/_BlockRow";
-import type { FormulaDraft } from "../../../../features/skillformula/hooks/useFormulaDraft";
-import { formulaErrorCodes, FormulaIssues } from "../../../../features/skillformula/components/_FormulaIssues";
+import { toEditorBlocks } from "../../../../features/formulaBuilder/blockTree";
+import { BlockRow, CanvasContext } from "../../../../features/formulaBuilder/components/_BlockRow";
+import type { FormulaDraft } from "../../../../features/formulaBuilder/hooks/useFormulaDraft";
+import { formulaErrorCodes, FormulaIssues } from "../../../../features/formulaBuilder/components/_FormulaIssues";
+import { skillFormulaKit } from "../../../../features/skillformula/kit";
 import type { FormulaCheck } from "../../../../features/skillformula/hooks/useFormulaCheck";
 import { CriteriaTabs } from "../../../../features/skillformula/components/CriteriaTabs";
 import { SkillFormulaEditor } from "../../../../features/skillformula/components/SkillFormulaEditor";
@@ -188,7 +189,7 @@ describe("formula canvas", () => {
     const draft = { blocks, selected, cursor: { containerId: null, index: 0 } } as unknown as FormulaDraft;
     return render(
       <DndContext id="test">
-        <CanvasContext.Provider value={{ draft, invalid: new Set() }}>
+        <CanvasContext.Provider value={{ draft, invalid: new Set(), kit: skillFormulaKit(M) }}>
           <BlockRow blocks={blocks} containerId={null} depth={0} />
         </CanvasContext.Provider>
       </DndContext>,
@@ -210,16 +211,16 @@ describe("formula issues", () => {
   };
 
   it("are reported once the canvas holds something, not on an untouched one", () => {
-    expect(render(<FormulaIssues check={rejected} refusal={null} empty={false} />)).toContain(M.FORMULA_EMPTY);
-    expect(render(<FormulaIssues check={rejected} refusal={null} empty />)).not.toContain(M.FORMULA_EMPTY);
-    expect(render(<FormulaIssues check={rejected} refusal="FORMULA_NESTED_SUM" empty />)).toContain(M.FORMULA_NESTED_SUM);
+    expect(render(<FormulaIssues kit={skillFormulaKit(M)} check={rejected} refusal={null} empty={false} />)).toContain(M.FORMULA_EMPTY);
+    expect(render(<FormulaIssues kit={skillFormulaKit(M)} check={rejected} refusal={null} empty />)).not.toContain(M.FORMULA_EMPTY);
+    expect(render(<FormulaIssues kit={skillFormulaKit(M)} check={rejected} refusal="FORMULA_NESTED_SUM" empty />)).toContain(M.FORMULA_NESTED_SUM);
   });
 
   it("turns the canvas red for a wrong formula, not for a preview that could not be fetched", () => {
     expect(formulaErrorCodes({ check: rejected, refusal: null, empty: false })).toEqual(["FORMULA_EMPTY"]);
     const unreachable: FormulaCheck = { ...rejected, result: undefined, failed: true };
     expect(formulaErrorCodes({ check: unreachable, refusal: null, empty: false })).toEqual([]);
-    expect(render(<FormulaIssues check={unreachable} refusal={null} empty={false} />)).toContain(M.previewFailed);
+    expect(render(<FormulaIssues kit={skillFormulaKit(M)} check={unreachable} refusal={null} empty={false} />)).toContain(M.previewFailed);
   });
 
   it("starts a new formula with what to do instead of an error", () => {
