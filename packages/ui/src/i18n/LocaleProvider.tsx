@@ -1117,6 +1117,7 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answerDetail.audioUnavailable": "Hiện không có bản ghi âm.",
     "tenant.answerDetail.unrecognized":
       "Không thể tự động giải mã định dạng câu trả lời này. Dữ liệu gốc đã nộp được hiển thị bên dưới.",
+    "tenant.answerDetail.loadError": "Không tải được câu trả lời này. Hãy tải lại trang và thử lại.",
     "tenant.proctor.assign": "Phân công giám thị",
     "tenant.proctor.empty": "Chưa có giám thị nào được phân công",
     "tenant.proctor.unassign": "Xóa khỏi kỳ thi",
@@ -2584,6 +2585,7 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answerDetail.audioUnavailable": "Audio recording is not available right now.",
     "tenant.answerDetail.unrecognized":
       "This answer's format could not be decoded automatically. Showing the raw submitted value below.",
+    "tenant.answerDetail.loadError": "This answer could not be loaded. Reload the page and try again.",
     "tenant.proctor.assign": "Assign Proctor",
     "tenant.proctor.empty": "No proctors assigned yet",
     "tenant.proctor.unassign": "Remove from Exam",

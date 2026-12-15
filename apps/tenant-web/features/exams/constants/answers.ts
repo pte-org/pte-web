@@ -63,6 +63,7 @@ export const ANSWER_DETAIL_TEXT = {
   AUDIO_UNAVAILABLE: "Audio recording is not available right now.",
   UNRECOGNIZED_NOTICE:
     "This answer's format could not be decoded automatically. Showing the raw submitted value below.",
+  LOAD_ERROR: "This answer could not be loaded. Reload the page and try again.",
   CLOSE: "Close",
 } as const;
 
