@@ -16,7 +16,7 @@ interface TraitCardsProps {
 }
 
 /**
- * One card per trait: scale, scorer and weight, then the Form bands when the task has them. A card with level
+ * One card per trait: scale and scorer, then the Form bands when the task has them. A card with level
  * descriptions can be picked to show them below the cards.
  */
 export const TraitCards = ({ rubric, selectedKey, onSelect }: TraitCardsProps): ReactElement => {
@@ -46,12 +46,6 @@ export const TraitCards = ({ rubric, selectedKey, onSelect }: TraitCardsProps): 
                 <div className="flex justify-between gap-3">
                   <dt className="text-[var(--ink-secondary)]">{M.traitSource}</dt>
                   <dd className="text-right text-[var(--ink-primary)]">{codeLabel("source", trait.source)}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="text-[var(--ink-secondary)]">{M.traitWeight}</dt>
-                  <dd className="font-mono text-[var(--ink-primary)]">
-                    {format(trait.perWord ? "formulaWeightPerWord" : "formulaWeight", { weight: trait.weight })}
-                  </dd>
                 </div>
               </dl>
               {trait.perWord && <p className="text-xs text-[var(--ink-muted)]">{M.perWordMax}</p>}
