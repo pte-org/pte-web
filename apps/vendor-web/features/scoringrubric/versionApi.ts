@@ -1,5 +1,5 @@
 "use client";
-import { listRubricTaskTypes, simulateScore, createRubricVersion, updateRubricVersion, changeRubricVersionStatus, getRubricVersion, getRubricVersionDiff, getRubricActivations,
+import { checkItemFormula, type ItemFormulaCheckRequest, type ItemFormulaCheckResponse, listRubricTaskTypes, simulateScore, createRubricVersion, updateRubricVersion, changeRubricVersionStatus, getRubricVersion, getRubricVersionDiff, getRubricActivations,
   type RubricVersionResponse, type RubricWriteRequest, type RubricStatusRequest, type RubricDiffResponse, type RubricActivationAuditResponse } from "@pte/api-client";
 import { useQueries, useQuery, useMutation, useQueryClient, type UseQueryResult, type UseMutationResult } from "@tanstack/react-query";
 import { apiClient } from "@/lib/apiClient";
@@ -77,6 +77,20 @@ export function useImpactSamples(
       failed: before.isError || after.isError,
       pending: before.isPending || after.isPending,
     };
+  });
+}
+
+/** One formula check per request; the same request always gets the same answer, so it is asked once. */
+export function useItemFormulaCheckQueries(
+  requests: readonly ItemFormulaCheckRequest[],
+): UseQueryResult<ItemFormulaCheckResponse>[] {
+  return useQueries({
+    queries: requests.map((request) => ({
+      queryKey: [...SCORING_RUBRIC_QUERY_KEYS.all, "itemFormula", request],
+      queryFn: () => checkItemFormula(apiClient, request),
+      staleTime: Infinity,
+      retry: false,
+    })),
   });
 }
 
