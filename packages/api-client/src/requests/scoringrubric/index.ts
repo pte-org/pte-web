@@ -1,6 +1,8 @@
 import type { ApiClient } from "../../client/client";
 import type { RubricVersionResponse, TaskTypeRubricResponse } from "../../types/scoringrubric";
 import type { RubricSimulationRequest, RubricSimulationResponse } from "../../types/scoringrubric";
+import type { ItemFormulaCheckRequest, ItemFormulaCheckResponse } from "../../types/scoringrubric";
+import type { PublishedItemRule, PublishedItemSample, PublishedItemScore } from "../../types/scoringrubric";
 import type { ScoreSimulationRequest, ScoreSimulationResponse } from "../../types/scoreexplanation";
 import type { RubricWriteRequest, RubricStatusRequest, RubricDiffResponse, RubricActivationAuditResponse } from "../../types/scoringrubric";
 
@@ -11,6 +13,9 @@ import type { RubricWriteRequest, RubricStatusRequest, RubricDiffResponse, Rubri
  */
 export const SCORING_RUBRIC_ENDPOINTS = {
   simulations: "/api/v1/scoring-rubrics/simulations",
+  itemFormulaCheck: "/api/v1/scoring-rubrics/item-formula/check",
+  activeItemRules: "/api/v1/scoring-rubrics/active/item-rules",
+  activeItemScores: "/api/v1/scoring-rubrics/active/item-scores",
   taskTypes: "/api/v1/scoring-rubrics/task-types",
   taskType: (taskType: string) =>
     `/api/v1/scoring-rubrics/task-types/${encodeURIComponent(taskType)}`,
@@ -22,6 +27,19 @@ export const SCORING_RUBRIC_ENDPOINTS = {
   activations: (publicId: string) => `/api/v1/scoring-rubrics/versions/${encodeURIComponent(publicId)}/activations`,
 } as const;
 
+/** Public, like the next one: the client sends no token on these two paths. */
+export function getActiveItemRules(client: ApiClient): Promise<PublishedItemRule[]> {
+  return client.request<PublishedItemRule[]>(SCORING_RUBRIC_ENDPOINTS.activeItemRules);
+}
+
+/** Scores made-up points with the version in force. */
+export function scoreActiveItems(client: ApiClient, items: PublishedItemSample[]): Promise<PublishedItemScore[]> {
+  return client.request<PublishedItemScore[]>(SCORING_RUBRIC_ENDPOINTS.activeItemScores, {
+    method: "POST",
+    body: { items },
+  });
+}
+
 /** Matches `ScoreSimulationController`: the skill and Overall step of the simulator, same vendor roles. */
 export const SCORE_SIMULATION_ENDPOINT = "/api/v1/reports/score-simulations";
 
@@ -31,6 +49,10 @@ export function simulateSkillScores(client: ApiClient, body: ScoreSimulationRequ
 
 export function simulateScore(client: ApiClient, body: RubricSimulationRequest): Promise<RubricSimulationResponse> {
   return client.request<RubricSimulationResponse>(SCORING_RUBRIC_ENDPOINTS.simulations, { method: "POST", body });
+}
+
+export function checkItemFormula(client: ApiClient, body: ItemFormulaCheckRequest): Promise<ItemFormulaCheckResponse> {
+  return client.request<ItemFormulaCheckResponse>(SCORING_RUBRIC_ENDPOINTS.itemFormulaCheck, { method: "POST", body });
 }
 
 function withVersion(path: string, versionId?: string | null): string {

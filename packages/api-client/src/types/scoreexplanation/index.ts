@@ -2,7 +2,7 @@
 // views it embeds (com.pte.scoring.dto.response, com.pte.scoring.rubric.ScoreTrace). Every number is the
 // server's; BigDecimal fields arrive as JSON numbers.
 import type { RubricFormBandResponse } from "../scoringrubric";
-import type { ScoreRounding } from "../skillformula";
+import type { FormulaBlock, ScoreRounding } from "../skillformula";
 
 /** How an answer's item score can be explained (`ItemTraceKind`). */
 export type ItemTraceKind =
@@ -16,14 +16,11 @@ export type ItemTraceKind =
 
 export type ItemScoreSource = "AI" | "EXAMINER" | "OBJECTIVE";
 
-/** One trait's share of an item score: points achieved out of its maximum and the weight actually applied. */
+/** One trait's share of an item score: points achieved out of its maximum. */
 export interface TraitContributionResponse {
   key: string;
   achieved: number;
   max: number;
-  effectiveWeight: number;
-  /** Server-calculated weight × achieved / max; absent in older published snapshots. */
-  weightedContribution?: number | null;
 }
 
 /** How an item score was reached: unrounded percentage, rounded score, the gate that zeroed it (if any). */
@@ -32,12 +29,15 @@ export interface ScoreTraceResponse {
   rawPercent: number;
   gateTriggeredBy: string | null;
   contributions: TraitContributionResponse[];
+  /** The task type's own formula when it gave the score; null or absent for `Σ achieved / Σ maximum × 100`. */
+  formula?: FormulaBlock[] | null;
+  /** Null in a trace stored before 2026-12-13, which was rounded half up. */
+  rounding?: ScoreRounding | null;
 }
 
 /** Parameters of one task type in the pinned (ACTIVE or RETIRED) rubric version. */
 export interface TaskTypeParametersResponse {
   taskType: string;
-  traitWeights: Record<string, number>;
   formBands: RubricFormBandResponse[] | null;
   gateEnabled: Record<string, boolean>;
   azureMappingVersion: string | null;
