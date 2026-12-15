@@ -7,15 +7,16 @@ import {
 } from "@pte/ui";
 import type { ScoreRounding, SkillFormulaVersionResponse } from "@pte/api-client";
 import { useDiscardSkillFormula, useSkillFormulaStatus } from "../api";
-import { toApiBlocks } from "../blockTree";
-import { FORMULA_LIMITS, ROUNDING_OPTIONS, SKILL_FORMULA_BASE_PATH } from "../constants";
+import { toApiBlocks } from "../../formulaBuilder/blockTree";
+import { BlockBuilder } from "../../formulaBuilder/components/_BlockBuilder";
+import { useFormulaDraft } from "../../formulaBuilder/hooks/useFormulaDraft";
+import { MAX_FORMULA_NAME, ROUNDING_OPTIONS, SKILL_FORMULA_BASE_PATH } from "../constants";
 import { scaleText } from "../display";
 import { skillFormulaError } from "../errorMessage";
 import { useFormulaCheck } from "../hooks/useFormulaCheck";
-import { useFormulaDraft } from "../hooks/useFormulaDraft";
 import { useFormulaSave } from "../hooks/useFormulaSave";
 import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
-import { BlockBuilder } from "./_BlockBuilder";
+import { skillFormulaKit } from "../kit";
 import { FormulaHeader } from "./_FormulaHeader";
 import { FormulaPreview } from "./_FormulaPreview";
 
@@ -74,9 +75,9 @@ export const SkillFormulaEditor = ({ version, mayDiscard = false }: SkillFormula
       } />
       {failure && <ErrorState title={skillFormulaError(failure, M)} />}
       <DashboardCard className="space-y-5">
-        <Input label={M.name} required maxLength={FORMULA_LIMITS.maxName} value={name}
+        <Input label={M.name} required maxLength={MAX_FORMULA_NAME} value={name}
           error={form.dirty && !named ? M.nameRequired : undefined} onChange={(event) => setName(event.target.value)} />
-        <BlockBuilder draft={draft} check={check} />
+        <BlockBuilder id="skill-formula-builder" kit={skillFormulaKit(M)} draft={draft} check={check} />
         <FormulaPreview blocks={request.blocks} check={check} />
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <Select label={M.rounding} value={rounding}

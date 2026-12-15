@@ -3,10 +3,10 @@
 import { useMemo } from "react";
 import type { FormulaPreviewRequest, FormulaPreviewResponse } from "@pte/api-client";
 import { useFormulaPreview } from "../api";
-import { blockAtPath } from "../blockTree";
+import { blockAtPath } from "../../formulaBuilder/blockTree";
 import { PREVIEW_DELAY_MS } from "../constants";
-import type { EditorBlock } from "../types";
-import { useDebouncedValue } from "./useDebouncedValue";
+import type { EditorBlock } from "../../formulaBuilder/types";
+import { useDebouncedValue } from "../../formulaBuilder/hooks/useDebouncedValue";
 
 export interface FormulaCheck {
   checking: boolean;

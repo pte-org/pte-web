@@ -1,29 +1,36 @@
 "use client";
 
 import type { ReactElement } from "react";
-import type { FormulaCheck } from "../hooks/useFormulaCheck";
-import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
+import type { FormulaKit } from "../kit";
 import type { DropProblem } from "../types";
 
-interface FormulaIssuesProps {
-  check: FormulaCheck;
+/** The part of a server check the builder reads. */
+export interface BuilderCheck {
+  /** The check itself could not be fetched. */
+  failed: boolean;
+  result: { errors: readonly { code: string }[] } | undefined;
+  /** Blocks the server reported as wrong. */
+  invalid: ReadonlySet<string>;
+}
+
+interface IssueSources {
+  check: BuilderCheck;
   refusal: DropProblem | null;
   /** An untouched canvas is not reported as wrong; it says what to do instead. */
   empty: boolean;
 }
 
 /** What is wrong with the formula itself; a preview that could not be fetched is not one of these. */
-export const formulaErrorCodes = ({ check, refusal, empty }: FormulaIssuesProps): string[] => [
+export const formulaErrorCodes = ({ check, refusal, empty }: IssueSources): string[] => [
   ...(refusal ? [refusal] : []),
   ...(empty ? [] : (check.result?.errors.map((error) => error.code) ?? [])),
 ];
 
 /** Field-style error text right under the canvas where the blocks are. */
-export const FormulaIssues = (props: FormulaIssuesProps): ReactElement => {
-  const { messages: M, label } = useSkillFormulaText();
+export const FormulaIssues = ({ kit, ...sources }: IssueSources & { kit: FormulaKit }): ReactElement => {
   const issues = [
-    ...new Set(formulaErrorCodes(props).map((code) => label(code))),
-    ...(props.check.failed ? [M.previewFailed] : []),
+    ...new Set(formulaErrorCodes(sources).map((code) => kit.errorLabel(code))),
+    ...(sources.check.failed ? [kit.messages.previewFailed] : []),
   ];
 
   return (

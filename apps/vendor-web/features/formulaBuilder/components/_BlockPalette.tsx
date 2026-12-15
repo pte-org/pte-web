@@ -5,15 +5,18 @@ import { useDraggable } from "@dnd-kit/core";
 import { Input } from "@pte/ui";
 import { blockName, blockText } from "../blockLabel";
 import { isValidNumber } from "../blockRules";
-import { FORMULA_LIMITS, OPERATORS, VARIABLES } from "../constants";
-import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
+import { FORMULA_LIMITS, OPERATORS } from "../constants";
+import { fill, type FormulaKit } from "../kit";
 import type { BlockTemplate } from "../types";
 
-const TEMPLATES: readonly BlockTemplate[] = [
+const variableBlock = (name: string): BlockTemplate => ({ type: "VARIABLE", value: name });
+
+/** Operators and brackets, plus Σ and the plain variables where the formula has them. */
+const templates = (kit: FormulaKit): BlockTemplate[] => [
   ...OPERATORS.map((value): BlockTemplate => ({ type: "OPERATOR", value })),
   { type: "GROUP", value: null },
-  { type: "SUM", value: null },
-  ...VARIABLES.map((value): BlockTemplate => ({ type: "VARIABLE", value })),
+  ...(kit.sum ? [{ type: "SUM", value: null } as const] : []),
+  ...kit.variables.map(variableBlock),
 ];
 
 interface PaletteItemProps {
@@ -38,9 +41,8 @@ const PaletteItem = ({ template, label, name, disabled = false, onAdd }: Palette
 };
 
 /** The blocks that can be used; each is dragged into the formula, or clicked to add at the cursor. */
-export const BlockPalette = ({ onAdd }: { onAdd: (template: BlockTemplate) => void }): ReactElement => {
-  const text = useSkillFormulaText();
-  const { messages: M, format } = text;
+export const BlockPalette = ({ kit, onAdd }: { kit: FormulaKit; onAdd: (template: BlockTemplate) => void }): ReactElement => {
+  const M = kit.messages;
   const [number, setNumber] = useState("");
   const valid = isValidNumber(number);
   const numberBlock: BlockTemplate = { type: "NUMBER", value: number };
@@ -52,20 +54,33 @@ export const BlockPalette = ({ onAdd }: { onAdd: (template: BlockTemplate) => vo
     <div className="space-y-2">
       <h2 className="text-sm font-semibold text-[var(--ink-primary)]">{M.paletteTitle}</h2>
       <p className="text-sm text-[var(--ink-secondary)]">{M.paletteHint}</p>
+      {kit.variableRows.length > 0 && (
+        <div className="flex flex-wrap gap-x-8 gap-y-2">
+          {kit.variableRows.map((row) => (
+            <div key={row.label} role="group" aria-label={row.label} className="flex items-center gap-2">
+              <span className="text-sm text-[var(--ink-primary)]">{row.label}</span>
+              {row.variables.map((variable) => (
+                <PaletteItem key={variable.name} template={variableBlock(variable.name)} label={variable.chip}
+                  name={blockName(variableBlock(variable.name), kit)} onAdd={onAdd} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
-        {TEMPLATES.map((template) => (
-          <PaletteItem key={`${template.type}:${template.value}`} template={template} label={blockText(template)}
-            name={blockName(template, text)} onAdd={onAdd} />
+        {templates(kit).map((template) => (
+          <PaletteItem key={`${template.type}:${template.value}`} template={template} label={blockText(template, kit)}
+            name={blockName(template, kit)} onAdd={onAdd} />
         ))}
         <Input className="w-24" aria-label={M.numberLabel} inputMode="decimal" value={number}
           onChange={(event) => setNumber(event.target.value.trim())}
           onKeyDown={(event) => event.key === "Enter" && addNumber()} />
-        <PaletteItem template={numberBlock} label={valid ? format("addNumber", { value: number }) : M.addNumberEmpty}
-          name={valid ? blockName(numberBlock, text) : M.addNumberEmpty} disabled={!valid} onAdd={onAdd} />
+        <PaletteItem template={numberBlock} label={valid ? fill(M.addNumber, { value: number }) : M.addNumberEmpty}
+          name={valid ? blockName(numberBlock, kit) : M.addNumberEmpty} disabled={!valid} onAdd={onAdd} />
       </div>
       {number !== "" && !valid && (
         <p className="text-sm text-[var(--blush-action)]" role="alert">
-          {format("numberInvalid", {
+          {fill(M.numberInvalid, {
             integer: FORMULA_LIMITS.maxNumberIntegerDigits, decimals: FORMULA_LIMITS.maxNumberDecimals,
           })}
         </p>

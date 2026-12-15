@@ -30,20 +30,8 @@ export const FORMULA_STATUS_VARIANTS: Record<SkillFormulaStatus, BadgeVariant> =
 
 export const ROUNDING_OPTIONS: readonly ScoreRounding[] = ["HALF_UP", "HALF_EVEN", "FLOOR", "CEILING"];
 
-/** The server's limits, checked while editing so a wrong drop is refused on the spot. */
-export const FORMULA_LIMITS = {
-  maxBlocks: 60,
-  /** How many `( )` and Σ may sit inside one another. */
-  maxDepth: 4,
-  maxNumberIntegerDigits: 12,
-  maxNumberDecimals: 4,
-  maxName: 150,
-} as const;
+export const MAX_FORMULA_NAME = 150;
 
-export const OPERATORS = ["+", "-", "*", "/"] as const;
 export const VARIABLES = ["w", "avg"] as const;
-
-/** How an operator is written on screen. */
-export const OPERATOR_SIGNS: Record<string, string> = { "+": "+", "-": "−", "*": "×", "/": "÷" };
 
 export const PREVIEW_DELAY_MS = 300;

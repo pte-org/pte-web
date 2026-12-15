@@ -16,6 +16,11 @@ const hasFreeVariable = (block: EditorBlock): boolean => {
   return block.children?.some(hasFreeVariable) ?? false;
 };
 
+export interface DropRules {
+  /** False for a formula without Σ, where a variable may stand anywhere. */
+  variablesNeedSum?: boolean;
+}
+
 /**
  * Why `block` may not be placed inside the container `containerId` (null: the formula itself), or null when it may.
  * `block` is either new or already in the tree, in which case placing it is a move.
@@ -24,12 +29,13 @@ export function dropProblem(
   blocks: readonly EditorBlock[],
   block: EditorBlock,
   containerId: string | null,
+  { variablesNeedSum = true }: DropRules = {},
 ): DropProblem | null {
   const target = containerId === null ? null : locate(blocks, containerId);
   const path = target ? [...target.ancestors, target.block] : [];
   if (path.some((container) => container.id === block.id)) return "DROP_INTO_ITSELF";
   const insideSum = path.some((container) => container.type === "SUM");
-  if (!insideSum && hasFreeVariable(block)) return "FORMULA_VARIABLE_OUTSIDE_SUM";
+  if (variablesNeedSum && !insideSum && hasFreeVariable(block)) return "FORMULA_VARIABLE_OUTSIDE_SUM";
   if (insideSum && containsSum(block)) return "FORMULA_NESTED_SUM";
   if (path.length + height(block) > FORMULA_LIMITS.maxDepth) return "FORMULA_TOO_DEEP";
   const added = locate(blocks, block.id) ? 0 : countBlocks([block]);

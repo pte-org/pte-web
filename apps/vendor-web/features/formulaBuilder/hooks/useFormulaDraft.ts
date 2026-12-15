@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { FormulaBlock } from "@pte/api-client";
-import { dropProblem } from "../blockRules";
+import { dropProblem, type DropRules } from "../blockRules";
 import {
   blocksIn, createBlock, insertBlock, locate, moveBlock, removeBlock, setBlockValue, slotOf, toEditorBlocks,
 } from "../blockTree";
@@ -23,8 +23,13 @@ export interface FormulaDraft {
   placeCursor: (slot: Slot) => void;
 }
 
+export interface FormulaDraftOptions extends DropRules {
+  /** Told the blocks after every change, for a caller that keeps the formula in its own state. */
+  onChange?: (blocks: EditorBlock[]) => void;
+}
+
 /** The blocks being edited, with the rules that refuse a wrong drop on the spot. */
-export function useFormulaDraft(initial: readonly FormulaBlock[]): FormulaDraft {
+export function useFormulaDraft(initial: readonly FormulaBlock[], options: FormulaDraftOptions = {}): FormulaDraft {
   const [blocks, setBlocks] = useState(() => toEditorBlocks(initial));
   const [wanted, setCursor] = useState<Slot | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -38,11 +43,12 @@ export function useFormulaDraft(initial: readonly FormulaBlock[]): FormulaDraft 
   const change = (next: EditorBlock[]): void => {
     setBlocks(next);
     setRefusal(null);
+    options.onChange?.(next);
   };
 
   const add = (template: BlockTemplate, slot: Slot = cursor): void => {
     const block = createBlock(template);
-    const problem = dropProblem(blocks, block, slot.containerId);
+    const problem = dropProblem(blocks, block, slot.containerId, options);
     if (problem) return setRefusal(problem);
     change(insertBlock(blocks, slot, block));
     // A new container is filled next; anything else is followed by the next block.
@@ -53,7 +59,7 @@ export function useFormulaDraft(initial: readonly FormulaBlock[]): FormulaDraft 
   const move = (id: string, slot: Slot): void => {
     const located = locate(blocks, id);
     if (!located) return;
-    const problem = dropProblem(blocks, located.block, slot.containerId);
+    const problem = dropProblem(blocks, located.block, slot.containerId, options);
     if (problem) return setRefusal(problem);
     change(moveBlock(blocks, id, slot));
     setSelectedId(id);
