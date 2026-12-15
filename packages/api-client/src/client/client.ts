@@ -51,6 +51,8 @@ const PUBLIC_AUTH_PATHS: readonly string[] = [
   // Read by the public "About PTE" page, also in a browser that still holds an expired session.
   "/api/v1/skill-score-formulas/active",
   "/api/v1/skill-score-formulas/active/evaluate",
+  "/api/v1/scoring-rubrics/active/item-rules",
+  "/api/v1/scoring-rubrics/active/item-scores",
 ];
 
 function isPublicAuthPath(path: string): boolean {

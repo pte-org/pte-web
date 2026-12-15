@@ -30,9 +30,16 @@ const Piece = ({ layout }: { layout: Layout }): ReactElement => {
   }
 };
 
+interface FormulaFractionProps {
+  blocks: readonly FormulaBlock[];
+  fallback: string;
+  /** How a variable is called where its own name says too little. */
+  variableText?: (name: string) => string;
+}
+
 /** The formula drawn with fraction bars, read only; `fallback` while the blocks are not yet a complete formula. */
-export const FormulaFraction = ({ blocks, fallback }: { blocks: readonly FormulaBlock[]; fallback: string }): ReactElement => {
-  const layout = layoutFormula(blocks);
+export const FormulaFraction = ({ blocks, fallback, variableText }: FormulaFractionProps): ReactElement => {
+  const layout = layoutFormula(blocks, variableText);
   return layout ? (
     <div className="overflow-x-auto py-1 text-center text-base text-[var(--ink-primary)]" data-formula-fraction>
       <Piece layout={layout} />

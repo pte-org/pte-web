@@ -1,6 +1,7 @@
 /**
- * One sample item per question type for the score lab, scored with the real rule of that type
- * (Score Guide pp. 15–44; app: RubricScorer and the objective scorers). Every control is a count.
+ * One sample item per question type for the score lab (Score Guide pp. 15–44). Every control is a count. Answer-key
+ * types are scored here by their rule; trait-scored types by the server, with the rubric version in force, whose
+ * maxima and gates replace the ones written here.
  */
 export interface LabControl {
   /** Trait name, or a counter key resolved through the copy catalog (blanks, pairs, words, …). */
@@ -79,17 +80,12 @@ export const LAB_SPECS: Record<string, LabSpec> = {
   WRITE_FROM_DICTATION: ratio("words", 10),
 };
 
-/** Item score 0–100 from the control values, following the rule of the question type. */
-export const labItemScore = (spec: LabSpec, values: readonly number[]): number => {
+/** Item score 0–100 of an answer-key type. A trait-scored type has no rule here: the server scores it. */
+export const answerKeyScore = (spec: LabSpec, values: readonly number[]): number | null => {
   const [first = 0, second = 0] = values;
   switch (spec.rule) {
-    case "traits": {
-      const gated = spec.controls.some((control, index) => control.gate && values[index] === 0);
-      if (gated) return 0;
-      const achieved = values.reduce((sum, value) => sum + value, 0);
-      const maximum = spec.controls.reduce((sum, control) => sum + control.max, 0);
-      return Math.round((achieved / maximum) * 100);
-    }
+    case "traits":
+      return null;
     case "ratio":
       return Math.round((first / spec.controls[0].max) * 100);
     case "plusMinus":

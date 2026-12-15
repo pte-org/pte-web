@@ -8,8 +8,8 @@ const names = new Map([["WRITE_ESSAY.CONTENT", "Nội dung"]]);
 
 describe("describeChange", () => {
   it("names the trait and the kind of setting", () => {
-    expect(describeChange(change("taskTypes.WRITE_ESSAY.traitWeights.CONTENT", "1", "2"), names, T))
-      .toEqual({ taskType: "WRITE_ESSAY", what: "Nội dung · trọng số", before: "1", after: "2" });
+    expect(describeChange(change("taskTypes.WRITE_ESSAY.traitScales.CONTENT", "1", "2"), names, T))
+      .toEqual({ taskType: "WRITE_ESSAY", what: "Nội dung · thang điểm", before: "1", after: "2" });
   });
 
   it("shows a gate as on or off", () => {
@@ -25,7 +25,7 @@ describe("describeChange", () => {
   });
 
   it("falls back to the trait key when no name is known", () => {
-    expect(describeChange(change("taskTypes.WRITE_ESSAY.traitWeights.GRAMMAR", "1", "2"), names, T).what)
-      .toBe("GRAMMAR · trọng số");
+    expect(describeChange(change("taskTypes.WRITE_ESSAY.traitScales.GRAMMAR", "1", "2"), names, T).what)
+      .toBe("GRAMMAR · thang điểm");
   });
 });

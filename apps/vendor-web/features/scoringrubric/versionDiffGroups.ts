@@ -11,7 +11,7 @@ export interface LevelTextChange {
   after: string | null;
 }
 
-/** The changes of one trait (or one task type's Form bands), so the approver reads them together. */
+/** The changes of one trait (or one task type's Form bands or item formula), so the approver reads them together. */
 export interface DiffGroup {
   key: string;
   taskType: string | null;
@@ -27,6 +27,7 @@ export interface DiffGroup {
 const TRAIT_PATH = /^taskTypes\.([A-Z0-9_]+)\.(?:traitWeights|traitScales|gateEnabled|levelTexts)\.([A-Z0-9_]+)/;
 const LEVEL_TEXT_PATH = /^taskTypes\.([A-Z0-9_]+)\.levelTexts\.([A-Z0-9_]+)\[(\d+)]$/;
 const FORM_BAND_PATH = /^taskTypes\.([A-Z0-9_]+)\.formBands\[/;
+const ITEM_FORMULA_PATH = /^taskTypes\.([A-Z0-9_]+)\.(?:itemFormula|itemRounding)$/;
 const NAME_SEPARATOR = " · ";
 
 /** A trait's level texts in level order, 0..N. */
@@ -43,6 +44,8 @@ function groupOf(change: Change, traitNames: ReadonlyMap<string, string>, text: 
   }
   const band = FORM_BAND_PATH.exec(change.path);
   if (band) return { key: `${band[1]}.FORM_BANDS`, taskType: band[1], title: text.changeForm };
+  const formula = ITEM_FORMULA_PATH.exec(change.path);
+  if (formula) return { key: `${formula[1]}.ITEM_FORMULA`, taskType: formula[1], title: text.tabFormula };
   return { key: "OTHER", taskType: null, title: text.change };
 }
 

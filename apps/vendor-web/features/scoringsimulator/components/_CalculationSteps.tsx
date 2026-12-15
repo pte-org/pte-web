@@ -2,18 +2,15 @@
 
 import type { ReactElement, ReactNode } from "react";
 import { Alert, useLocale } from "@pte/ui";
-import type { RubricSimulationResponse, TaskTypeRubricResponse } from "@pte/api-client";
+import { writeItemFormula, type FormulaBlock, type RubricSimulationResponse, type ScoreRounding } from "@pte/api-client";
 import type { SimulatorText } from "../types";
 
 interface CalculationStepsProps {
   result: RubricSimulationResponse;
-  rubric: TaskTypeRubricResponse;
   traitLabel: (key: string) => string;
   text: SimulatorText;
 }
 
-/** Contributions can be fractions (5 × 3 ÷ 4 = 3.75); two decimals are enough to follow the sums. */
-const STEP_DECIMALS = 2;
 /** The unrounded percentage shows enough decimals to see which way it rounds. */
 const PERCENT_DECIMALS = 4;
 
@@ -33,31 +30,34 @@ const Step = ({ title, children }: StepProps): ReactElement => (
 );
 
 /**
- * The item score worked out one operation at a time, with the server's own numbers: each trait's contribution
- * (weight × achieved ÷ maximum), the two sums, the percentage and the rounding. Every figure comes from the server
- * (nothing is worked out here). When a gate zeroes the item the server stops after the contributions, and so does this.
+ * The item score worked out one operation at a time, with the server's own numbers: each trait's points, then the two
+ * sums and the percentage of the default formula, or the points put into the task type's own formula, and the
+ * rounding. When a gate zeroes the item the server stops after the points, and so does this.
  */
-export const CalculationSteps = ({ result, rubric, traitLabel, text: T }: CalculationStepsProps): ReactElement => {
+export const CalculationSteps = ({ result, traitLabel, text: T }: CalculationStepsProps): ReactElement => {
   const { locale } = useLocale();
-  const number = (value: number, decimals = STEP_DECIMALS): string =>
+  const number = (value: number, decimals: number): string =>
     value.toLocaleString(locale === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: decimals });
-  const { contributions, rawPercent, itemScore, gateTriggeredBy } = result.scoreTrace;
-  const shown = (value: number | null | undefined): string => (typeof value === "number" ? number(value) : T.noValue);
-  const totalContribution = shown(result.totalContribution);
-  const totalWeight = shown(result.totalWeight);
-  const weightOf = (key: string, effectiveWeight: number, max: number): string => {
-    const trait = rubric.traits.find((entry) => entry.key === key);
-    return trait?.perWord ? fill(T.stepPerWordWeight, { weight: number(trait.weight), words: max, effective: number(effectiveWeight) })
-      : number(effectiveWeight);
-  };
+  const { contributions, rawPercent, itemScore, gateTriggeredBy, formula, rounding } = result.scoreTrace;
+  const shown = (value: number | null | undefined): string => (typeof value === "number" ? String(value) : T.noValue);
+  const totalAchieved = shown(result.totalAchieved);
+  const totalMax = shown(result.totalMax);
+  const raw = number(rawPercent, PERCENT_DECIMALS);
+  const mode: ScoreRounding = rounding ?? "HALF_UP";
+  const substituted = (blocks: readonly FormulaBlock[]): string =>
+    writeItemFormula(blocks, (name) => {
+      const [kind, key] = name.split(":");
+      const row = contributions.find((entry) => entry.key === key);
+      return shown(kind === "score" ? row?.achieved : row?.max);
+    });
 
   return (
     <ol className="space-y-3">
-      <Step title={T.stepContribution}>
+      <Step title={T.stepTraits}>
         {contributions.map((row) => (
           <p key={row.key}>
             <span className="font-sans font-medium text-[var(--ink-primary)]">{traitLabel(row.key)}:</span>{" "}
-            {weightOf(row.key, row.effectiveWeight, row.max)} × {row.achieved} ÷ {row.max} = {shown(row.weightedContribution)}
+            {row.achieved} / {row.max}
           </p>
         ))}
       </Step>
@@ -65,17 +65,26 @@ export const CalculationSteps = ({ result, rubric, traitLabel, text: T }: Calcul
         <Alert tone="warning">{fill(T.stepGate, { trait: traitLabel(gateTriggeredBy) })}</Alert>
       ) : (
         <>
-          <Step title={T.stepSumContribution}>
-            <p>{contributions.map((row) => shown(row.weightedContribution)).join(" + ")} = {totalContribution}</p>
-          </Step>
-          <Step title={T.stepSumWeight}>
-            <p>{contributions.map((row) => number(row.effectiveWeight)).join(" + ")} = {totalWeight}</p>
-          </Step>
-          <Step title={T.stepPercent}>
-            <p>{totalContribution} ÷ {totalWeight} × 100 = {number(rawPercent, PERCENT_DECIMALS)}</p>
-          </Step>
-          <Step title={T.stepRound}>
-            <p>{number(rawPercent, PERCENT_DECIMALS)} → {itemScore}</p>
+          {formula ? (
+            <Step title={T.stepFormula}>
+              <p>{substituted(formula)} = {raw}</p>
+            </Step>
+          ) : (
+            <>
+              <Step title={T.stepSumAchieved}>
+                <p>{contributions.map((row) => row.achieved).join(" + ")} = {totalAchieved}</p>
+              </Step>
+              <Step title={T.stepSumMax}>
+                <p>{contributions.map((row) => row.max).join(" + ")} = {totalMax}</p>
+              </Step>
+              <Step title={T.stepPercent}>
+                <p>{totalAchieved} ÷ {totalMax} × 100 = {raw}</p>
+              </Step>
+            </>
+          )}
+          <Step title={fill(T.stepRound, { n: formula ? 3 : 5, rule: T[`round${mode}`] })}>
+            <p>{raw} → {itemScore}</p>
+            {(rawPercent < 0 || rawPercent > 100) && <p>{fill(T.stepHeld, { score: itemScore })}</p>}
           </Step>
           <p className="text-sm font-semibold text-[var(--ink-primary)]">{fill(T.stepResult, { score: itemScore })}</p>
         </>

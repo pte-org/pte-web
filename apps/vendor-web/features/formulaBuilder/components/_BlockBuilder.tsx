@@ -6,14 +6,13 @@ import {
   useSensors, type CollisionDetection, type DragEndEvent,
 } from "@dnd-kit/core";
 import { blockText } from "../blockLabel";
-import type { FormulaCheck } from "../hooks/useFormulaCheck";
 import type { FormulaDraft } from "../hooks/useFormulaDraft";
-import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
+import type { FormulaKit } from "../kit";
 import type { BlockTemplate, Slot } from "../types";
 import { BlockPalette } from "./_BlockPalette";
 import { BlockRow, CanvasContext } from "./_BlockRow";
 import { ChangeNumberField } from "./_ChangeNumberField";
-import { formulaErrorCodes, FormulaIssues } from "./_FormulaIssues";
+import { formulaErrorCodes, FormulaIssues, type BuilderCheck } from "./_FormulaIssues";
 
 const CANVAS_ID = "formula-canvas";
 const DRAG_START_DISTANCE = 5;
@@ -34,25 +33,37 @@ const nearestGap: CollisionDetection = (args) => {
   });
 };
 
-const Canvas = ({ children, label, invalid }: { children: ReactNode; label: string; invalid: boolean }): ReactElement => {
+/** On one line the canvas scrolls sideways; `w-0 min-w-full` keeps a long formula from widening the page. */
+const ONE_LINE_CLASS = "w-0 min-w-full overflow-x-auto whitespace-nowrap";
+
+const Canvas = ({ children, label, invalid, singleLine }: {
+  children: ReactNode; label: string; invalid: boolean; singleLine: boolean;
+}): ReactElement => {
   const { setNodeRef } = useDroppable({ id: CANVAS_ID });
   const border = invalid ? "border-[var(--blush-action)]" : "border-[var(--shell-border)]";
   return (
     <div ref={setNodeRef} role="group" aria-label={label}
-      className={`min-h-24 rounded-lg border ${border} bg-[var(--surface-subtle)] p-4`}>
+      className={`min-h-24 rounded-lg border ${border} bg-[var(--surface-subtle)] p-4${singleLine ? ` ${ONE_LINE_CLASS}` : ""}`}>
       {children}
     </div>
   );
 };
 
 interface BlockBuilderProps {
+  /** Unique on the page; dnd-kit names its screen reader regions after it. */
+  id: string;
+  kit: FormulaKit;
   draft: FormulaDraft;
-  check: FormulaCheck;
+  check: BuilderCheck;
+  /** Keeps the formula on one line that scrolls sideways, instead of wrapping. */
+  singleLine?: boolean;
+  /** Shown under the formula. */
+  children?: ReactNode;
 }
 
 /** The palette and the formula it is dragged into. */
-export const BlockBuilder = ({ draft, check }: BlockBuilderProps): ReactElement => {
-  const { messages: M } = useSkillFormulaText();
+export const BlockBuilder = ({ id, kit, draft, check, singleLine = false, children }: BlockBuilderProps): ReactElement => {
+  const M = kit.messages;
   const [dragged, setDragged] = useState<BlockTemplate | null>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: DRAG_START_DISTANCE } }),
@@ -71,29 +82,30 @@ export const BlockBuilder = ({ draft, check }: BlockBuilderProps): ReactElement 
   };
 
   return (
-    <DndContext id="skill-formula-builder" sensors={sensors} collisionDetection={nearestGap} onDragEnd={onDragEnd}
+    <DndContext id={id} sensors={sensors} collisionDetection={nearestGap} onDragEnd={onDragEnd}
       onDragCancel={() => setDragged(null)}
       onDragStart={({ active }) => setDragged((active.data.current?.template as BlockTemplate | undefined) ?? null)}>
       <div className="space-y-4">
-        <BlockPalette onAdd={(template) => draft.add(template)} />
+        <BlockPalette kit={kit} onAdd={(template) => draft.add(template)} />
         <h2 className="text-sm font-semibold text-[var(--ink-primary)]">{M.canvasTitle}</h2>
         <div className="space-y-1.5">
-          <CanvasContext.Provider value={{ draft, invalid: check.invalid }}>
-            <Canvas label={M.canvasTitle} invalid={formulaErrorCodes(issueProps).length > 0}>
+          <CanvasContext.Provider value={{ draft, invalid: check.invalid, kit, singleLine }}>
+            <Canvas label={M.canvasTitle} invalid={formulaErrorCodes(issueProps).length > 0} singleLine={singleLine}>
               <BlockRow blocks={draft.blocks} containerId={null} depth={0} />
               {draft.blocks.length === 0 && (
                 <span className="ml-2 align-middle text-sm text-[var(--ink-muted)]">{M.canvasEmpty}</span>
               )}
             </Canvas>
           </CanvasContext.Provider>
-          <FormulaIssues {...issueProps} />
+          <FormulaIssues {...issueProps} kit={kit} />
         </div>
-        <ChangeNumberField draft={draft} />
+        <ChangeNumberField draft={draft} kit={kit} />
+        {children}
       </div>
       <DragOverlay>
         {dragged && (
           <span className="inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-[var(--brand)] bg-[var(--surface-card)] px-3 font-mono text-sm text-[var(--ink-primary)] shadow-card">
-            {blockText(dragged)}
+            {blockText(dragged, kit)}
           </span>
         )}
       </DragOverlay>

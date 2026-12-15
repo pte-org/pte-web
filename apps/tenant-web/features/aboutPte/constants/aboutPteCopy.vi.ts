@@ -116,7 +116,7 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
       "Việc chấm điểm đi qua 4 tầng. Tầng 1–2 làm theo Score Guide chính thức của Pearson cho từng dạng câu; tầng 3–4 là cách nền tảng này gộp kết quả lại.",
     steps: [
       { title: "1 · Chấm từng tiêu chí", text: "Câu nói và câu viết được chấm theo nhiều tiêu chí, ví dụ Content 0–6, Pronunciation 0–5, Oral Fluency 0–5. Trên nền tảng này, điểm tiêu chí do Azure Speech, mô hình AI (LLM), thuật toán đếm từ tự động hoặc giám khảo cho." },
-      { title: "2 · Điểm câu 0–100", text: "Điểm đạt ÷ điểm tối đa × 100. Nếu tiêu chí “cổng” (Content, hoặc Form với bài viết) bằng 0 thì cả câu được 0. Câu khách quan tính điểm theo bảng quy tắc ở mục trên." },
+      { title: "2 · Điểm câu 0–100", text: "Tính từ điểm các tiêu chí theo công thức của từng dạng bài (mặc định: điểm đạt ÷ điểm tối đa × 100). Nếu tiêu chí “cổng” (Content, hoặc Form với bài viết) bằng 0 thì cả câu được 0. Câu khách quan tính điểm theo bảng quy tắc ở mục trên." },
       { title: "3 · Trung bình theo dạng", text: "Các câu cùng một dạng được lấy trung bình. Câu bỏ trống tính 0." },
       { title: "4 · Điểm kỹ năng và Overall", text: "Điểm mỗi kỹ năng tính bằng công thức của nền tảng (hiện bên dưới) từ điểm trung bình và trọng số của các dạng. Overall là trung bình cộng bốn kỹ năng." },
     ],
@@ -128,7 +128,7 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
       sampleNote: "lấy từ phần giả lập bên dưới",
       itemLabel: (index) => `Câu ${index}`,
       average: "Trung bình",
-      itemFormulaLine: "(4 + 3 + 2) ÷ 16 × 100 = 56,25 → 56",
+      itemFormulaLine: "(4 + 3 + 2) ÷ 16 × 100 = 56,25 → 56 (công thức mặc định)",
       gateExampleTitle: "Nếu Content bằng 0",
       gateExample: "(0 + 5 + 5) ÷ 16 = 62,5% → vì cổng, cả câu = 0",
       blankExampleTitle: "Nếu bỏ trống câu thứ ba",
@@ -138,7 +138,7 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
     roundings: { HALF_UP: "làm tròn half-up", HALF_EVEN: "làm tròn half-even", FLOOR: "làm tròn xuống", CEILING: "làm tròn lên" },
     exampleTitle: "Ví dụ (Score Guide trang 8)",
     example: [
-      "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56,25% → điểm câu 56.",
+      "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56,25% → điểm câu 56 (công thức mặc định).",
       "Nếu Content bằng 0 (lạc đề hoặc dùng bài học thuộc), Pearson dừng chấm: câu đó được 0 dù phát âm tốt đến đâu.",
     ],
     rulesTitle: "Quy tắc chấm của từng dạng câu",
@@ -178,7 +178,7 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
         incorrect: "Sai",
       },
       ruleHint: {
-        traits: "Chỉnh mức của từng tiêu chí. Điểm câu = điểm đạt ÷ điểm tối đa × 100; tiêu chí cổng bằng 0 thì cả câu được 0.",
+        traits: "Chỉnh mức của từng tiêu chí. Điểm câu tính theo công thức của từng dạng bài (mặc định: điểm đạt ÷ điểm tối đa × 100); tiêu chí cổng bằng 0 thì cả câu được 0.",
         readAloudNote: " Read Aloud dùng đoạn văn mẫu 10 từ.",
         ratio: "Mỗi ô, cặp hoặc từ đúng được 1 điểm; điểm câu là tỉ lệ điểm đạt được.",
         plusMinus: "Chọn đúng +1, chọn sai −1, thấp nhất là 0.",

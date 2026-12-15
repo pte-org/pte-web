@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutFormula, type Layout } from "../../../../features/skillformula/formulaLayout";
+import { layoutFormula, type Layout } from "../../../../features/formulaBuilder/formulaLayout";
 import { group, number, operator, SEEDED, sum, variable } from "./fixtures";
 
 /** The drawing as text: fractions as [top | bottom], brackets and Σ as written. */

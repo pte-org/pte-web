@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import type { FormulaBlock, ScoreRounding } from "@pte/api-client";
 import { readableExpression, scaleText } from "../display";
 import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
-import { FormulaFraction } from "./_FormulaFraction";
+import { FormulaFraction } from "../../formulaBuilder/components/_FormulaFraction";
 
 interface FormulaSummaryProps {
   /** Left out where the page header already says it. */

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { dropProblem, isValidNumber } from "../../../../features/skillformula/blockRules";
+import { dropProblem, isValidNumber } from "../../../../features/formulaBuilder/blockRules";
 import {
   blockAtPath, countBlocks, createBlock, insertBlock, locate, moveBlock, removeBlock, setBlockValue, toApiBlocks,
   toEditorBlocks,
-} from "../../../../features/skillformula/blockTree";
-import type { EditorBlock } from "../../../../features/skillformula/types";
+} from "../../../../features/formulaBuilder/blockTree";
+import type { EditorBlock } from "../../../../features/formulaBuilder/types";
 import { group, number, operator, SEEDED, sum, variable } from "./fixtures";
 
 const seeded = (): EditorBlock[] => toEditorBlocks(SEEDED);

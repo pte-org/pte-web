@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
+import type { PublishedItemRule } from "@pte/api-client";
 import { QuantityStepper } from "@pte/ui";
 import type { AboutPteCopy } from "../constants/aboutPteCopy.en";
-import { isGateTriggered, LAB_SPECS, labItemScore } from "../constants/labItems";
+import { isGateTriggered, type LabSpec } from "../constants/labItems";
+import { substitutedFormula } from "../utils/labRules";
 import { LevelPicker } from "./_LevelPicker";
 
 /** Controls with up to this many levels get one button per level; larger ranges (Read Aloud's word count) keep +/−. */
@@ -9,26 +11,27 @@ const MAX_PICKER_LEVEL = 6;
 
 interface LabItemEditorProps {
   taskKey: string;
+  spec: LabSpec;
+  /** How the version in force scores this type; undefined for answer-key types and before it has arrived. */
+  rule: PublishedItemRule | undefined;
+  /** The item score, or "…" / "—" while there is none. */
+  scoreText: string;
   values: readonly number[];
   onChange: (index: number, value: number) => void;
   copy: AboutPteCopy;
 }
 
 /** Controls for one sample item plus the item-score working, following the question type's real rule. */
-export const LabItemEditor = ({ taskKey, values, onChange, copy }: LabItemEditorProps): ReactElement => {
-  const spec = LAB_SPECS[taskKey];
+export const LabItemEditor = ({ taskKey, spec, rule, scoreText, values, onChange, copy }: LabItemEditorProps): ReactElement => {
   const text = copy.simulation.lab;
-  const score = labItemScore(spec, values);
   const label = (key: string): string => text.counters[key as keyof typeof text.counters] ?? key;
   const [first = 0, second = 0] = values;
-  const maxSum = spec.controls.reduce((sum, control) => sum + control.max, 0);
+  const traitWorking = rule ? `${substitutedFormula(spec, values, rule)} = ${scoreText}` : scoreText;
   const working = {
-    traits: isGateTriggered(spec, values)
-      ? text.gateHit
-      : `(${values.join(" + ")}) ÷ ${maxSum} × 100 = ${score}`,
-    ratio: `${first} ÷ ${spec.controls[0].max} × 100 = ${score}`,
-    plusMinus: `max(${first} − ${second}, 0) ÷ ${spec.controls[0].max} × 100 = ${score}`,
-    single: `${first === 1 ? text.counters.correct : text.counters.incorrect} → ${score}`,
+    traits: isGateTriggered(spec, values) ? text.gateHit : traitWorking,
+    ratio: `${first} ÷ ${spec.controls[0].max} × 100 = ${scoreText}`,
+    plusMinus: `max(${first} − ${second}, 0) ÷ ${spec.controls[0].max} × 100 = ${scoreText}`,
+    single: `${first === 1 ? text.counters.correct : text.counters.incorrect} → ${scoreText}`,
   }[spec.rule];
   return (
     <div className="space-y-3 border-t border-[var(--shell-border)] bg-[var(--surface-subtle)] px-3 py-3">
