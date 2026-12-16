@@ -1366,7 +1366,6 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.hostTemplates.list.LOAD_FAILED": "Không tải được danh sách ma trận.",
     "tenant.hostTemplates.list.OPEN": "Xem",
     "tenant.hostTemplates.list.CLONE": "Tạo bản nháp mới",
-    "tenant.hostTemplates.list.EXPORT": "Xuất JSON",
     "tenant.hostTemplates.list.EDIT": "Sửa",
     "tenant.hostTemplates.list.ACTIVATE": "Kích hoạt",
     "tenant.hostTemplates.list.RETIRE": "Ngừng dùng",
