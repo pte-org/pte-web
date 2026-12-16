@@ -26,6 +26,7 @@ export const ATTENDANCE_EN = {
   searchPlaceholder: "Search name or email...",
   refreshButton: "Reload",
 
+  colPhoto: "Photo",
   colStudent: "Student",
   colAttendance: "Attendance",
   colActivity: "Exam activity",

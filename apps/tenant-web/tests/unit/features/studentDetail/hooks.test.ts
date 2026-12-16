@@ -22,6 +22,7 @@ vi.mock("@pte/ui", async (importOriginal) => ({
   BanIcon: () => null,
   MailIcon: () => null,
   ShieldIcon: () => null,
+  useToastOnChange: () => undefined,
 }));
 
 vi.mock("@tanstack/react-query", async (importOriginal) => ({
@@ -116,6 +117,9 @@ describe("useStudentDetailActions", () => {
     dateOfBirth: "2000-01-01",
     mustChangePassword: false,
     assignment: null,
+    hasPhoto: false,
+    photoThumbnailUrl: null,
+    photoUrl: null,
   };
 
   it("builds actions for an ACTIVE student", () => {

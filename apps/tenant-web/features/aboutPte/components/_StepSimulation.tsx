@@ -58,6 +58,7 @@ export const StepSimulation = ({ copy, onOpenLab }: StepSimulationProps): ReactE
             {text.reset}
           </Button>
         </div>
+        {sim.failed && <p role="alert" className="text-sm font-medium text-[var(--blush-action)]">{text.lab.failed}</p>}
         {sim.stage === 0 && <AnswerGrid answers={sim.answers} onToggle={sim.toggle} copy={copy} />}
         {sim.stage === 1 && <AverageTable answers={sim.answers} copy={copy} />}
         {sim.stage >= 2 && (

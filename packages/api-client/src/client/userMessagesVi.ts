@@ -78,6 +78,11 @@ export const USER_FACING_ERROR_MESSAGES_VI: Record<string, string> = {
   EXAM_AUDIENCE_LOCKED:
     "Không thể thêm hoặc bớt học viên khi kỳ thi đang được chuẩn bị hoặc đang diễn ra. Hãy thử trước khi kỳ thi bắt đầu hoặc sau khi kết thúc.",
   ENROLLED_STUDENT_ALREADY_STARTED: "Học viên này đã bắt đầu làm bài nên không thể gỡ khỏi kỳ thi.",
+  MISSING_PHOTO:
+    "Có học viên chưa có ảnh đối chiếu nên chưa thể thêm vào kỳ thi. Hãy tải ảnh ở trang Học viên trước.",
+  PHOTO_IN_USE:
+    "Học viên này đang nằm trong kỳ thi chưa kết thúc nên không xóa được ảnh. Bạn có thể thay ảnh khác.",
+  STUDENT_PHOTO_NOT_FOR_USER: "Ảnh vừa tải không thuộc học viên này. Hãy tải lại.",
   AUDIENCE_SOURCE_ALREADY_COVERED: "Học viên hoặc lớp này đã nằm trong một lớp hoặc chương trình đã thêm vào kỳ thi.",
   LEGACY_SESSION_CREATE_REQUIRES_NEW_WORKFLOW:
     "Biểu mẫu tạo kỳ thi này đã cũ. Hãy tạo kỳ thi bằng quy trình mới để ma trận đề thi, danh sách học viên và quy tắc được kiểm tra trước khi phát hành.",

@@ -543,6 +543,29 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.students.status": "Trạng thái",
     "tenant.students.allPrograms": "Tất cả chương trình",
     "tenant.students.allStatuses": "Tất cả trạng thái",
+    "tenant.studentPhoto.columnHeader": "Ảnh",
+    "tenant.studentPhoto.addOptional": "Thêm ảnh (không bắt buộc)",
+    "tenant.studentPhoto.change": "Đổi ảnh",
+    "tenant.studentPhoto.clear": "Xóa ảnh",
+    "tenant.studentPhoto.uploadFailedAfterCreate":
+      "Đã tạo học viên nhưng tải ảnh thất bại, hãy tải lại từ avatar trong bảng.",
+    "tenant.studentPhoto.upload": "Tải ảnh lên",
+    "tenant.studentPhoto.replace": "Thay ảnh",
+    "tenant.studentPhoto.remove": "Xóa ảnh",
+    "tenant.studentPhoto.uploading": "Đang tải lên...",
+    "tenant.studentPhoto.enlargeLabel": "Xem ảnh của {name}",
+    "tenant.studentPhoto.noPhotoLabel": "{name} chưa có ảnh",
+    "tenant.studentPhoto.closeLabel": "Đóng",
+    "tenant.studentPhoto.filterLabel": "Ảnh",
+    "tenant.studentPhoto.filterAll": "Tất cả ảnh",
+    "tenant.studentPhoto.filterHas": "Đã có ảnh",
+    "tenant.studentPhoto.filterMissing": "Chưa có ảnh",
+    "tenant.studentPhoto.invalidType": "Hãy chọn ảnh JPG hoặc PNG.",
+    "tenant.studentPhoto.tooLarge": "Ảnh không được vượt quá 5 MB.",
+    "tenant.studentPhoto.removeTitle": "Xóa ảnh học viên",
+    "tenant.studentPhoto.removeDescription": "Xóa ảnh của {name}? Học viên sẽ không thể được gán vào kỳ thi cho đến khi tải ảnh mới lên.",
+    "tenant.studentPhoto.removeConfirm": "Xóa ảnh",
+    "tenant.studentPhoto.cancel": "Hủy",
     "tenant.students.active": "Đang hoạt động",
     "tenant.students.suspended": "Tạm khóa",
     "tenant.students.unassigned": "Chưa phân lớp",
@@ -1044,8 +1067,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.attemptScore.unselectedAiNote":
       "Câu giám khảo chưa chấm đang tạm tính theo điểm AI. Điểm giám khảo là điểm chính thức và sẽ thay thế điểm này.",
     "tenant.attemptScore.overallNote": "Tổng điểm chỉ được tính khi bài thi có đủ 4 kỹ năng.",
-    "tenant.attemptScore.scaleNote": "Điểm kỹ năng theo thang PTE từ 10 đến 90: dù mọi câu đều 0 điểm, kỹ năng vẫn được 10.",
     "tenant.attemptScore.overall": "Tổng điểm",
+    "tenant.attemptScore.scale": "Thang điểm",
     "tenant.attemptScore.insufficient": "Chưa đủ dữ liệu",
     "tenant.attemptScore.error": "Không tải được tổng kết điểm của thí sinh này.",
     "tenant.attemptScore.skill.SPEAKING": "Nói",
@@ -1057,6 +1080,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answers.attemptHeader": "Lượt làm bài",
     "tenant.answers.questionNumber": "Câu",
     "tenant.answers.taskType": "Dạng bài",
+    "tenant.answers.countsFor": "Tính vào",
+    "tenant.answers.allSkills": "Tất cả kỹ năng",
     "tenant.answers.aiScore": "Điểm AI",
     "tenant.answers.examinerScore": "Điểm giám khảo",
     "tenant.answers.finalScore": "Điểm câu",
@@ -1092,6 +1117,7 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answerDetail.audioUnavailable": "Hiện không có bản ghi âm.",
     "tenant.answerDetail.unrecognized":
       "Không thể tự động giải mã định dạng câu trả lời này. Dữ liệu gốc đã nộp được hiển thị bên dưới.",
+    "tenant.answerDetail.loadError": "Không tải được câu trả lời này. Hãy tải lại trang và thử lại.",
     "tenant.proctor.assign": "Phân công giám thị",
     "tenant.proctor.empty": "Chưa có giám thị nào được phân công",
     "tenant.proctor.unassign": "Xóa khỏi kỳ thi",
@@ -1174,6 +1200,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.createExam.SELECT_ALL_FILTERED": "Chọn tất cả học viên trong danh sách này",
     "tenant.createExam.SELECT_STUDENT": "Chọn học viên",
     "tenant.createExam.NO_CLASS_BADGE": "Chưa có lớp",
+    "tenant.createExam.MISSING_PHOTO_REASON":
+      "Chưa có ảnh — hãy tải ảnh lên ở trang Học viên",
     "tenant.createExam.BUSY_REASON":
       "Trùng giờ: {exam}",
     "tenant.createExam.BUSY_SELECTED":
@@ -1272,6 +1300,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
       "Tất cả học viên đã chọn đều đang có kỳ thi khác trùng giờ này, nên kỳ thi sẽ không có ai dự thi. Hãy đổi giờ hoặc thêm học viên khác.",
     "tenant.createExam.preflight.AUDIENCE_CONFLICT_BLOCKED":
       "Một số học viên bị trùng lịch với kỳ thi khác.",
+    "tenant.createExam.preflight.AUDIENCE_MISSING_PHOTO":
+      "Một số học viên chưa có ảnh đối chiếu. Hãy tải ảnh lên ở trang Học viên hoặc xóa họ khỏi kỳ thi.",
     "tenant.createExam.preflight.AUDIENCE_CHANGED_REQUIRES_REGENERATION":
       "Danh sách học viên đã thay đổi trong lúc chuẩn bị kỳ thi. Hãy tạo lại đề trước khi phát hành.",
     "tenant.createExam.preflight.SESSION_CAPACITY_EXCEEDED":
@@ -1320,11 +1350,10 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.hostTemplates.list.CREATE_HINT": "Ma trận mới là bản sao của ma trận mặc định. Sau đó bạn có thể bỏ bớt dạng bài và chỉnh trọng số.",
     "tenant.hostTemplates.list.NAME_LABEL": "Tên ma trận",
     "tenant.hostTemplates.list.NAME_PLACEHOLDER": "VD: Chỉ thi Đọc và Nghe",
-    "tenant.hostTemplates.list.COL_CODE": "Mã",
     "tenant.hostTemplates.list.COL_VERSION": "Phiên bản",
     "tenant.hostTemplates.list.COL_NAME": "Tên",
-    "tenant.hostTemplates.list.SEARCH_PLACEHOLDER": "Tìm theo tên, mã hoặc phiên bản ma trận",
-    "tenant.hostTemplates.list.SEARCH_ARIA_LABEL": "Tìm ma trận theo tên, mã hoặc phiên bản",
+    "tenant.hostTemplates.list.SEARCH_PLACEHOLDER": "Tìm theo tên hoặc phiên bản ma trận",
+    "tenant.hostTemplates.list.SEARCH_ARIA_LABEL": "Tìm ma trận theo tên hoặc phiên bản",
     "tenant.hostTemplates.list.STATUS_FILTER_ALL": "Tất cả trạng thái",
     "tenant.hostTemplates.list.COL_STATUS": "Trạng thái",
     "tenant.hostTemplates.list.STANDARD_BADGE": "Chuẩn Pearson",
@@ -2505,9 +2534,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
       "Answers an examiner has not scored yet are counted by their AI score for now. The examiner's score is the official one and replaces it.",
     "tenant.attemptScore.overallNote":
       "Overall is only calculated when the exam covers all 4 skills.",
-    "tenant.attemptScore.scaleNote":
-      "Skill scores use the PTE scale of 10 to 90: answers that all score 0 still give 10.",
     "tenant.attemptScore.overall": "Overall",
+    "tenant.attemptScore.scale": "Score scale",
     "tenant.attemptScore.insufficient": "Insufficient data",
     "tenant.attemptScore.error": "Unable to load this student's score summary.",
     "tenant.attemptScore.skill.SPEAKING": "Speaking",
@@ -2519,6 +2547,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answers.attemptHeader": "Attempt",
     "tenant.answers.questionNumber": "No.",
     "tenant.answers.taskType": "Task Type",
+    "tenant.answers.countsFor": "Counts for",
+    "tenant.answers.allSkills": "All skills",
     "tenant.answers.aiScore": "AI Score",
     "tenant.answers.examinerScore": "Examiner score",
     "tenant.answers.finalScore": "Score",
@@ -2555,6 +2585,7 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answerDetail.audioUnavailable": "Audio recording is not available right now.",
     "tenant.answerDetail.unrecognized":
       "This answer's format could not be decoded automatically. Showing the raw submitted value below.",
+    "tenant.answerDetail.loadError": "This answer could not be loaded. Reload the page and try again.",
     "tenant.proctor.assign": "Assign Proctor",
     "tenant.proctor.empty": "No proctors assigned yet",
     "tenant.proctor.unassign": "Remove from Exam",

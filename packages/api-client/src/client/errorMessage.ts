@@ -131,6 +131,11 @@ export const USER_FACING_ERROR_MESSAGES: Record<string, string> = {
     "Students can't be added or removed while the exam is being prepared or running. Try again before it starts or after it ends.",
   ENROLLED_STUDENT_ALREADY_STARTED:
     "This student already started the exam, so they can't be removed from it.",
+  MISSING_PHOTO:
+    "Some students have no reference photo yet, so they can't be added to an exam. Upload their photos on the Students page first.",
+  PHOTO_IN_USE:
+    "This student is in an exam that hasn't finished, so the photo can't be removed. You can replace it instead.",
+  STUDENT_PHOTO_NOT_FOR_USER: "That photo upload doesn't belong to this student. Upload it again.",
   LEGACY_SESSION_CREATE_REQUIRES_NEW_WORKFLOW:
     "This exam creation form is outdated. Use the new exam workflow so the template, audience, and student rules can be checked before publishing.",
   SESSION_SUBSCRIPTION_NOT_FOUND:

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Alert, Button, Modal } from "@pte/ui";
+import { Alert, Button, Modal, useToastOnChange } from "@pte/ui";
 import type { QuestionTypeResponse, TaskTypeCapabilityResponse } from "@pte/api-client";
 import { useCreateTaskType, useTaskTypeAvailability, useUpdateTaskType } from "../api";
 import {
@@ -99,7 +99,11 @@ export const QuestionTypeEditorModal = ({
   const invalidKey = mode === "create" && !KEY_PATTERN.test(draft.taskTypeKey);
   const isSaving = createMutation.isPending || updateMutation.isPending;
   const mutationError = createMutation.isError ? createMutation.error : updateMutation.error;
-  const hasMutationError = createMutation.isError || updateMutation.isError;
+  useToastOnChange(
+    mutationError,
+    getQuestionTypeErrorMessage(mutationError, mode === "create" ? T.CREATE_ERROR : T.SAVE_ERROR),
+    "error",
+  );
   const canSave = Boolean(
     draft.taskTypeKey &&
     !invalidKey &&
@@ -175,14 +179,6 @@ export const QuestionTypeEditorModal = ({
         )}
         {availabilityKeyConflict && <Alert tone="warning">{E.KEY_ALREADY_USED}</Alert>}
         {availabilityNameConflict && <Alert tone="warning">{E.DISPLAY_NAME_ALREADY_USED}</Alert>}
-        {hasMutationError && (
-          <Alert tone="error">
-            {getQuestionTypeErrorMessage(
-              mutationError,
-              mode === "create" ? T.CREATE_ERROR : T.SAVE_ERROR,
-            )}
-          </Alert>
-        )}
         <QuestionTypeEditorFields
           mode={mode}
           draft={draft}

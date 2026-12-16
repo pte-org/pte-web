@@ -51,7 +51,7 @@ export const LevelTextEditor = ({ trait, traitName, value, disabled, text: T, on
           {banded && level > 0 && <div className="flex items-center gap-2 text-xs text-[var(--ink-secondary)]">
             <span>{thresholdLabel}</span>
             <IntegerInput label={`${traitName} · ${level} · ${thresholdLabel}`} value={thresholds[level - 1]} min={0}
-              max={RUBRIC_EDIT_CONFIG.maxThreshold} disabled={disabled} error={thresholdError} invalidText={T.thresholdInvalid}
+              max={RUBRIC_EDIT_CONFIG.maxThreshold} disabled={disabled} error={thresholdError} invalidText={T.thresholdInvalid} messageBeside
               onChange={(threshold) => onChange(withThreshold(trait, value, level, threshold))} />
           </div>}
           {state === "edited" && <Button type="button" size="sm" variant="ghost" disabled={disabled}

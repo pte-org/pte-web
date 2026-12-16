@@ -28,6 +28,7 @@ export const ATTENDANCE_VI: AttendanceMessages = {
   searchPlaceholder: "Tìm tên hoặc email...",
   refreshButton: "Tải lại",
 
+  colPhoto: "Ảnh",
   colStudent: "Thí sinh",
   colAttendance: "Điểm danh",
   colActivity: "Hoạt động bài thi",

@@ -198,6 +198,34 @@ describe("single tenant and branding", () => {
     expect(opts().enabled).toBe(false);
   });
 
+  it("fills contact email, location and contract dates from the profile and current subscription", async () => {
+    api.getTenant.mockResolvedValue(tenantResponse({ contactEmail: "host@school.vn", wardName: "Phường 1", provinceName: "Hà Nội", studentCount: 12 }));
+    api.listPlatformSubscriptions.mockResolvedValue({
+      data: [
+        { status: "EXPIRED", startsAt: "2025-01-01T00:00:00Z", expiresAt: "2025-12-31T00:00:00Z" },
+        { status: "ACTIVE", startsAt: "2026-01-01T00:00:00Z", expiresAt: "2026-12-31T00:00:00Z" },
+      ],
+    });
+    tenancyApi.useTenant("t1");
+
+    await expect(opts().queryFn?.()).resolves.toMatchObject({
+      contactEmail: "host@school.vn",
+      location: "Phường 1, Hà Nội",
+      seatsUsed: 12,
+      activatedAt: "2026-01-01T00:00:00Z",
+      expiresAt: "2026-12-31T00:00:00Z",
+    });
+    expect(api.listPlatformSubscriptions).toHaveBeenCalledWith(hoisted.apiClient, 0, 20, "t1");
+  });
+
+  it("still loads the tenant when the subscription lookup fails", async () => {
+    api.getTenant.mockResolvedValue(tenantResponse());
+    api.listPlatformSubscriptions.mockRejectedValue(new Error("forbidden"));
+    tenancyApi.useTenant("t1");
+
+    await expect(opts().queryFn?.()).resolves.toMatchObject({ id: "t1", activatedAt: null, expiresAt: null, location: null });
+  });
+
   it("branding sends null for blank values and trims the others", async () => {
     api.updateTenantBranding.mockResolvedValue(tenantResponse({ logoUrl: "u" }));
     tenancyApi.useUpdateBranding("t1");

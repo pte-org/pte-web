@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import type { QuestionGenerationPreset } from "@pte/api-client";
-import { Alert, Button, cn, TableNumberInput } from "@pte/ui";
+import { Alert, Button, cn, ConfirmDialog, TableNumberInput } from "@pte/ui";
 import {
   GENERATION_CELL_MAX,
   GENERATION_FILL_EACH_COUNT,
@@ -12,8 +12,10 @@ import type { GenerationSelectionState } from "../hooks/useGenerationSelection";
 import type { DialogMessages } from "../messages/dialog.en";
 import { formatMessage } from "../messages/useDialogMessages";
 import { isFillEachActive, type MatrixTaskType } from "../utils/generationMatrix";
+import { isSplitRow } from "../utils/generationCefr";
 import {
   isPresetActive,
+  selectionTotal,
   type GenerationSelection,
   type PresetKind,
 } from "../utils/generationSelection";
@@ -62,35 +64,36 @@ export const GenerationMatrixToolbar = ({
   // Typed freely (it can be cleared); applied only when the button is clicked, never while typing.
   const [perTypeText, setPerTypeText] = useState(String(GENERATION_FILL_EACH_COUNT));
   const perType = parsePerType(perTypeText);
-  const fillEachActive = perType !== null && isFillEachActive(state.selection, taskTypes, perType);
+  const [confirmFill, setConfirmFill] = useState(false);
+  // "Apply to all" rewrites every row: ask first when that would replace numbers already in the table.
+  const wouldReplace =
+    perType !== null &&
+    state.selection.rows.some(
+      (row) => isSplitRow(row) || row.cefrLevel !== state.selection.defaultCefr || row.count !== perType,
+    );
+  // Lit right after the click (the selection it produced), and whenever the matrix is exactly "N per type".
+  const fillEachActive =
+    (state.filledSelection !== null && state.filledSelection === state.selection) ||
+    (perType !== null && isFillEachActive(state.selection, taskTypes, perType));
   const presetLabel = (kind: PresetKind): string =>
     kind === "FULL" ? messages.presetFull : messages[`preset${kind}`];
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-sm text-[var(--ink-muted)]">{messages.matrixStartFrom}</span>
-        <Button
-          size="sm"
-          variant="secondary"
-          disabled={!last}
-          onClick={() => last && state.restore(last)}
-        >
-          {messages.matrixSameAsLast}
-        </Button>
-        <span className="flex items-center gap-1">
+        {last ? (
           <Button
             size="sm"
-            variant={fillEachActive ? "primary" : "secondary"}
-            aria-pressed={fillEachActive}
-            disabled={perType === null}
-            onClick={() => {
-              // Like the presets: a second click on the active shortcut takes it back off.
-              if (fillEachActive) state.clear();
-              else if (perType !== null) state.fillEach(taskTypes, perType, cap);
-            }}
+            variant="secondary"
+            disabled={fillEachActive}
+            title={messages.matrixSameAsLastHint}
+            onClick={() => state.restore(last)}
           >
-            {formatMessage(messages.matrixFillEach, { count: perType ?? perTypeText })}
+            {messages.matrixSameAsLast}
           </Button>
+        ) : null}
+        <span className="flex items-center gap-2 rounded-lg border border-[var(--shell-border)] px-2 py-1">
+          <span className="text-sm text-[var(--ink-secondary)]">{messages.matrixFillEachLead}</span>
           <TableNumberInput
             width="sm"
             min={1}
@@ -101,21 +104,47 @@ export const GenerationMatrixToolbar = ({
             value={perTypeText}
             onChange={(event) => setPerTypeText(event.target.value)}
           />
+          <Button
+            size="sm"
+            variant={fillEachActive ? "primary" : "secondary"}
+            aria-pressed={fillEachActive}
+            disabled={perType === null}
+            onClick={() => {
+              // Like the presets: a second click on the active shortcut takes it back off.
+              if (fillEachActive) state.clear();
+              else if (wouldReplace) setConfirmFill(true);
+              else if (perType !== null) state.fillEach(taskTypes, perType, cap);
+            }}
+          >
+            {messages.matrixFillEach}
+          </Button>
         </span>
-        {presetKinds.map((kind) => {
-          const active = isPresetActive(state.selection, presets, kind, supported);
-          return (
-            <Button
-              key={kind}
-              size="sm"
-              variant={active ? "primary" : "secondary"}
-              aria-pressed={active}
-              onClick={() => state.preset(kind, presets, cap, supported, shares)}
-            >
-              {presetLabel(kind)}
-            </Button>
-          );
-        })}
+        {presetKinds.length > 0 ? (
+          <>
+            <span aria-hidden className="h-6 w-px bg-[var(--shell-border)]" />
+            <span className="text-sm text-[var(--ink-muted)]">{messages.matrixPresetsLead}</span>
+          </>
+        ) : null}
+        {presetKinds
+          // Full means the whole exam per the template, which "fill evenly" contradicts, so it is hidden meanwhile.
+          .filter((kind) => !(fillEachActive && kind === "FULL"))
+          .map((kind) => {
+            // The skill buttons combine freely; only "fill evenly" locks them (it already covers every skill).
+            const active =
+              !fillEachActive && isPresetActive(state.selection, presets, kind, supported);
+            return (
+              <Button
+                key={kind}
+                size="sm"
+                variant={active ? "primary" : "secondary"}
+                aria-pressed={active}
+                disabled={fillEachActive}
+                onClick={() => state.preset(kind, presets, cap, supported, shares)}
+              >
+                {presetLabel(kind)}
+              </Button>
+            );
+          })}
         <span className="ml-auto flex gap-1">
           <Button
             size="sm"
@@ -125,16 +154,49 @@ export const GenerationMatrixToolbar = ({
           >
             {messages.matrixClear}
           </Button>
-          <Button size="sm" variant="ghost" disabled={!state.canUndo} onClick={state.undo}>
+          <Button
+            size="sm"
+            variant="ghost"
+            title={messages.matrixUndoHint}
+            disabled={!state.canUndo}
+            onClick={state.undo}
+          >
             {messages.matrixUndo}
           </Button>
         </span>
       </div>
+      {presetKinds.length > 0 ? (
+        <p className="text-xs text-[var(--ink-muted)]">
+          {formatMessage(messages.matrixCefrNote, { level: state.selection.defaultCefr })}
+        </p>
+      ) : null}
+      {presetKinds.length > 0 ? (
+        <p className="hidden text-sm text-[var(--ink-secondary)] xl:block">
+          {formatMessage(messages.presetMultiplierHint, { count: state.multiplier })}
+        </p>
+      ) : null}
       {state.overCapTotal !== null ? (
         <Alert tone="warning">
           {formatMessage(messages.presetOverCap, { total: state.overCapTotal, cap })}
         </Alert>
       ) : null}
+      <ConfirmDialog
+        open={confirmFill}
+        title={messages.fillEachConfirmTitle}
+        description={formatMessage(messages.fillEachConfirmDescription, {
+          total: selectionTotal(state.selection),
+          perType: perType ?? perTypeText,
+          level: state.selection.defaultCefr,
+        })}
+        confirmLabel={messages.fillEachConfirmReplace}
+        cancelLabel={messages.fillEachConfirmKeep}
+        tone="warning"
+        onConfirm={() => {
+          setConfirmFill(false);
+          if (perType !== null) state.fillEach(taskTypes, perType, cap);
+        }}
+        onClose={() => setConfirmFill(false)}
+      />
     </div>
   );
 };

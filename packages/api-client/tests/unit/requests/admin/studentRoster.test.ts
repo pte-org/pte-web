@@ -27,4 +27,14 @@ describe("student roster request contract", () => {
       `${STUDENT_ROSTER_ENDPOINTS.roster}?page=1&size=25&search=Nguyen&programPublicId=program-1&status=SUSPENDED`,
     );
   });
+
+  it("sends the photo status filter so a paged list can show only students without a photo", async () => {
+    const client = fakeClient();
+
+    await listStudentRoster(client, { page: 0, size: 20, photoStatus: "MISSING" });
+
+    expect(client.request).toHaveBeenCalledWith(
+      `${STUDENT_ROSTER_ENDPOINTS.roster}?page=0&size=20&photoStatus=MISSING`,
+    );
+  });
 });

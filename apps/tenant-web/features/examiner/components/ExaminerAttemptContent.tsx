@@ -57,7 +57,8 @@ export const ExaminerAttemptContent = ({ state }: ExaminerAttemptContentProps): 
           {currentAnswer.ai && currentAnswer.aiReference?.availability !== "AVAILABLE" && (
             <Disclosure title={T.AI_DETAILS}><AiScoreDetail ai={currentAnswer.ai} /></Disclosure>
           )}
-          <AiTraitExplanation answer={currentAnswer} />
+          <AiTraitExplanation rubric={currentAnswer.rubric} ai={currentAnswer.ai}
+            traitScores={currentAnswer.aiReference?.traitScores} />
         </>}
       </ExaminerColumn>
 

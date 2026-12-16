@@ -21,6 +21,7 @@ import {
   StatusBadge,
   useLocale,
   type DataTableColumn,
+  useToastOnChange,
 } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useOrgLabels } from "@/features/orgLabels/useOrgLabels";
@@ -47,6 +48,8 @@ import {
   type SendPasswordEmailTarget,
 } from "../utils/sendPasswordEmail";
 import { useAssignStudentsDeeplink } from "./useAssignStudentsDeeplink";
+import { StudentPhotoEditor } from "@/features/studentPhoto/components/StudentPhotoEditor";
+import { useStudentPhotoText } from "@/features/studentPhoto/hooks/useStudentPhotoText";
 import {
   GeneratedCredentialsModal,
   useGenerateStudentCredentials,
@@ -54,10 +57,12 @@ import {
 import type { GeneratedCredentials } from "@/features/userManagement";
 
 type StudentStatusFilter = "" | "ACTIVE" | "SUSPENDED";
+type StudentPhotoFilter = "" | "HAS" | "MISSING";
 
 export const StudentSearchView = (): ReactElement => {
   const labels = useOrgLabels();
   const { t } = useLocale();
+  const photoText = useStudentPhotoText();
   const text = {
     add: t("tenant.students.add", STUDENT_SEARCH_ACTIONS_TEXT.add),
     import: t("tenant.students.import", STUDENT_SEARCH_ACTIONS_TEXT.import),
@@ -142,6 +147,11 @@ export const StudentSearchView = (): ReactElement => {
     allStatuses: t("tenant.students.allStatuses", "All statuses"),
   };
   const statusLabels = { ACTIVE: text.active, SUSPENDED: text.suspended };
+  const photoFilterOptions = [
+    { value: "", label: photoText.filterAll },
+    { value: "HAS", label: photoText.filterHas },
+    { value: "MISSING", label: photoText.filterMissing },
+  ];
   const statusFilterOptions = [
     { value: "", label: text.allStatuses },
     { value: "ACTIVE", label: text.active },
@@ -152,6 +162,7 @@ export const StudentSearchView = (): ReactElement => {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StudentStatusFilter>("");
+  const [photoFilter, setPhotoFilter] = useState<StudentPhotoFilter>("");
   const [manageMode, setManageMode] = useState<"add" | "import" | null>(null);
   const [guardOpen, setGuardOpen] = useState(false);
   const [studentToSuspend, setStudentToSuspend] = useState<StudentRosterRow | null>(null);
@@ -225,6 +236,7 @@ export const StudentSearchView = (): ReactElement => {
     programPublicId: programPublicId || undefined,
     classPublicId: classPublicId || undefined,
     status: statusFilter || undefined,
+    photoStatus: photoFilter || undefined,
   };
   const roster = useStudentRoster(rosterQuery);
   const suspend = useSuspendStudent();
@@ -234,9 +246,8 @@ export const StudentSearchView = (): ReactElement => {
   const visibleResult = isNewFilterPending ? undefined : roster.data;
   const rows = visibleResult?.data ?? [];
   const queryError = errorMessage(roster.error);
-  const mutationError = errorMessage(
-    suspend.error ?? reactivate.error ?? generateCredentials.error,
-  );
+  const mutationFailure = suspend.error ?? reactivate.error ?? generateCredentials.error;
+  useToastOnChange(mutationFailure, errorMessage(mutationFailure), "error");
 
   const resetPage = (): void => {
     setKeepPreviousRows(false);
@@ -258,6 +269,11 @@ export const StudentSearchView = (): ReactElement => {
     }
     setProgramPublicId(value);
     setClassPublicId("");
+    resetPage();
+  };
+
+  const handlePhotoFilterChange = (value: StudentPhotoFilter): void => {
+    setPhotoFilter(value);
     resetPage();
   };
 
@@ -314,6 +330,11 @@ export const StudentSearchView = (): ReactElement => {
       ),
     },
     {
+      key: "photo",
+      header: photoText.columnHeader,
+      cell: (row) => <StudentPhotoEditor student={row} />,
+    },
+    {
       key: "email",
       header: text.email,
       cell: (row) => (
@@ -364,7 +385,6 @@ export const StudentSearchView = (): ReactElement => {
       )}
 
       {queryError && <Alert tone="error">{queryError || text.loadFailed}</Alert>}
-      {mutationError && <Alert tone="error">{mutationError}</Alert>}
       {roster.isFetching && visibleResult && <Alert tone="info">{text.syncing}</Alert>}
       {guardOpen && (
         <div className="flex items-start justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -420,6 +440,18 @@ export const StudentSearchView = (): ReactElement => {
                 variant="table"
                 onChange={(event) =>
                   handleStatusFilterChange(event.target.value as StudentStatusFilter)
+                }
+              />
+            </div>
+            <div className="w-full sm:w-auto sm:min-w-[150px]">
+              <Select
+                id="student-photo-filter"
+                aria-label={photoText.filterLabel}
+                options={photoFilterOptions}
+                value={photoFilter}
+                variant="table"
+                onChange={(event) =>
+                  handlePhotoFilterChange(event.target.value as StudentPhotoFilter)
                 }
               />
             </div>

@@ -33,10 +33,6 @@ export const CATEGORY_VARIANTS: Record<TicketCategory, BadgeVariant> = {
   GENERAL_FEEDBACK: "neutral",
 };
 
-export const ENTITY_TYPE_LABELS = {
-  EXAM_SESSION: "Exam Session",
-  QUESTION: "Question",
-} as const;
 
 export const SUPPORT_TICKETS_TEXT = {
   TITLE: "Support Tickets",
@@ -100,22 +96,9 @@ export const CREATE_TICKET_ERRORS = {
   DESCRIPTION_TOO_LONG: "Description must be 2000 characters or fewer.",
 } as const;
 
-export const REPORT_QUESTION_TEXT = {
-  TITLE: "Report Question Issue",
-  QUESTION_ID_LABEL: "Question ID",
-  DESCRIPTION_LABEL: "Describe the issue",
-  DESCRIPTION_PLACEHOLDER: "What is wrong with this question? (max 2000 characters)",
-  CANCEL: "Cancel",
-  SUBMIT: "Submit Report",
-  SUCCESS_TOAST: "Your report has been submitted.",
-} as const;
 
 export const EMPTY_CREATE_TICKET: CreateTicketInput = {
   category: "",
   description: "",
 };
 
-export const CATEGORY_OPTIONS = [
-  { value: "BUG", label: CATEGORY_LABELS.BUG },
-  { value: "GENERAL_FEEDBACK", label: CATEGORY_LABELS.GENERAL_FEEDBACK },
-] as const;

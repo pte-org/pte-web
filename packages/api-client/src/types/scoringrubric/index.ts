@@ -1,6 +1,8 @@
 // Mirrors pte-api's com.pte.scoring.internal.rubric.dto records (vendor-only read API of the platform rubric).
 // Structure and level descriptions come from the code catalog; numbers come from the rubric version row.
 
+import type { FormulaBlock, FormulaErrorResponse, ScoreRounding } from "../skillformula";
+
 export type RubricVersionStatus = "DRAFT" | "PENDING" | "ACTIVE" | "REJECTED" | "RETIRED";
 export interface SimulationTextMetrics {
   wordCount: number;
@@ -24,11 +26,11 @@ export interface RubricSimulationResponse {
   formBand: number | null;
   scoreTrace: import("../scoreexplanation").ScoreTraceResponse;
   /**
-   * The two sums the percentage is divided from (Σ contributions, Σ effective weights). Null when a gate zeroed the
+   * The two sums the percentage is divided from (Σ achieved, Σ maximum). Null when a gate zeroed the
    * item, since the scorer stops before adding up; absent from an older server.
    */
-  totalContribution?: number | null;
-  totalWeight?: number | null;
+  totalAchieved?: number | null;
+  totalMax?: number | null;
 }
 export type RubricTraitSource = "AI_LLM" | "AZURE" | "MECHANICAL" | "OBJECTIVE";
 
@@ -40,14 +42,12 @@ export interface RubricLevelResponse {
 
 /** One trait; `maxScore` is null for a per-word scale (Read Aloud Content), whose maximum is the word count. */
 export interface RubricTraitDetailsResponse {
-  defaultWeight?: number;
   key: string;
   displayNameVi: string;
   displayNameEn: string;
   maxScore: number | null;
   perWord: boolean;
   source: RubricTraitSource | string;
-  weight: number;
   /** The version's level texts; {@link pearsonLevels} are the Score Guide's. */
   levels: RubricLevelResponse[];
   pearsonLevels?: RubricLevelResponse[];
@@ -115,6 +115,10 @@ export interface TaskTypeRubricResponse {
   formBands: RubricFormBandResponse[] | null;
   objectiveRule: RubricObjectiveRuleResponse | null;
   azureMapping: AzureMappingResponse | null;
+  /** The task type's own item score formula; null or absent for the default `Σ achieved / Σ maximum × 100`. */
+  itemFormula?: FormulaBlock[] | null;
+  /** How the formula's result becomes the item score; absent from an older server, which rounds half up. */
+  itemRounding?: ScoreRounding;
 }
 
 /** A rubric version's metadata (its parameters are read per task type). */
@@ -141,7 +145,6 @@ export interface RubricVersionResponse {
 }
 
 export interface RubricTaskParameters {
-  traitWeights: Record<string, number>;
   traitScales: Record<string, number | "PER_WORD">;
   formBands: RubricFormBandResponse[] | null;
   gateEnabled: Record<string, boolean>;
@@ -149,7 +152,71 @@ export interface RubricTaskParameters {
   levelTexts?: Record<string, string[]>;
   /** Thresholds of levels 1..N per trait; omitted when the version keeps the defaults. */
   levelThresholds?: Record<string, number[]>;
+  /** Omitted for the default formula. A variable is `score:<TRAIT>` or `max:<TRAIT>`. */
+  itemFormula?: FormulaBlock[];
+  /** Omitted for half up. */
+  itemRounding?: ScoreRounding;
 }
+
+/** Checks a formula being written against the task's parameters as the editor has them. */
+export interface ItemFormulaCheckRequest {
+  taskType: string;
+  /** Null checks the default formula. */
+  blocks: FormulaBlock[] | null;
+  taskParameters: RubricTaskParameters;
+  /** One set of trait points to work the score out for. */
+  sample?: { traitScores: Record<string, number>; wordCount: number | null };
+}
+
+/** Trait points the formula cannot be used for, one example of each kind. */
+export interface ItemFormulaViolation {
+  code: string;
+  traitScores: Record<string, number>;
+  wordCount: number | null;
+}
+
+export interface ItemFormulaCheckResponse {
+  valid: boolean;
+  errors: FormulaErrorResponse[];
+  violations: ItemFormulaViolation[];
+  /** The lowest and highest results before rounding; null when the blocks do not make a formula. */
+  minValue: number | null;
+  maxValue: number | null;
+  expression: string | null;
+  /** `gate` is the trait whose 0 zeroed the item. Null when no sample was asked for or it could not be scored. */
+  sample: { itemScore: number; gate: string | null } | null;
+}
+
+/** One trait of the version in force: `max` is null for a trait scored per word; a 0 on a `gate` zeroes the item. */
+export interface PublishedItemTrait {
+  key: string;
+  max: number | null;
+  gate: boolean;
+}
+
+/** How the version in force scores one trait-scored task type. */
+export interface PublishedItemRule {
+  taskType: string;
+  traits: PublishedItemTrait[];
+  /** Null for the default formula. */
+  formula: FormulaBlock[] | null;
+  rounding: ScoreRounding;
+}
+
+/** Made-up points for one item; `wordCount` only for a task type with a trait scored per word. */
+export interface PublishedItemSample {
+  taskType: string;
+  traitScores: Record<string, number>;
+  wordCount: number | null;
+}
+
+export interface PublishedItemScore {
+  taskType: string;
+  itemScore: number;
+  /** The trait whose 0 zeroed the item; null when the formula gave the score. */
+  gate: string | null;
+}
+
 export interface RubricParametersDocument {
   azureBandMappingVersion: number;
   taskTypes: Record<string, RubricTaskParameters>;
@@ -157,6 +224,7 @@ export interface RubricParametersDocument {
 export interface RubricWriteRequest { parameters: RubricParametersDocument; expectedLockVersion?: number }
 export interface RubricStatusRequest {
   action: "SUBMIT" | "ACTIVATE" | "REJECT" | "DISCARD";
+  /** Read for REJECT only. */
   reason?: string;
   expectedActiveVersionPublicId?: string;
   confirmedDiffDigest?: string;
@@ -173,5 +241,4 @@ export interface RubricActivationAuditResponse {
   actorUserPublicId: string;
   activatedAt: string;
   diffSummary: string | null;
-  reason: string | null;
 }

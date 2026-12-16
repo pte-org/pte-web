@@ -20,6 +20,18 @@ export interface JobReplay {
 export interface ReplayPace {
   charsPerSecond: number;
   pauseEachStep: boolean;
+  /** Nothing plays: the batch was paused, so the round the server stopped must not go on on screen. */
+  frozen?: boolean;
+}
+
+/**
+ * Where a question's replay stood, kept across a reload of the page: the step by its key and rank (a script read
+ * again after a reload may hold its steps at other indexes) and how much of its text was typed.
+ */
+export interface ReplayMark {
+  key: string;
+  rank: number;
+  charMilli: number;
 }
 
 export interface FocusedQuestion {
@@ -52,4 +64,6 @@ export interface ReplayState {
   /** The jobs the page replays, in run order. */
   followed: readonly string[];
   slots: ReplaySlots;
+  /** By `playheadKey`: where questions stood before a reload, placed once their script is read again. */
+  marks?: Readonly<Record<string, ReplayMark>>;
 }

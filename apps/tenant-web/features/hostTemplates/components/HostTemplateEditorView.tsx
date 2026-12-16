@@ -12,6 +12,7 @@ import {
   UnsavedChangesGuard,
   useDashboardBreadcrumbLabel,
   useToast,
+  useToastOnChange,
 } from "@pte/ui";
 import type { ScoreTemplateItemRequest, ScoreTemplateResponse } from "@pte/api-client";
 import { errorMessage } from "@/features/examoperations/errorMessage";
@@ -139,8 +140,11 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
   );
   const canSave = editable && dirty && items.length > 0 && name.trim().length > 0;
 
-  const submitError =
-    templateActionError(save.error, listText) ?? templateActionError(activate.error, listText);
+  useToastOnChange(
+    save.error ?? activate.error,
+    templateActionError(save.error, listText) ?? templateActionError(activate.error, listText),
+    "error",
+  );
 
   const handleSave = (onSaved?: () => void): void => {
     const badCounts = findInvalidCounts(items);
@@ -202,7 +206,6 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
         </div>
       )}
       {!editable && !isDefault && <Alert tone="info">{text.READ_ONLY}</Alert>}
-      {submitError && <Alert tone="error">{submitError}</Alert>}
       {items.length === 0 && <Alert tone="warning">{text.NO_TASKS}</Alert>}
       {editable && shortTypes > 0 && (
         <p className="text-xs text-[var(--blush-action)]">

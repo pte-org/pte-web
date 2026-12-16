@@ -4,6 +4,9 @@ export interface SkillScoreResponse {
   sufficientData: boolean;
   /** Sum of the pinned template weights that had publishable scores. */
   appliedWeight: number | null;
+  /** The range the score is on; null or absent when there is none. */
+  scaleMin?: number | null;
+  scaleMax?: number | null;
 }
 
 export interface ReportResponse {

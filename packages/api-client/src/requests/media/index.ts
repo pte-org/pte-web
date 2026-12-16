@@ -3,7 +3,7 @@ import type { QuestionPool } from "../../types/question";
 
 export interface CloudinaryUploadRequest {
   contentType: string;
-  assetKind: "AUDIO_PROMPT" | "IMAGE_PROMPT";
+  assetKind: "AUDIO_PROMPT" | "IMAGE_PROMPT" | "STUDENT_PHOTO";
   sizeBytes: number;
   /** Pool of the question the file is for; the server files it under that pool's folder. */
   pool?: QuestionPool;
@@ -18,6 +18,8 @@ export interface CloudinaryUploadResponse {
   folder: string;
   resourceType: string;
   expiresInSeconds: number;
+  /** Formats the signature allows; must be sent back unchanged as `allowed_formats`. Absent when unrestricted. */
+  allowedFormats?: string | null;
 }
 
 export interface CloudinaryCompleteRequest {
@@ -64,4 +66,53 @@ export function completeCloudinaryUpload(
 
 export function getMediaPreview(client: ApiClient, id: string): Promise<MediaPreviewResponse> {
   return client.request<MediaPreviewResponse>(MEDIA_ENDPOINTS.preview(id));
+}
+
+/** Cloudinary's reply to a direct upload; only the fields the server's `complete` step needs. */
+interface CloudinaryUploadResult {
+  public_id: string;
+  asset_id: string;
+  secure_url: string;
+  resource_type: string;
+  format?: string;
+  bytes?: number;
+  version?: number;
+  signature?: string;
+}
+
+/**
+ * Uploads one student photo straight to Cloudinary with the server-signed request and confirms it with the
+ * server. Returns the media id to bind to the student with `setStudentPhoto`.
+ *
+ * The signature covers `allowed_formats`, so it is sent back exactly as the server returned it; without it
+ * Cloudinary rejects the upload as an invalid signature.
+ */
+export async function uploadStudentPhoto(client: ApiClient, file: File): Promise<string> {
+  const signed = await requestCloudinaryUpload(client, {
+    contentType: file.type,
+    assetKind: "STUDENT_PHOTO",
+    sizeBytes: file.size,
+  });
+  const body = new FormData();
+  body.append("file", file);
+  body.append("api_key", signed.apiKey);
+  body.append("timestamp", signed.timestamp);
+  body.append("signature", signed.signature);
+  body.append("folder", signed.folder);
+  body.append("public_id", signed.mediaPublicId);
+  if (signed.allowedFormats) body.append("allowed_formats", signed.allowedFormats);
+  const response = await fetch(signed.uploadUrl, { method: "POST", body });
+  if (!response.ok) throw new Error("Photo upload failed");
+  const uploaded = (await response.json()) as CloudinaryUploadResult;
+  await completeCloudinaryUpload(client, signed.mediaPublicId, {
+    publicId: uploaded.public_id,
+    assetId: uploaded.asset_id,
+    secureUrl: uploaded.secure_url,
+    resourceType: uploaded.resource_type,
+    format: uploaded.format,
+    bytes: uploaded.bytes,
+    version: uploaded.version,
+    signature: uploaded.signature,
+  });
+  return signed.mediaPublicId;
 }

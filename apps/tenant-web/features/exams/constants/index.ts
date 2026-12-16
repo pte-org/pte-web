@@ -4,7 +4,7 @@ import type {
   ReusePolicy,
   SessionStatus,
 } from "@pte/api-client";
-import type { CreateSessionInput, ExamSkill } from "../types";
+import type { ExamSkill } from "../types";
 
 export * from "./answers";
 
@@ -108,26 +108,6 @@ export const SESSION_STATUS_VARIANT = {
   CANCELLED: "danger",
 } as const;
 
-export const CREATE_SESSION_TEXT = {
-  TITLE: "Create Exam",
-  SECTION_CONTENT: "Exam Content",
-  NAME_LABEL: "Exam name",
-  NAME_PLACEHOLDER: "e.g. Mid-term PTE Mock Test",
-  SUBSCRIPTION_LABEL: "Subscription",
-  SUBSCRIPTION_PLACEHOLDER: "Select an active subscription",
-  PLAN_FALLBACK: "Plan",
-  SUBSCRIPTION_OPTION: (planName: string, licenseKey: string) => `${planName} — ${licenseKey}`,
-  NO_ACTIVE_SUBSCRIPTIONS:
-    "No active subscription yet — buy a plan or contact PTEPrep for a contract grant.",
-  SKILLS_LABEL: "Skills",
-  OPENS_AT_LABEL: "Opens at",
-  CLOSES_AT_LABEL: "Closes at",
-  CAPACITY_LABEL: "Capacity",
-  CAPACITY_PLACEHOLDER: "e.g. 30",
-  CANCEL: "Cancel",
-  SUBMIT: "Create Exam",
-  SUBMITTING: "Creating...",
-} as const;
 
 export const CREATE_EXAM_WIZARD_TEXT = {
   TITLE: "Create exam",
@@ -188,6 +168,7 @@ export const CREATE_EXAM_WIZARD_TEXT = {
   SELECT_ALL_FILTERED: "Select all students in this list",
   SELECT_STUDENT: "Select student",
   NO_CLASS_BADGE: "No class",
+  MISSING_PHOTO_REASON: "Missing photo — upload one on the Students page",
   BUSY_REASON:
     "Busy: {exam}",
   BUSY_SELECTED:
@@ -246,6 +227,8 @@ export const CREATE_EXAM_WIZARD_TEXT = {
     AUDIENCE_EMPTY: "No students were found from the selected audience sources.",
     AUDIENCE_NO_ELIGIBLE: "No students remain eligible after applying the reuse rule.",
     AUDIENCE_CONFLICT_BLOCKED: "Some students have a schedule conflict with another exam.",
+    AUDIENCE_MISSING_PHOTO:
+      "Some students have no reference photo. Upload their photos on the Students page, or remove them from the exam.",
     AUDIENCE_ALL_TIME_CONFLICT:
       "Every selected student already has another exam at this time, so this exam would have nobody to sit it. Pick another time or add other students.",
     AUDIENCE_CHANGED_REQUIRES_REGENERATION:
@@ -310,26 +293,7 @@ export const EXAM_SKILL_OPTIONS: { value: ExamSkill; label: string }[] = [
   { value: "LISTENING", label: "Listening" },
 ];
 
-export const CREATE_SESSION_ERRORS = {
-  NAME_REQUIRED: "Exam name is required.",
-  SUBSCRIPTION_REQUIRED: "Select a subscription.",
-  SKILLS_REQUIRED: "Select at least 1 skill (up to 4).",
-  OPENS_AT_REQUIRED: "Opens-at date/time is required.",
-  OPENS_AT_FUTURE: "Opens-at must be in the future.",
-  CLOSES_AT_REQUIRED: "Closes-at date/time is required.",
-  CLOSES_AT_AFTER_OPENS: "Closes-at must be after opens-at.",
-  CAPACITY_REQUIRED: "Capacity is required.",
-  CAPACITY_POSITIVE: "Capacity must be a positive whole number.",
-} as const;
 
-export const EMPTY_CREATE_SESSION: CreateSessionInput = {
-  name: "",
-  subscriptionPublicId: "",
-  skills: [],
-  opensAt: "",
-  closesAt: "",
-  capacity: "",
-};
 
 export const SESSION_DETAIL_TEXT = {
   BACK: "Back to Exams",
@@ -480,20 +444,6 @@ export const EXAMINER_ASSIGNMENT_TEXT = {
   NEW_EXAMINER: "New Examiner",
 } as const;
 
-export const EXAM_PREVIEW_TEXT = {
-  TITLE: "Exam Preview",
-  ANSWER_KEY_NOTICE: "Correct answers and scoring keys are hidden in this preview.",
-  ITEM_COUNT: (count: number) => `${count} question${count === 1 ? "" : "s"}`,
-  OPTIONS: "Options",
-  AUDIO: "Audio prompt",
-  WORD_COUNT: (min: number | null, max: number | null) => {
-    if (min !== null && max !== null) return `${min}–${max} words`;
-    if (min !== null) return `At least ${min} words`;
-    if (max !== null) return `Up to ${max} words`;
-    return "";
-  },
-  UNAVAILABLE: "The published exam questions are not available yet.",
-} as const;
 
 export const PROCTOR_SECTION_TEXT = {
   ASSIGN_PROCTOR: "Assign Proctor",

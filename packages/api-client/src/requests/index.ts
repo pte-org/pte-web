@@ -20,6 +20,7 @@ export * from "./reporting/reports";
 export * from "./scoring/examiner";
 export * from "./scoretemplate";
 export * from "./scoringrubric";
+export * from "./skillformula";
 export * from "./hostexamtemplate";
 export * from "./assessment";
 export * from "./admin/organizations";
@@ -62,6 +63,12 @@ export {
   followQuestionGenerationJob,
 } from "./generation";
 export {
+  QUESTION_GENERATION_STEP_ENDPOINTS,
+  setQuestionGenerationJobStepByStep,
+  setQuestionGenerationBatchStepByStep,
+  continueQuestionGenerationJob,
+} from "./generationSteps";
+export {
   QUESTION_VOICE_ENDPOINTS,
   getQuestionVoiceCatalog,
   getQuestionVoiceSample,
@@ -74,6 +81,7 @@ export {
   getQuestionGenerationBatchQuestions,
   listQuestionGenerationBatches,
   cancelQuestionGenerationBatch,
+  cancelQuestionGenerationBatchChild,
   pauseQuestionGenerationBatch,
   resumeQuestionGenerationBatch,
   deleteQuestionGenerationBatchDrafts,

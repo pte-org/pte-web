@@ -39,6 +39,8 @@ export interface GenerationSelection {
   rows: readonly SelectionRow[];
   /** The rows were spread over the active template's CEFR mix by the "full exam" preset. */
   spreadByMix?: boolean;
+  /** A cell was typed after the mix spread the rows: the table is no longer "the template mix", though it still rescales. */
+  mixEdited?: boolean;
 }
 
 export type PresetKind = "FULL" | GenerationSection;
@@ -127,7 +129,15 @@ export function applyPreset(
   const kept = full ? [] : selection.rows.filter((row) => row.section !== kind);
   // A second click on an already applied preset clears what it ticked, so the buttons work as toggles.
   if (isPresetActive(selection, presets, kind, supported))
-    return { ok: true, selection: { ...selection, rows: kept, spreadByMix: full ? false : selection.spreadByMix } };
+    return {
+      ok: true,
+      selection: {
+        ...selection,
+        rows: kept,
+        spreadByMix: full ? false : selection.spreadByMix,
+        mixEdited: full ? false : selection.mixEdited,
+      },
+    };
   const presetRows = chosen.map((preset) =>
     newRow(preset.taskType, preset.section, selection.defaultCefr, preset.maxCount * scale),
   );
@@ -137,6 +147,7 @@ export function applyPreset(
     ...selection,
     rows: [...kept, ...(spread ? spreadRows(presetRows, shares) : presetRows)],
     spreadByMix: full ? spread : selection.spreadByMix,
+    mixEdited: full ? false : selection.mixEdited,
   };
   const total = selectionTotal(next);
   return total > cap ? { ok: false, reason: "OVER_CAP", total } : { ok: true, selection: next };
@@ -233,21 +244,31 @@ export function validateSelection(
   return null;
 }
 
-/** One batch row per ticked task type, or per level holding questions of a split one (the server splits large rows). */
+/**
+ * One batch row per ticked task type, or per level holding questions of a split one (the server splits large rows).
+ * Each topic line is one question: a split type hands its lines to its levels in order, so two levels never reuse
+ * the first topic, and the server leaves questions past the last line to the model.
+ */
 export function toBatchRequest(
   selection: GenerationSelection,
 ): QuestionGenerationBatchCreateRequest {
   return {
     pool: selection.pool,
-    rows: selection.rows.flatMap((row) =>
-      expandLevels(row).map(({ cefrLevel, count }) => ({
-        taskType: row.taskType,
-        cefrLevel,
-        count,
-        topicHints: rowTopics(selection, row),
-        imageKind: row.taskType === DESCRIBE_IMAGE_TASK ? row.imageKind : null,
-      })),
-    ),
+    rows: selection.rows.flatMap((row) => {
+      const topics = rowTopics(selection, row);
+      let used = 0;
+      return expandLevels(row).map(({ cefrLevel, count }) => {
+        const topicHints = topics.slice(used, used + count);
+        used += count;
+        return {
+          taskType: row.taskType,
+          cefrLevel,
+          count,
+          topicHints,
+          imageKind: row.taskType === DESCRIBE_IMAGE_TASK ? row.imageKind : null,
+        };
+      });
+    }),
   };
 }
 

@@ -8,6 +8,7 @@ import { useQuestionTypes } from "@/features/questiontemplate/api";
 import { SCORE_TEMPLATE_ALL_TAB } from "@/features/scoretemplate/constants";
 import { useSectionTabItems } from "@/features/scoretemplate/useSectionTabItems";
 import { sectionTone } from "@/lib/chipTones";
+import { SectionPillTabs } from "./SectionPillTabs";
 import type { PreviewTiming, QuestionPreviewDraft } from "../types";
 import { ExamScreenPreview } from "./ExamScreenPreview";
 import { QuestionEditorForm } from "./QuestionEditorForm";
@@ -20,8 +21,8 @@ interface QuestionEditorWithPreviewProps {
   onCancel?: () => void;
   /** Empties the form for the next question (a new question only). */
   onReset?: () => void;
-  /** How the skill filter looks: underlined tabs, or a compact switch when another tab row sits above it. */
-  skillTabsVariant?: "minimal" | "segmented";
+  /** How the skill filter looks: underlined tabs, or a compact switch when another tab row sits above it, or icon pills as on the question list. */
+  skillTabsVariant?: "minimal" | "segmented" | "pills";
   /** Preparation and answer time of a task type in the exam template, shown in the preview. */
   timingFor?: (taskType: string) => PreviewTiming | null;
   /** The exam section whose tab is selected first; every section when omitted. */
@@ -91,13 +92,21 @@ export const QuestionEditorWithPreview = ({
   if (isLoading) return <LoadingState rows={8} />;
   return (
     <div className="flex flex-col gap-5">
-      <Tabs
-        id="question-editor-section-tabs"
-        items={sectionItems}
-        value={section}
-        onChange={setSection}
-        variant={skillTabsVariant}
-      />
+      {skillTabsVariant === "pills" ? (
+        <SectionPillTabs
+          value={section}
+          onChange={setSection}
+          counts={Object.fromEntries(sectionItems.map((item) => [item.id, Number(item.count ?? 0)]))}
+        />
+      ) : (
+        <Tabs
+          id="question-editor-section-tabs"
+          items={sectionItems}
+          value={section}
+          onChange={setSection}
+          variant={skillTabsVariant}
+        />
+      )}
       {workspace}
     </div>
   );

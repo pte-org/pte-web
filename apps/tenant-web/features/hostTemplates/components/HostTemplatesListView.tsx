@@ -23,6 +23,7 @@ import {
   BanIcon,
   type ActionMenuItem,
   type BadgeVariant,
+  useToastOnChange,
 } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useActiveScoreTemplate } from "@/features/exams/api";
@@ -129,9 +130,9 @@ export const HostTemplatesListView = (): ReactElement => {
     }
     return actions;
   };
-  const actionError = [clone.error, activate.error, retire.error, remove.error]
-    .map((error) => templateActionError(error, text))
-    .find(Boolean);
+  const actionFailure = clone.error ?? activate.error ?? retire.error ?? remove.error;
+  useToastOnChange(actionFailure, templateActionError(actionFailure, text), "error");
+  useToastOnChange(create.error, errorMessage(create.error), "error");
 
   const closeCreate = (): void => {
     setCreateOpen(false);
@@ -163,28 +164,11 @@ export const HostTemplatesListView = (): ReactElement => {
   return (
     <div className="flex flex-col gap-5">
       {Boolean(error) && <Alert tone="error">{errorMessage(error, text.LOAD_FAILED)}</Alert>}
-      {actionError && <Alert tone="error">{actionError}</Alert>}
 
       <DataTable
         searchPlaceholder={text.SEARCH_PLACEHOLDER}
         searchAriaLabel={text.SEARCH_ARIA_LABEL}
         columns={[
-          {
-            key: "code",
-            label: text.COL_CODE,
-            header: text.COL_CODE,
-            filterAccessor: (row: TemplateRow) => row.template.code,
-            cell: (row: TemplateRow) => (
-              <span className="font-mono text-xs">{row.template.code}</span>
-            ),
-          },
-          {
-            key: "version",
-            label: text.COL_VERSION,
-            header: text.COL_VERSION,
-            filterAccessor: (row: TemplateRow) => row.template.version,
-            cell: (row: TemplateRow) => row.template.version,
-          },
           {
             key: "name",
             label: text.COL_NAME,
@@ -212,6 +196,14 @@ export const HostTemplatesListView = (): ReactElement => {
                 )}
               </div>
             ),
+          },
+          {
+            key: "version",
+            label: text.COL_VERSION,
+            header: text.COL_VERSION,
+            // The default's number belongs to the platform's line, so it could repeat one of the host's own.
+            filterAccessor: (row: TemplateRow) => (row.isDefault ? null : row.template.version),
+            cell: (row: TemplateRow) => (row.isDefault ? "—" : row.template.version),
           },
           {
             key: "status",
@@ -282,7 +274,6 @@ export const HostTemplatesListView = (): ReactElement => {
             autoFocus
             onChange={(event) => setName(event.target.value)}
           />
-          {Boolean(create.error) && <Alert tone="error">{errorMessage(create.error)}</Alert>}
         </form>
       </Modal>
 

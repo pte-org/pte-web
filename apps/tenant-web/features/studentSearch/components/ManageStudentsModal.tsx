@@ -4,24 +4,26 @@ import { useState, type FormEvent, type ReactElement } from "react";
 import {
   Alert,
   Button,
-  CredentialDisplay,
   DateInput,
   Input,
   Modal,
   Select,
   Tabs,
   type TabItem,
+  useToastOnChange,
 } from "@pte/ui";
 import { ApiError } from "@pte/api-client";
 import type { TenantClassOption } from "@/features/classes/api";
-import { SkippedRowsReport } from "@/features/examoperations/components/SkippedRowsReport";
-import { downloadCredentials } from "@/features/examoperations/downloadCredentials";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useRosterImportText } from "@/features/examoperations/hooks/useRosterImportText";
 import { rosterServerIssues } from "@/features/examoperations/rosterServerIssues";
-import type { CreatedAccount, RosterRow, SkippedRow } from "@/features/examoperations/types";
+import type { RosterRow } from "@/features/examoperations/types";
+import { NewStudentPhotoField } from "@/features/studentPhoto/components/NewStudentPhotoField";
+import { useStudentPhotoText } from "@/features/studentPhoto/hooks/useStudentPhotoText";
+import { createThenAttachPhoto } from "@/features/studentPhoto/utils";
 import { useManageStudentsText } from "../hooks/useManageStudentsText";
-import { useCreateTenantStudents } from "../api";
+import { useCreateTenantStudents, useUploadStudentPhoto } from "../api";
+import { CreationResult, type CreationResultData } from "./_CreationResult";
 import { ImportStudentsPanel } from "./_ImportStudentsPanel";
 
 type ManageStudentsMode = "add" | "import";
@@ -61,9 +63,20 @@ export const ManageStudentsModal = ({
   const [form, setForm] = useState<AddStudentFormState>(EMPTY_FORM);
   const [selectedClassPublicId, setSelectedClassPublicId] = useState("");
   const [result, setResult] = useState<CreationResultData>();
+  const [photo, setPhoto] = useState<File | null>(null);
   const createStudents = useCreateTenantStudents();
+  const uploadPhoto = useUploadStudentPhoto();
+  const photoText = useStudentPhotoText();
   const MANAGE_STUDENTS_TEXT = useManageStudentsText();
   const rosterText = useRosterImportText();
+  // Field issues the server returns stay listed in the form; any other rejection is reported as a toast.
+  const serverIssues = createStudents.error ? rosterServerIssues(createStudents.error, [form]) : [];
+  useToastOnChange(
+    serverIssues.length === 0 ? createStudents.error : null,
+    createFailureMessage(createStudents.error, rosterText),
+    "error",
+  );
+  useToastOnChange(uploadPhoto.error, photoText.uploadFailedAfterCreate, "warning");
   const modeTabs: readonly TabItem[] = [
     { id: "add", label: MANAGE_STUDENTS_TEXT.tabAdd },
     { id: "import", label: MANAGE_STUDENTS_TEXT.tabImport },
@@ -95,19 +108,25 @@ export const ManageStudentsModal = ({
     if (!isManageStudentsMode(nextMode)) return;
     setMode(nextMode);
     createStudents.reset();
+    uploadPhoto.reset();
     setResult(undefined);
   };
 
   const handleAdd = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     setResult(undefined);
-    createStudents.mutate({ rows: [form], sendCredentialsEmail: false }, {
-      onSuccess: (response) => {
+    uploadPhoto.reset();
+    void createThenAttachPhoto(
+      () => createStudents.mutateAsync({ rows: [form], sendCredentialsEmail: false }),
+      (response) => {
         setResult({ created: response.created, skipped: response.skipped });
         setForm(EMPTY_FORM);
         setSelectedClassPublicId("");
+        // A skipped row keeps the chosen photo for the next try.
+        if (response.created.length > 0) setPhoto(null);
       },
-    });
+      photo ? (publicId) => uploadPhoto.mutateAsync({ publicId, file: photo }) : null,
+    );
   };
 
   return (
@@ -131,37 +150,22 @@ export const ManageStudentsModal = ({
           ariaLabel={MANAGE_STUDENTS_TEXT.title}
           activeVariant="primary"
         />
-        {!!createStudents.error && mode === "add" && (() => {
-          const serverIssues = rosterServerIssues(createStudents.error, [form]);
-          if (serverIssues.length > 0) {
-            return (
-              <Alert tone="error">
-                <ul className="list-disc pl-4">
-                  {serverIssues.map((issue) => (
-                    <li key={`${issue.row}-${issue.field}`}>
-                      <span className="font-medium">{rosterText.fieldLabel(issue.field)}:</span>{" "}
-                      {rosterText.issueMessage(issue.message)}
-                    </li>
-                  ))}
-                </ul>
-              </Alert>
-            );
-          }
-          let message = errorMessage(createStudents.error, rosterText.genericError);
-          if (rosterText.locale === "vi" && createStudents.error instanceof ApiError) {
-            if (createStudents.error.code === "EMAIL_ALREADY_USED") {
-              message = rosterText.skippedReasonMessage("EMAIL_ALREADY_USED");
-            } else if (createStudents.error.kind === "network" || createStudents.error.status === 0) {
-              message = "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.";
-            } else {
-              message = rosterText.genericError;
-            }
-          }
-          return <Alert tone="error">{message}</Alert>;
-        })()}
+        {serverIssues.length > 0 && mode === "add" && (
+          <Alert tone="error">
+            <ul className="list-disc pl-4">
+              {serverIssues.map((issue) => (
+                <li key={`${issue.row}-${issue.field}`}>
+                  <span className="font-medium">{rosterText.fieldLabel(issue.field)}:</span>{" "}
+                  {rosterText.issueMessage(issue.message)}
+                </li>
+              ))}
+            </ul>
+          </Alert>
+        )}
 
         {mode === "add" ? (
           <form onSubmit={handleAdd} noValidate className="flex flex-col gap-4">
+            <NewStudentPhotoField file={photo} onChange={setPhoto} />
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
                 label={MANAGE_STUDENTS_TEXT.emailLabel}
@@ -213,8 +217,10 @@ export const ManageStudentsModal = ({
             <div>
               <Button
                 type="submit"
-                isLoading={createStudents.isPending}
-                loadingText={MANAGE_STUDENTS_TEXT.adding}
+                isLoading={createStudents.isPending || uploadPhoto.isPending}
+                loadingText={
+                  uploadPhoto.isPending ? photoText.uploading : MANAGE_STUDENTS_TEXT.adding
+                }
               >
                 {MANAGE_STUDENTS_TEXT.addSubmit}
               </Button>
@@ -230,56 +236,18 @@ export const ManageStudentsModal = ({
   );
 };
 
-interface CreationResultData {
-  created: CreatedAccount[];
-  skipped: SkippedRow[];
+/** The message for a rejected add that carries no field issues. */
+function createFailureMessage(
+  error: unknown,
+  rosterText: ReturnType<typeof useRosterImportText>,
+): string | undefined {
+  if (!error) return undefined;
+  if (rosterText.locale !== "vi" || !(error instanceof ApiError)) {
+    return errorMessage(error, rosterText.genericError);
+  }
+  if (error.code === "EMAIL_ALREADY_USED") return rosterText.skippedReasonMessage("EMAIL_ALREADY_USED");
+  if (error.kind === "network" || error.status === 0) {
+    return "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại.";
+  }
+  return rosterText.genericError;
 }
-
-interface CreationResultProps {
-  result: CreationResultData;
-}
-
-const CreationResult = ({ result }: CreationResultProps): ReactElement => {
-  const MANAGE_STUDENTS_TEXT = useManageStudentsText();
-  const rosterText = useRosterImportText();
-  return (
-    <div className="flex flex-col gap-3">
-      <Alert tone={result.created.length > 0 ? "success" : "warning"}>
-        {result.created.length > 0
-          ? MANAGE_STUDENTS_TEXT.accountsCreated(result.created.length)
-          : MANAGE_STUDENTS_TEXT.noAccountsCreated}
-      </Alert>
-      <SkippedRowsReport rows={result.skipped} />
-      {result.created.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <div>
-            <h3 className="text-sm font-semibold text-gray-900">
-              {MANAGE_STUDENTS_TEXT.credentialsTitle}
-            </h3>
-            <p className="mt-1 text-xs text-gray-600">
-              {MANAGE_STUDENTS_TEXT.credentialsDescription}
-            </p>
-          </div>
-          <div className="flex flex-col gap-3">
-            {result.created.map((account) => (
-              <CredentialDisplay
-                key={account.publicId}
-                credential={account.generatedPassword}
-                label={MANAGE_STUDENTS_TEXT.credentialLabel(account.fullName, account.username)}
-              />
-            ))}
-          </div>
-          <div>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => downloadCredentials(result.created)}
-            >
-              {MANAGE_STUDENTS_TEXT.downloadCredentials}
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};

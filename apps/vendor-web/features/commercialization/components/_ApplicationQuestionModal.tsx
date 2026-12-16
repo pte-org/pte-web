@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import { getUserFacingApiErrorMessage, type ApplicationQuestion } from "@pte/api-client";
-import { Alert, Button, Input, Modal, Select, useToast } from "@pte/ui";
+import { Button, Input, Modal, Select, useToast, useToastOnChange } from "@pte/ui";
 import { useSaveApplicationQuestion } from "../applicationQuestionsApi";
 import { ApplicationQuestionOptionsEditor } from "./_ApplicationQuestionOptionsEditor";
 import { QuestionSwitchRow } from "./_QuestionSwitchRow";
@@ -31,6 +31,7 @@ export const ApplicationQuestionModal = ({ text, question, onClose }: Applicatio
   const [draft, setDraft] = useState<QuestionDraft>(question ? draftFromQuestion(question) : EMPTY_QUESTION_DRAFT);
   const [errors, setErrors] = useState<QuestionDraftErrors>({});
   const save = useSaveApplicationQuestion();
+  useToastOnChange(save.error, getUserFacingApiErrorMessage(save.error, text.SAVE_ERROR), "error");
   const { showToast } = useToast();
   const isNumber = draft.questionType === "NUMBER";
 
@@ -81,7 +82,6 @@ export const ApplicationQuestionModal = ({ text, question, onClose }: Applicatio
       }
     >
       <div className="space-y-5">
-        {save.isError && <Alert tone="error">{getUserFacingApiErrorMessage(save.error, text.SAVE_ERROR)}</Alert>}
         <Input
           id="question-prompt-vi"
           plainLabel

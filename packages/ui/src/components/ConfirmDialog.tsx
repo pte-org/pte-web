@@ -39,8 +39,8 @@ export const ConfirmDialog = ({
       title={title}
       titleIcon={
         tone === "warning" ? (
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cream-tint)] text-[var(--cream-action)]">
-            <AlertTriangleIcon className="h-5 w-5" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--cream-tint)] text-[var(--cream-action)] ring-4 ring-[var(--cream-tint)]/40">
+            <AlertTriangleIcon className="h-5 w-5 stroke-[2.25]" />
           </span>
         ) : undefined
       }

@@ -1,11 +1,5 @@
-import type {
-  ExaminerGradingIssueType,
-  ExaminerGradingOperation,
-  ExaminerQueueStatus,
-} from "@pte/api-client";
+import type { ExaminerQueueStatus } from "@pte/api-client";
 
-export const EXAMINER_QUEUE_QUERY_KEY = ["examinerWorkQueue"] as const;
-export const EXAMINER_ATTEMPT_QUERY_KEY = ["examinerAttemptWork"] as const;
 
 /** Attempts listed in each box of the overview; the rest are reached through the marking queue. */
 export const OVERVIEW_ATTEMPT_LIMIT = 5;
@@ -193,19 +187,7 @@ export const EXAMINER_WORK_TEXT = {
     "This draft was saved by the previous Examiner. Review it and save it to confirm.",
 } as const;
 
-export const EXAMINER_ISSUE_OPTIONS: { value: ExaminerGradingIssueType; label: string }[] = [
-  { value: "AUDIO_UNAVAILABLE", label: EXAMINER_WORK_TEXT.ISSUE_TYPE_AUDIO },
-  { value: "MEDIA_UNAVAILABLE", label: EXAMINER_WORK_TEXT.ISSUE_TYPE_MEDIA },
-  { value: "RESPONSE_DATA", label: EXAMINER_WORK_TEXT.ISSUE_TYPE_DATA },
-  { value: "OTHER", label: EXAMINER_WORK_TEXT.ISSUE_TYPE_OTHER },
-];
 
-export const EXAMINER_QUEUE_STATUSES: { value: ExaminerQueueStatus; label: string }[] = [
-  { value: "ALL", label: EXAMINER_WORK_TEXT.STATUS_ALL },
-  { value: "PENDING", label: EXAMINER_WORK_TEXT.STATUS_PENDING },
-  { value: "IN_PROGRESS", label: EXAMINER_WORK_TEXT.STATUS_IN_PROGRESS },
-  { value: "COMPLETED", label: EXAMINER_WORK_TEXT.STATUS_COMPLETED },
-];
 
 export const VALID_EXAMINER_QUEUE_STATUSES: readonly ExaminerQueueStatus[] = [
   "ALL",
@@ -344,19 +326,6 @@ export type ExaminerWorkText = { -readonly [K in keyof typeof EXAMINER_WORK_TEXT
 export type ExaminerHistoryText = { -readonly [K in keyof typeof EXAMINER_HISTORY_DIALOG_TEXT]: string };
 export type ExaminerGuidelinesText = { -readonly [K in keyof typeof EXAMINER_GUIDELINES_DIALOG_TEXT]: string };
 
-export const EXAMINER_OPERATION_BADGES: Record<
-  ExaminerGradingOperation,
-  { label: string; variant: "neutral" | "info" | "warning" | "success" | "danger" }
-> = {
-  START: { label: EXAMINER_HISTORY_DIALOG_TEXT.OP_STARTED, variant: "info" },
-  SAVE_DRAFT: { label: EXAMINER_HISTORY_DIALOG_TEXT.OP_DRAFT_SAVED, variant: "neutral" },
-  SCORE_CHANGE: { label: EXAMINER_HISTORY_DIALOG_TEXT.OP_SCORE_CHANGED, variant: "warning" },
-  FINALIZE: { label: EXAMINER_HISTORY_DIALOG_TEXT.OP_FINALIZED, variant: "success" },
-  REOPEN: { label: EXAMINER_HISTORY_DIALOG_TEXT.OP_REOPENED, variant: "warning" },
-  REGRADE: { label: EXAMINER_HISTORY_DIALOG_TEXT.OP_REGRADED, variant: "warning" },
-  REPORT_ISSUE: { label: EXAMINER_HISTORY_DIALOG_TEXT.OP_ISSUE_REPORTED, variant: "danger" },
-  RESOLVE_ISSUE: { label: EXAMINER_HISTORY_DIALOG_TEXT.OP_ISSUE_RESOLVED, variant: "success" },
-};
 
 export const EXAMINER_GUIDELINES_DIALOG_TEXT = {
   LOADING: "Loading scoring guidelines…",

@@ -61,10 +61,10 @@ describe("a scoring prompt's level descriptions", () => {
     expect(html).not.toContain('aria-label="Scoring criteria"');
   });
 
-  it("start folded when long, like the other long sections", () => {
+  it("start open even when long, like every other section", () => {
     const html = render(LEVELS, "/admin/scoring-rubric/WRITE_ESSAY");
-    expect(html).toContain('aria-expanded="false"');
-    expect(html).not.toContain("Fully on topic.");
+    expect(html).toContain('aria-expanded="true"');
+    expect(html).toContain("Fully on topic.");
   });
 
   it("stay plain text outside a scoring prompt", () => {
@@ -78,6 +78,6 @@ describe("SectionFold", () => {
       <SectionFold long label="Scoring criteria" header={<h3>Scoring criteria</h3>}><p>body</p></SectionFold>,
     );
     expect(html).toContain("cursor-pointer");
-    expect(html).not.toContain("body");
+    expect(html).toContain("body");
   });
 });

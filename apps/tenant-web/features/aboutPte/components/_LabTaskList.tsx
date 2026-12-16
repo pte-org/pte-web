@@ -5,6 +5,7 @@ import { SKILL_TONES } from "../constants/aboutPteLayout";
 import { TASK_NAMES } from "../constants/miniExam";
 import { contributingSkills, STANDARD_TASK_WEIGHTS, type SectionKey } from "../constants/scoringWeights";
 import type { ScoreLab } from "../hooks/useScoreLab";
+import { scoredByServer } from "../utils/labRules";
 import { LabItemEditor } from "./_LabItemEditor";
 
 interface LabTaskListProps {
@@ -16,8 +17,10 @@ const SECTIONS: readonly SectionKey[] = ["speakingWriting", "reading", "listenin
 const HIGH_SCORE = 70;
 const LOW_SCORE = 40;
 
-const scoreTone = (score: number): string =>
-  score >= HIGH_SCORE
+const scoreTone = (score: number | null): string =>
+  score === null
+    ? "bg-[var(--surface-subtle)] text-[var(--ink-muted)]"
+    : score >= HIGH_SCORE
     ? "bg-[var(--mint-tint)] text-[var(--mint-action)]"
     : score >= LOW_SCORE
       ? "bg-[var(--cream-tint)] text-[var(--cream-action)]"
@@ -33,6 +36,10 @@ export const LabTaskList = ({ lab, copy }: LabTaskListProps): ReactElement => (
           {STANDARD_TASK_WEIGHTS.filter((task) => task.section === section).map((task) => {
             const isOpen = lab.open === task.key;
             const score = lab.itemScores[task.key];
+            const rule = lab.rules?.[task.key];
+            const scoreText = score === null ? (lab.failed ? "—" : "…") : String(score);
+            // The working line must not put the last answer's score beside the points just chosen.
+            const waiting = lab.stale && scoredByServer(lab.specs[task.key], rule);
             return (
               <li key={task.key} onMouseEnter={() => lab.focus(task.key)} onMouseLeave={() => lab.focus(null)}>
                 <button
@@ -53,7 +60,7 @@ export const LabTaskList = ({ lab, copy }: LabTaskListProps): ReactElement => (
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
-                    <span className={`rounded-md px-2 py-0.5 text-xs font-bold tabular-nums ${scoreTone(score)}`}>{score}</span>
+                    <span className={`rounded-md px-2 py-0.5 text-xs font-bold tabular-nums ${scoreTone(score)}`}>{scoreText}</span>
                     <ChevronDownIcon
                       className={`h-4 w-4 text-[var(--ink-muted)] transition-transform ${isOpen ? "rotate-180" : ""}`}
                       aria-hidden="true"
@@ -63,6 +70,9 @@ export const LabTaskList = ({ lab, copy }: LabTaskListProps): ReactElement => (
                 {isOpen && (
                   <LabItemEditor
                     taskKey={task.key}
+                    spec={lab.specs[task.key]}
+                    rule={rule}
+                    scoreText={waiting ? "…" : scoreText}
                     values={lab.values[task.key]}
                     onChange={(index, value) => lab.setValue(task.key, index, value)}
                     copy={copy}

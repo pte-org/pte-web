@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Alert, Button, Modal } from "@pte/ui";
+import { Button, Modal, useToastOnChange } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { SCORE_TEMPLATE_TEXT as RAW_SCORE_TEMPLATE_TEXT } from "../constants";
 import type { ScoreTemplateResponse } from "../types";
@@ -24,6 +24,7 @@ export const ActivateTemplateModal = ({
   onConfirm,
 }: ActivateTemplateModalProps): ReactElement => {
   const SCORE_TEMPLATE_TEXT = useAdminCopy(RAW_SCORE_TEMPLATE_TEXT);
+  useToastOnChange(errorMessage, errorMessage, "error");
   return (
     <Modal
       open={template !== null}
@@ -47,11 +48,6 @@ export const ActivateTemplateModal = ({
       <p className="text-sm text-[var(--ink-secondary)]">
         {SCORE_TEMPLATE_TEXT.ACTIVATE_MODAL_WARNING}
       </p>
-      {errorMessage && (
-        <Alert tone="error" className="mt-4">
-          {errorMessage}
-        </Alert>
-      )}
       {template && (
         <div className="mt-4 rounded-lg bg-[var(--surface-subtle)] p-3">
           <p className="font-semibold text-[var(--ink-primary)]">

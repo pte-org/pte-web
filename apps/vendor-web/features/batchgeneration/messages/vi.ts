@@ -108,6 +108,13 @@ export const batchMessages: BatchMessages = {
   cancelKeep: "Tiếp tục chạy",
   cancelled: "Đã gửi yêu cầu hủy.",
   cancelError: "Không thể hủy lô.",
+  cancelQuestion: "Hủy câu này",
+  cancelQuestionTitle: "Hủy câu này?",
+  cancelQuestionDescription:
+    "AI dừng làm câu này, các câu khác trong lô vẫn chạy tiếp. Câu chưa lưu xong sẽ không được giữ lại.",
+  cancelQuestionConfirm: "Hủy câu",
+  cancelQuestionDone: "Đã hủy câu.",
+  cancelQuestionError: "Không thể hủy câu này.",
   resultsTitle: "Kết quả",
   filterAll: "Tất cả {count}",
   filterSaved: "Đã lưu {count}",

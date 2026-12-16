@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Button, DateInput, Input, Modal, Select } from "@pte/ui";
+import { Alert, Button, DateInput, Input, Modal, Select, useToastOnChange } from "@pte/ui";
 import {
   getUserFacingApiErrorMessage,
   type PlatformAssignableRole,
@@ -37,6 +37,7 @@ export const PlatformUserCreateModal = ({
   onClose,
 }: CreateModalProps): ReactElement => {
   const T = useAdminCopy(RAW_PLATFORM_USER_TEXT);
+  useToastOnChange(error, getUserFacingApiErrorMessage(error, T.FORM_ERROR), "error");
   const roleOptions = useAdminCopy(PLATFORM_ASSIGNABLE_ROLE_OPTIONS);
 
   return (
@@ -56,9 +57,6 @@ export const PlatformUserCreateModal = ({
       }
     >
       <form id="platform-user-create" className="space-y-4" onSubmit={onSubmit}>
-        {Boolean(error) && (
-          <Alert tone="error">{getUserFacingApiErrorMessage(error, T.FORM_ERROR)}</Alert>
-        )}
         <Input
           id="platform-user-full-name"
           label={T.FULL_NAME}
@@ -112,6 +110,7 @@ export const PlatformUserProfileModal = ({
   onClose,
 }: ProfileModalProps): ReactElement => {
   const T = useAdminCopy(RAW_PLATFORM_USER_TEXT);
+  useToastOnChange(error, getUserFacingApiErrorMessage(error, T.FORM_ERROR), "error");
   const roleOptions = useAdminCopy(PLATFORM_ASSIGNABLE_ROLE_OPTIONS);
   const [draft, setDraft] = useState<PlatformUserEditDraft>(() => editDraftFor(target));
 
@@ -137,9 +136,6 @@ export const PlatformUserProfileModal = ({
       }
     >
       <form id="platform-user-profile" className="space-y-4" onSubmit={submit}>
-        {Boolean(error) && (
-          <Alert tone="error">{getUserFacingApiErrorMessage(error, T.FORM_ERROR)}</Alert>
-        )}
         <Input
           id="platform-user-profile-full-name"
           label={T.FULL_NAME}

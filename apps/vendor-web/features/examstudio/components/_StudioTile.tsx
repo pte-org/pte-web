@@ -52,13 +52,16 @@ export const StudioTileButton = ({
         selected && "border-[var(--brand)] ring-2 ring-[var(--brand)]/30",
       )}
     >
-      <span className="flex items-start justify-between gap-2">
-        <span className="text-sm font-semibold text-[var(--ink-primary)]">
+      {/* Wraps so a long task name never pushes the badge past the tile's edge. */}
+      <span className="flex flex-wrap items-start justify-between gap-2">
+        <span className="min-w-0 break-words text-sm font-semibold text-[var(--ink-primary)]">
           {tile.type.displayName}
         </span>
-        <Badge variant={STATE_BADGE[tile.state]}>
-          {outside ? text.OUTSIDE_BADGE : `${tile.available}/${tile.required}`}
-        </Badge>
+        <span className="shrink-0">
+          <Badge variant={STATE_BADGE[tile.state]}>
+            {outside ? text.OUTSIDE_BADGE : `${tile.available}/${tile.required}`}
+          </Badge>
+        </span>
       </span>
       {!outside && (
         <ProgressBar

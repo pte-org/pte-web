@@ -14,6 +14,7 @@ function queryString(query: StudentRosterQuery): string {
   if (query.classPublicId) params.set("classPublicId", query.classPublicId);
   if (query.status) params.set("status", query.status);
   if (query.assignmentStatus) params.set("assignmentStatus", query.assignmentStatus);
+  if (query.photoStatus) params.set("photoStatus", query.photoStatus);
   if (query.sort) params.set("sort", query.sort);
   if (query.direction) params.set("direction", query.direction);
   return params.toString();

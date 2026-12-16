@@ -69,6 +69,7 @@ describe("useExamStaffListText", () => {
       dateOfBirth: null,
       mustChangePassword: false,
       archived: false,
+      hasPhoto: false,
     };
 
     expect(columns[0].cell(sampleStaff)).toBe("Staff One");

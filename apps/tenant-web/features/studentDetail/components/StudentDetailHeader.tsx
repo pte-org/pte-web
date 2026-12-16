@@ -7,6 +7,7 @@ import {
   StatusBadge,
   type DropdownItem,
 } from "@pte/ui";
+import { StudentPhotoEditor } from "@/features/studentPhoto/components/StudentPhotoEditor";
 import type { StudentDetailText } from "../hooks/useStudentDetailText";
 
 interface StudentDetailHeaderProps {
@@ -26,6 +27,18 @@ export const StudentDetailHeader = ({
   return (
     <ProfileHeader
       name={displayName}
+      avatar={
+        <StudentPhotoEditor
+          size="lg"
+          student={{
+            studentPublicId: account.publicId,
+            fullName: displayName,
+            hasPhoto: account.hasPhoto,
+            photoThumbnailUrl: account.photoThumbnailUrl,
+            photoUrl: account.photoUrl,
+          }}
+        />
+      }
       status={
               <StatusBadge
                 label={isSuspended ? text.status.suspended : text.status.active}

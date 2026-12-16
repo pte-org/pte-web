@@ -404,6 +404,7 @@ const ScoreTemplateEditorForm = ({
             isSaving={replaceItemsMutation.isPending || submitMutation.isPending}
             canActivate={canActivate}
             isActivatable={canActivateFromCatalog}
+            isApproved={Boolean(template.approvedAt) && !hasUnsavedChanges}
             onActivate={handleOpenActivate}
             onSubmitApproval={handleSubmitApproval}
           />

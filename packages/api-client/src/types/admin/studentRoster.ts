@@ -13,9 +13,14 @@ export interface StudentRosterRow {
   className: string | null;
   username: string;
   mustChangePassword: boolean;
+  hasPhoto: boolean;
+  /** Small face-centred crop for the list; null when there is no photo. */
+  photoThumbnailUrl: string | null;
+  photoUrl: string | null;
 }
 
 export type StudentRosterAssignmentStatus = "ALL" | "ASSIGNED" | "UNASSIGNED";
+export type StudentRosterPhotoStatus = "ALL" | "HAS" | "MISSING";
 export type StudentRosterSort = "CREATED_AT" | "FULL_NAME" | "STUDENT_CODE";
 export type StudentRosterDirection = "ASC" | "DESC";
 
@@ -27,6 +32,7 @@ export interface StudentRosterQuery {
   classPublicId?: string;
   status?: "ALL" | "ACTIVE" | "SUSPENDED";
   assignmentStatus?: StudentRosterAssignmentStatus;
+  photoStatus?: StudentRosterPhotoStatus;
   sort?: StudentRosterSort;
   direction?: StudentRosterDirection;
 }

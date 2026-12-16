@@ -1,6 +1,7 @@
 import type { PromptCategory } from "@pte/api-client";
 
-export const PROMPT_CATEGORIES: readonly PromptCategory[] = ["GENERATION", "REVIEW", "SCORING", "SHARED", "CHATBOT"];
+// SHARED blocks stay on the server but are hidden from the admin: they are not listed and their page is not found.
+export const PROMPT_CATEGORIES: readonly PromptCategory[] = ["GENERATION", "REVIEW", "SCORING", "CHATBOT"];
 export const PROMPT_TABS_ID = "ai-prompt-category-tabs";
 /** The tab that lists every category together; the others each list one. */
 export const PROMPT_ALL_TAB = "ALL";
@@ -45,7 +46,7 @@ const COPY_EN = {
   SENT_TO_AI: "Sent to the AI",
   REFERENCE_ONLY: "Reference only, not sent to the AI",
   LEVEL: "Level {level}",
-  ENGINE_GEMINI: "Gemini",
+  ENGINE_GEMINI: "LLM AI",
   ENGINE_AZURE: "Azure",
   ENGINE_CODE: "Code",
   ENGINE_LLM: "LLM",
@@ -92,7 +93,7 @@ const COPY_VI: PromptCopy = {
   SENT_TO_AI: "Gửi cho AI",
   REFERENCE_ONLY: "Chỉ tham khảo, không gửi cho AI",
   LEVEL: "Mức {level}",
-  ENGINE_GEMINI: "Gemini",
+  ENGINE_GEMINI: "LLM AI",
   ENGINE_AZURE: "Azure",
   ENGINE_CODE: "Code",
   ENGINE_LLM: "LLM",

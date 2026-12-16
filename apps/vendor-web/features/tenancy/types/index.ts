@@ -8,11 +8,10 @@ export type TenantPlan = string;
  * real admin service (`TenantResponse` has `publicId, code, name,
  * organizationType, status, packageName, studentLimit`). `slug` is a
  * client-only display convenience derived from `name`, never round-tripped.
- * `contactEmail`, `seatsUsed`, `location`, `activatedAt`, `expiresAt`, and
- * `lastActiveLabel` have no backend support today (no contact/contract-date
- * fields, no usage-tracking) — they are always placeholder values, kept only
- * so the dashboard map/detail views (which predate this fix and are out of
- * this phase's scope) keep compiling against real data instead of guessing.
+ * `contactEmail` and `location` come from the organization profile;
+ * `activatedAt`/`expiresAt` come from the tenant's current subscription (only
+ * `useTenant` loads it). `seatsUsed` is real only on the single-organization
+ * read (list rows report 0); `lastActiveLabel` has no backend source.
  */
 export interface Tenant {
   id: string;
@@ -28,8 +27,9 @@ export interface Tenant {
   seatsTotal: number;
   plan: TenantPlan;
   location: string | null;
-  activatedAt: string;
-  expiresAt: string;
+  /** Start/end of the current subscription; null until a subscription is known (the list view never loads it). */
+  activatedAt: string | null;
+  expiresAt: string | null;
   lastActiveLabel: string;
   logoUrl: string | null;
   primaryColor: string | null;

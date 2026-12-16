@@ -49,13 +49,12 @@ const mapping = (overrides: Partial<AzureMappingResponse> = {}): AzureMappingRes
 });
 
 describe("TraitTable", () => {
-  it("shows every trait's scale, scorer, weight and folded level descriptions", () => {
+  it("shows every trait's scale, scorer and folded level descriptions", () => {
     const html = render(
       createElement(TraitTable, {
         traits: [
           trait("CONTENT", 6, false, {
             displayNameVi: "Nội dung",
-            weight: 6,
             levels: [
               { level: 0, text: "Does not deal properly with the prompt." },
               { level: 6, text: "Fully addresses the prompt." },

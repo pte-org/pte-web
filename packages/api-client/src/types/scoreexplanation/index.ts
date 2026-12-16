@@ -2,6 +2,7 @@
 // views it embeds (com.pte.scoring.dto.response, com.pte.scoring.rubric.ScoreTrace). Every number is the
 // server's; BigDecimal fields arrive as JSON numbers.
 import type { RubricFormBandResponse } from "../scoringrubric";
+import type { FormulaBlock, ScoreRounding } from "../skillformula";
 
 /** How an answer's item score can be explained (`ItemTraceKind`). */
 export type ItemTraceKind =
@@ -15,14 +16,11 @@ export type ItemTraceKind =
 
 export type ItemScoreSource = "AI" | "EXAMINER" | "OBJECTIVE";
 
-/** One trait's share of an item score: points achieved out of its maximum and the weight actually applied. */
+/** One trait's share of an item score: points achieved out of its maximum. */
 export interface TraitContributionResponse {
   key: string;
   achieved: number;
   max: number;
-  effectiveWeight: number;
-  /** Server-calculated weight × achieved / max; absent in older published snapshots. */
-  weightedContribution?: number | null;
 }
 
 /** How an item score was reached: unrounded percentage, rounded score, the gate that zeroed it (if any). */
@@ -31,12 +29,15 @@ export interface ScoreTraceResponse {
   rawPercent: number;
   gateTriggeredBy: string | null;
   contributions: TraitContributionResponse[];
+  /** The task type's own formula when it gave the score; null or absent for `Σ achieved / Σ maximum × 100`. */
+  formula?: FormulaBlock[] | null;
+  /** Null in a trace stored before 2026-12-13, which was rounded half up. */
+  rounding?: ScoreRounding | null;
 }
 
 /** Parameters of one task type in the pinned (ACTIVE or RETIRED) rubric version. */
 export interface TaskTypeParametersResponse {
   taskType: string;
-  traitWeights: Record<string, number>;
   formBands: RubricFormBandResponse[] | null;
   gateEnabled: Record<string, boolean>;
   azureMappingVersion: string | null;
@@ -87,9 +88,25 @@ export interface SkillTermResponse {
   excluded: boolean;
 }
 
+/** The body of one Σ evaluated for one task type. */
+export interface FormulaSumValue {
+  taskType: string;
+  weight: number;
+  average: number;
+  value: number | null;
+}
+
+/** One Σ of the formula: its body as text, one value per task type and the total (null if unknown). */
+export interface FormulaSum {
+  expression: string;
+  values: FormulaSumValue[];
+  total: number | null;
+}
+
 /**
- * A skill's (or Overall's) chain: weightedSum = Σ(w × avg / 100), totalWeight = Σw, ratio, scaledScore =
- * 10 + 80 × ratio before half-up rounding to `score`. Chain fields are null when no trace is available.
+ * A skill's (or Overall's) chain: every Σ of the formula in `sums` and the value before rounding in `scaledScore`;
+ * Overall lists the four skills' unrounded values in `inputs`. `weightedSum`, `ratio` and the terms' contributions
+ * belong to reports published when the formula was built into the code, and are null otherwise.
  */
 export interface SkillExplanationResponse {
   skill: string;
@@ -100,9 +117,14 @@ export interface SkillExplanationResponse {
   ratio: number | null;
   scaledScore: number | null;
   terms: SkillTermResponse[];
+  sums?: FormulaSum[];
+  inputs?: Record<string, number | null>;
+  /** The range the formula gives with the template's weights, for display. */
+  scaleMin?: number | null;
+  scaleMax?: number | null;
 }
 
-/** Every step from trait scores to the 10-90 scores of one attempt, for its Host or assigned Examiner. */
+/** Every step from trait scores to the skill scores of one attempt, for its Host or assigned Examiner. */
 export interface ScoreExplanationResponse {
   attemptPublicId: string;
   sessionPublicId: string;
@@ -133,13 +155,18 @@ export interface ScoreExplanationResponse {
 export interface ScoreSimulationRequest {
   templatePublicId?: string;
   taskTypeAverages: Record<string, number>;
+  /** A formula version to try; the ACTIVE one when left out. */
+  formulaVersionPublicId?: string;
 }
 
-/** Simulated 10-90 scores from the aggregation that scores real attempts; `overall` is null unless all four skills are weighted. */
+/** Simulated scores from the aggregation that scores real attempts; `overall` is null unless all four skills are weighted. */
 export interface ScoreSimulationResponse {
   templatePublicId: string;
   templateName: string;
   templateVersion: number;
   skills: SkillExplanationResponse[];
   overall: SkillExplanationResponse | null;
+  formulaVersionNo: number;
+  formulaExpression: string;
+  formulaRounding: ScoreRounding;
 }

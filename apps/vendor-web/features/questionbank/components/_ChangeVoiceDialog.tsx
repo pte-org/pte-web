@@ -2,7 +2,7 @@
 
 import { useState, type ReactElement } from "react";
 import { getUserFacingApiErrorMessage, type QuestionResponse } from "@pte/api-client";
-import { Alert, Button, Modal, useLocale, useToast } from "@pte/ui";
+import { Alert, Button, Modal, useLocale, useToast, useToastOnChange } from "@pte/ui";
 import { useVoiceSamplePlayer } from "../hooks/useVoiceSamplePlayer";
 import { useChangeVoice, useVoiceCatalog } from "../voiceApi";
 import { VOICE_TEXT } from "../voiceConstants";
@@ -30,6 +30,8 @@ export const ChangeVoiceDialog = ({
   const current = currentVoiceOf(question);
   const [chosen, setChosen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  useToastOnChange(error, error, "error");
+  useToastOnChange(sample.failed, T.LISTEN_ERROR, "error");
   const accentLabel = { US: T.ACCENT_US, UK: T.ACCENT_UK } as const;
   const genderLabel = { FEMALE: T.GENDER_FEMALE, MALE: T.GENDER_MALE } as const;
 
@@ -74,8 +76,6 @@ export const ChangeVoiceDialog = ({
       <div className="flex flex-col gap-4">
         <p className="text-sm text-[var(--ink-secondary)]">{T.DIALOG_HINT}</p>
         {catalog.isError && <Alert tone="error">{T.CATALOG_ERROR}</Alert>}
-        {sample.failed && <Alert tone="error">{T.LISTEN_ERROR}</Alert>}
-        {error && <Alert tone="error">{error}</Alert>}
         {change.isPending && (
           <p className="text-sm text-[var(--ink-muted)]">{T.WORKING_NOTE}</p>
         )}

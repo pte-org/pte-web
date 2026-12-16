@@ -2,7 +2,16 @@
 
 import { useState, type ReactElement } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Alert, Badge, Button, Chip, LoadingState, PageHeader, useDashboardBreadcrumbLabel } from "@pte/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Chip,
+  LoadingState,
+  PageHeader,
+  useDashboardBreadcrumbLabel,
+  useToastOnChange,
+} from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { getScoreTemplateErrorMessage } from "../errorMessage";
 import {
@@ -18,7 +27,7 @@ import {
   SCORE_TEMPLATE_STATUS_VARIANT,
   SCORE_TEMPLATE_TEXT as RAW_SCORE_TEMPLATE_TEXT,
 } from "../constants";
-import type { ScoreTemplateStatusFilter } from "../types";
+import { getDisplayStatus } from "../displayStatus";
 import { ActivateTemplateModal } from "./ActivateTemplateModal";
 import { ScoreTemplateItemTable } from "./_ScoreTemplateItemTable";
 import { TemplateDurationSummary } from "./TemplateDurationSummary";
@@ -46,6 +55,11 @@ export const ScoreTemplateDetailView = ({
   );
   const cloneMutation = useCloneScoreTemplate();
   const activateMutation = useActivateScoreTemplate();
+  useToastOnChange(
+    cloneMutation.error,
+    getScoreTemplateErrorMessage(cloneMutation.error, SCORE_TEMPLATE_TEXT.CLONE_ERROR),
+    "error",
+  );
   const [isActivateOpen, setIsActivateOpen] = useState(false);
 
   if (isLoading) {
@@ -59,7 +73,7 @@ export const ScoreTemplateDetailView = ({
     );
   }
 
-  const status = template.status as ScoreTemplateStatusFilter;
+  const status = getDisplayStatus(template);
 
   return (
     <div className="space-y-6">
@@ -103,11 +117,6 @@ export const ScoreTemplateDetailView = ({
         </Alert>
       )}
 
-      {cloneMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(cloneMutation.error, SCORE_TEMPLATE_TEXT.CLONE_ERROR)}
-        </Alert>
-      )}
 
       <ScoreTemplateItemTable
         editable={false}

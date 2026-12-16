@@ -48,7 +48,7 @@ const TraitLevels = ({ trait }: TraitLevelsProps): ReactElement => {
   );
 };
 
-/** Every trait with its scale, scorer, weight in the viewed version and Score Guide pages. */
+/** Every trait with its scale, scorer and Score Guide pages. */
 export const TraitTable = ({ traits }: TraitTableProps): ReactElement => {
   const { locale, messages: M, codeLabel } = useScoringRubricText();
 
@@ -64,7 +64,6 @@ export const TraitTable = ({ traits }: TraitTableProps): ReactElement => {
                 <TableHead>{M.traitName}</TableHead>
                 <TableHead>{M.traitMax}</TableHead>
                 <TableHead>{M.traitSource}</TableHead>
-                <TableHead>{M.traitWeight}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -78,7 +77,6 @@ export const TraitTable = ({ traits }: TraitTableProps): ReactElement => {
                   </TableCell>
                   <TableCell>{trait.perWord ? M.perWordMax : trait.maxScore}</TableCell>
                   <TableCell>{codeLabel("source", trait.source)}</TableCell>
-                  <TableCell>{trait.weight}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

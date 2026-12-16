@@ -86,6 +86,12 @@ export const ReplayAssembly = ({
     () => reviewSummary(parseDraftText(`review-${view.index}`, view.reviewer?.text ?? "")),
     [view],
   );
+  const past = frame.pastReview ?? null;
+  const pastReview = useMemo(
+    () => (past ? { round: past.round, checks: past.checks,
+      review: reviewSummary(parseDraftText(`review-${view.index}-${past.round}`, past.text)) } : null),
+    [past, view.index],
+  );
   const checks = view.checks ?? [];
   const active = activeOf(frame, typed, needsImage);
   const thinking = agentThinking(view, active?.lane ?? null);
@@ -103,6 +109,7 @@ export const ReplayAssembly = ({
         steps={frame.steps}
         live={view}
         review={review}
+        pastReview={pastReview}
         locale={locale}
         text={text}
         placedLabels={[...frame.placed].map((key) => text[PIECE_LABEL[key]])}

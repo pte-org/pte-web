@@ -28,7 +28,7 @@ it("shows the API item score, translates the gate and keeps calculation details 
   const html = renderToStaticMarkup(<LocaleProvider><SimulationTrace rubric={task} text={SIMULATOR_TEXT.vi} result={{
     rubricVersionPublicId: "v1", rawScore: 0, formBand: null,
     scoreTrace: { itemScore: 0, rawPercent: 32.123456, gateTriggeredBy: "CONTENT", contributions: [
-      { key: "CONTENT", achieved: 0, max: 6, effectiveWeight: 6, weightedContribution: 0 },
+      { key: "CONTENT", achieved: 0, max: 6 },
     ] },
   }} /></LocaleProvider>);
   expect(html).toContain("0 / 100"); expect(html).toContain(SIMULATOR_TEXT.vi.gateReason);

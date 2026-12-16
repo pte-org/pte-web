@@ -1,12 +1,14 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Alert, Badge, LoadingState, Modal, cn, useLocale } from "@pte/ui";
+import { Alert, Badge, ErrorState, LoadingState, Modal, cn, useLocale } from "@pte/ui";
 import type { AnswerOptionView } from "@pte/api-client";
 import { AiScoreDetail } from "@/features/aiScore";
+import { AiTraitExplanation } from "@/features/examiner/components/AiTraitExplanation";
 import { ANSWER_DETAIL_TEXT, ANSWER_STATUS_LABELS, ANSWER_STATUS_VARIANT } from "../constants";
 import { useAnswer } from "../api";
 import { ReorderReview, TypeInReview, WordIndicesReview } from "./AnswerPayloadSections";
+import { taskTypeLabel } from "@/features/hostTemplates/utils/taskTypeLabel";
 
 interface AnswerDetailModalProps {
   answerPublicId: string | null;
@@ -47,7 +49,7 @@ export const AnswerDetailModal = ({
   onClose,
 }: AnswerDetailModalProps): ReactElement => {
   const { t } = useLocale();
-  const { data: answer, isLoading } = useAnswer(answerPublicId);
+  const { data: answer, isError } = useAnswer(answerPublicId);
   const statusLabel = (status: string): string => {
     const keyByStatus: Record<string, string> = {
       PENDING: "tenant.answers.pending",
@@ -86,18 +88,22 @@ export const AnswerDetailModal = ({
     wordIndices: t("tenant.answerDetail.wordIndices", T.WORD_INDICES_TITLE),
     audioUnavailable: t("tenant.answerDetail.audioUnavailable", T.AUDIO_UNAVAILABLE),
     unrecognized: t("tenant.answerDetail.unrecognized", T.UNRECOGNIZED_NOTICE),
+    loadError: t("tenant.answerDetail.loadError", T.LOAD_ERROR),
   };
 
   return (
-    <Modal open={answerPublicId !== null} onClose={onClose} title={text.title} size="lg">
-      {isLoading || !answer ? (
+    <Modal open={answerPublicId !== null} onClose={onClose} title={text.title} size="full">
+      {/* A failed request leaves no answer; without this branch the dialog would show the skeleton forever. */}
+      {isError ? (
+        <ErrorState title={text.loadError} />
+      ) : !answer ? (
         <LoadingState rows={4} />
       ) : (
         <div className="flex flex-col gap-5">
           <dl className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <dt className="text-[var(--ink-secondary)]">{text.taskType}</dt>
-              <dd className="font-medium text-[var(--ink-primary)]">{answer.taskType}</dd>
+              <dd className="font-medium text-[var(--ink-primary)]">{taskTypeLabel(answer.taskType)}</dd>
             </div>
             <div>
               <dt className="text-[var(--ink-secondary)]">{text.status}</dt>
@@ -184,6 +190,7 @@ export const AnswerDetailModal = ({
           </div>
 
           {answer.ai && <AiScoreDetail ai={answer.ai} />}
+          <AiTraitExplanation rubric={answer.rubric} ai={answer.ai} traitScores={answer.aiTraitScores} />
         </div>
       )}
     </Modal>

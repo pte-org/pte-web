@@ -5,6 +5,7 @@ import type { AttendanceRowResponse } from "@pte/api-client";
 import {
   getAttendanceBadgeVariant,
 } from "../constants";
+import { StudentPhotoThumb } from "@/features/studentPhoto/components/StudentPhotoThumb";
 import { useAttendanceText } from "./useAttendanceText";
 export const useAttendanceColumns = (): DataTableColumn<AttendanceRowResponse>[] => {
   const text = useAttendanceText();
@@ -20,6 +21,17 @@ export const useAttendanceColumns = (): DataTableColumn<AttendanceRowResponse>[]
             </div>
             {row.email && <div className="text-xs text-[var(--ink-muted)]">{row.email}</div>}
           </div>
+        ),
+      },
+      {
+        key: "photo",
+        header: text.colPhoto,
+        cell: (row) => (
+          <StudentPhotoThumb
+            name={row.displayName || row.studentPublicId}
+            thumbnailUrl={row.photoThumbnailUrl}
+            photoUrl={row.photoUrl}
+          />
         ),
       },
       {

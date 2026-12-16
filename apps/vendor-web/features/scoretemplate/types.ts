@@ -7,7 +7,8 @@ import type {
 
 export type { ScoreTemplateItemResponse, ScoreTemplatePolicy, ScoreTemplateResponse };
 
-export type ScoreTemplateStatusFilter = "ACTIVE" | "PENDING_APPROVAL" | "DRAFT" | "RETIRED";
+/** `APPROVED` is display-only: the API keeps an approved template as DRAFT with `approvedAt` set. */
+export type ScoreTemplateStatusFilter = "ACTIVE" | "PENDING_APPROVAL" | "APPROVED" | "DRAFT" | "RETIRED";
 
 /**
  * One row of a DRAFT being edited. Numeric/weight fields stay `string`

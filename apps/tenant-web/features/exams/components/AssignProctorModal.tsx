@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Modal, Select, useLocale } from "@pte/ui";
+import { Modal, Select, useLocale, useToastOnChange } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { ASSIGN_PROCTOR_TEXT } from "../constants";
 import { useAssignProctor, useTenantProctors } from "../api";
@@ -40,6 +40,7 @@ export const AssignProctorModal = ({
     (proctor) => proctor.status === "ACTIVE" && !assignedSet.has(proctor.publicId),
   );
   const submitError = errorMessage(assignProctor.error);
+  useToastOnChange(assignProctor.error, submitError, "error");
   const text = {
     title: t("tenant.proctor.assignTitle", T.TITLE),
     cancel: t("tenant.proctor.cancel", T.CANCEL),
@@ -81,11 +82,6 @@ export const AssignProctorModal = ({
         </>
       }
     >
-      {submitError && (
-        <div className="mb-4">
-          <Alert tone="error">{submitError}</Alert>
-        </div>
-      )}
 
       <form
         id="assign-proctor-form"

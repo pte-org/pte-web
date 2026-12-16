@@ -21,6 +21,9 @@ export interface AttendanceRowResponse {
   latestAttemptPublicId: string | null;
   identityStatus?: IdentityVerificationStatus;
   identityNote?: string | null;
+  /** Reference photo for the proctor to compare by eye; null when the student has none. */
+  photoThumbnailUrl?: string | null;
+  photoUrl?: string | null;
 }
 
 export interface AttendanceSummaryResponse {

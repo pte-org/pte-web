@@ -16,6 +16,8 @@ interface TemplateToolbarActionsProps {
   canActivate: boolean;
   /** False until the template is ready to go live; the menu entry is then disabled. */
   isActivatable: boolean;
+  /** Approved with nothing unsaved: the review entry gives way to activation. */
+  isApproved: boolean;
   onActivate: () => void;
   /** Saves, then sends the draft for review; activation needs that approval first. */
   onSubmitApproval: () => void;
@@ -35,6 +37,7 @@ export const TemplateToolbarActions = ({
   isSaving,
   canActivate,
   isActivatable,
+  isApproved,
   onActivate,
   onSubmitApproval,
 }: TemplateToolbarActionsProps): ReactElement => {
@@ -50,10 +53,12 @@ export const TemplateToolbarActions = ({
         items={[
           { label: T.MENU_TIME_FRAME, onSelect: onOpenTimeFrame },
           { label: T.MENU_CEFR_MIX, onSelect: onOpenCefrMix },
-          { label: T.SUBMIT_APPROVAL_ACTION, onSelect: onSubmitApproval, disabled: isSaving },
-          ...(canActivate
-            ? [{ label: T.ACTIVATE_ACTION, onSelect: onActivate, disabled: !isActivatable }]
-            : []),
+          // Approved and unedited: only activation is left. Otherwise it still needs a review.
+          ...(isApproved
+            ? canActivate
+              ? [{ label: T.ACTIVATE_ACTION, onSelect: onActivate, disabled: !isActivatable }]
+              : []
+            : [{ label: T.SUBMIT_APPROVAL_ACTION, onSelect: onSubmitApproval, disabled: isSaving }]),
         ]}
       />
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Alert, Button, Input, Modal } from "@pte/ui";
+import { Button, Input, Modal } from "@pte/ui";
 
 interface RejectApplicationDialogProps {
   open: boolean;
@@ -13,7 +13,6 @@ interface RejectApplicationDialogProps {
   pendingLabel: string;
   cancelLabel: string;
   isRejecting: boolean;
-  errorMessage?: string;
   onConfirm: (reason: string) => void;
   onClose: () => void;
 }
@@ -31,7 +30,6 @@ export const RejectApplicationDialog = ({
   pendingLabel,
   cancelLabel,
   isRejecting,
-  errorMessage,
   onConfirm,
   onClose,
 }: RejectApplicationDialogProps): ReactElement => {
@@ -63,7 +61,6 @@ export const RejectApplicationDialog = ({
     >
       <div className="flex flex-col gap-4">
         <p className="text-sm text-gray-600">{description}</p>
-        {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
         <Input
           id="rejection-reason"
           label={reasonLabel}

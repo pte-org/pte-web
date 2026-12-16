@@ -7,7 +7,7 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
     eyebrow: "Hiểu về kỳ thi đằng sau đồ án này",
     title: "PTE là gì và được chấm điểm ra sao?",
     description:
-      "Tổng quan có dẫn nguồn về Pearson Test of English: ai tổ chức, được công nhận ở đâu, khác gì các chứng chỉ khác và nền tảng này quy đổi bài làm thành điểm 10–90 như thế nào.",
+      "Tổng quan có dẫn nguồn về Pearson Test of English: ai tổ chức, được công nhận ở đâu, khác gì các chứng chỉ khác và nền tảng này quy đổi bài làm thành điểm như thế nào.",
     toc: ["Tổng quan", "Cho người mới", "Lịch sử", "Công nhận", "Tại Việt Nam", "So sánh", "Luồng chấm điểm", "Giả lập", "Nguồn"],
   },
   what: {
@@ -116,9 +116,9 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
       "Việc chấm điểm đi qua 4 tầng. Tầng 1–2 làm theo Score Guide chính thức của Pearson cho từng dạng câu; tầng 3–4 là cách nền tảng này gộp kết quả lại.",
     steps: [
       { title: "1 · Chấm từng tiêu chí", text: "Câu nói và câu viết được chấm theo nhiều tiêu chí, ví dụ Content 0–6, Pronunciation 0–5, Oral Fluency 0–5. Trên nền tảng này, điểm tiêu chí do Azure Speech, mô hình AI (LLM), thuật toán đếm từ tự động hoặc giám khảo cho." },
-      { title: "2 · Điểm câu 0–100", text: "Điểm đạt ÷ điểm tối đa × 100. Nếu tiêu chí “cổng” (Content, hoặc Form với bài viết) bằng 0 thì cả câu được 0. Câu khách quan tính điểm theo bảng quy tắc ở mục trên." },
+      { title: "2 · Điểm câu 0–100", text: "Tính từ điểm các tiêu chí theo công thức của từng dạng bài (mặc định: điểm đạt ÷ điểm tối đa × 100). Nếu tiêu chí “cổng” (Content, hoặc Form với bài viết) bằng 0 thì cả câu được 0. Câu khách quan tính điểm theo bảng quy tắc ở mục trên." },
       { title: "3 · Trung bình theo dạng", text: "Các câu cùng một dạng được lấy trung bình. Câu bỏ trống tính 0." },
-      { title: "4 · Điểm kỹ năng và Overall 10–90", text: "Mỗi dạng góp trung bình × trọng số ÷ 100 vào từng kỹ năng nó kiểm tra. Tổng được chia cho tổng trọng số rồi đổi ra 10–90: 10 + 80 × tỉ lệ." },
+      { title: "4 · Điểm kỹ năng và Overall", text: "Điểm mỗi kỹ năng tính bằng công thức của nền tảng (hiện bên dưới) từ điểm trung bình và trọng số của các dạng. Overall là trung bình cộng bốn kỹ năng." },
     ],
     story: {
       previous: "Bước trước",
@@ -128,15 +128,17 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
       sampleNote: "lấy từ phần giả lập bên dưới",
       itemLabel: (index) => `Câu ${index}`,
       average: "Trung bình",
-      itemFormulaLine: "(4 + 3 + 2) ÷ 16 × 100 = 56,25 → 56",
+      itemFormulaLine: "(4 + 3 + 2) ÷ 16 × 100 = 56,25 → 56 (công thức mặc định)",
       gateExampleTitle: "Nếu Content bằng 0",
       gateExample: "(0 + 5 + 5) ÷ 16 = 62,5% → vì cổng, cả câu = 0",
       blankExampleTitle: "Nếu bỏ trống câu thứ ba",
       blankExample: "(56 + 94 + 0) ÷ 3 = 50",
     },
+    activeFormula: "Công thức tính điểm kỹ năng đang áp dụng:",
+    roundings: { HALF_UP: "làm tròn half-up", HALF_EVEN: "làm tròn half-even", FLOOR: "làm tròn xuống", CEILING: "làm tròn lên" },
     exampleTitle: "Ví dụ (Score Guide trang 8)",
     example: [
-      "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56,25% → điểm câu 56.",
+      "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56,25% → điểm câu 56 (công thức mặc định).",
       "Nếu Content bằng 0 (lạc đề hoặc dùng bài học thuộc), Pearson dừng chấm: câu đó được 0 dù phát âm tốt đến đâu.",
     ],
     rulesTitle: "Quy tắc chấm của từng dạng câu",
@@ -152,7 +154,7 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
     simplificationsTitle: "Nền tảng này khác cách chấm PTE chính thức ở đâu",
     simplifications: [
       "Tiêu chí và điểm tối đa làm theo Score Guide, nhưng điểm tiêu chí do Azure Speech và mô hình AI chấm thay cho bộ máy chấm riêng của Pearson (Versant, Intelligent Essay Assessor). Bảng đổi điểm Azure sang band (ngưỡng 30/45/60/75/90) hiện là ước lượng, chưa được đối chiếu với điểm của giám khảo.",
-      "Pearson không công bố cách cộng điểm câu thành 10–90 và trọng số chính xác. Nền tảng dùng trọng số từ bảng do cộng đồng công bố và quy đổi tuyến tính 10 + 80 × tỉ lệ.",
+      "Pearson không công bố cách cộng điểm câu thành 10–90 và trọng số chính xác. Nền tảng dùng trọng số từ bảng do cộng đồng công bố và công thức riêng của mình.",
       "Pearson có chuyên gia chấm lại Content ở một số dạng; ở đây việc giám khảo duyệt lại là tuỳ chọn.",
       "Điểm ở đây là ước tính luyện tập, không phải bảng điểm PTE chính thức.",
     ],
@@ -176,14 +178,15 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
         incorrect: "Sai",
       },
       ruleHint: {
-        traits: "Chỉnh mức của từng tiêu chí. Điểm câu = điểm đạt ÷ điểm tối đa × 100; tiêu chí cổng bằng 0 thì cả câu được 0.",
+        traits: "Chỉnh mức của từng tiêu chí. Điểm câu tính theo công thức của từng dạng bài (mặc định: điểm đạt ÷ điểm tối đa × 100); tiêu chí cổng bằng 0 thì cả câu được 0.",
         readAloudNote: " Read Aloud dùng đoạn văn mẫu 10 từ.",
         ratio: "Mỗi ô, cặp hoặc từ đúng được 1 điểm; điểm câu là tỉ lệ điểm đạt được.",
         plusMinus: "Chọn đúng +1, chọn sai −1, thấp nhất là 0.",
         single: "Chỉ có một đáp án đúng: được 1 điểm hoặc 0.",
       },
       gateHit: "có tiêu chí cổng bằng 0 → 0",
-      overallHint: "Overall được tính từ cả 22 dạng câu theo trọng số tổng — không phải lấy trung bình 4 kỹ năng.",
+      overallHint: "Overall là trung bình cộng điểm bốn kỹ năng.",
+      failed: "Chưa lấy được điểm từ máy chủ.",
       hoverHint: "Rê chuột hoặc mở một dạng câu để xem nó được tính cho kỹ năng nào.",
       focusText: (task: string, skills: number) =>
         skills > 1
@@ -196,8 +199,8 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
     explain: [
       "Trong bài thi thật, mỗi câu được chấm 0–100 theo quy tắc ở bảng phía trên (ví dụ điền đúng 3/4 chỗ trống = 75). Để dễ theo dõi, tab này chỉ dùng 3 mức điểm câu: 100 (đủ điểm), 50 (được nửa số điểm) và 0. Muốn chỉnh theo đúng quy tắc từng dạng, hãy dùng tab Phòng thí nghiệm điểm. Bấm vào câu trả lời để đổi.",
       "Các câu cùng một dạng được lấy trung bình. Ví dụ: hai câu Repeat Sentence được 100 và 50 thì trung bình là (100 + 50) ÷ 2 = 75. Từ bước này hệ thống chỉ làm việc với 22 điểm trung bình này, không xét từng câu nữa.",
-      "Mỗi dạng câu có một trọng số cho từng kỹ năng (số nhỏ màu xám). Mỗi ô cho biết dạng đó góp bao nhiêu điểm vào kỹ năng: trung bình × trọng số ÷ 100. Dòng có hai ô màu là dạng tích hợp: cùng một điểm trung bình được tính cho cả hai kỹ năng, mỗi kỹ năng theo trọng số riêng. Các dòng cuối cộng cả cột lại và quy đổi ra thang 10–90.",
-      "Overall tính y hệt một kỹ năng, nhưng dùng trọng số tổng của từng dạng (trung bình 4 trọng số kỹ năng của dạng đó). Overall không phải trung bình cộng của 4 điểm kỹ năng.",
+      "Mỗi dạng câu có một trọng số cho từng kỹ năng (số nhỏ màu xám). Mỗi ô là phần của dạng đó trong tổng đầu tiên của công thức nền tảng. Dòng có hai ô màu là dạng tích hợp: cùng một điểm trung bình được tính cho cả hai kỹ năng, mỗi kỹ năng theo trọng số riêng. Các dòng cuối là từng tổng của công thức và điểm kỹ năng tính ra từ đó.",
+      "Overall là trung bình cộng điểm bốn kỹ năng, lấy trước khi làm tròn rồi làm tròn một lần.",
     ],
     example: "Ví dụ",
     exampleText: (task: string, average: string, parts: string) =>
@@ -216,10 +219,8 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
     viewing: "Xem phép tính của",
     average: "Trung bình",
     weight: "w",
-    totalWeight: "Tổng trọng số (Σw)",
-    totalPoints: "Tổng điểm góp",
-    ratio: "Tỉ lệ = Tổng điểm góp ÷ Σw",
-    score: "Điểm = 10 + 80 × tỉ lệ",
+    score: "Điểm",
+    overallMean: (score) => `Overall = trung bình cộng bốn kỹ năng = ${score}`,
     summaryTitle: "Tổng kết kết quả",
   },
   sources: { title: "Nguồn tham khảo", note: "Nguồn bên thứ ba được ghi rõ; ưu tiên trang chính thức của Pearson, ETS, IELTS và IRCC." },

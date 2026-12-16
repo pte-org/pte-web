@@ -180,7 +180,6 @@ export const SCORE_TEMPLATE_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export const SCORE_TEMPLATE_LIST_HEADERS = {
-  CODE: "Code",
   VERSION: "Version",
   NAME: "Name",
   STATUS: "Status",
@@ -223,16 +222,6 @@ export const SCORE_TEMPLATE_ROW_TEXT = {
   VIEW_WEIGHTS: "Weights",
 } as const;
 
-/**
- * Row grid from `sm` up: task type, timing, overall weight, skill weights, question
- * count (and the actions menu in the editor). The title takes the free width and the
- * small columns stay fixed so they line up from row to row. Literal strings so Tailwind
- * can see them.
- */
-export const SCORE_TEMPLATE_ROW_COLUMNS = {
-  EDITABLE: "sm:grid-cols-[minmax(0,1fr)_7.5rem_6rem_13rem_12rem_2rem]",
-  READ_ONLY: "sm:grid-cols-[minmax(0,1fr)_7.5rem_6rem_13rem_8rem]",
-} as const;
 
 /** `ALL` is a tab value, never a section: it lists every section one after another. */
 export const SCORE_TEMPLATE_ALL_TAB = "ALL";
@@ -243,29 +232,12 @@ export const TASK_TYPE_DRAG_TYPE = "application/x-pte-task-type";
 /** Marks the palette as the place a table row is dragged back to, to take it out of the template. */
 export const PALETTE_DROP_ATTRIBUTE = "data-task-type-palette";
 
-/** Which draft field carries each skill's weight; order is the display order of the chips. */
-export const SCORE_TEMPLATE_SKILL_WEIGHT_FIELDS = [
-  { section: "SPEAKING", field: "speakingWeight" },
-  { section: "WRITING", field: "writingWeight" },
-  { section: "READING", field: "readingWeight" },
-  { section: "LISTENING", field: "listeningWeight" },
-] as const;
 
-/** Numeric fields of the details dialog, in the order they are shown. */
-export const SCORE_TEMPLATE_DETAIL_FIELDS = [
-  { field: "minCount", header: "MIN_COUNT", step: "1" },
-  { field: "maxCount", header: "MAX_COUNT", step: "1" },
-  { field: "prepSeconds", header: "PREP_SECONDS", step: "1" },
-  { field: "responseSeconds", header: "RESPONSE_SECONDS", step: "1" },
-  { field: "speakingWeight", header: "SPEAKING_WEIGHT", step: "0.01" },
-  { field: "writingWeight", header: "WRITING_WEIGHT", step: "0.01" },
-  { field: "readingWeight", header: "READING_WEIGHT", step: "0.01" },
-  { field: "listeningWeight", header: "LISTENING_WEIGHT", step: "0.01" },
-] as const;
 
 export const SCORE_TEMPLATE_STATUS_LABELS: Record<ScoreTemplateStatusFilter, string> = {
   ACTIVE: "Active",
   PENDING_APPROVAL: "Pending approval",
+  APPROVED: "Approved",
   DRAFT: "Draft",
   RETIRED: "Retired",
 };
@@ -273,6 +245,7 @@ export const SCORE_TEMPLATE_STATUS_LABELS: Record<ScoreTemplateStatusFilter, str
 export const SCORE_TEMPLATE_STATUS_VARIANT: Record<ScoreTemplateStatusFilter, BadgeVariant> = {
   ACTIVE: "success",
   PENDING_APPROVAL: "info",
+  APPROVED: "success",
   DRAFT: "warning",
   RETIRED: "neutral",
 };

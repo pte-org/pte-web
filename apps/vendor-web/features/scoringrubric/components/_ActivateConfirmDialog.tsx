@@ -11,10 +11,10 @@ interface ActivateConfirmDialogProps { id: string; pending: boolean; text: Rubri
 export const ActivateConfirmDialog = ({ id, pending, text: T, error, onClose, onConfirm }: ActivateConfirmDialogProps): ReactElement => {
   const diff = useVersionDiff(id, true);
   const active = useRubricTaskTypes();
-  return <Modal open title={T.diff} onClose={onClose} size="xl" isDismissDisabled={pending}>
+  return <Modal open title={T.diff} onClose={onClose} size="full" isDismissDisabled={pending}>
     {(diff.isFetching || active.isLoading) && <LoadingState rows={3} />}{(diff.isError || active.isError) && <ErrorState title={T.error} />}
     {error && <ErrorState title={error} />}
-    {diff.data && active.data && <ActivationAcknowledgement key={diff.data.diffDigest} versionId={id} diff={diff.data} activeRubrics={active.data}
+    {diff.data && active.data && <ActivationAcknowledgement key={diff.data.diffDigest} diff={diff.data} activeRubrics={active.data}
       pending={pending || diff.isFetching} text={T} onConfirm={onConfirm} />}
   </Modal>;
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement, type ReactNode } from "react";
-import { Alert, BuildingIcon, Modal } from "@pte/ui";
+import { BuildingIcon, Modal, useToastOnChange } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { CREATE_TENANT_TEXT as RAW_CREATE_TENANT_TEXT, EMPTY_CREATE_TENANT } from "../constants";
 import { validateCreateTenant } from "../utils/validateCreateTenant";
@@ -33,6 +33,7 @@ export const CreateTenantModal = ({
   error,
   isSubmitting = false,
 }: CreateTenantModalProps): ReactElement => {
+  useToastOnChange(error, error, "error");
   const T = useAdminCopy(RAW_CREATE_TENANT_TEXT);
   const creatingLabel = useAdminCopy("Creating...");
   const [form, setForm] = useState<CreateTenantInput>(EMPTY_CREATE_TENANT);
@@ -75,11 +76,6 @@ export const CreateTenantModal = ({
         </>
       }
     >
-      {error && (
-        <div className="mb-4">
-          <Alert tone="error">{error}</Alert>
-        </div>
-      )}
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
         <section>
           <SectionHeading icon={<BuildingIcon />} text={T.SECTION_GENERAL} />

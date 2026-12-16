@@ -27,7 +27,7 @@ vi.mock("../../../../features/aiadmin/api", () => ({
 import { PromptsView } from "../../../../features/aiadmin/components/PromptsView";
 
 describe("PromptsView", () => {
-  it("lists the four categories with their counts and opens a prompt from its row", () => {
+  it("lists the visible categories with their counts and opens a prompt from its row", () => {
     const html = renderToStaticMarkup(
       <LocaleProvider>
         <PromptsView />
@@ -36,9 +36,12 @@ describe("PromptsView", () => {
 
     expect(html).toContain("READ_ALOUD");
     expect(html).toContain("/admin/ai/prompts/GENERATION/READ_ALOUD");
-    for (const label of ["Sinh đề", "Review đề", "Chấm điểm", "Khối dùng chung"]) {
+    for (const label of ["Sinh đề", "Review đề", "Chấm điểm"]) {
       expect(html).toContain(label);
     }
+    // Shared blocks stay on the server but are hidden: no tab, no row.
+    expect(html).not.toContain("Khối dùng chung");
+    expect(html).not.toContain("COMMON_GENERATOR");
     // A prompt with a change waiting for approval says so; the others are in use.
     expect(html).toContain("Chờ duyệt");
     expect(html).toContain("Đang hiệu lực");

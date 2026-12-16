@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Alert, Modal } from "@pte/ui";
+import { Modal, useToastOnChange } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { EMPTY_RESET_PASSWORD, RESET_PASSWORD_TEXT as RAW_RESET_PASSWORD_TEXT } from "../constants";
 import { validateResetPassword } from "../utils/validateResetPassword";
@@ -33,6 +33,7 @@ export const ResetPasswordModal = ({
   targetUsername,
   targetRoles,
 }: ResetPasswordModalProps): ReactElement => {
+  useToastOnChange(error, error, "error");
   const T = useAdminCopy(RAW_RESET_PASSWORD_TEXT);
   const [form, setForm] = useState<ResetPasswordInput>(EMPTY_RESET_PASSWORD);
   const [errors, setErrors] = useState<ResetPasswordErrors>({});
@@ -78,11 +79,6 @@ export const ResetPasswordModal = ({
         </>
       }
     >
-      {error && (
-        <div className="mb-4">
-          <Alert tone="error">{error}</Alert>
-        </div>
-      )}
       <form id={FORM_ID} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
           <p className="font-semibold">{T.TARGET_TITLE}</p>

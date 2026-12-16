@@ -14,8 +14,6 @@ interface PromptTestPanelProps {
   latest: PromptTestResponse | null;
   canTest: boolean;
   running: boolean;
-  /** Text of the failed request, shown when the test could not run at all. */
-  error: string | null;
   onRun: () => void;
 }
 
@@ -26,7 +24,6 @@ export const PromptTestPanel = ({
   latest,
   canTest,
   running,
-  error,
   onRun,
 }: PromptTestPanelProps): ReactElement => {
   // A result for content that has changed since says nothing about the current content: show it as not tested.
@@ -67,7 +64,6 @@ export const PromptTestPanel = ({
         </p>
       </div>
     )}
-    {error && <Alert tone="error">{error}</Alert>}
     {sample && (
       <Disclosure
         title={copy.TEST_SAMPLE}

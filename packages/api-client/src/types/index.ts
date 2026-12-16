@@ -16,6 +16,7 @@ export * from "./scoring";
 export * from "./reporting";
 export * from "./scoretemplate";
 export * from "./scoringrubric";
+export * from "./skillformula";
 export * from "./scoreexplanation";
 export * from "./assessment";
 export * from "./admin";
@@ -38,6 +39,7 @@ export type {
 export type {
   QuestionGenerationJobStatus,
   QuestionGenerationItemStage,
+  QuestionGenerationHoldStage,
   QuestionGenerationJobAction,
   QuestionGenerationTaskTypeResponse,
   QuestionGenerationItemResponse,
@@ -91,6 +93,8 @@ export type {
   PromptVersionSummary,
   PromptVersionResponse,
   PromptProposalRequest,
+  PromptSectionUsage,
+  PromptChecklistRow,
   PromptProposalStatus,
   PromptWorkspaceResponse,
   PromptStatusRequest,

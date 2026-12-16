@@ -39,9 +39,6 @@ export const CANCELLABLE_BATCH_STATUSES: readonly QuestionGenerationBatchStatus[
   "PAUSED",
 ];
 export const PAUSABLE_BATCH_STATUSES: readonly QuestionGenerationBatchStatus[] = ["QUEUED", "RUNNING"];
-/** Stopping or stopped by a pause. */
-export const HALTED_BATCH_STATUSES: readonly QuestionGenerationBatchStatus[] = ["PAUSING", "PAUSED"];
-export const FINISHED_JOB_STATUSES: readonly QuestionGenerationJobStatus[] = ["COMPLETED", "FAILED", "CANCELLED"];
 
 export const BATCH_STATUS_VARIANT: Record<QuestionGenerationBatchStatus, BadgeVariant> = {
   QUEUED: "info",
@@ -65,3 +62,6 @@ export const JOB_STATUS_VARIANT: Record<QuestionGenerationJobStatus, BadgeVarian
   FAILED: "danger",
   CANCELLED: "neutral",
 };
+
+/** Where a cancelled batch leaves to: the question bank it was started from. */
+export const BATCH_CANCELLED_HREF = "/admin/questions";

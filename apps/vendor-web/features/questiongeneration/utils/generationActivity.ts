@@ -3,6 +3,7 @@ import type {
   QuestionGenerationBatchStatus,
   QuestionGenerationJobResponse,
 } from "@pte/api-client";
+import { batchAsWatched } from "../../batchgeneration/utils/batchAsWatched";
 import { ACTIVE_JOB_STATUSES } from "../liveConstants";
 
 export const OPEN_BATCH_STATUSES: readonly QuestionGenerationBatchStatus[] = [
@@ -31,12 +32,26 @@ interface ActivityHrefs {
   batch: (batchId: string) => string;
 }
 
-/** An open batch wins over a single running job, since its children are hidden from the job list. */
+/** Where the batch page's replay stands in this browser, as it saved it: the jobs still being replayed. */
+export interface BatchReplayView {
+  replaying: ReadonlySet<string>;
+  /** Paused on screen. */
+  paused: boolean;
+}
+
+/**
+ * An open batch wins over a single running job, since its children are hidden from the job list. The batch is read as
+ * the batch page shows it: the server is often done long before the replay, so a batch still being replayed stays
+ * here, counted as on screen, until its replay is over.
+ */
 export function pickGenerationActivity(
   jobs: readonly QuestionGenerationJobResponse[],
-  batch: QuestionGenerationBatchResponse | null,
+  serverBatch: QuestionGenerationBatchResponse | null,
   hrefs: ActivityHrefs,
+  replay: BatchReplayView | null = null,
 ): GenerationActivity | null {
+  const batch =
+    serverBatch && replay && replay.replaying.size > 0 ? batchAsWatched(serverBatch, replay.replaying) : serverBatch;
   if (batch && OPEN_BATCH_STATUSES.includes(batch.status)) {
     return {
       kind: "batch",
@@ -44,7 +59,7 @@ export function pickGenerationActivity(
       href: hrefs.batch(batch.publicId),
       done: batch.succeededCount + batch.failedCount,
       total: batch.totalRequested,
-      paused: PAUSED_BATCH_STATUSES.includes(batch.status),
+      paused: PAUSED_BATCH_STATUSES.includes(batch.status) || (replay?.paused ?? false),
     };
   }
   const job = jobs.find((candidate) => ACTIVE_JOB_STATUSES.includes(candidate.status));

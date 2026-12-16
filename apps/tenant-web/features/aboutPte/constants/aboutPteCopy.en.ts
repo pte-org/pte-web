@@ -5,7 +5,7 @@ export const ABOUT_PTE_EN = {
     eyebrow: "Understanding the exam behind this project",
     title: "What is PTE, and how is it scored?",
     description:
-      "A sourced overview of the Pearson Test of English: who makes it, where it is accepted, how it compares with other tests, and how this platform turns answers into a 10–90 score.",
+      "A sourced overview of the Pearson Test of English: who makes it, where it is accepted, how it compares with other tests, and how this platform turns answers into scores.",
     toc: ["Overview", "PTE basics", "History", "Recognition", "In Vietnam", "Comparison", "Scoring flow", "Simulation", "Sources"],
   },
   what: {
@@ -114,9 +114,9 @@ export const ABOUT_PTE_EN = {
       "Scoring happens in four layers. Layers 1–2 follow Pearson's official Score Guide question by question; layers 3–4 are how this platform combines the results.",
     steps: [
       { title: "1 · Score each trait", text: "Speaking and writing answers are judged on several traits, e.g. Content 0–6, Pronunciation 0–5, Oral Fluency 0–5. On this platform the traits come from Azure Speech, an LLM, automatic word counting, or an examiner." },
-      { title: "2 · Item score 0–100", text: "Points achieved ÷ maximum points × 100. If a gated trait (Content, or Form for writing) is 0, the whole item scores 0. Objective items use the points in the rules table above." },
+      { title: "2 · Item score 0–100", text: "Worked out from the trait points with each question type's formula (by default: points achieved ÷ maximum points × 100). If a gated trait (Content, or Form for writing) is 0, the whole item scores 0. Objective items use the points in the rules table above." },
       { title: "3 · Average per question type", text: "All items of the same question type are averaged. A skipped item counts as 0." },
-      { title: "4 · Skill and Overall, 10–90", text: "Each question type adds average × weight ÷ 100 to every skill it tests. The total is divided by the sum of weights and mapped to 10–90: 10 + 80 × percentage." },
+      { title: "4 · Skill and Overall", text: "For every skill the platform's formula (shown below) combines the averages with each question type's weight. Overall is the average of the four skills." },
     ],
     story: {
       previous: "Previous",
@@ -126,15 +126,17 @@ export const ABOUT_PTE_EN = {
       sampleNote: "from the simulation below",
       itemLabel: (index: number): string => `Item ${index}`,
       average: "Average",
-      itemFormulaLine: "(4 + 3 + 2) ÷ 16 × 100 = 56.25 → 56",
+      itemFormulaLine: "(4 + 3 + 2) ÷ 16 × 100 = 56.25 → 56 (default formula)",
       gateExampleTitle: "If Content were 0",
       gateExample: "(0 + 5 + 5) ÷ 16 = 62.5% → because of the gate, the item = 0",
       blankExampleTitle: "If a third item is left blank",
       blankExample: "(56 + 94 + 0) ÷ 3 = 50",
     },
+    activeFormula: "Skill score formula in use:",
+    roundings: { HALF_UP: "half-up rounding", HALF_EVEN: "half-even rounding", FLOOR: "rounded down", CEILING: "rounded up" },
     exampleTitle: "Worked example (Score Guide p. 8)",
     example: [
-      "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56.25% → item score 56.",
+      "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56.25% → item score 56 (default formula).",
       "If Content is 0 (off-topic or memorised answer), Pearson stops scoring: the item gets 0 no matter how good the pronunciation is.",
     ],
     rulesTitle: "Scoring rule of each question type",
@@ -150,7 +152,7 @@ export const ABOUT_PTE_EN = {
     simplificationsTitle: "Where this platform differs from official PTE scoring",
     simplifications: [
       "Traits and their maximum points follow the Score Guide, but the trait scores come from Azure Speech and an AI model instead of Pearson's own engines (Versant, Intelligent Essay Assessor). The Azure-to-band table (thresholds 30/45/60/75/90) is currently an estimate, not yet checked against human raters' scores.",
-      "Pearson does not publish how item scores add up to 10–90 or the exact weights. This platform uses weights from a community-published table and a linear 10 + 80 × percentage mapping.",
+      "Pearson does not publish how item scores add up to 10–90 or the exact weights. This platform uses weights from a community-published table and its own formula.",
       "Pearson has human experts double-check Content on several tasks; here an examiner review is optional.",
       "Scores are practice estimates, not an official PTE score report.",
     ],
@@ -174,14 +176,15 @@ export const ABOUT_PTE_EN = {
         incorrect: "Incorrect",
       },
       ruleHint: {
-        traits: "Set each trait level. The item score is points achieved ÷ maximum × 100; a gated trait at 0 makes the whole item 0.",
+        traits: "Set each trait level. The item score follows each question type's formula (by default: points achieved ÷ maximum × 100); a gated trait at 0 makes the whole item 0.",
         readAloudNote: " Read Aloud uses a 10-word sample passage.",
         ratio: "One point per correct blank, pair or word; the item score is the share of points achieved.",
         plusMinus: "+1 for each correct option, −1 for each wrong one, never below 0.",
         single: "One correct answer: 1 point or nothing.",
       },
       gateHit: "a gated trait is 0 → 0",
-      overallHint: "Overall is calculated from all 22 question types with their overall weights — not by averaging the four skills.",
+      overallHint: "Overall is the average of the four skill scores.",
+      failed: "Scores could not be loaded from the server.",
       hoverHint: "Hover or open a question type to see which skills it counts towards.",
       focusText: (task: string, skills: number) =>
         skills > 1
@@ -194,8 +197,8 @@ export const ABOUT_PTE_EN = {
     explain: [
       "In the real exam every answer gets a score from 0 to 100 using the rules in the table above (e.g. 3 of 4 blanks right = 75). To keep it easy to follow, this tab only uses three item scores: 100 (full points), 50 (half the points) and 0. To set answers by each question type's real rule, use the Score lab tab. Click an answer to change it.",
       "Answers of the same question type are averaged. Example: two Repeat Sentence items scored 100 and 50 give an average of (100 + 50) ÷ 2 = 75. From now on the system works with these 22 averages, not individual answers.",
-      "Each question type has a weight for each skill (the small grey number). A cell shows how much that question type adds to the skill: average × weight ÷ 100. A row with two coloured cells is an integrated question type: the same average is counted in both skills, each with its own weight. The bottom rows add the column up and convert it to 10–90.",
-      "Overall works exactly like a skill, using the overall weight of each question type (the average of its four skill weights). It is not the average of the four skill scores.",
+      "Each question type has a weight for each skill (the small grey number). A cell shows that question type's part of the first sum in the platform's formula. A row with two coloured cells is an integrated question type: the same average is counted in both skills, each with its own weight. The bottom rows give every sum of the formula and the score it leads to.",
+      "Overall is the average of the four skill scores, taken before rounding and then rounded once.",
     ],
     example: "Example",
     exampleText: (task: string, average: string, parts: string) =>
@@ -214,10 +217,8 @@ export const ABOUT_PTE_EN = {
     viewing: "Show the calculation for",
     average: "Average",
     weight: "w",
-    totalWeight: "Σ weight (Σw)",
-    totalPoints: "Σ points added",
-    ratio: "Percentage = Σ points ÷ Σw",
-    score: "Score = 10 + 80 × percentage",
+    score: "Score",
+    overallMean: (score: string): string => `Overall = average of the four skills = ${score}`,
     summaryTitle: "Result summary",
   },
   sources: { title: "Sources", note: "Third-party sources are marked; official Pearson, ETS, IELTS and IRCC pages take precedence." },

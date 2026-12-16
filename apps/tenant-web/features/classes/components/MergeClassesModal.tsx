@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Alert, Badge, Button, Modal, isTypedConfirmValid, useLocale, useToast } from "@pte/ui";
+import { Badge, Button, Modal, isTypedConfirmValid, useLocale, useToast, useToastOnChange } from "@pte/ui";
 import type { ClassResponse } from "@pte/api-client";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { CLASS_STATUS_LABELS, CLASS_STATUS_VARIANT } from "../constants";
@@ -49,6 +49,7 @@ export const MergeClassesModal = ({
     (studentClass) => studentClass.publicId !== targetClassPublicId,
   );
   const submitError = errorMessage(merge.error);
+  useToastOnChange(merge.error, submitError, "error");
 
   // Switching destination invalidates any previously typed confirmation.
   const handleTargetChange = (nextPublicId: string): void => {
@@ -113,11 +114,6 @@ export const MergeClassesModal = ({
         </>
       }
     >
-      {submitError && (
-        <div className="mb-4">
-          <Alert tone="error">{submitError}</Alert>
-        </div>
-      )}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium text-gray-700">
           {tf("mergeDestination")}

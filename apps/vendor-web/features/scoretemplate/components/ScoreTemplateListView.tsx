@@ -20,13 +20,16 @@ import {
   UploadIcon,
   useToast,
   type ActionMenuItem,
+  useToastOnChange,
 } from "@pte/ui";
 import { getScoreTemplateErrorMessage } from "../errorMessage";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useAdminSearchText } from "@/features/i18n/adminSearchCopy";
 import { useCurrentUser } from "@/features/auth/api";
 import { canReviewAcademic } from "@/features/auth/permissions";
+import { ActivateTemplateModal } from "./ActivateTemplateModal";
 import {
+  useActivateScoreTemplate,
   useApproveScoreTemplate,
   useCloneScoreTemplate,
   useCreateScoreTemplate,
@@ -43,7 +46,8 @@ import {
   EXAM_TEMPLATE_BASE_PATH,
   PLATFORM_TEMPLATE_POLICY,
 } from "../constants";
-import type { ScoreTemplateResponse, ScoreTemplateStatusFilter } from "../types";
+import { getDisplayStatus } from "../displayStatus";
+import type { ScoreTemplateResponse } from "../types";
 
 function detailHref(template: ScoreTemplateResponse): string {
   return template.status === "DRAFT"
@@ -69,6 +73,8 @@ export const ScoreTemplateListView = (): ReactElement => {
   const submitApprovalMutation = useSubmitScoreTemplateApproval();
   const approveMutation = useApproveScoreTemplate();
   const rejectMutation = useRejectScoreTemplate();
+  const activateMutation = useActivateScoreTemplate();
+  const [activateTarget, setActivateTarget] = useState<ScoreTemplateResponse | null>(null);
   const { data: currentUser } = useCurrentUser();
   const { showToast } = useToast();
   const canReview = canReviewAcademic(currentUser?.roles);
@@ -79,6 +85,25 @@ export const ScoreTemplateListView = (): ReactElement => {
   const [rejectTarget, setRejectTarget] = useState<ScoreTemplateResponse | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   const [rejectError, setRejectError] = useState<string | null>(null);
+  // The result of every template action is a toast; only the reject reason's own check stays in its dialog.
+  useToastOnChange(createError, createError, "error");
+  useToastOnChange(deleteMutation.error, getScoreTemplateErrorMessage(deleteMutation.error, T.DELETE_ERROR), "error");
+  useToastOnChange(cloneMutation.error, getScoreTemplateErrorMessage(cloneMutation.error, T.CLONE_ERROR), "error");
+  useToastOnChange(
+    submitApprovalMutation.error,
+    getScoreTemplateErrorMessage(submitApprovalMutation.error, T.NOT_DRAFT_ERROR),
+    "error",
+  );
+  useToastOnChange(
+    approveMutation.error,
+    getScoreTemplateErrorMessage(approveMutation.error, T.CONCURRENT_MODIFICATION_ERROR),
+    "error",
+  );
+  useToastOnChange(
+    rejectMutation.error,
+    getScoreTemplateErrorMessage(rejectMutation.error, T.CONCURRENT_MODIFICATION_ERROR),
+    "error",
+  );
 
   const closeCreate = (): void => {
     if (createMutation.isPending) return;
@@ -170,14 +195,23 @@ export const ScoreTemplateListView = (): ReactElement => {
     }
 
     if (isDraft) {
-      actions.push({
-        label: T.SUBMIT_APPROVAL_ACTION,
-        icon: UploadIcon,
-        disabled:
-          submitApprovalMutation.isPending &&
-          submitApprovalMutation.variables === template.publicId,
-        onSelect: () => handleSubmitApproval(template.publicId),
-      });
+      // An approved draft awaits activation; submitting it again would only loop.
+      if (getDisplayStatus(template) === "APPROVED") {
+        actions.push({
+          label: T.ACTIVATE_ACTION,
+          icon: CheckCircleIcon,
+          onSelect: () => setActivateTarget(template),
+        });
+      } else {
+        actions.push({
+          label: T.SUBMIT_APPROVAL_ACTION,
+          icon: UploadIcon,
+          disabled:
+            submitApprovalMutation.isPending &&
+            submitApprovalMutation.variables === template.publicId,
+          onSelect: () => handleSubmitApproval(template.publicId),
+        });
+      }
       actions.push({
         label: T.DELETE_ACTION,
         icon: TrashIcon,
@@ -212,50 +246,35 @@ export const ScoreTemplateListView = (): ReactElement => {
   return (
     <div className="space-y-6">
       {isError && <Alert tone="error">{T.LOAD_ERROR}</Alert>}
-      {createError && <Alert tone="error">{createError}</Alert>}
-      {createMutation.isError && !createError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(createMutation.error, T.CREATE_ERROR)}
-        </Alert>
-      )}
-      {deleteMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(deleteMutation.error, T.DELETE_ERROR)}
-        </Alert>
-      )}
-      {cloneMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(cloneMutation.error, T.CLONE_ERROR)}
-        </Alert>
-      )}
-      {submitApprovalMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(submitApprovalMutation.error, T.NOT_DRAFT_ERROR)}
-        </Alert>
-      )}
-      {approveMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(approveMutation.error, T.CONCURRENT_MODIFICATION_ERROR)}
-        </Alert>
-      )}
-      {rejectMutation.isError && (
-        <Alert tone="error">
-          {getScoreTemplateErrorMessage(rejectMutation.error, T.CONCURRENT_MODIFICATION_ERROR)}
-        </Alert>
-      )}
+      <ActivateTemplateModal
+        template={activateTarget}
+        isActivating={activateMutation.isPending}
+        errorMessage={
+          activateMutation.isError
+            ? getScoreTemplateErrorMessage(activateMutation.error, T.CONCURRENT_MODIFICATION_ERROR)
+            : undefined
+        }
+        onCancel={() => {
+          activateMutation.reset();
+          setActivateTarget(null);
+        }}
+        onConfirm={(target) =>
+          activateMutation.mutate(target.publicId, {
+            onSuccess: () => setActivateTarget(null),
+          })
+        }
+      />
 
       <DataTable
         searchPlaceholder={searchText.placeholder}
         searchAriaLabel={searchText.ariaLabel}
         columns={[
           {
-            key: "code",
-            label: H.CODE,
-            header: H.CODE,
-            filterAccessor: (template: ScoreTemplateResponse) => template.code,
-            cell: (template: ScoreTemplateResponse) => (
-              <span className="font-mono text-xs">{template.code}</span>
-            ),
+            key: "name",
+            label: H.NAME,
+            header: H.NAME,
+            filterAccessor: (template: ScoreTemplateResponse) => template.name,
+            cell: (template: ScoreTemplateResponse) => template.name,
           },
           {
             key: "version",
@@ -265,20 +284,13 @@ export const ScoreTemplateListView = (): ReactElement => {
             cell: (template: ScoreTemplateResponse) => template.version,
           },
           {
-            key: "name",
-            label: H.NAME,
-            header: H.NAME,
-            filterAccessor: (template: ScoreTemplateResponse) => template.name,
-            cell: (template: ScoreTemplateResponse) => template.name,
-          },
-          {
             key: "status",
             label: H.STATUS,
             header: H.STATUS,
             filterOptions: statusFilterOptions,
-            filterAccessor: (template: ScoreTemplateResponse) => template.status,
+            filterAccessor: (template: ScoreTemplateResponse) => getDisplayStatus(template),
             cell: (template: ScoreTemplateResponse) => {
-              const status = template.status as ScoreTemplateStatusFilter;
+              const status = getDisplayStatus(template);
               return (
                 <Badge variant={SCORE_TEMPLATE_STATUS_VARIANT[status] ?? "neutral"}>
                   {statusLabels[status] ?? template.status}
@@ -337,7 +349,6 @@ export const ScoreTemplateListView = (): ReactElement => {
             required
             maxLength={255}
           />
-          {createError && <Alert tone="error">{createError}</Alert>}
         </form>
       </Modal>
 

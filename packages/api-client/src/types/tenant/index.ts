@@ -14,6 +14,12 @@ export interface TenantResponse {
   studentLimit: number;
   logoUrl: string | null;
   primaryColor: string | null;
+  contactEmail?: string | null;
+  address?: string | null;
+  provinceName?: string | null;
+  wardName?: string | null;
+  /** Only present on the single-organization read; list rows leave it null. */
+  studentCount?: number | null;
 }
 
 export interface TenantSuspensionSubscriptionImpact {

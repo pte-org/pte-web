@@ -1,13 +1,5 @@
 import type { BadgeVariant } from "@pte/ui";
-import type {
-  CreateLoginAccountInput,
-  CreateTenantInput,
-  LoginAccountStatus,
-  ResetPasswordInput,
-  TenantPlan,
-  TenantStatus,
-  TenantStatusFilter,
-} from "../types";
+import type { CreateLoginAccountInput, CreateTenantInput, LoginAccountStatus, ResetPasswordInput, TenantStatus } from "../types";
 
 // react-query cache-key roots — one per entity, kept out of api/index.ts so
 // no call site ever inlines the label as a raw string (avoids typo-driven
@@ -67,35 +59,8 @@ export const TENANT_PLAN_LABELS: Record<string, string> = {
   enterprise: "Enterprise (Unlimited)",
 };
 
-export const STATUS_FILTER_OPTIONS: {
-  value: TenantStatusFilter;
-  label: string;
-}[] = [
-  { value: "all", label: "All statuses" },
-  { value: "active", label: "Active" },
-  { value: "suspended", label: "Suspended" },
-];
 
-export const PLAN_FILTER_OPTIONS: { value: TenantPlan | "all"; label: string }[] = [
-  { value: "all", label: "All plans" },
-  ...Object.entries(TENANT_PLAN_LABELS).map(([value, label]) => ({
-    value: value as TenantPlan,
-    label,
-  })),
-];
 
-export const SYSTEM_HEALTH_TEXT = {
-  TITLE: "System Health",
-  API_ERROR_RATE: "API Error Rate",
-  AI_QUEUE: "AI Queue Depth",
-  AI_QUEUE_UNIT: "exams",
-  DELIVERY_ERRORS: "Delivery Errors",
-  DELIVERY_ERRORS_UNIT: "errors",
-  SERVER_STATUS: "Server Status",
-  OPERATIONAL: "All systems operational.",
-  VIEW_LOGS: "View Logs",
-  EMPTY_VALUE: "—",
-} as const;
 
 export function formatSuspensionDuration(seconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(seconds));
@@ -167,17 +132,7 @@ export const ORGANIZATION_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: "CORPORATE", label: "Corporate" },
 ];
 
-export const ORGANIZATION_TYPE_FILTER_OPTIONS: { value: string; label: string }[] = [
-  { value: "all", label: "All organization types" },
-  ...ORGANIZATION_TYPE_OPTIONS,
-];
 
-export const TENANT_STATS_TEXT = {
-  TOTAL: "Total tenants",
-  ACTIVE: "Active tenants",
-  SUSPENDED: "Suspended tenants",
-  STUDENT_SEATS: "Total student seats",
-} as const;
 
 export const TENANT_CREATED_TEXT = {
   TITLE: "Tenant Created Successfully",
@@ -210,12 +165,6 @@ export const CREATE_TENANT_CONFLICT_TEXT = {
   CONFLICT: "The tenant name already exists. Please check the information and try again.",
 } as const;
 
-/** Quota-grant labels only (licensing); a tenant is no longer created with a plan. */
-export const PLAN_SELECT_OPTIONS: { value: TenantPlan; label: string }[] = [
-  { value: "starter", label: TENANT_PLAN_LABELS.starter },
-  { value: "professional", label: TENANT_PLAN_LABELS.professional },
-  { value: "enterprise", label: TENANT_PLAN_LABELS.enterprise },
-];
 
 export interface TenantLocationOption {
   value: string;

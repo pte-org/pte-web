@@ -1,4 +1,5 @@
 import type { ExaminerWorkflowStatus } from "./examiner";
+import type { ExaminerRubricResponse } from "./examinerWorkflow";
 
 /** Matches scoring's real `ScoringAnswerStatus` enum exactly. */
 export type ScoringAnswerStatus = "PENDING" | "AI_SCORING" | "SCORING_FAILED" | "SCORED";
@@ -38,6 +39,8 @@ export interface AnswerListItemResponse {
   unscored: boolean;
   /** 1-based position of the item in the exam; only filled when the list is narrowed to one attempt. */
   questionNumber: number | null;
+  /** Skill scores the answer counts towards; filled in the same case, empty when it counts towards none. */
+  skills?: string[];
 }
 
 /** Matches scoring's real `AttemptReviewItemResponse` record exactly. */
@@ -125,6 +128,10 @@ export interface AnswerReviewDetailResponse {
   ai: AiScoreDetailResponse | null;
   /** True for a task type the exam never scores; its status stays PENDING but nothing is awaited. */
   unscored: boolean;
+  /** The rubric version the AI scored against; null when the AI left no rubric trait scores. */
+  rubric?: ExaminerRubricResponse | null;
+  /** The band the AI chose per trait key; empty when the AI left no rubric trait scores. */
+  aiTraitScores?: Record<string, number>;
 }
 
 /** Matches scoring's real `SubmitTeacherScoreRequest` record exactly. */

@@ -38,7 +38,6 @@ export const StudentDetailView = ({ studentPublicId, breadcrumbTrail }: StudentD
   );
   return (
     <div className="flex flex-col gap-5">
-      {actions.error && <Alert tone="error">{actions.error}</Alert>}
       <StudentDetailHeader account={account} text={text} actionItems={actions.items} />
       <ProfileLayout id="student-detail-tabs" items={[
         { id: "overview", label: text.tabs.overview },
