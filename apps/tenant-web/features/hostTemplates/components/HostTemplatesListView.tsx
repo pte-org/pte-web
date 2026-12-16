@@ -13,13 +13,11 @@ import {
   ConfirmDialog,
   CopyIcon,
   DataTable,
-  DocumentIcon,
   EyeIcon,
   PencilIcon,
   Input,
   Modal,
   TrashIcon,
-  downloadJson,
   BanIcon,
   type ActionMenuItem,
   type BadgeVariant,
@@ -87,11 +85,6 @@ export const HostTemplatesListView = (): ReactElement => {
         label: isDraft ? text.EDIT : text.OPEN,
         icon: isDraft ? PencilIcon : EyeIcon,
         onSelect: () => openRow({ template, isDefault }),
-      },
-      {
-        label: text.EXPORT,
-        icon: DocumentIcon,
-        onSelect: () => downloadJson(`${template.code}-v${template.version}.json`, template),
       },
     ];
     // A draft is changed in place; any other template starts a new draft. The default has no copy of its own to
