@@ -58,7 +58,7 @@ describe("split rows (mixed levels)", () => {
     expect(rowTotal(row)).toBe(5);
   });
 
-  it("expands into one batch row per level with questions, sharing topics and image kind", () => {
+  it("expands into one batch row per level, handing each level the next topic lines", () => {
     const selection = {
       ...withRows(split(0, { A1: 2, C1: 3 }), newRow("WRITE_ESSAY", "WRITING", "B1", 1)),
       sharedTopicText: "food",
@@ -75,11 +75,13 @@ describe("split rows (mixed levels)", () => {
         taskType: "REPEAT_SENTENCE",
         cefrLevel: "C1",
         count: 3,
-        topicHints: ["food"],
+        topicHints: [],
         imageKind: null,
       },
       { taskType: "WRITE_ESSAY", cefrLevel: "B1", count: 1, topicHints: ["food"], imageKind: null },
     ]);
+    const topics = { ...withRows(split(0, { A1: 1, C1: 2 })), sharedTopicText: "food\nsport\nart\nmusic" };
+    expect(toBatchRequest(topics).rows.map((row) => row.topicHints)).toEqual([["food"], ["sport", "art"]]);
     expect(expandLevels(newRow("WRITE_ESSAY", "WRITING", "B1", 2))).toEqual([
       { cefrLevel: "B1", count: 2 },
     ]);

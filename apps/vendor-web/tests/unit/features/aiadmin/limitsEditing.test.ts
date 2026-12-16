@@ -35,6 +35,6 @@ describe("the lanes of one batch against the platform's", () => {
   it("pass when equal or below, and for an older pair nobody touches", () => {
     expect(aboveCeiling(LANES, lanes(3, 3), changing("maxConcurrentJobsPerBatch"))).toBe(false);
     expect(aboveCeiling(LANES, lanes(3, 6), changing("maxConcurrentJobs"))).toBe(false);
-    expect(aboveCeiling(LANES, lanes(9, 3), changing("maxCallsPerItem"))).toBe(false);
+    expect(aboveCeiling(LANES, lanes(9, 3), changing("pausedBatchExpiryHours"))).toBe(false);
   });
 });

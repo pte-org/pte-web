@@ -11,7 +11,7 @@ export const SCORING_ACTION_EN = {
   startSubmitting: "Sending…",
   startConfirmTitle: "Run AI scoring for this exam?",
   startConfirmDescription:
-    "The system will call external AI services (Azure Speech, Gemini) to score the submissions, which costs money. Answers that are already scored are not scored again.",
+    "The system will call external AI services to score the submissions, which costs money. Answers that are already scored are not scored again.",
   startConfirmLabel: "Score",
   startCancel: "Cancel",
   startQueued: "Submissions received and queued for scoring. Results will update in a few minutes.",
@@ -34,7 +34,7 @@ export const SCORING_ACTION_VI: ScoringActionMessages = {
   startSubmitting: "Đang gửi…",
   startConfirmTitle: "Chấm điểm AI cho kỳ thi này?",
   startConfirmDescription:
-    "Hệ thống sẽ gọi dịch vụ AI bên ngoài (Azure Speech, Gemini) để chấm các bài nộp và có phát sinh chi phí. Bài đã chấm xong sẽ không bị chấm lại.",
+    "Hệ thống sẽ gọi dịch vụ AI bên ngoài để chấm các bài nộp và có phát sinh chi phí. Bài đã chấm xong sẽ không bị chấm lại.",
   startConfirmLabel: "Chấm điểm",
   startCancel: "Hủy",
   startQueued: "Đã nhận bài và đưa vào hàng đợi chấm. Kết quả sẽ cập nhật sau ít phút.",

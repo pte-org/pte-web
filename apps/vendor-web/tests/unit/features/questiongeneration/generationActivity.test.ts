@@ -55,6 +55,33 @@ describe("sidebar generation activity", () => {
     });
   });
 
+  it("keeps a batch the server finished while its replay still plays, counted as on screen", () => {
+    const finished = {
+      ...batch("COMPLETED"),
+      succeededCount: 2,
+      failedCount: 0,
+      cancelledCount: 0,
+      openCount: 0,
+      totalRequested: 2,
+      children: [
+        { jobPublicId: "c1", status: "COMPLETED", succeededCount: 1, failedCount: 0, requestedCount: 1 },
+        { jobPublicId: "c2", status: "COMPLETED", succeededCount: 1, failedCount: 0, requestedCount: 1 },
+      ],
+    } as unknown as QuestionGenerationBatchResponse;
+
+    expect(pickGenerationActivity([], finished, hrefs, { replaying: new Set(["c2"]), paused: false })).toEqual({
+      kind: "batch",
+      taskType: null,
+      href: "/batch/b1",
+      done: 1,
+      total: 2,
+      paused: false,
+    });
+    expect(pickGenerationActivity([], finished, hrefs, { replaying: new Set(["c2"]), paused: true })?.paused).toBe(true);
+    // The replay is over (nothing kept): the finished batch leaves the sidebar.
+    expect(pickGenerationActivity([], finished, hrefs, null)).toBeNull();
+  });
+
   it("is hidden when nothing runs", () => {
     expect(pickGenerationActivity([job("COMPLETED")], null, hrefs)).toBeNull();
   });

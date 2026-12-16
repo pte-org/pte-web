@@ -1,6 +1,7 @@
 import type { PromptCategory } from "@pte/api-client";
 
-export const PROMPT_CATEGORIES: readonly PromptCategory[] = ["GENERATION", "REVIEW", "SCORING", "SHARED", "CHATBOT"];
+// SHARED blocks stay on the server but are hidden from the admin: they are not listed and their page is not found.
+export const PROMPT_CATEGORIES: readonly PromptCategory[] = ["GENERATION", "REVIEW", "SCORING", "CHATBOT"];
 export const PROMPT_TABS_ID = "ai-prompt-category-tabs";
 /** The tab that lists every category together; the others each list one. */
 export const PROMPT_ALL_TAB = "ALL";

@@ -1,6 +1,7 @@
 import {
   ActivityIcon,
   CalculatorIcon,
+  ChartBarIcon,
   ClipboardCheckIcon,
   ClockIcon,
   CreditCardIcon,
@@ -8,7 +9,9 @@ import {
   MailIcon,
   MessageSquareTextIcon,
   ShapesIcon,
+  SlidersHorizontalIcon,
   SparklesIcon,
+  TrendUpIcon,
   UsersIcon,
 } from "@pte/ui";
 import { PLATFORM_SETTING_KEYS, type PlatformSettingKey } from "./constants";
@@ -19,6 +22,9 @@ export const PLATFORM_SETTING_ICONS: Readonly<Partial<Record<string, typeof Cloc
   [PLATFORM_SETTING_KEYS.AI_PRACTICE_SCORING_ENABLED]: CalculatorIcon,
   [PLATFORM_SETTING_KEYS.AI_CHAT_ENABLED]: MessageSquareTextIcon,
   [PLATFORM_SETTING_KEYS.AI_PICTURE_GENERATION_ENABLED]: ShapesIcon,
+  [PLATFORM_SETTING_KEYS.GENERATION_IMAGE_MAX_ATTEMPTS]: SlidersHorizontalIcon,
+  [PLATFORM_SETTING_KEYS.GENERATION_IMAGE_FALLBACK_TO_CHART]: ChartBarIcon,
+  [PLATFORM_SETTING_KEYS.GENERATION_MAX_CALLS_PER_ITEM]: TrendUpIcon,
   [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE]: ActivityIcon,
   [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_MAX_RETRIES]: HistoryIcon,
   [PLATFORM_SETTING_KEYS.EXAM_ANSWER_GRACE_SECONDS]: ClockIcon,

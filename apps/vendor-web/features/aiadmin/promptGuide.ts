@@ -38,8 +38,6 @@ const GUIDE_EN: PromptGuideCopy = {
     "json-format": "Keeps every reply valid JSON so the program can read it.",
     "answer-hints": "Asks for answerHintVi and answerHintEn, which every generated question must carry.",
     "student-hints": "Makes the reviewer check that the student hints do not give the answer away.",
-    "image-settings": "Read by the system, not by the AI: how many times a picture is painted and what happens when "
-      + "it keeps failing. Change the values only: maxImageAttempts 1 to 5, whenImageFails ASK (ask first) or CHART (make a chart at once).",
   },
   FALLBACK_REASON: "Read by the program.",
 };
@@ -66,8 +64,6 @@ const GUIDE_VI: PromptGuideCopy = {
     "json-format": "Giữ cho mọi câu trả lời là JSON hợp lệ để hệ thống đọc được.",
     "answer-hints": "Yêu cầu AI trả answerHintVi và answerHintEn, là gợi ý bắt buộc của mọi câu hỏi tạo ra.",
     "student-hints": "Bắt reviewer kiểm tra gợi ý cho học viên không lộ đáp án.",
-    "image-settings": "Do hệ thống đọc, không gửi cho AI: số lần vẽ ảnh và cách xử lý khi ảnh lỗi mãi. Chỉ đổi giá "
-      + "trị: maxImageAttempts từ 1 đến 5, whenImageFails là ASK (hỏi bạn trước) hoặc CHART (tự chuyển sang biểu đồ).",
   },
   FALLBACK_REASON: "Được hệ thống đọc trực tiếp.",
 };

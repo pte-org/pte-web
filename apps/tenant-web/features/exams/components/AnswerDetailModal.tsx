@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Alert, Badge, LoadingState, Modal, cn, useLocale } from "@pte/ui";
+import { Alert, Badge, ErrorState, LoadingState, Modal, cn, useLocale } from "@pte/ui";
 import type { AnswerOptionView } from "@pte/api-client";
 import { AiScoreDetail } from "@/features/aiScore";
 import { AiTraitExplanation } from "@/features/examiner/components/AiTraitExplanation";
@@ -49,7 +49,7 @@ export const AnswerDetailModal = ({
   onClose,
 }: AnswerDetailModalProps): ReactElement => {
   const { t } = useLocale();
-  const { data: answer, isLoading } = useAnswer(answerPublicId);
+  const { data: answer, isError } = useAnswer(answerPublicId);
   const statusLabel = (status: string): string => {
     const keyByStatus: Record<string, string> = {
       PENDING: "tenant.answers.pending",
@@ -88,11 +88,15 @@ export const AnswerDetailModal = ({
     wordIndices: t("tenant.answerDetail.wordIndices", T.WORD_INDICES_TITLE),
     audioUnavailable: t("tenant.answerDetail.audioUnavailable", T.AUDIO_UNAVAILABLE),
     unrecognized: t("tenant.answerDetail.unrecognized", T.UNRECOGNIZED_NOTICE),
+    loadError: t("tenant.answerDetail.loadError", T.LOAD_ERROR),
   };
 
   return (
     <Modal open={answerPublicId !== null} onClose={onClose} title={text.title} size="full">
-      {isLoading || !answer ? (
+      {/* A failed request leaves no answer; without this branch the dialog would show the skeleton forever. */}
+      {isError ? (
+        <ErrorState title={text.loadError} />
+      ) : !answer ? (
         <LoadingState rows={4} />
       ) : (
         <div className="flex flex-col gap-5">

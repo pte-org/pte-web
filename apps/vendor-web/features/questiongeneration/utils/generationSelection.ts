@@ -244,21 +244,31 @@ export function validateSelection(
   return null;
 }
 
-/** One batch row per ticked task type, or per level holding questions of a split one (the server splits large rows). */
+/**
+ * One batch row per ticked task type, or per level holding questions of a split one (the server splits large rows).
+ * Each topic line is one question: a split type hands its lines to its levels in order, so two levels never reuse
+ * the first topic, and the server leaves questions past the last line to the model.
+ */
 export function toBatchRequest(
   selection: GenerationSelection,
 ): QuestionGenerationBatchCreateRequest {
   return {
     pool: selection.pool,
-    rows: selection.rows.flatMap((row) =>
-      expandLevels(row).map(({ cefrLevel, count }) => ({
-        taskType: row.taskType,
-        cefrLevel,
-        count,
-        topicHints: rowTopics(selection, row),
-        imageKind: row.taskType === DESCRIBE_IMAGE_TASK ? row.imageKind : null,
-      })),
-    ),
+    rows: selection.rows.flatMap((row) => {
+      const topics = rowTopics(selection, row);
+      let used = 0;
+      return expandLevels(row).map(({ cefrLevel, count }) => {
+        const topicHints = topics.slice(used, used + count);
+        used += count;
+        return {
+          taskType: row.taskType,
+          cefrLevel,
+          count,
+          topicHints,
+          imageKind: row.taskType === DESCRIBE_IMAGE_TASK ? row.imageKind : null,
+        };
+      });
+    }),
   };
 }
 

@@ -23,6 +23,9 @@ export const PLATFORM_SETTING_KEYS = {
   AI_PRACTICE_SCORING_ENABLED: "ai_practice_scoring_enabled",
   AI_CHAT_ENABLED: "ai_chat_enabled",
   AI_PICTURE_GENERATION_ENABLED: "ai_picture_generation_enabled",
+  GENERATION_IMAGE_MAX_ATTEMPTS: "question_generation_max_image_attempts",
+  GENERATION_IMAGE_FALLBACK_TO_CHART: "question_generation_image_fallback_to_chart",
+  GENERATION_MAX_CALLS_PER_ITEM: "question_generation_max_calls_per_item",
   PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE: "practice_scoring_rate_limit_per_minute",
   PRACTICE_SCORING_MAX_RETRIES: "practice_scoring_max_retries",
 } as const;
@@ -107,6 +110,22 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
     description: "Let question generation draw pictures with the picture model; when off, questions use a drawn chart instead.",
     unit: "",
     isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.GENERATION_IMAGE_MAX_ATTEMPTS]: {
+    label: "AI picture attempts",
+    description: "Times a Describe Image picture is painted before giving up; a paint failure or an image review refusal each uses one.",
+    unit: "attempts",
+  },
+  [PLATFORM_SETTING_KEYS.GENERATION_IMAGE_FALLBACK_TO_CHART]: {
+    label: "Chart when a picture fails",
+    description: "When a picture fails every attempt, make the question as a chart at once; when off, you are asked first.",
+    unit: "",
+    isBoolean: true,
+  },
+  [PLATFORM_SETTING_KEYS.GENERATION_MAX_CALLS_PER_ITEM]: {
+    label: "Most AI calls for one generated question",
+    description: "Each time the AI writes, reviews or makes media for the question counts as one call. A write-and-review round uses up to 5, so 100 calls allow about 20 rewrites; when the calls run out, the question stops being rewritten.",
+    unit: "calls",
   },
   [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE]: {
     label: "Practice scoring rate limit",
