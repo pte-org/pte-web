@@ -24,7 +24,10 @@ interface BatchReplayMemory {
 export function useBatchReplayMemory({ batchId, replaying, focusedId, paused, done }: BatchReplayMemory): () => void {
   const store = useReplayStoreInstance();
   const latest = useRef({ replaying, focusedId, paused, done });
-  if (!latest.current.done) latest.current = { replaying, focusedId, paused, done };
+  // After each render, not during it: refs must not be written while rendering. Once done, it stays done.
+  useEffect(() => {
+    if (!latest.current.done) latest.current = { replaying, focusedId, paused, done };
+  });
   useEffect(() => {
     const save = (): void => {
       const now = latest.current;
