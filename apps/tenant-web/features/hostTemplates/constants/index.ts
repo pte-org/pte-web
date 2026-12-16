@@ -43,7 +43,6 @@ export const HOST_TEMPLATES_TEXT = {
   LOAD_FAILED: "Failed to load templates.",
   OPEN: "View",
   CLONE: "Clone to new draft",
-  EXPORT: "Export JSON",
   EDIT: "Edit",
   ACTIVATE: "Activate",
   RETIRE: "Retire",
