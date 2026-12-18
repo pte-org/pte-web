@@ -28,7 +28,7 @@ export const FORMULA_STATUS_VARIANTS: Record<SkillFormulaStatus, BadgeVariant> =
   RETIRED: "neutral",
 };
 
-export const ROUNDING_OPTIONS: readonly ScoreRounding[] = ["HALF_UP", "HALF_EVEN", "FLOOR", "CEILING"];
+export const ROUNDING_OPTIONS: readonly ScoreRounding[] = ["HALF_UP", "HALF_DOWN"];
 
 export const MAX_FORMULA_NAME = 150;
 
