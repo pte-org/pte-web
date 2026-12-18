@@ -11,6 +11,8 @@ interface VersionDiffPanelProps {
   traitNames: ReadonlyMap<string, string>;
   /** The active rubric's level texts by "TASK_TYPE.TRAIT", so an unedited level is not reported as added. */
   activeLevels: ReadonlyMap<string, readonly string[]>;
+  /** Pearson's level texts by "TASK_TYPE.TRAIT", so a level reset to Pearson is not reported as removed. */
+  pearsonLevels?: ReadonlyMap<string, readonly string[]>;
   text: RubricEditText;
 }
 
@@ -62,9 +64,9 @@ const Group = ({ group, text: T }: { group: DiffGroup; text: RubricEditText }): 
 );
 
 /** What the version changes, grouped by trait: short settings as chips, level descriptions as full-width blocks. */
-export const VersionDiffPanel = ({ diff, traitNames, activeLevels, text: T }: VersionDiffPanelProps): ReactElement => {
+export const VersionDiffPanel = ({ diff, traitNames, activeLevels, pearsonLevels, text: T }: VersionDiffPanelProps): ReactElement => {
   if (diff.changes.length === 0) return <p>{T.noChanges}</p>;
-  const groups = groupChanges(diff.changes, traitNames, T, activeLevels);
+  const groups = groupChanges(diff.changes, traitNames, T, activeLevels, pearsonLevels);
   if (groups.length === 0) return <p>{T.noChanges}</p>;
   const count = groups.reduce((sum, group) => sum + group.count, 0);
   return <section className="space-y-2">
