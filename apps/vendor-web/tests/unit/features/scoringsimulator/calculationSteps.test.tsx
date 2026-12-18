@@ -36,7 +36,7 @@ describe("CalculationSteps", () => {
 
   it("puts the points into the task type's own formula and names its rounding", () => {
     const html = render({ rubricVersionPublicId: "v1", rawScore: 100, formBand: null, scoreTrace: {
-      itemScore: 100, rawPercent: 120, gateTriggeredBy: null, rounding: "FLOOR",
+      itemScore: 100, rawPercent: 120, gateTriggeredBy: null, rounding: "HALF_DOWN",
       formula: [
         { type: "VARIABLE", value: "score:CONTENT", children: null },
         { type: "OPERATOR", value: "*", children: null },
@@ -52,7 +52,7 @@ describe("CalculationSteps", () => {
       ] }, totalAchieved: 6, totalMax: 8 });
     expect(html).toContain(T.stepFormula);
     expect(html).toContain("3 × 2 ÷ 5 × 100 = 120");
-    expect(html).toContain("Bước 3. Làm tròn xuống");
+    expect(html).toContain(`Bước 3. ${T.roundHALF_DOWN}`);
     expect(html).toContain("được giữ ở 100");
     expect(html).not.toContain(T.stepSumAchieved);
   });

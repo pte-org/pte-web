@@ -115,7 +115,7 @@ describe("skill calculation steps", () => {
 it("shows each score on its own scale and explains when a template has no Overall", () => {
   const result: ScoreSimulationResponse = { templatePublicId: "t1", templateName: "PTE", templateVersion: 1,
     skills: [{ ...reading, scaleMax: 200 }], overall: null,
-    formulaVersionNo: 2, formulaExpression: EXPRESSION, formulaRounding: "CEILING" };
+    formulaVersionNo: 2, formulaExpression: EXPRESSION, formulaRounding: "HALF_DOWN" };
   const html = renderToStaticMarkup(<LocaleProvider><SkillScoreCards result={result} taskTypeName={name} text={T} /></LocaleProvider>);
   expect(html).toContain("/ 200");
   expect(html).not.toContain("/ 90");

@@ -133,7 +133,7 @@ export const ABOUT_PTE_EN = {
       blankExample: "(56 + 94 + 0) ÷ 3 = 50",
     },
     activeFormula: "Skill score formula in use:",
-    roundings: { HALF_UP: "half-up rounding", HALF_EVEN: "half-even rounding", FLOOR: "rounded down", CEILING: "rounded up" },
+    roundings: { HALF_UP: "half-up rounding", HALF_DOWN: "half-down rounding" },
     exampleTitle: "Worked example (Score Guide p. 8)",
     example: [
       "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56.25% → item score 56 (default formula).",

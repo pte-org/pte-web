@@ -135,7 +135,7 @@ export const ABOUT_PTE_VI: AboutPteCopy = {
       blankExample: "(56 + 94 + 0) ÷ 3 = 50",
     },
     activeFormula: "Công thức tính điểm kỹ năng đang áp dụng:",
-    roundings: { HALF_UP: "làm tròn half-up", HALF_EVEN: "làm tròn half-even", FLOOR: "làm tròn xuống", CEILING: "làm tròn lên" },
+    roundings: { HALF_UP: "làm tròn nửa lên", HALF_DOWN: "làm tròn nửa xuống" },
     exampleTitle: "Ví dụ (Score Guide trang 8)",
     example: [
       "Describe Image: Content 4/6, Pronunciation 3/5, Oral Fluency 2/5 → (4 + 3 + 2) ÷ 16 = 56,25% → điểm câu 56 (công thức mặc định).",

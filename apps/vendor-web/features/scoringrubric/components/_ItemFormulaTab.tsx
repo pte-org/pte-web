@@ -12,7 +12,7 @@ import type { RubricEditText } from "../versionTypes";
 import { FormulaOutcome } from "./_FormulaOutcome";
 import { ItemFormulaBuilder } from "./_ItemFormulaBuilder";
 
-const ROUNDINGS: readonly ScoreRounding[] = ["HALF_UP", "HALF_EVEN", "FLOOR", "CEILING"];
+const ROUNDINGS: readonly ScoreRounding[] = ["HALF_UP", "HALF_DOWN"];
 
 interface ItemFormulaTabProps {
   rubric: TaskTypeRubricResponse;

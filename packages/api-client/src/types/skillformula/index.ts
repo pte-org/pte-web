@@ -9,7 +9,7 @@ export interface FormulaBlock {
   children: FormulaBlock[] | null;
 }
 
-export type ScoreRounding = "HALF_UP" | "HALF_EVEN" | "FLOOR" | "CEILING";
+export type ScoreRounding = "HALF_UP" | "HALF_DOWN";
 
 export type SkillFormulaStatus = "DRAFT" | "PENDING" | "ACTIVE" | "REJECTED" | "RETIRED";
 

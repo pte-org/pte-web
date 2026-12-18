@@ -61,17 +61,17 @@ describe("item formula parameters", () => {
 
   it("leaves the default formula and half-up rounding out, as the server stores them", () => {
     expect(withItemFormula(custom, null, "HALF_UP")).toEqual(plain);
-    expect(withItemFormula(plain, null, "FLOOR")).toEqual({ ...plain, itemRounding: "FLOOR" });
+    expect(withItemFormula(plain, null, "HALF_DOWN")).toEqual({ ...plain, itemRounding: "HALF_DOWN" });
     expect(JSON.stringify(withItemFormula(custom, custom.itemFormula, "HALF_UP"))).toBe(JSON.stringify(custom));
   });
 
   it("keeps a stored formula and rounding when a version is loaded to be saved or copied", () => {
-    const stored = { ...image, itemFormula: defaultItemFormula(KEYS), itemRounding: "CEILING" as const };
+    const stored = { ...image, itemFormula: defaultItemFormula(KEYS), itemRounding: "HALF_DOWN" as const };
 
     const value = parametersFromRubrics([stored]).taskTypes.DESCRIBE_IMAGE;
 
     expect(value.itemFormula).toEqual(defaultItemFormula(KEYS));
-    expect(value.itemRounding).toBe("CEILING");
+    expect(value.itemRounding).toBe("HALF_DOWN");
     const untouched = parametersFromRubrics([{ ...image, itemFormula: null, itemRounding: "HALF_UP" }]).taskTypes.DESCRIBE_IMAGE;
     expect(untouched).not.toHaveProperty("itemFormula");
     expect(untouched).not.toHaveProperty("itemRounding");
@@ -225,12 +225,12 @@ describe("item formula on the overview tab", () => {
   });
 
   it("draws the task type's own formula in place of it, without the + between the traits", () => {
-    const html = overview({ itemFormula: defaultItemFormula(KEYS), itemRounding: "FLOOR" });
+    const html = overview({ itemFormula: defaultItemFormula(KEYS), itemRounding: "HALF_DOWN" });
 
     expect(html).toContain("data-formula-fraction");
     expect(html).toContain("Nội dung: đạt");
     expect(html).toContain("Phát âm: tối đa");
-    expect(html).toContain("Làm tròn: làm tròn xuống");
+    expect(html).toContain("Làm tròn: trên 0,5 thì làm tròn lên, đúng 0,5 thì làm tròn xuống");
     expect(html).not.toContain("tổng điểm đạt ÷");
     expect(html).not.toContain('text-lg text-[var(--ink-muted)]">+</span>');
   });
@@ -243,14 +243,14 @@ describe("item formula changes", () => {
     const html = renderToStaticMarkup(<VersionDiffPanel traitNames={names} activeLevels={new Map()} text={T} diff={{
       expectedActiveVersionPublicId: "active", diffDigest: "digest", changes: [
         { path: "taskTypes.DESCRIBE_IMAGE.itemFormula", beforeValue: null, afterValue: '"score:CONTENT / max:CONTENT * 100"' },
-        { path: "taskTypes.DESCRIBE_IMAGE.itemRounding", beforeValue: null, afterValue: '"CEILING"' },
+        { path: "taskTypes.DESCRIBE_IMAGE.itemRounding", beforeValue: null, afterValue: '"HALF_DOWN"' },
       ],
     }} />);
 
     expect(html).toContain("Nội dung: đạt ÷ Nội dung: tối đa × 100");
     expect(html).toContain(T.defaultFormula);
     expect(html).toContain(T.changeFormula);
-    expect(html).toContain(T.roundingCEILING);
-    expect(html).toContain("Half-up");
+    expect(html).toContain(T.roundingHALF_DOWN);
+    expect(html).toContain(T.roundingHALF_UP);
   });
 });
