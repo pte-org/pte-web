@@ -38,6 +38,20 @@ describe("groupChanges", () => {
     ]);
   });
 
+  it("reports only the removed top level when the version goes back to Pearson's texts", () => {
+    const active = new Map([["SUMMARIZE_WRITTEN_TEXT.CONTENT", ["zero", "one", "custom top"]]]);
+    const pearson = new Map([["SUMMARIZE_WRITTEN_TEXT.CONTENT", ["zero", "one"]]]);
+    const [group] = groupChanges([
+      change("taskTypes.SUMMARIZE_WRITTEN_TEXT.traitScales.CONTENT", "2", "1"),
+      change("taskTypes.SUMMARIZE_WRITTEN_TEXT.levelTexts.CONTENT[0]", "\"zero\"", null),
+      change("taskTypes.SUMMARIZE_WRITTEN_TEXT.levelTexts.CONTENT[1]", "\"one\"", null),
+      change("taskTypes.SUMMARIZE_WRITTEN_TEXT.levelTexts.CONTENT[2]", "\"custom top\"", null),
+    ], names, T, active, pearson);
+
+    expect(group.texts).toEqual([{ level: 2, before: "custom top", after: null }]);
+    expect(group.count).toBe(1);
+  });
+
   it("drops a trait whose level texts match the active ones", () => {
     const active = new Map([["SUMMARIZE_WRITTEN_TEXT.CONTENT", ["zero"]]]);
     expect(groupChanges([change("taskTypes.SUMMARIZE_WRITTEN_TEXT.levelTexts.CONTENT[0]", null, "\"zero\"")], names, T, active))

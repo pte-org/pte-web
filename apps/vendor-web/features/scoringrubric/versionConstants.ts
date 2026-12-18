@@ -38,7 +38,7 @@ export const RUBRIC_EDIT_TEXT = {
     tabFormula: "Công thức điểm câu",
     changeFormula: "công thức điểm câu", changeRounding: "làm tròn", defaultFormula: "Mặc định",
     variableScore: "{trait}: đạt", variableMax: "{trait}: tối đa",
-    rounding: "Làm tròn", roundingHALF_UP: "Half-up", roundingHALF_EVEN: "Half-even", roundingFLOOR: "Làm tròn xuống", roundingCEILING: "Làm tròn lên",
+    rounding: "Làm tròn", roundingHALF_UP: "Làm tròn nửa lên", roundingHALF_DOWN: "Làm tròn nửa xuống",
     formulaRefused: "Công thức điểm câu chưa hợp lệ. Xem tab Công thức điểm câu.",
   },
   en: {
@@ -72,7 +72,7 @@ export const RUBRIC_EDIT_TEXT = {
     tabFormula: "Item score formula",
     changeFormula: "item score formula", changeRounding: "rounding", defaultFormula: "Default",
     variableScore: "{trait}: earned", variableMax: "{trait}: max",
-    rounding: "Rounding", roundingHALF_UP: "Half-up", roundingHALF_EVEN: "Half-even", roundingFLOOR: "Round down", roundingCEILING: "Round up",
+    rounding: "Rounding", roundingHALF_UP: "Half up", roundingHALF_DOWN: "Half down",
     formulaRefused: "The item score formula is not valid. See the Item score formula tab.",
   },
 } as const;
