@@ -49,8 +49,8 @@ export const RubricVersionListView = (): ReactElement => {
     create.mutate({ parameters: parametersFromRubrics(active.data) }, { onSuccess: (created) => router.push(versionEditHref(created.publicId)) });
   };
   const columns: DataTableColumn<RubricVersionResponse>[] = [
-    { key: "version", label: T.version, header: T.version, filterAccessor: (version) => `v${version.versionNo}`,
-      cell: (version) => <span className="font-medium">{`v${version.versionNo}`}</span> },
+    { key: "version", label: T.version, header: T.version, filterAccessor: (version) => version.versionNo,
+      cell: (version) => <span className="font-medium">{version.versionNo}</span> },
     { key: "status", label: T.status, header: T.status, filterOptions: [{ value: "", label: T.allStatuses },
         ...Object.keys(STATUS_VARIANTS).map((status) => ({ value: status, label: statusLabel(status, T) }))],
       filterAccessor: (version) => version.status,

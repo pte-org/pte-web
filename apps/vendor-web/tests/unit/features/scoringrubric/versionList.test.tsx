@@ -37,7 +37,7 @@ describe("RubricVersionListView", () => {
     const html = render();
 
     for (const label of [T.statusRETIRED, T.statusACTIVE, T.statusDRAFT]) expect(html).toContain(label);
-    for (const name of ["v1", "v2", "v3"]) expect(html).toContain(`>${name}<`);
+    for (const name of ["1", "2", "3"]) expect(html).toContain(`>${name}<`);
     expect(html).not.toContain(">DRAFT<");
   });
 
