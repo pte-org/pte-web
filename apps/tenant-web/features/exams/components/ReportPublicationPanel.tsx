@@ -117,7 +117,8 @@ export const ReportPublicationPanel = ({
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            disabled={preflight.isFetching || publish.isPending}
+            // Locked while the last readiness check says no: the warning below gives the reason.
+            disabled={preflight.isFetching || publish.isPending || preflight.data?.canPublish === false}
             onClick={() => void requestPublish()}
           >
             {publish.isPending
