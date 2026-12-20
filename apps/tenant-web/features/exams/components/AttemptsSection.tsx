@@ -16,6 +16,7 @@ import { useRefreshOnScoringProgress } from "../hooks/useRefreshOnScoringProgres
 import { ATTEMPT_TABLE_HEADERS, ATTEMPTS_SECTION_TEXT as T } from "../constants/attemptReviews";
 import { AnswersSection } from "./AnswersSection";
 import { StartAiScoringButton } from "./StartAiScoringButton";
+import { isAiScoringDone } from "../utils/aiScoringDone";
 import { AttemptScoreSummary } from "./AttemptScoreSummary";
 
 function formatDateTime(value: string, locale: "vi" | "en"): string {
@@ -159,7 +160,7 @@ export const AttemptsSection = ({ sessionPublicId }: AttemptsSectionProps): Reac
 
   return (
     <DataTable
-      toolbarActions={<StartAiScoringButton sessionPublicId={sessionPublicId} />}
+      toolbarActions={<StartAiScoringButton sessionPublicId={sessionPublicId} aiScoringDone={isAiScoringDone(attempts)} />}
       columns={columns}
       rows={attempts ?? []}
       getRowKey={(row) => row.attemptPublicId}

@@ -9,16 +9,19 @@ import { useScoringActionText } from "../hooks/useScoringActionText";
 
 interface StartAiScoringButtonProps {
   sessionPublicId: string;
+  /** Every submission is already AI-scored: the button is locked, as a run would have nothing to score. */
+  aiScoringDone: boolean;
 }
 
 /** First-time scoring trigger: ingests submitted answers and queues AI scoring (ADR-002, host-gated). */
 export const StartAiScoringButton = ({
   sessionPublicId,
+  aiScoringDone,
 }: StartAiScoringButtonProps): ReactElement => {
   const text = useScoringActionText();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const scoring = useRescoreSession(sessionPublicId);
-  const gate = useAiScoringGate(sessionPublicId);
+  const gate = useAiScoringGate(sessionPublicId, aiScoringDone);
   const { showToast } = useToast();
 
   const confirm = (): void => {

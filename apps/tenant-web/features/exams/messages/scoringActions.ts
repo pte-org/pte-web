@@ -17,6 +17,7 @@ export const SCORING_ACTION_EN = {
   startQueued: "Submissions received and queued for scoring. Results will update in a few minutes.",
 
   requiresClosedExam: "AI scoring is available once the exam is closed.",
+  allScored: "All submissions have been scored by AI.",
 } as const;
 
 export type ScoringActionMessageKey = keyof typeof SCORING_ACTION_EN;
@@ -40,4 +41,5 @@ export const SCORING_ACTION_VI: ScoringActionMessages = {
   startQueued: "Đã nhận bài và đưa vào hàng đợi chấm. Kết quả sẽ cập nhật sau ít phút.",
 
   requiresClosedExam: "Chỉ chấm điểm AI được sau khi kỳ thi đã đóng.",
+  allScored: "Tất cả bài nộp đã được AI chấm xong.",
 };
