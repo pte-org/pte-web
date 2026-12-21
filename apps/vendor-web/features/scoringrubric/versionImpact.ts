@@ -2,6 +2,7 @@ import type { RubricDiffResponse } from "@pte/api-client";
 import type { RubricEditText } from "./versionTypes";
 import { variablesInWords } from "./itemFormula";
 import { variableWording } from "./itemFormulaKit";
+import { OBJECTIVE_DEFAULT_POLICY } from "./versionConstants";
 
 type Change = RubricDiffResponse["changes"][number];
 
@@ -16,6 +17,7 @@ const CHANGE_PATH = /^taskTypes\.([A-Z0-9_]+)\.(traitScales|gateEnabled)\.([A-Z0
 const FORM_BAND_PATH = /^taskTypes\.([A-Z0-9_]+)\.formBands\[(\d+)]\.(\w+)$/;
 const FORMULA_PATH = /^taskTypes\.([A-Z0-9_]+)\.(itemFormula|itemRounding)$/;
 const TASK_TYPE_PATH = /^taskTypes\.([A-Z0-9_]+)\./;
+const OBJECTIVE_PATH = /^taskTypes\.([A-Z0-9_]+)\.objectiveRule\.(\w+)$/;
 
 const unquote = (value: string | null): string => (value === null ? "—" : value.replace(/^"|"$/g, ""));
 
@@ -32,6 +34,12 @@ function formulaWords(value: string | null, taskType: string, traitNames: Readon
 function roundingWords(value: string | null, text: RubricEditText): string {
   const rounding = value === null ? "HALF_UP" : unquote(value);
   return (text as Readonly<Record<string, string | undefined>>)[`rounding${rounding}`] ?? rounding;
+}
+
+/** An answer-key rule value in words; an absent value is the default, which the server does not store. */
+function objectiveWords(field: string, value: string | null, text: RubricEditText): string {
+  const shown = value === null ? String((OBJECTIVE_DEFAULT_POLICY as Readonly<Record<string, unknown>>)[field] ?? "—") : unquote(value);
+  return (text as Readonly<Record<string, string | undefined>>)[`${field}${shown}`] ?? shown;
 }
 
 /** A diff line in words: which task type, which trait, what kind of setting, and the two values. */
@@ -60,6 +68,16 @@ export function describeChange(
       what: kind === "itemFormula" ? text.changeFormula : text.changeRounding,
       before: show(change.beforeValue),
       after: show(change.afterValue),
+    };
+  }
+  const objective = OBJECTIVE_PATH.exec(change.path);
+  if (objective) {
+    const [, taskType, field] = objective;
+    return {
+      taskType,
+      what: `${text.objectiveRule} · ${(text as Readonly<Record<string, string | undefined>>)[`field${field}`] ?? field}`,
+      before: objectiveWords(field, change.beforeValue, text),
+      after: objectiveWords(field, change.afterValue, text),
     };
   }
   const band = FORM_BAND_PATH.exec(change.path);

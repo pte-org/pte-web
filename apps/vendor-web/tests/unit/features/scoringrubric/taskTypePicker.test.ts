@@ -15,6 +15,20 @@ describe("skillOf", () => {
     expect(skillOf(rubrics, "SUMMARIZE_WRITTEN_TEXT")).toBe("WRITING");
     expect(skillOf(rubrics, "MISSING")).toBe("");
   });
+
+  it("files a task type under its exam part even though the API lists its skills alphabetically", () => {
+    const rubrics = [
+      rubric("REPEAT_SENTENCE", ["LISTENING", "SPEAKING"]),
+      rubric("SUMMARIZE_WRITTEN_TEXT", ["READING", "WRITING"]),
+      rubric("CUSTOM_TASK", ["LISTENING", "WRITING"]),
+    ];
+    const sections: Record<string, string> = { REPEAT_SENTENCE: "SPEAKING", SUMMARIZE_WRITTEN_TEXT: "WRITING" };
+    const sectionOf = (taskType: string): string | undefined => sections[taskType];
+    expect(skillOf(rubrics, "REPEAT_SENTENCE", sectionOf)).toBe("SPEAKING");
+    expect(skillOf(rubrics, "SUMMARIZE_WRITTEN_TEXT", sectionOf)).toBe("WRITING");
+    // Not in the question-type catalogue: its first scored skill.
+    expect(skillOf(rubrics, "CUSTOM_TASK", sectionOf)).toBe("LISTENING");
+  });
 });
 
 describe("editedTaskTypes", () => {

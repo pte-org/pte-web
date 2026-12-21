@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RubricTaskParameters } from "@pte/api-client";
 import {
-  levelState, levelTextsOf, levelsLookValid, restoreTrait, thresholdsValid, topLevelOf, withLevelText, withThreshold, withTopLevel,
+  levelState, levelTextsOf, levelsLookValid, restoreTrait, thresholdsValid, topLevelOf, withFormBands, withLevelText, withThreshold, withTopLevel,
 } from "../../../../features/scoringrubric/levelEditing";
 import { parametersFromRubrics } from "../../../../features/scoringrubric/versionEditing";
 import { rubric, trait } from "./fixtures";
@@ -60,6 +60,27 @@ describe("level editing", () => {
   it("a trait with a fixed number of levels ignores a new top level", () => {
     const value = base();
     expect(withTopLevel(form, value, 5)).toBe(value);
+  });
+  it("the Form bands follow a new Form scale: the top band moves with it, higher bands are lowered", () => {
+    const formLevels = levels(["f0", "f1", "f2"]);
+    const editableForm = { ...form, levels: formLevels, pearsonLevels: formLevels, scaleEditable: true };
+    const value = { ...base(), formBands: [{ minWords: 120, maxWords: 199, band: 1 }, { minWords: 200, maxWords: 300, band: 2 }] };
+    const raised = withTopLevel(editableForm, value, 4);
+    expect(raised.formBands?.map((band) => band.band)).toEqual([1, 4]);
+    expect(withTopLevel(editableForm, raised, 1).formBands?.map((band) => band.band)).toEqual([1, 1]);
+    expect(restoreTrait(editableForm, raised).formBands?.map((band) => band.band)).toEqual([1, 2]);
+  });
+  it("the Form top level follows the highest band score, adding or dropping levels to describe", () => {
+    const formLevels = levels(["f0", "f1", "f2"]);
+    const editableForm = { ...form, levels: formLevels, pearsonLevels: formLevels, scaleEditable: true };
+    const value = { ...base(), formBands: [{ minWords: 120, maxWords: 199, band: 1 }, { minWords: 200, maxWords: 300, band: 2 }] };
+    const raised = withFormBands(editableForm, value, [{ minWords: 120, maxWords: 199, band: 1 }, { minWords: 200, maxWords: 300, band: 3 }]);
+    expect(topLevelOf(editableForm, raised)).toBe(3);
+    expect(levelTextsOf(editableForm, raised)).toEqual(["f0", "f1", "f2", ""]);
+    expect(raised.formBands?.map((band) => band.band)).toEqual([1, 3]);
+    const lowered = withFormBands(editableForm, raised, [{ minWords: 5, maxWords: 75, band: 1 }]);
+    expect(topLevelOf(editableForm, lowered)).toBe(1);
+    expect(lowered.formBands).toEqual([{ minWords: 5, maxWords: 75, band: 1 }]);
   });
   it("thresholds follow the server's rule", () => {
     expect(thresholdsValid([0, 50, 100])).toBe(true);

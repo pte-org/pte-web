@@ -29,6 +29,7 @@ const LEVEL_TEXT_PATH = /^taskTypes\.([A-Z0-9_]+)\.levelTexts\.([A-Z0-9_]+)\[(\d
 const FORM_BAND_PATH = /^taskTypes\.([A-Z0-9_]+)\.formBands\[/;
 const SCALE_PATH = /^taskTypes\.([A-Z0-9_]+)\.traitScales\.([A-Z0-9_]+)$/;
 const ITEM_FORMULA_PATH = /^taskTypes\.([A-Z0-9_]+)\.(?:itemFormula|itemRounding)$/;
+const OBJECTIVE_RULE_PATH = /^taskTypes\.([A-Z0-9_]+)\.objectiveRule\./;
 const NAME_SEPARATOR = " · ";
 
 /** A trait's level texts in level order, 0..N. */
@@ -52,6 +53,8 @@ function groupOf(change: Change, traitNames: ReadonlyMap<string, string>, text: 
   if (band) return { key: `${band[1]}.FORM_BANDS`, taskType: band[1], title: text.changeForm };
   const formula = ITEM_FORMULA_PATH.exec(change.path);
   if (formula) return { key: `${formula[1]}.ITEM_FORMULA`, taskType: formula[1], title: text.tabFormula };
+  const objective = OBJECTIVE_RULE_PATH.exec(change.path);
+  if (objective) return { key: `${objective[1]}.OBJECTIVE_RULE`, taskType: objective[1], title: text.objectiveRule };
   return { key: "OTHER", taskType: null, title: text.change };
 }
 

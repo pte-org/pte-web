@@ -1,5 +1,15 @@
-export const RUBRIC_EDIT_CONFIG = { basePath: "/admin/scoring-rubric/versions", maxWords: 600, maxReason: 1000,
+/** maxWords only stops typos: the server sets no upper limit on a Form band's word count. */
+export const RUBRIC_EDIT_CONFIG = { basePath: "/admin/scoring-rubric/versions", maxWords: 9999, maxReason: 1000,
   minTopLevel: 1, maxTopLevel: 10, maxLevelText: 1000, maxThreshold: 100 } as const;
+/** The trait whose levels follow the response length; its Form bands are edited in its card. */
+export const FORM_TRAIT_KEY = "FORM";
+/** The answer-key rule policy a version scores with until it sets its own (the Pearson Score Guide). */
+export const OBJECTIVE_DEFAULT_POLICY = {
+  credit: "PARTIAL", wrongPenalty: 1, orderUnit: "ADJACENT_PAIRS", caseSensitive: false, wordOrder: "IN_ORDER",
+  rightScore: 100, wrongScore: 0,
+} as const;
+/** The highest item score a single-choice answer can be given. */
+export const OBJECTIVE_FULL_SCORE = 100;
 /** The version states in which the numbers can still be changed. */
 export const EDITABLE_STATUSES: readonly string[] = ["DRAFT", "REJECTED"];
 /** One version: its task types to read. */
@@ -11,7 +21,7 @@ export const RUBRIC_EDIT_TEXT = {
     title: "Phiên bản rubric", create: "Tạo nháp từ bản đang hiệu lực", clone: "Tạo phiên bản mới từ bản này", open: "Mở",
     save: "Lưu", notSaved: "Chưa lưu", moreActions: "Thao tác khác", submit: "Gửi duyệt", activate: "Kích hoạt", reject: "Từ chối", discard: "Bỏ bản nháp",
     status: "Trạng thái", version: "Phiên bản", task: "Dạng bài",
-    words: "Số từ", min: "Tối thiểu", max: "Tối đa", band: "Band Form", gate: "Bật điều kiện chặn", gateHint: "Nếu {trait} được 0 điểm thì cả câu được 0 điểm, dù các tiêu chí khác cao (quy tắc Pearson).", gateWarning: "Tắt điều kiện chặn có thể làm thay đổi điểm câu.",
+    words: "Số từ", min: "Tối thiểu", max: "Tối đa", band: "Điểm Form", bandsTitle: "Điểm Form theo số từ", bandNoScore: "Cần ít nhất một khoảng số từ có Điểm Form lớn hơn 0.", wordsInvalid: "Nhập số nguyên từ 0 đến {max}.", wordsRange: "Tối thiểu không được lớn hơn tối đa.", gate: "Bật điều kiện chặn", gateHint: "Nếu {trait} được 0 điểm thì cả câu được 0 điểm, dù các tiêu chí khác cao (quy tắc Pearson).", gateWarning: "Tắt điều kiện chặn có thể làm thay đổi điểm câu.",
     perWord: "Tiêu chí này theo độ dài đoạn văn: điểm tối đa bằng số từ.", pending: "Bản này đang chờ duyệt và không thể chỉnh sửa.",
     readonly: "Phiên bản đã kích hoạt chỉ đọc. Tạo phiên bản mới để thay đổi tham số.",
     error: "Không thể xử lý rubric. Tải lại phiên bản và thử lại.", stale: "Phiên bản hoặc diff đã thay đổi. Xem lại và xác nhận diff mới.",
@@ -26,7 +36,20 @@ export const RUBRIC_EDIT_TEXT = {
     on: "Bật", off: "Tắt", change: "Thay đổi", taskTypeColumn: "Dạng bài", empty: "Không có phiên bản rubric.",
     levelsToggle: "Mô tả từng mức ({count} mức)", versionInfo: "Thông tin phiên bản", author: "Tác giả", createdAt: "Ngày tạo", updatedAt: "Cập nhật lần cuối",
     lastUpdated: "Cập nhật lần cuối", by: "bởi", historyHint: "Phiên bản này chưa từng được kích hoạt.",
-    topLevel: "Mức cao nhất (thang 0–N)", topLevelLocked: "Số mức của tiêu chí này cố định theo cách chấm.", topLevelInvalid: "Nhập số nguyên từ {min} đến {max}.",
+    topLevel: "Mức cao nhất (thang 0–N)", topLevelLocked: "Số mức của tiêu chí này cố định theo cách chấm.", topLevelFromBands: "Bằng Điểm Form cao nhất của các khoảng số từ bên dưới.",
+    objectiveRule: "Quy tắc chấm theo đáp án", fieldrightScore: "Điểm khi chọn đúng (%)", fieldwrongScore: "Điểm khi chọn sai (%)",
+    scoreInvalid: "Nhập số nguyên từ 0 đến {max}.", wrongAboveRight: "Điểm khi chọn sai không được cao hơn điểm khi chọn đúng.",
+    objectiveSaved: "Quy tắc đã lưu", objectiveSavedHint: "Mô tả cập nhật sau khi lưu.", objectiveExample: "Ví dụ với lựa chọn hiện tại",
+    objectiveRestore: "Khôi phục theo Pearson", objectiveNoFormula: "Dạng chấm theo đáp án không có công thức điểm câu; quy tắc nằm ở tab Tiêu chí và mức.",
+    fieldcredit: "Cách cho điểm", fieldwrongPenalty: "Điểm trừ mỗi lựa chọn sai", fieldorderUnit: "Đơn vị tính",
+    fieldcaseSensitive: "Phân biệt chữ hoa, chữ thường", fieldwordOrder: "Thứ tự từ", penaltyInvalid: "Nhập số nguyên từ 0 đến {max}.",
+    creditPARTIAL: "Cho điểm từng phần", creditALL_OR_NOTHING: "Chỉ khi đúng hết",
+    orderUnitADJACENT_PAIRS: "Theo cặp đoạn liền kề", orderUnitPOSITIONS: "Theo đoạn đúng vị trí", orderUnitALL_OR_NOTHING: "Chỉ khi đúng cả thứ tự",
+    wordOrderIN_ORDER: "Phải đúng thứ tự", wordOrderANY_ORDER: "Không cần đúng thứ tự", caseSensitivetrue: "Có", caseSensitivefalse: "Không",
+    exampleSINGLE_CHOICE: "Chọn đúng → {score}%; chọn sai → {wrong}%; bỏ trống → 0%.",
+    exampleCHOICES: "3 đáp án đúng, chọn 2 đúng và 1 sai → {score}%.", exampleWORD_CHOICES: "3 từ sai cần tìm, chọn đúng 2 và chọn nhầm 1 → {score}%.",
+    exampleORDER: "5 đoạn, sắp thành 1-2-4-3-5 → {score}%.", exampleGAPS: "4 ô, điền đúng 3 → {score}%.", exampleTYPED_GAPS: "4 ô, điền đúng 3 → {score}%.",
+    exampleDICTATION: "Câu gốc 5 từ, viết đúng 4 từ nhưng đảo chỗ 2 từ → {score}%.", topLevelInvalid: "Nhập số nguyên từ {min} đến {max}.",
     levelEdited: "Đã sửa so với Pearson", levelNew: "Mức mới", levelRestore: "Khôi phục nguyên văn", traitRestore: "Khôi phục tiêu chí theo Pearson",
     levelTextInvalid: "Nhập mô tả (tối đa {max} ký tự).", levelsEdit: "Mô tả mức của {trait}", levelPlaceholder: "Mô tả mức này",
     thresholdAZURE_SCORE: "Điểm Azure ≥", thresholdSEQUENCE_PERCENT: "% từ đúng thứ tự ≥", thresholdInvalid: "Ngưỡng là số nguyên 0–100, mức sau lớn hơn mức trước.",
@@ -45,7 +68,7 @@ export const RUBRIC_EDIT_TEXT = {
     title: "Rubric versions", create: "Draft from the active version", clone: "Create a new version from this one", open: "Open",
     save: "Save", notSaved: "Unsaved", moreActions: "More actions", submit: "Submit for review", activate: "Activate", reject: "Reject", discard: "Discard draft",
     status: "Status", version: "Version", task: "Task type",
-    words: "Word count", min: "Minimum", max: "Maximum", band: "Form band", gate: "Enable gate", gateHint: "If {trait} scores 0, the whole item scores 0, however high the other traits are (Pearson rule).", gateWarning: "Disabling a gate may change item scores.",
+    words: "Word count", min: "Minimum", max: "Maximum", band: "Form score", bandsTitle: "Form score by word count", bandNoScore: "At least one word range must give a Form score above 0.", wordsInvalid: "Enter a whole number from 0 to {max}.", wordsRange: "The minimum cannot exceed the maximum.", gate: "Enable gate", gateHint: "If {trait} scores 0, the whole item scores 0, however high the other traits are (Pearson rule).", gateWarning: "Disabling a gate may change item scores.",
     perWord: "This trait follows passage length: its maximum is the word count.", pending: "This version is pending review and cannot be edited.",
     readonly: "Activated versions are read-only. Create a new version to change parameters.",
     error: "Unable to process the rubric. Reload the version and try again.", stale: "The version or diff changed. Review and confirm the new diff.",
@@ -60,7 +83,20 @@ export const RUBRIC_EDIT_TEXT = {
     on: "On", off: "Off", change: "Change", taskTypeColumn: "Task type", empty: "No rubric versions.",
     levelsToggle: "Level descriptions ({count} levels)", versionInfo: "Version details", author: "Author", createdAt: "Created", updatedAt: "Last updated",
     lastUpdated: "Last updated", by: "by", historyHint: "This version has never been activated.",
-    topLevel: "Top level (scale 0–N)", topLevelLocked: "This trait's number of levels is fixed by how it is scored.", topLevelInvalid: "Enter a whole number from {min} to {max}.",
+    topLevel: "Top level (scale 0–N)", topLevelLocked: "This trait's number of levels is fixed by how it is scored.", topLevelFromBands: "Equals the highest Form score of the word ranges below.",
+    objectiveRule: "Answer-key scoring rule", fieldrightScore: "Right answer score (%)", fieldwrongScore: "Wrong answer score (%)",
+    scoreInvalid: "Enter a whole number from 0 to {max}.", wrongAboveRight: "A wrong answer cannot score more than a right one.",
+    objectiveSaved: "Saved rule", objectiveSavedHint: "The description updates after saving.", objectiveExample: "Example with the current choices",
+    objectiveRestore: "Restore Pearson", objectiveNoFormula: "Answer-key task types have no item formula; their rule is on the Criteria tab.",
+    fieldcredit: "Credit", fieldwrongPenalty: "Penalty per wrong choice", fieldorderUnit: "Unit",
+    fieldcaseSensitive: "Capitals count", fieldwordOrder: "Word order", penaltyInvalid: "Enter a whole number from 0 to {max}.",
+    creditPARTIAL: "Partial credit", creditALL_OR_NOTHING: "All or nothing",
+    orderUnitADJACENT_PAIRS: "Adjacent pairs", orderUnitPOSITIONS: "Paragraphs in place", orderUnitALL_OR_NOTHING: "Whole order only",
+    wordOrderIN_ORDER: "In order", wordOrderANY_ORDER: "Any order", caseSensitivetrue: "Yes", caseSensitivefalse: "No",
+    exampleSINGLE_CHOICE: "Right → {score}%; wrong → {wrong}%; missing → 0%.",
+    exampleCHOICES: "3 right answers, 2 right and 1 wrong chosen → {score}%.", exampleWORD_CHOICES: "3 words to find, 2 found and 1 wrong pick → {score}%.",
+    exampleORDER: "5 paragraphs put as 1-2-4-3-5 → {score}%.", exampleGAPS: "4 gaps, 3 right → {score}%.", exampleTYPED_GAPS: "4 gaps, 3 right → {score}%.",
+    exampleDICTATION: "5-word sentence, 4 words right but two swapped → {score}%.", topLevelInvalid: "Enter a whole number from {min} to {max}.",
     levelEdited: "Edited from Pearson", levelNew: "New level", levelRestore: "Restore original", traitRestore: "Restore trait to Pearson",
     levelTextInvalid: "Enter a description (at most {max} characters).", levelsEdit: "Levels of {trait}", levelPlaceholder: "Describe this level",
     thresholdAZURE_SCORE: "Azure score ≥", thresholdSEQUENCE_PERCENT: "% words in sequence ≥", thresholdInvalid: "Thresholds are whole numbers 0–100, each above the one before.",
