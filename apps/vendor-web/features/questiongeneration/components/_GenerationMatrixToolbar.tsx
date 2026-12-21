@@ -120,10 +120,9 @@ export const GenerationMatrixToolbar = ({
           </>
         ) : null}
         {presetKinds
-          // Full means the whole exam per the template, which "fill evenly" contradicts, so it is hidden meanwhile.
-          .filter((kind) => !(fillEachActive && kind === "FULL"))
           .map((kind) => {
-            // The skill buttons combine freely; only "fill evenly" locks them (it already covers every skill).
+            // The template buttons combine freely; "fill evenly" locks them all (it already covers every skill), Full
+            // included: greyed like the others rather than hidden, so the row does not jump.
             const active =
               !fillEachActive && isPresetActive(state.selection, presets, kind, supported);
             return (

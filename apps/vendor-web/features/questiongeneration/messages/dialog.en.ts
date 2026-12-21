@@ -40,7 +40,7 @@ export const dialogMessages = {
   sideTotal: "Total questions",
   discardTitle: "Discard this selection?",
   discardDescription: "The table you filled in will be lost.",
-  discardConfirm: "Discard",
+  discardConfirm: "Discard selection",
   discardKeep: "Keep editing",
   rowRemovedNotice: "Removed {name}",
   rowRemovedUndo: "Undo",
