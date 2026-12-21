@@ -1,11 +1,21 @@
 import type { RubricParametersDocument, TaskTypeRubricResponse } from "@pte/api-client";
 
-/** The skills in exam order; a task type sits under its first (primary) skill. */
+/** The exam parts in exam order; a task type sits under the part it is tested in. */
 export const RUBRIC_PICKER_SKILLS = ["SPEAKING", "WRITING", "READING", "LISTENING"] as const;
 
-/** A task type's primary skill, the one the picker files it under; "" when it is unknown. */
-export function skillOf(rubrics: readonly TaskTypeRubricResponse[], taskType: string): string {
-  return rubrics.find((rubric) => rubric.taskType === taskType)?.skills[0] ?? "";
+/**
+ * The part the picker files a task type under: its exam part from the question-type catalogue, else its first scored
+ * skill (a task the catalogue lacks); "" when it is unknown. The skills alone cannot decide it: the API lists them
+ * alphabetically, so Repeat Sentence (Listening and Speaking) would land under Listening.
+ */
+export function skillOf(
+  rubrics: readonly TaskTypeRubricResponse[],
+  taskType: string,
+  sectionOf: (taskType: string) => string | undefined = () => undefined,
+): string {
+  const rubric = rubrics.find((entry) => entry.taskType === taskType);
+  if (!rubric) return "";
+  return sectionOf(taskType) ?? rubric.skills[0] ?? "";
 }
 
 /** The task types whose parameters differ from the active version's. */
