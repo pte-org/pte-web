@@ -54,7 +54,7 @@ export const batchMessages: BatchMessages = {
   errTopicChars: "Chủ đề chỉ gồm chữ, số, khoảng trắng và , . ; : ' ? ! & ( ) / -",
   errPicture: "Ảnh minh họa AI đang tắt. Chọn Tự động hoặc Biểu đồ.",
   errRows: "Cần từ 1 đến 150 dòng.",
-  errTotal: "Tổng số câu vượt giới hạn mỗi lô.",
+  errTotal: "Mỗi dạng bài cần ít nhất một câu.",
 
   createError: "Không thể bắt đầu lô. Vui lòng thử lại.",
   createAlreadyOpen: "Bạn đang có một lô hoặc một lượt sinh đề chưa xong. Hãy chờ hoặc hủy trước.",
