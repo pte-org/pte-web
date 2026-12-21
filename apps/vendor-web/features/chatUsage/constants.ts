@@ -6,16 +6,12 @@ export const CHAT_USAGE_RANGE_DAYS = 30;
 export const CHAT_USAGE_COPY = {
   en: {
     TITLE: "AI chat usage",
-    ESTIMATE_NOTE:
-      "Costs are an estimate (tokens times the configured prices). The provider's invoice is the real figure.",
     DATE_RANGE: "Date range",
     FILTER_DATE_RANGE: "Filter the report by date range",
     MESSAGES: "Messages",
-    ESTIMATED_COST: "Estimated cost",
     FAILED_RATE: "Failed",
     TOKENS: "Tokens (in / out)",
     FAILED_DETAIL: "{count} of {total} messages",
-    COST_DETAIL: "For {total} messages",
     TOKENS_DETAIL: "{total} tokens in total",
     CHART_TITLE: "Messages per day",
     CHART_ARIA: "Messages per day, split into answered, refused and failed",
@@ -38,7 +34,6 @@ export const CHAT_USAGE_COPY = {
     FAIL_OTHER: "Other / unknown",
     TOKENS_IN: "Tokens in",
     TOKENS_OUT: "Tokens out",
-    COST: "Cost (USD)",
     EMPTY: "No chat activity in this period",
     EMPTY_DESCRIPTION: "Days appear here once students use the AI assistant.",
     LOAD_FAILED:
@@ -46,16 +41,12 @@ export const CHAT_USAGE_COPY = {
   },
   vi: {
     TITLE: "Mức dùng chat AI",
-    ESTIMATE_NOTE:
-      "Chi phí là ước tính (số token nhân với giá đã cấu hình). Hoá đơn của nhà cung cấp mới là số thật.",
     DATE_RANGE: "Khoảng ngày",
     FILTER_DATE_RANGE: "Lọc báo cáo theo khoảng ngày",
     MESSAGES: "Số tin",
-    ESTIMATED_COST: "Chi phí ước tính",
     FAILED_RATE: "Lỗi",
     TOKENS: "Token (vào / ra)",
     FAILED_DETAIL: "{count}/{total} tin",
-    COST_DETAIL: "Cho {total} tin",
     TOKENS_DETAIL: "Tổng {total} token",
     CHART_TITLE: "Số tin mỗi ngày",
     CHART_ARIA: "Số tin mỗi ngày, chia theo đã trả lời, từ chối và lỗi",
@@ -78,7 +69,6 @@ export const CHAT_USAGE_COPY = {
     FAIL_OTHER: "Khác / không rõ",
     TOKENS_IN: "Token vào",
     TOKENS_OUT: "Token ra",
-    COST: "Chi phí (USD)",
     EMPTY: "Không có hoạt động chat trong khoảng này",
     EMPTY_DESCRIPTION: "Các ngày sẽ hiện ở đây khi học viên dùng trợ lý AI.",
     LOAD_FAILED:

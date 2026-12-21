@@ -23,7 +23,7 @@ import {
   failureReasons,
   type FailureReasonKey,
 } from "../utils/presentation";
-import { defaultUsageRange, formatUsd, summarizeChatUsage } from "../utils/summarize";
+import { defaultUsageRange, summarizeChatUsage } from "../utils/summarize";
 import { ChatUsageSummaryCards } from "./_ChatUsageSummary";
 
 const FAILURE_COPY_KEY = {
@@ -94,12 +94,10 @@ export const ChatUsageView = (): ReactElement => {
       header: T.TOKENS_OUT,
       cell: (day) => number.format(day.tokensOut + day.tokensThinking),
     },
-    { key: "cost", header: T.COST, cell: (day) => formatUsd(day.estimatedCostUsd, locale) },
   ];
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-[var(--table-muted-text)]">{T.ESTIMATE_NOTE}</p>
       <ChatUsageSummaryCards summary={summary} locale={locale} />
       <DateRangeFilter
         id="chat-usage-date-filter"

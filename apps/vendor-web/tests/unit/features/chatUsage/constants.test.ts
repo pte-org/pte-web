@@ -11,9 +11,10 @@ describe("chat usage copy", () => {
     }
   });
 
-  it("explains that the cost is an estimate and that the invoice is the real figure", () => {
-    expect(CHAT_USAGE_COPY.en.ESTIMATE_NOTE).toMatch(/estimate/i);
-    expect(CHAT_USAGE_COPY.vi.ESTIMATE_NOTE).toMatch(/ước tính/i);
+  it("shows no cost, because the chat costs nothing", () => {
+    for (const copy of [CHAT_USAGE_COPY.en, CHAT_USAGE_COPY.vi]) {
+      expect(Object.keys(copy).filter((key) => key.includes("COST") || key.includes("ESTIMATE"))).toEqual([]);
+    }
   });
 
   it("tells an admin that a missing report usually means chat is switched off", () => {

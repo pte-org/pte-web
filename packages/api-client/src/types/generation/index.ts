@@ -176,7 +176,7 @@ export type QuestionGenerationQuotaScope = "USER" | "GLOBAL";
 /**
  * Today's use (UTC day). `remaining`/`scope` come from the tighter non-zero daily limit and are null when
  * `unlimited`; read `remaining`, never `dailyLimit - usedToday` (the global limit may bind). `dailyLimit` 0 =
- * unlimited. `maxItemsPerBatch` is the batch cap in force. Older servers omit the new fields.
+ * unlimited. A batch has no size cap of its own: the daily limits bound it. Older servers omit the new fields.
  */
 export interface QuestionGenerationQuotaResponse {
   /** Questions the caller asked for today. */
@@ -187,7 +187,6 @@ export interface QuestionGenerationQuotaResponse {
   remaining?: number | null;
   unlimited?: boolean;
   scope?: QuestionGenerationQuotaScope | null;
-  maxItemsPerBatch?: number;
   /** A Describe Image question may ask for an AI-painted picture; when false only charts are drawn. */
   pictureEnabled?: boolean;
   /** False while question generation is switched off (deployment or the platform admin's AI switch). */

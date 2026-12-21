@@ -25,7 +25,7 @@ describe("generation presets and quota requests", () => {
   });
 
   it("passes the unlimited quota fields through", async () => {
-    const quota = { usedToday: 70, dailyLimit: 0, remaining: null, unlimited: true, scope: null, maxItemsPerBatch: 500 };
+    const quota = { usedToday: 70, dailyLimit: 0, remaining: null, unlimited: true, scope: null };
     const { client } = clientReturning(quota);
 
     await expect(getQuestionGenerationQuota(client)).resolves.toEqual(quota);

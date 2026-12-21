@@ -3,7 +3,6 @@ import { DashboardCard } from "@pte/ui";
 import { CHAT_USAGE_COPY } from "../constants";
 import { failedTone } from "../utils/presentation";
 import type { ChatUsageSummary } from "../utils/summarize";
-import { formatUsd } from "../utils/summarize";
 
 interface ChatUsageSummaryProps {
   summary: ChatUsageSummary;
@@ -30,11 +29,6 @@ export const ChatUsageSummaryCards = ({ summary, locale }: ChatUsageSummaryProps
   const stats: Stat[] = [
     { label: T.MESSAGES, value: total, detail: `${number.format(summary.ok)} ${T.ANSWERED.toLowerCase()}` },
     {
-      label: T.ESTIMATED_COST,
-      value: formatUsd(summary.estimatedCostUsd, locale),
-      detail: fill(T.COST_DETAIL, { total }),
-    },
-    {
       label: T.FAILED_RATE,
       value: percent(summary.failedRate),
       detail: fill(T.FAILED_DETAIL, { count: number.format(summary.failed), total }),
@@ -48,7 +42,7 @@ export const ChatUsageSummaryCards = ({ summary, locale }: ChatUsageSummaryProps
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {stats.map((stat) => (
         <DashboardCard key={stat.label}>
           <p className="text-sm text-[var(--table-muted-text)]">{stat.label}</p>
