@@ -11,7 +11,7 @@ interface FooterProps {
   total: number;
   /** Short line left of the buttons saying how to enable the submit button. */
   hint: string | null;
-  /** The hint is a refusal (over quota, over the cap...), not a plain instruction. */
+  /** The hint is a refusal (over the daily limit...), not a plain instruction. */
   isHintError?: boolean;
   canSubmit: boolean;
   isSubmitting: boolean;

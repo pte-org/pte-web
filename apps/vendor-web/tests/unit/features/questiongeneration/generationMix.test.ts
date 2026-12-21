@@ -10,7 +10,6 @@ import { rowTotal } from "../../../../features/questiongeneration/utils/generati
 import {
   applyPreset,
   newRow,
-  rescalePresetRows,
   type GenerationSelection,
 } from "../../../../features/questiongeneration/utils/generationSelection";
 
@@ -98,29 +97,18 @@ describe("full-exam preset with a mix", () => {
   const empty: GenerationSelection = { pool: "EXAM", defaultCefr: "B2", rows: [] };
 
   it("spreads the full exam and marks it; a skill preset keeps one level", () => {
-    const full = applyPreset(empty, presets, "FULL", 1, 500, supported, EVEN);
-    if (!full.ok) throw new Error("refused");
-    expect(full.selection.spreadByMix).toBe(true);
-    expect(full.selection.rows.every((row) => row.levels !== undefined)).toBe(true);
+    const full = applyPreset(empty, presets, "FULL", supported, EVEN);
+    expect(full.spreadByMix).toBe(true);
+    expect(full.rows.every((row) => row.levels !== undefined)).toBe(true);
 
-    const skill = applyPreset(empty, presets, "SPEAKING", 1, 500, supported, EVEN);
-    if (!skill.ok) throw new Error("refused");
-    expect(skill.selection.rows[0].levels).toBeUndefined();
+    const skill = applyPreset(empty, presets, "SPEAKING", supported, EVEN);
+    expect(skill.rows[0].levels).toBeUndefined();
   });
 
   it("keeps one level when the template has no mix", () => {
-    const full = applyPreset(empty, presets, "FULL", 1, 500, supported, []);
-    if (!full.ok) throw new Error("refused");
-    expect(full.selection.spreadByMix).toBe(false);
-    expect(full.selection.rows[0].cefrLevel).toBe("B2");
+    const full = applyPreset(empty, presets, "FULL", supported, []);
+    expect(full.spreadByMix).toBe(false);
+    expect(full.rows[0].cefrLevel).toBe("B2");
   });
 
-  it("spreads again when the number of exams changes", () => {
-    const full = applyPreset(empty, presets, "FULL", 1, 500, supported, EVEN);
-    if (!full.ok) throw new Error("refused");
-    const twice = rescalePresetRows(full.selection, presets, 1, 2, 500, EVEN);
-    if (!twice.ok) throw new Error("refused");
-    expect(twice.selection.rows.map(rowTotal)).toEqual([12, 4]);
-    expect(Object.values(totals(twice.selection.rows)).filter((n) => n > 0)).toEqual([4, 4, 4, 4]);
-  });
 });

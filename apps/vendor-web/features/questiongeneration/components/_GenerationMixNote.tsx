@@ -12,9 +12,11 @@ interface GenerationMixNoteProps {
   mix: QuestionGenerationCefrMix;
   shares: readonly CefrShare[];
   messages: DialogMessages;
-  /** The default level the rows would use if they were put back on one level. */
+  /** The default level the rows use on one level. */
   defaultLevel: string;
-  onSingleLevel: () => void;
+  /** True while the mix owns the levels; false after "use the default level", when the note offers the mix back. */
+  isSpread: boolean;
+  onToggle: () => void;
 }
 
 /** Says which template's CEFR mix the "full exam" preset spread the questions over, with the way back to one level. */
@@ -23,7 +25,8 @@ export const GenerationMixNote = ({
   shares,
   messages,
   defaultLevel,
-  onSingleLevel,
+  isSpread,
+  onToggle,
 }: GenerationMixNoteProps): ReactElement => (
   <div className="rounded-md bg-[var(--surface-subtle)] px-3 py-2">
     <p className="text-xs text-[var(--ink-secondary)]">
@@ -32,10 +35,10 @@ export const GenerationMixNote = ({
         version: mix.templateVersion,
         mix: shares.map((share) => `${share.level} ${share.percent}%`).join(" · "),
       })}{" "}
-      {formatMessage(messages.mixDefaultIgnored, { level: defaultLevel })}
+      {formatMessage(isSpread ? messages.mixDefaultIgnored : messages.mixDefaultUsed, { level: defaultLevel })}
     </p>
-    <Button size="sm" variant="secondary" className="mt-1.5" onClick={onSingleLevel}>
-      {messages.mixSingleLevel}
+    <Button size="sm" variant="secondary" className="mt-1.5" onClick={onToggle}>
+      {isSpread ? messages.mixSingleLevel : messages.mixUseTemplate}
     </Button>
   </div>
 );
@@ -47,17 +50,23 @@ interface MixSlotProps {
   messages: DialogMessages;
 }
 
-/** The note sits by the table whose levels it explains, only while the template mix still owns them. */
+/**
+ * The note sits by the table whose levels it explains: while the template mix owns them (with the way to one level),
+ * and after "use the default level" (with the way back to the mix) until the table is rewritten by another shortcut.
+ */
 export const GenerationMixSlot = ({ mix, shares, state, messages }: MixSlotProps): ReactElement | null => {
   const { selection } = state;
-  if (!mix || !selection.spreadByMix || selection.mixEdited) return null;
+  const isSpread = selection.spreadByMix === true && !selection.mixEdited;
+  const isDropped = selection.mixDropped === true && !selection.spreadByMix && selection.rows.length > 0;
+  if (!mix || shares.length === 0 || (!isSpread && !isDropped)) return null;
   return (
     <GenerationMixNote
       mix={mix}
       shares={shares}
       messages={messages}
       defaultLevel={selection.defaultCefr}
-      onSingleLevel={state.singleLevel}
+      isSpread={isSpread}
+      onToggle={isSpread ? state.singleLevel : () => state.applyMix(shares)}
     />
   );
 };

@@ -10,7 +10,6 @@ import {
   applyPreset,
   isPresetActive,
   newRow,
-  rescalePresetRows,
   resolveSubmitMode,
   selectionTotal,
   toBatchRequest,
@@ -34,7 +33,6 @@ const QUOTA: QuestionGenerationQuotaResponse = {
   remaining: 100,
   unlimited: false,
   scope: "USER",
-  maxItemsPerBatch: 500,
 };
 const split = (count: number, levels: Partial<Record<"A1" | "B1" | "C1", number>>) => {
   let row = splitRow(newRow("REPEAT_SENTENCE", "SPEAKING", "B2", count));
@@ -114,16 +112,11 @@ describe("presets and split rows", () => {
   const SUPPORTED = new Set(TEMPLATE.map((preset) => preset.taskType));
 
   it("applying a preset sets plain rows without levels", () => {
-    const result = applyPreset(withRows(split(0, { A1: 3 })), TEMPLATE, "FULL", 1, 500, SUPPORTED);
-    expect(result.ok && result.selection.rows.every((row) => row.levels === undefined)).toBe(true);
+    const result = applyPreset(withRows(split(0, { A1: 3 })), TEMPLATE, "FULL", SUPPORTED);
+    expect(result.rows.every((row) => row.levels === undefined)).toBe(true);
     expect(isPresetActive(withRows(split(0, { A1: 3 })), TEMPLATE, "SPEAKING", SUPPORTED)).toBe(
       false,
     );
   });
 
-  it("rescale skips split rows", () => {
-    const start = withRows(newRow("READ_ALOUD", "SPEAKING", "B2", 2), split(0, { A1: 3 }));
-    const result = rescalePresetRows(start, TEMPLATE, 1, 2, 500);
-    expect(result.ok && result.selection.rows.map((row) => row.count)).toEqual([4, 3]);
-  });
 });

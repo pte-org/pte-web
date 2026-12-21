@@ -16,7 +16,6 @@ import { formatMessage, useDialogMessages } from "../messages/useDialogMessages"
 import { mixShares } from "../utils/generationMix";
 import {
   estimateSeconds,
-  maxItemsPerBatch,
   quotaRemaining,
   selectionTotal,
   validateSelection,
@@ -83,13 +82,12 @@ const GenerationDialogContent = ({
     onClose,
   });
   const supported = useMemo(() => new Set(taskTypes.map((type) => type.taskType)), [taskTypes]);
-  const cap = maxItemsPerBatch(quota);
   const total = selectionTotal(state.selection);
   const problem = validateSelection(state.selection, quota);
   // The reason the button is off stays next to it; the long form of a refusal is still in the side column.
   const footerHint =
     problem !== null && problem !== "EMPTY"
-      ? formatMessage(messages[`problem${problem}`], { cap, remaining: quotaRemaining(quota) ?? 0 })
+      ? formatMessage(messages[`problem${problem}`], { remaining: quotaRemaining(quota) ?? 0 })
       : total === 0
         ? messages.submitHint
         : null;
@@ -135,7 +133,6 @@ const GenerationDialogContent = ({
             presets={presets}
             shares={shares}
             supported={supported}
-            cap={cap}
             last={lastSelection.last}
             state={state}
             messages={messages}
@@ -151,12 +148,9 @@ const GenerationDialogContent = ({
           <GenerationSidebar
             state={state}
             total={total}
-            etaSeconds={etaSeconds}
             quota={quota}
-            presets={presets}
             mix={mix}
             shares={shares}
-            cap={cap}
             messages={messages}
           />
           <div className="order-3 xl:order-none">

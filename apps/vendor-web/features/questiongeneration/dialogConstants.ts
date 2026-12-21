@@ -9,12 +9,7 @@ export type GenerationCefrLevel = (typeof GENERATION_CEFR_LEVELS)[number];
 export const GENERATION_DEFAULT_POOL = "PRACTICE";
 export const GENERATION_DEFAULT_CEFR = "B2";
 
-/** "N exams" multiplier of the Full preset. */
-export const PRESET_MULTIPLIER_MIN = 1;
-export const PRESET_MULTIPLIER_MAX = 10;
 
-/** Fallback batch cap for an older server that does not report `maxItemsPerBatch`. */
-export const GENERATION_FALLBACK_MAX_ITEMS_PER_BATCH = 500;
 /** Fallback ETA per question when a task type reports none. */
 export const GENERATION_FALLBACK_SECONDS_PER_ITEM = 60;
 
@@ -40,7 +35,7 @@ export const MATRIX_EMPTY_TOTAL = "–";
 export const GENERATION_UNDO_LIMIT = 20;
 /** "N per task type" shortcut. */
 export const GENERATION_FILL_EACH_COUNT = 2;
-/** Largest value one matrix cell accepts; the batch cap still applies to the total. */
+/** Largest value one matrix cell accepts; the daily limit still applies to the total. */
 export const GENERATION_CELL_MAX = 99;
 /** The selection of the last started batch, kept per browser for "Same as last time". */
 export const GENERATION_LAST_SELECTION_STORAGE_KEY = "pte.questionGeneration.lastSelection";

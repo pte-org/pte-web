@@ -26,10 +26,7 @@ const render = (ui: ReactElement): string =>
 
 const state = (rows: GenerationSelectionState["selection"]["rows"]): GenerationSelectionState => ({
   selection: { pool: "PRACTICE", defaultCefr: "B2", rows },
-  multiplier: 1,
-  overCap: null,
   filledSelection: null,
-  setMultiplier: vi.fn(),
   setShared: vi.fn(),
   canUndo: false,
   update: vi.fn(),
@@ -37,6 +34,7 @@ const state = (rows: GenerationSelectionState["selection"]["rows"]): GenerationS
   fillEach: vi.fn(),
   preset: vi.fn(),
   singleLevel: vi.fn(),
+  applyMix: vi.fn(),
   restore: vi.fn(),
   removeRow: vi.fn(),
   clear: vi.fn(),
@@ -72,6 +70,11 @@ describe("generation popup parts", () => {
     expect(html).toContain(en.skillWRITING);
     expect(html).toContain(en.skillSPEAKING);
     expect(html).toMatch(/value="3"/);
+    expect(html).toContain(en.matrixClear);
+    expect(html).toContain(en.matrixUndo);
+    // Collapsing every skill is the chevron of the "Task type" column header, not a separate button.
+    expect(html).toContain(`aria-label="${en.matrixCollapseAll}"`);
+    expect(html).not.toContain(`>${en.matrixCollapseAll}<`);
   });
 
   it("keeps the picture kind of a Describe Image row out of the grid and badges what the row sets apart", () => {
@@ -105,18 +108,14 @@ describe("generation popup parts", () => {
       remaining: null,
       unlimited: true,
       scope: null,
-      maxItemsPerBatch: 500,
     };
     const html = render(
       <GenerationSidebar
         state={state([newRow("READ_ALOUD", "SPEAKING", "B2", 30)])}
         total={30}
-        etaSeconds={1800}
         quota={quota}
-        presets={[]}
         mix={null}
         shares={[]}
-        cap={500}
         messages={en}
       />,
     );
@@ -131,18 +130,14 @@ describe("generation popup parts", () => {
       remaining: 3,
       unlimited: false,
       scope: "GLOBAL" as const,
-      maxItemsPerBatch: 50,
     };
     const html = render(
       <GenerationSidebar
         state={state([])}
         total={0}
-        etaSeconds={0}
         quota={quota}
-        presets={[]}
         mix={null}
         shares={[]}
-        cap={50}
         messages={en}
       />,
     );
@@ -167,6 +162,24 @@ describe("generation popup parts", () => {
     expect(html).toContain(en.mixSingleLevel);
   });
 
+  it("after 'use the default level' keeps the note with the way back to the template mix", () => {
+    const dropped = state([newRow("READ_ALOUD", "SPEAKING", "B2", 4)]);
+    const slot = (mixDropped: boolean): string =>
+      render(
+        <GenerationMixSlot
+          state={{ ...dropped, selection: { ...dropped.selection, mixDropped } }}
+          mix={{ templateName: "PTE 22 task type", templateVersion: 5, targets: [] }}
+          shares={[{ level: "B1", percent: 100 }]}
+          messages={en}
+        />,
+      );
+    const html = slot(true);
+    expect(html).toContain(en.mixUseTemplate);
+    expect(html).toContain("Every task type uses the default level (B2).");
+    expect(html).not.toContain(en.mixSingleLevel);
+    expect(slot(false)).toBe("");
+  });
+
   it("hides the preset buttons when the server has none (e.g. refused with 403)", () => {
     const html = render(
       <GenerationMatrixToolbar
@@ -174,34 +187,16 @@ describe("generation popup parts", () => {
         presets={[]}
         shares={[]}
         supported={new Set()}
-        cap={500}
         last={null}
         state={state([])}
         messages={en}
       />,
     );
     expect(html).not.toContain(en.presetFull);
-    expect(html).toContain(en.matrixUndo);
+    expect(html).toContain(en.matrixFillEach);
+    expect(html).not.toContain(en.matrixUndo);
   });
 
-  it("explains a refused 'N per type' with its own numbers, not the preset wording", () => {
-    const refused = { ...state([]), overCap: { total: 2178, fillEach: { perType: 99, typeCount: 22 } } };
-    const html = render(
-      <GenerationMatrixToolbar
-        taskTypes={[]}
-        presets={[]}
-        shares={[]}
-        supported={new Set()}
-        cap={500}
-        last={null}
-        state={refused}
-        messages={en}
-      />,
-    );
-    expect(html).toContain("99 questions × 22 task types = 2178 questions");
-    expect(html).toContain("at most 22 per type");
-    expect(html).not.toContain("Choose fewer exams");
-  });
 
   it("links the running batch when the server says one already runs", () => {
     hoisted.openBatch = { publicId: "b-9" };
