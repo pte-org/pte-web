@@ -1,7 +1,9 @@
 import type { RubricParametersDocument, RubricTaskParameters, TaskTypeRubricResponse } from "@pte/api-client";
 import type { VersionActions } from "./versionTypes";
-import { levelsLookValid, storedLevels } from "./levelEditing";
+import { levelsLookValid, storedLevels, topLevelOf } from "./levelEditing";
+import { FORM_TRAIT_KEY } from "./versionConstants";
 import { normalizeBlocks, withItemFormula } from "./itemFormula";
+import { policyOf, penaltyValid, singleScoresValid, storedPolicy } from "./objectiveRule";
 
 export function versionActions(status: string, roles: readonly string[], own: boolean): VersionActions {
   const author = roles.some((role) => ["PLATFORM_ADMIN", "ACADEMIC_MANAGER", "ACADEMIC_STAFF", "PLATFORM_AUTHOR"].includes(role));
@@ -43,6 +45,8 @@ function taskParameters(task: TaskTypeRubricResponse): RubricTaskParameters {
   const thresholds = stored.flatMap(({ key, thresholds: own }) => (own ? [[key, own] as const] : []));
   if (texts.length) value.levelTexts = Object.fromEntries(texts);
   if (thresholds.length) value.levelThresholds = Object.fromEntries(thresholds);
+  const policy = storedPolicy(task.objectiveRule);
+  if (policy) value.objectiveRule = policy;
   return withItemFormula(value, task.itemFormula ? normalizeBlocks(task.itemFormula) : null, task.itemRounding);
 }
 
@@ -52,9 +56,15 @@ export function parametersLookValid(parameters: RubricParametersDocument, rubric
     const value = parameters.taskTypes[task.taskType];
     if (!value) return false;
     if (!task.traits.every((trait) => levelsLookValid(trait, value))) return false;
+    if (task.objectiveRule) {
+      const policy = policyOf(value);
+      if (!penaltyValid(policy.wrongPenalty, task.objectiveRule.maxWrongPenalty ?? 0) || !singleScoresValid(policy)) return false;
+    }
     const bands = value.formBands;
     if (!bands) return task.formBands === null;
-    const max = task.traits.find((trait) => trait.key === "FORM")?.maxScore;
+    const form = task.traits.find((trait) => trait.key === FORM_TRAIT_KEY);
+    // The draft's Form scale, which the admin may have changed, not the one the version was read with.
+    const max = form ? topLevelOf(form, value) : undefined;
     if (!bands.some((band) => band.band === max)) return false;
     const sorted = [...bands].sort((a, b) => a.minWords - b.minWords);
     return sorted.every((band, index) => Number.isInteger(band.minWords) && Number.isInteger(band.maxWords) && Number.isInteger(band.band)

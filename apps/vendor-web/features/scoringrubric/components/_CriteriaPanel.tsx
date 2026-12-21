@@ -5,7 +5,6 @@ import type { RubricTaskParameters, TaskTypeRubricResponse } from "@pte/api-clie
 import type { RubricEditText } from "../versionTypes";
 import { TraitEditor } from "./_TraitEditor";
 import { LevelTextEditor } from "./_LevelTextEditor";
-import { FormBandEditor } from "./_FormBandEditor";
 
 interface CriteriaPanelProps {
   rubric: TaskTypeRubricResponse;
@@ -18,7 +17,7 @@ interface CriteriaPanelProps {
   onChange: (value: RubricTaskParameters) => void;
 }
 
-/** The traits and Form bands of one task type, with the levels of the picked trait beside them. */
+/** The traits of one task type (the Form bands sit in the Form card), with the levels of the picked trait beside them. */
 export const CriteriaPanel = ({ rubric, value, disabled, text: T, traitKey, onSelectTrait, onChange }: CriteriaPanelProps): ReactElement => {
   const { locale } = useLocale();
   const withLevels = rubric.traits.filter((trait) => trait.levels.length > 0 || (trait.pearsonLevels?.length ?? 0) > 0);
@@ -27,8 +26,6 @@ export const CriteriaPanel = ({ rubric, value, disabled, text: T, traitKey, onSe
     <div className="space-y-5">
       <TraitEditor rubric={rubric} value={value} disabled={disabled} text={T} selectedKey={trait?.key} onSelect={onSelectTrait}
         onChange={onChange} />
-      {value.formBands && <FormBandEditor bands={value.formBands} maxBand={rubric.traits.find((entry) => entry.key === "FORM")?.maxScore ?? 0}
-        disabled={disabled} text={T} onChange={(formBands) => onChange({ ...value, formBands })} />}
     </div>
     <div className="space-y-5 lg:sticky lg:top-4">
       {trait && <LevelTextEditor key={`${rubric.taskType}-${trait.key}`} trait={trait}

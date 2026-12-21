@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { Select, Tabs, type TabTone } from "@pte/ui";
 import type { TaskTypeRubricResponse } from "@pte/api-client";
 import { useTaskTypeName } from "../hooks/useTaskTypeName";
+import { useTaskTypeSection } from "../hooks/useTaskTypeSection";
 import { useScoringRubricText } from "../hooks/useScoringRubricText";
 import { RUBRIC_PICKER_SKILLS, skillOf } from "../taskTypePicker";
 import type { RubricEditText } from "../versionTypes";
@@ -27,8 +28,10 @@ const SKILL_TONE: Record<(typeof RUBRIC_PICKER_SKILLS)[number], TabTone> = {
 export const TaskTypePicker = ({ rubrics, selected, edited, text: T, onSelect }: TaskTypePickerProps): ReactElement => {
   const taskName = useTaskTypeName();
   const { codeLabel } = useScoringRubricText();
-  const skill = skillOf(rubrics, selected);
-  const inSkill = (target: string): TaskTypeRubricResponse[] => rubrics.filter((rubric) => skillOf(rubrics, rubric.taskType) === target);
+  const sectionOf = useTaskTypeSection();
+  const skill = skillOf(rubrics, selected, sectionOf);
+  const inSkill = (target: string): TaskTypeRubricResponse[] =>
+    rubrics.filter((rubric) => skillOf(rubrics, rubric.taskType, sectionOf) === target);
   const skills = RUBRIC_PICKER_SKILLS.filter((code) => inSkill(code).length > 0);
 
   return <div className="mb-5 space-y-2">
