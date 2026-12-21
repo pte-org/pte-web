@@ -83,6 +83,8 @@ export const dialogMessages = {
   presetLISTENING: "All Listening",
   presetOverCap:
     "This preset makes {total} questions, above the batch limit of {cap}. Choose fewer exams.",
+  fillEachOverCap:
+    "{perType} questions × {types} task types = {total} questions, above the batch limit of {cap}, so the table is unchanged. Enter at most {max} per type.",
 
   summaryRemaining: "Left today",
   summaryScopeUSER: "your limit",

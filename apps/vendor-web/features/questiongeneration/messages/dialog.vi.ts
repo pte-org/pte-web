@@ -86,6 +86,8 @@ export const dialogMessages: DialogMessages = {
   presetREADING: "Reading",
   presetLISTENING: "Listening",
   presetOverCap: "Mẫu này tạo {total} câu, vượt giới hạn {cap} câu mỗi lô. Hãy chọn ít đề hơn.",
+  fillEachOverCap:
+    "{perType} câu × {types} dạng = {total} câu, vượt giới hạn {cap} câu mỗi lô nên bảng chưa đổi. Mỗi dạng nhập tối đa {max} câu.",
 
   summaryRemaining: "Còn lại hôm nay",
   summaryScopeUSER: "hạn mức của bạn",

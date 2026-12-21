@@ -24,11 +24,17 @@ import {
 
 export type InitialTaskType = MatrixTaskType;
 
+/** A refused shortcut: its total, and for "N per type" the numbers the author typed (null for the presets). */
+export interface OverCapNotice {
+  total: number;
+  fillEach: { perType: number; typeCount: number } | null;
+}
+
 export interface GenerationSelectionState {
   selection: GenerationSelection;
   multiplier: number;
-  /** Total of the last refused preset (above the batch cap), shown until the next change. */
-  overCapTotal: number | null;
+  /** The last shortcut refused for going above the batch cap, shown until the next change. */
+  overCap: OverCapNotice | null;
   canUndo: boolean;
   /** The selection the last "fill evenly" click produced; it is the current one until anything else changes it. */
   filledSelection: GenerationSelection | null;
@@ -77,12 +83,12 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
   const [selection, setSelection] = useState<GenerationSelection>(() => initialSelection(initial));
   const [history, setHistory] = useState<GenerationSelection[]>([]);
   const [multiplier, setMultiplier] = useState(PRESET_MULTIPLIER_MIN);
-  const [overCapTotal, setOverCapTotal] = useState<number | null>(null);
+  const [overCap, setOverCap] = useState<OverCapNotice | null>(null);
   const [filledSelection, setFilledSelection] = useState<GenerationSelection | null>(null);
 
   const commit = useCallback(
     (next: GenerationSelection) => {
-      setOverCapTotal(null);
+      setOverCap(null);
       setHistory((past) => [...past, selection].slice(-GENERATION_UNDO_LIMIT));
       setSelection(next);
     },
@@ -90,9 +96,9 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
   );
 
   const commitResult = useCallback(
-    (result: PresetResult): boolean => {
+    (result: PresetResult, fillEach: OverCapNotice["fillEach"] = null): boolean => {
       if (!result.ok) {
-        setOverCapTotal(result.total);
+        setOverCap({ total: result.total, fillEach });
         return false;
       }
       commit(result.selection);
@@ -104,12 +110,12 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
   return {
     selection,
     multiplier,
-    overCapTotal,
+    overCap,
     canUndo: history.length > 0,
     filledSelection,
     fillEach: (types, count, cap) => {
       const result = fillEachTaskType(selection, types, count, cap);
-      if (!commitResult(result)) return false;
+      if (!commitResult(result, { perType: count, typeCount: types.length })) return false;
       if (result.ok) setFilledSelection(result.selection);
       return true;
     },
@@ -151,7 +157,7 @@ export function useGenerationSelection(initial?: InitialTaskType): GenerationSel
     undo: () => {
       const previous = history[history.length - 1];
       if (!previous) return;
-      setOverCapTotal(null);
+      setOverCap(null);
       setHistory(history.slice(0, -1));
       setSelection(previous);
     },

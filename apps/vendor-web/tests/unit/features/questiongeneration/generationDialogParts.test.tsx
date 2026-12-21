@@ -27,7 +27,7 @@ const render = (ui: ReactElement): string =>
 const state = (rows: GenerationSelectionState["selection"]["rows"]): GenerationSelectionState => ({
   selection: { pool: "PRACTICE", defaultCefr: "B2", sharedTopicText: "", rows },
   multiplier: 1,
-  overCapTotal: null,
+  overCap: null,
   filledSelection: null,
   setMultiplier: vi.fn(),
   setShared: vi.fn(),
@@ -182,6 +182,25 @@ describe("generation popup parts", () => {
     );
     expect(html).not.toContain(en.presetFull);
     expect(html).toContain(en.matrixUndo);
+  });
+
+  it("explains a refused 'N per type' with its own numbers, not the preset wording", () => {
+    const refused = { ...state([]), overCap: { total: 2178, fillEach: { perType: 99, typeCount: 22 } } };
+    const html = render(
+      <GenerationMatrixToolbar
+        taskTypes={[]}
+        presets={[]}
+        shares={[]}
+        supported={new Set()}
+        cap={500}
+        last={null}
+        state={refused}
+        messages={en}
+      />,
+    );
+    expect(html).toContain("99 questions × 22 task types = 2178 questions");
+    expect(html).toContain("at most 22 per type");
+    expect(html).not.toContain("Choose fewer exams");
   });
 
   it("links the running batch when the server says one already runs", () => {

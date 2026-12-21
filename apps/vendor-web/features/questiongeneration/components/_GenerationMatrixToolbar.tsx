@@ -175,9 +175,17 @@ export const GenerationMatrixToolbar = ({
           {formatMessage(messages.presetMultiplierHint, { count: state.multiplier })}
         </p>
       ) : null}
-      {state.overCapTotal !== null ? (
+      {state.overCap !== null ? (
         <Alert tone="warning">
-          {formatMessage(messages.presetOverCap, { total: state.overCapTotal, cap })}
+          {state.overCap.fillEach
+            ? formatMessage(messages.fillEachOverCap, {
+                perType: state.overCap.fillEach.perType,
+                types: state.overCap.fillEach.typeCount,
+                total: state.overCap.total,
+                cap,
+                max: Math.floor(cap / state.overCap.fillEach.typeCount),
+              })
+            : formatMessage(messages.presetOverCap, { total: state.overCap.total, cap })}
         </Alert>
       ) : null}
       <ConfirmDialog
