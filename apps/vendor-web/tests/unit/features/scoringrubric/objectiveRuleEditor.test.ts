@@ -12,7 +12,7 @@ const render = (element: ReactElement): string => renderToStaticMarkup(createEle
 const value = (objectiveRule?: RubricTaskParameters["objectiveRule"]): RubricTaskParameters =>
   ({ traitScales: {}, formBands: null, gateEnabled: {}, ...(objectiveRule ? { objectiveRule } : {}) });
 const rule = (code: string, editableFields: RubricObjectiveRuleResponse["editableFields"]): RubricObjectiveRuleResponse => ({
-  code, descriptionVi: "Mô tả đã lưu", editableFields, ...OBJECTIVE_DEFAULT_POLICY, maxWrongPenalty: 5, pearsonDefault: true,
+  code, descriptionVi: "Mô tả đã lưu", editableFields, ...OBJECTIVE_DEFAULT_POLICY, pearsonDefault: true,
 });
 const editor = (objectiveRule: RubricObjectiveRuleResponse, parameters = value()): string => render(createElement(ObjectiveRuleEditor, {
   rubric: rubric("TASK", ["READING"], { objectiveRule }), value: parameters, disabled: false, text: T, onChange: () => undefined,
@@ -20,21 +20,39 @@ const editor = (objectiveRule: RubricObjectiveRuleResponse, parameters = value()
 
 describe("ObjectiveRuleEditor", () => {
   it("shows only the choices the rule family declares", () => {
-    const choices = editor(rule("CHOICES", ["credit", "wrongPenalty"]));
+    const choices = editor(rule("CHOICES", ["credit", "rightPoints", "wrongPoints"]));
     expect(choices).toContain(T.fieldcredit);
-    expect(choices).toContain(T.fieldwrongPenalty);
-    expect(choices).not.toContain(T.fieldorderUnit);
-    const order = editor(rule("ORDER", ["orderUnit"]));
-    expect(order).toContain(T.fieldorderUnit);
+    expect(choices).toContain(T.fieldrightPoints);
+    expect(choices).toContain(T.fieldwrongPoints);
+    expect(editor(rule("WORD_CHOICES", ["credit", "rightPoints", "wrongPoints"]))).toContain(T.fieldwrongPointsWords);
+    const order = editor(rule("ORDER", ["rightPoints"]));
+    expect(order).toContain(T.fieldrightPointsPairs);
     expect(order).not.toContain(T.fieldcredit);
+    expect(order).toContain("25 điểm");
+  });
+
+  it("names the points' box after the unit of each family", () => {
+    expect(editor(rule("GAPS", ["credit", "rightPoints"]))).toContain(T.fieldrightPointsGaps);
+    expect(editor(rule("TYPED_GAPS", ["credit", "caseSensitive", "rightPoints"]))).toContain(T.fieldrightPointsGaps);
+    const dictation = editor(rule("DICTATION", ["wordOrder", "caseSensitive", "rightPoints"]), value({ rightPoints: 80 }));
+    expect(dictation).toContain(T.fieldrightPointsDictation);
+    expect(dictation).toContain("48 điểm");
+    expect(dictation).not.toContain(T.fieldrightPoints);
+  });
+
+  it("flags a gap worth more than 100 points and greys its points when only a fully right answer scores", () => {
+    expect(editor(rule("GAPS", ["credit", "rightPoints"]), value({ rightPoints: 120 }))).toContain("vượt mức 100");
+    const all = editor(rule("GAPS", ["credit", "rightPoints"]), value({ credit: "ALL_OR_NOTHING" }));
+    expect(all.match(/<input[^>]*disabled=""/g)).toHaveLength(1);
+    expect(editor(rule("DICTATION", ["wordOrder", "caseSensitive", "rightPoints"])).match(/<input[^>]*disabled=""/g)).toBeNull();
   });
 
   it("lets a single-choice rule set its right and wrong scores and shows its saved description", () => {
     const html = editor(rule("SINGLE_CHOICE", ["rightScore", "wrongScore"]), value({ rightScore: 80, wrongScore: 20 }));
     expect(html).toContain(T.fieldrightScore);
     expect(html).toContain(T.fieldwrongScore);
-    expect(html).toContain("80%");
-    expect(html).toContain("20%");
+    expect(html).toContain("80 điểm");
+    expect(html).toContain("20 điểm");
     expect(html).toContain("Mô tả đã lưu");
   });
 
@@ -44,9 +62,23 @@ describe("ObjectiveRuleEditor", () => {
   });
 
   it("recomputes the worked example and offers a restore once the draft differs", () => {
-    const html = editor(rule("CHOICES", ["credit", "wrongPenalty"]), value({ wrongPenalty: 0 }));
-    expect(html).toContain("67%");
+    const html = editor(rule("CHOICES", ["credit", "rightPoints", "wrongPoints"]), value({ wrongPoints: 0 }));
+    expect(html).toContain("67 điểm");
     expect(html).toContain(T.objectiveRestore);
-    expect(editor(rule("CHOICES", ["credit", "wrongPenalty"]))).not.toContain(T.objectiveRestore);
+    expect(editor(rule("CHOICES", ["credit", "rightPoints", "wrongPoints"]))).not.toContain(T.objectiveRestore);
+  });
+
+  it("flags a right choice worth more than 100 points", () => {
+    const html = editor(rule("CHOICES", ["credit", "rightPoints", "wrongPoints"]), value({ rightPoints: 150 }));
+    expect(html).toContain("Quy tắc có thể ra tới 150 điểm, vượt mức 100.");
+    expect(editor(rule("CHOICES", ["credit", "rightPoints", "wrongPoints"]), value({ rightPoints: 100 }))).not.toContain("vượt mức 100");
+  });
+
+  it("greys out both points when only a fully right answer scores", () => {
+    const html = editor(rule("CHOICES", ["credit", "rightPoints", "wrongPoints"]), value({ credit: "ALL_OR_NOTHING" }));
+    expect(html.match(/<input[^>]*disabled=""/g)).toHaveLength(2);
+    // The boxes are greyed too, not only locked.
+    expect(html.match(/\[&amp;_div:has\(&gt;input\)\]:bg-\[var\(--surface-subtle\)\]/g)).toHaveLength(2);
+    expect(editor(rule("CHOICES", ["credit", "rightPoints", "wrongPoints"])).match(/<input[^>]*disabled=""/g)).toBeNull();
   });
 });

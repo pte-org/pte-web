@@ -73,9 +73,11 @@ export function describeChange(
   const objective = OBJECTIVE_PATH.exec(change.path);
   if (objective) {
     const [, taskType, field] = objective;
+    const words = text as Readonly<Record<string, string | undefined>>;
     return {
       taskType,
-      what: `${text.objectiveRule} · ${(text as Readonly<Record<string, string | undefined>>)[`field${field}`] ?? field}`,
+      // The points' box is named per family in the editor; a diff line has only the key, so it says points added/off.
+      what: `${text.objectiveRule} · ${words[`change${field}`] ?? words[`field${field}`] ?? field}`,
       before: objectiveWords(field, change.beforeValue, text),
       after: objectiveWords(field, change.afterValue, text),
     };

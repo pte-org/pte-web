@@ -77,13 +77,11 @@ export interface RubricFormBandResponse {
 /** How an answer-key task type is scored, for display. */
 /** How an answer-key rule gives part of an item: per right unit, or only when the whole answer is right. */
 export type ObjectiveCredit = "PARTIAL" | "ALL_OR_NOTHING";
-/** What counts as one right unit of a paragraph order. */
-export type ObjectiveOrderUnit = "ADJACENT_PAIRS" | "POSITIONS" | "ALL_OR_NOTHING";
 /** Whether dictated words must keep the reference order. */
 export type ObjectiveWordOrder = "IN_ORDER" | "ANY_ORDER";
 /** A policy field a rule family lets a version change (its key in `objectiveRule`). */
 export type ObjectiveRuleField =
-  | "credit" | "wrongPenalty" | "orderUnit" | "caseSensitive" | "wordOrder" | "rightScore" | "wrongScore";
+  | "credit" | "rightPoints" | "wrongPoints" | "caseSensitive" | "wordOrder" | "rightScore" | "wrongScore";
 
 /**
  * An answer-key rule in one version: its family (`code`), the policy it scores with, that policy in words, and the
@@ -95,9 +93,13 @@ export interface RubricObjectiveRuleResponse {
   descriptionEn?: string;
   editableFields?: ObjectiveRuleField[];
   credit?: ObjectiveCredit;
-  wrongPenalty?: number;
-  maxWrongPenalty?: number;
-  orderUnit?: ObjectiveOrderUnit;
+  /**
+   * Points of a right unit (selection, adjacent paragraph pair, gap or dictated word), shared out over the units of a
+   * fully right answer (`rightPoints × right ÷ units`). Multiple choice and highlighted words also take `wrongPoints`
+   * off per wrong selection (`max(rightPoints × right − wrongPoints × wrong, 0) ÷ right answers`).
+   */
+  rightPoints?: number;
+  wrongPoints?: number;
   caseSensitive?: boolean;
   wordOrder?: ObjectiveWordOrder;
   /** Single choice: the item score (0-100) of the right option and of a wrong one; a missing answer scores 0. */
@@ -110,8 +112,8 @@ export interface RubricObjectiveRuleResponse {
 /** The policy fields a version changed; a field left out keeps the default. */
 export interface ObjectiveRuleParameters {
   credit?: ObjectiveCredit;
-  wrongPenalty?: number;
-  orderUnit?: ObjectiveOrderUnit;
+  rightPoints?: number;
+  wrongPoints?: number;
   caseSensitive?: boolean;
   wordOrder?: ObjectiveWordOrder;
   rightScore?: number;
