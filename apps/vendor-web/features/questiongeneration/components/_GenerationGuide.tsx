@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import { Button, Modal } from "@pte/ui";
+import { Button, InfoIcon, Modal } from "@pte/ui";
 import { useQuestionGenerationQuota } from "../api";
 import { GENERATION_GUIDE_COPY } from "../generationGuide";
 
@@ -28,8 +28,8 @@ export const GenerationGuide = ({ locale }: GenerationGuideProps): ReactElement 
       : guide.ROUNDS_UNKNOWN;
   return (
     <>
-      <Button variant="primary" size="sm" onClick={() => setOpen(true)}>
-        ⓘ {guide.BUTTON}
+      <Button variant="primary" size="sm" leftIcon={<InfoIcon className="h-4 w-4" />} onClick={() => setOpen(true)}>
+        {guide.BUTTON}
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} title={guide.TITLE} size="lg"
         footer={<Button variant="secondary" onClick={() => setOpen(false)}>{guide.CLOSE}</Button>}>
