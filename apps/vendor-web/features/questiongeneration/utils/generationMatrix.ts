@@ -6,9 +6,7 @@ import {
 import { isSplitRow, rowTotal, setLevelCount, splitRow } from "./generationCefr";
 import {
   newRow,
-  selectionTotal,
   type GenerationSelection,
-  type PresetResult,
   type SelectionRow,
 } from "./generationSelection";
 
@@ -51,23 +49,20 @@ export function setCell(
 
 /**
  * "N per task type": every supported type gets N questions at the default level, keeping its own topics and
- * picture kind. Refused like a preset when the result is above the batch cap.
+ * picture kind.
  */
 export function fillEachTaskType(
   selection: GenerationSelection,
   types: readonly MatrixTaskType[],
   perType: number,
-  cap: number,
-): PresetResult {
+): GenerationSelection {
   const rows = types.map((type) => {
     const kept = selection.rows.find((row) => row.taskType === type.taskType);
     const fresh = newRow(type.taskType, type.section, selection.defaultCefr, perType);
     return kept ? { ...fresh, topicText: kept.topicText, imageKind: kept.imageKind } : fresh;
   });
   // Every row is rewritten on the default level, so whatever the template mix spread before no longer applies.
-  const next = { ...selection, rows, spreadByMix: false, mixEdited: false };
-  const total = selectionTotal(next);
-  return total > cap ? { ok: false, reason: "OVER_CAP", total } : { ok: true, selection: next };
+  return { ...selection, rows, spreadByMix: false, mixEdited: false, mixDropped: false };
 }
 
 /** The matrix is exactly "N per task type": every supported type, and nothing else, has N questions. */
@@ -84,6 +79,21 @@ export function isFillEachActive(
       return row !== undefined && rowTotal(row) === perType;
     })
   );
+}
+
+/**
+ * The "N per type" button is lit for the number now typed: right after its click (the selection it produced) or
+ * whenever the matrix is exactly N per type. A different number typed since is a new fill, not a second click.
+ */
+export function isFillEachLit(
+  filled: GenerationSelection | null,
+  selection: GenerationSelection,
+  types: readonly MatrixTaskType[],
+  perType: number | null,
+): boolean {
+  if (perType === null) return false;
+  const stillFilled = filled !== null && filled === selection && filled.rows.every((row) => rowTotal(row) === perType);
+  return stillFilled || isFillEachActive(selection, types, perType);
 }
 
 /** Questions per CEFR level over the whole selection (the side panel's distribution). */

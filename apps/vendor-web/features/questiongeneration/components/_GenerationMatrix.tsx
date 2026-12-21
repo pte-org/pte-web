@@ -159,12 +159,27 @@ export const GenerationMatrix = ({
   const sections = GENERATION_SECTIONS.filter((section) =>
     taskTypes.some((type) => type.section === section),
   );
+  const anyOpen = closedSections.size < sections.length;
   return (
     <div className="space-y-2">
-      {/* The filter of the table sits right above it, not among the shortcuts. */}
+      {/* The table's own controls (clear, undo, filter) sit right above it, not among the shortcuts. */}
       <div className="flex justify-end gap-2">
-        <Button size="sm" variant="secondary" onClick={() => setClosedSections(toggleAll(sections, closedSections))}>
-          {closedSections.size < sections.length ? messages.matrixCollapseAll : messages.matrixExpandAll}
+        <Button
+          size="sm"
+          variant="secondary"
+          disabled={state.selection.rows.length === 0}
+          onClick={state.clear}
+        >
+          {messages.matrixClear}
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          title={messages.matrixUndoHint}
+          disabled={!state.canUndo}
+          onClick={state.undo}
+        >
+          {messages.matrixUndo}
         </Button>
         <Button
           size="sm"
@@ -192,7 +207,19 @@ export const GenerationMatrix = ({
           HEADER_CLASS,
         )}
       >
-        <span>{messages.taskTypeColumn}</span>
+        {/* Collapsing every skill sits in the sticky column header, so it stays at hand while scrolling. The ml-1
+            lines its chevron up with the section chevrons, which sit behind a 4px left border. */}
+        <button
+          type="button"
+          aria-expanded={anyOpen}
+          aria-label={anyOpen ? messages.matrixCollapseAll : messages.matrixExpandAll}
+          title={anyOpen ? messages.matrixCollapseAll : messages.matrixExpandAll}
+          onClick={() => setClosedSections(toggleAll(sections, closedSections))}
+          className="ml-1 flex items-center gap-2 text-left hover:text-[var(--ink-primary)]"
+        >
+          <DisclosureChevron expanded={anyOpen} />
+          {messages.taskTypeColumn}
+        </button>
         {GENERATION_CEFR_LEVELS.map((level) => (
           <span key={level} title={messages[`cefrName${level}`]} className="text-center">
             {level}

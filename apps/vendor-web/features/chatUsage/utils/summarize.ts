@@ -9,7 +9,6 @@ export interface ChatUsageSummary {
   tokensIn: number;
   tokensOut: number;
   tokensThinking: number;
-  estimatedCostUsd: number;
   /** Percent of all messages that failed after the provider call. */
   failedRate: number;
 }
@@ -17,8 +16,6 @@ export interface ChatUsageSummary {
 const PERCENT = 100;
 const VIETNAM_TIME_ZONE = "Asia/Ho_Chi_Minh";
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const USD_MIN_FRACTION_DIGITS = 2;
-const USD_MAX_FRACTION_DIGITS = 4;
 
 export function summarizeChatUsage(days: readonly ChatUsageDayResponse[]): ChatUsageSummary {
   const total = {
@@ -29,7 +26,6 @@ export function summarizeChatUsage(days: readonly ChatUsageDayResponse[]): ChatU
     tokensIn: 0,
     tokensOut: 0,
     tokensThinking: 0,
-    estimatedCostUsd: 0,
   };
   for (const day of days) {
     total.messages += day.messages;
@@ -39,7 +35,6 @@ export function summarizeChatUsage(days: readonly ChatUsageDayResponse[]): ChatU
     total.tokensIn += day.tokensIn;
     total.tokensOut += day.tokensOut;
     total.tokensThinking += day.tokensThinking;
-    total.estimatedCostUsd += day.estimatedCostUsd;
   }
   const rate = (part: number): number => (total.messages === 0 ? 0 : (part / total.messages) * PERCENT);
   return { ...total, failedRate: rate(total.failed) };
@@ -55,13 +50,4 @@ export function defaultUsageRange(now: Date): { from: string; to: string } {
   const to = vietnamDate(now);
   const from = vietnamDate(new Date(now.getTime() - (CHAT_USAGE_RANGE_DAYS - 1) * MS_PER_DAY));
   return { from, to };
-}
-
-export function formatUsd(amount: number, locale: "en" | "vi"): string {
-  return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: USD_MIN_FRACTION_DIGITS,
-    maximumFractionDigits: USD_MAX_FRACTION_DIGITS,
-  }).format(amount);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChatUsageDayResponse } from "@pte/api-client";
-import { defaultUsageRange, formatUsd, summarizeChatUsage } from "../../../../../features/chatUsage/utils/summarize";
+import { defaultUsageRange, summarizeChatUsage } from "../../../../../features/chatUsage/utils/summarize";
 
 function day(overrides: Partial<ChatUsageDayResponse> = {}): ChatUsageDayResponse {
   return {
@@ -28,7 +28,6 @@ describe("summarizeChatUsage", () => {
       tokensIn: 0,
       tokensOut: 0,
       tokensThinking: 0,
-      estimatedCostUsd: 0,
       failedRate: 0,
     });
   });
@@ -48,7 +47,6 @@ describe("summarizeChatUsage", () => {
       tokensOut: 260,
       tokensThinking: 5,
     });
-    expect(summary.estimatedCostUsd).toBeCloseTo(0.75, 6);
   });
 
   it("works out the failed rate as a percentage of all messages", () => {
@@ -72,18 +70,5 @@ describe("defaultUsageRange", () => {
   it("uses the Vietnam calendar day, which can already be tomorrow in UTC", () => {
     // 20:00 UTC on the 29th is 03:00 on the 30th in Vietnam.
     expect(defaultUsageRange(new Date("2026-10-29T20:00:00Z"))).toEqual({ from: "2026-10-01", to: "2026-10-30" });
-  });
-});
-
-describe("formatUsd", () => {
-  it("shows dollars with up to four decimals, since a day of chat costs cents", () => {
-    expect(formatUsd(0.1234, "en")).toBe("$0.1234");
-    expect(formatUsd(12, "en")).toBe("$12.00");
-    expect(formatUsd(0, "en")).toBe("$0.00");
-  });
-
-  it("follows the locale's separators", () => {
-    expect(formatUsd(1234.5, "en")).toBe("$1,234.50");
-    expect(formatUsd(1234.5, "vi")).toMatch(/1\.234,50/);
   });
 });

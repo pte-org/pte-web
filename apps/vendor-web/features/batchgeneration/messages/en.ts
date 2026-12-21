@@ -52,7 +52,7 @@ export const batchMessages = {
   errTopicChars: "Topics may only use letters, digits, spaces and , . ; : ' ? ! & ( ) / -",
   errPicture: "AI pictures are turned off. Choose Auto or Chart.",
   errRows: "Add between 1 and 150 rows.",
-  errTotal: "The batch total is above the limit.",
+  errTotal: "Each task type needs at least one question.",
 
   createError: "The batch could not be started. Please try again.",
   createAlreadyOpen:

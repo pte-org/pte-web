@@ -11,7 +11,6 @@ function isSelection(value: unknown): value is GenerationSelection {
   return (
     typeof candidate.pool === "string" &&
     typeof candidate.defaultCefr === "string" &&
-    typeof candidate.sharedTopicText === "string" &&
     Array.isArray(candidate.rows)
   );
 }

@@ -4,19 +4,20 @@ import {
   changeDefaultCefr,
   fillEachTaskType,
   isFillEachActive,
+  isFillEachLit,
   levelTotals,
   sectionTotals,
   setCell,
 } from "../../../../features/questiongeneration/utils/generationMatrix";
 import {
   newRow,
+  selectionTotal,
   type GenerationSelection,
 } from "../../../../features/questiongeneration/utils/generationSelection";
 
 const selection = (...rows: GenerationSelection["rows"]): GenerationSelection => ({
   pool: "PRACTICE",
   defaultCefr: "B2",
-  sharedTopicText: "",
   rows,
 });
 const READ_ALOUD = { taskType: "READ_ALOUD", section: "SPEAKING" };
@@ -34,9 +35,9 @@ describe("generation matrix", () => {
 
   it("drops the template-mix mark when every type is filled on the default level", () => {
     const spread = { ...selection(newRow("READ_ALOUD", "SPEAKING", "B1", 2)), spreadByMix: true };
-    const result = fillEachTaskType(spread, [READ_ALOUD, WRITE_ESSAY], 2, 100);
+    const result = fillEachTaskType(spread, [READ_ALOUD, WRITE_ESSAY], 2);
 
-    expect(result.ok && result.selection.spreadByMix).toBe(false);
+    expect(result.spreadByMix).toBe(false);
   });
 
   it("moves rows on the old default level to the new one and leaves the others", () => {
@@ -76,24 +77,21 @@ describe("generation matrix", () => {
 
   it("fills each type at the default level and keeps own topics", () => {
     const kept = { ...newRow("READ_ALOUD", "SPEAKING", "A1", 9), topicText: "travel" };
-    const result = fillEachTaskType(selection(kept), [READ_ALOUD, WRITE_ESSAY], 2, 100);
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.selection.rows.map((row) => [row.taskType, row.cefrLevel, row.count])).toEqual([
+    const result = fillEachTaskType(selection(kept), [READ_ALOUD, WRITE_ESSAY], 2);
+    expect(result.rows.map((row) => [row.taskType, row.cefrLevel, row.count])).toEqual([
       ["READ_ALOUD", "B2", 2],
       ["WRITE_ESSAY", "B2", 2],
     ]);
-    expect(result.selection.rows[0]?.topicText).toBe("travel");
+    expect(result.rows[0]?.topicText).toBe("travel");
   });
 
   it("marks the shortcut active only while every type has exactly N questions", () => {
-    const result = fillEachTaskType(selection(), [READ_ALOUD, WRITE_ESSAY], 3, 100);
-    if (!result.ok) throw new Error("expected a fill");
-    expect(isFillEachActive(result.selection, [READ_ALOUD, WRITE_ESSAY], 3)).toBe(true);
-    expect(isFillEachActive(result.selection, [READ_ALOUD, WRITE_ESSAY], 2)).toBe(false);
+    const result = fillEachTaskType(selection(), [READ_ALOUD, WRITE_ESSAY], 3);
+    expect(isFillEachActive(result, [READ_ALOUD, WRITE_ESSAY], 3)).toBe(true);
+    expect(isFillEachActive(result, [READ_ALOUD, WRITE_ESSAY], 2)).toBe(false);
     expect(
       isFillEachActive(
-        setCell(result.selection, READ_ALOUD, "C1", 1),
+        setCell(result, READ_ALOUD, "C1", 1),
         [READ_ALOUD, WRITE_ESSAY],
         3,
       ),
@@ -101,12 +99,17 @@ describe("generation matrix", () => {
     expect(isFillEachActive(selection(), [], 3)).toBe(false);
   });
 
-  it("refuses to fill above the batch cap", () => {
-    expect(fillEachTaskType(selection(), [READ_ALOUD, WRITE_ESSAY], 2, 3)).toEqual({
-      ok: false,
-      reason: "OVER_CAP",
-      total: 4,
-    });
+  it("treats a new number typed after a fill as a new fill, not as the click that takes it off", () => {
+    const types = [READ_ALOUD, WRITE_ESSAY];
+    const result = fillEachTaskType(selection(), types, 5);
+    expect(isFillEachLit(result, result, types, 5)).toBe(true);
+    expect(isFillEachLit(result, result, types, 6)).toBe(false);
+    expect(isFillEachLit(result, result, types, 99)).toBe(false);
+    expect(isFillEachLit(result, result, types, null)).toBe(false);
+  });
+
+  it("fills above 500 questions: a batch has no size cap, only the daily limit", () => {
+    expect(selectionTotal(fillEachTaskType(selection(), [READ_ALOUD, WRITE_ESSAY], 99))).toBe(198);
   });
 
   it("totals per level and per skill", () => {

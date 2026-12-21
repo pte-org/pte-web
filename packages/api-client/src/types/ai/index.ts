@@ -1,7 +1,6 @@
 /** Read-only AI administration (com.pte.itembank.internal.generation.controller.AiAdminController). */
 
 export interface AiStatusLimits {
-  maxItemsPerBatch: number;
   maxItemsPerUserPerDay: number;
   maxItemsPerDayGlobal: number;
   /** Generation jobs running at once across the platform. */
