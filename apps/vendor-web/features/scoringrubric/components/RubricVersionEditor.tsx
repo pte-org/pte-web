@@ -11,6 +11,7 @@ import { SCORING_RUBRIC_BASE_PATH } from "../constants";
 import { RUBRIC_EDIT_TEXT, versionEditHref } from "../versionConstants";
 import { rubricVersionError } from "../versionErrorMessage";
 import { CriteriaPanel } from "./_CriteriaPanel";
+import { ObjectiveRuleEditor } from "./_ObjectiveRuleEditor";
 import { ItemFormulaTab } from "./_ItemFormulaTab";
 import { VersionStatusBar } from "./_VersionStatusBar";
 import { ActivateConfirmDialog } from "./_ActivateConfirmDialog";
@@ -59,6 +60,8 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
   const value = parameters.taskTypes[selected];
   const [traitKey, setTraitKey] = useState<string | undefined>(undefined);
   const setTask = (changed: typeof value): void => setParameters((before) => ({ ...before, taskTypes: { ...before.taskTypes, [selected]: changed } }));
+  // Answer-key task types have a rule to edit but no traits, so only the criteria tab lists them.
+  const criteriaPicker = <TaskTypePicker rubrics={rubrics} selected={selected} edited={edited} text={T} onSelect={setSelected} />;
   const picker = <TaskTypePicker rubrics={rubrics.filter((entry) => entry.traits.length > 0)} selected={selected} edited={edited} text={T}
     onSelect={setSelected} />;
   const save = (): void => update.mutate({ parameters, expectedLockVersion }, { onSuccess: (saved) => {
@@ -93,13 +96,16 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
       items={[{ id: "criteria", label: T.criteria }, { id: "formula", label: T.tabFormula }, { id: "info", label: T.tabInfo }]}
       onChange={(next) => setTab(next as EditorTab)} />
     <TabPanel id={`${EDITOR_TABS_ID}-criteria`} active={tab === "criteria"}>
-      {picker}
-      {rubric && value && <CriteriaPanel rubric={rubric} value={value} disabled={!actions.edit || busy} text={T}
-        traitKey={traitKey} onSelectTrait={setTraitKey} onChange={setTask} />}
+      {criteriaPicker}
+      {rubric && value && (rubric.objectiveRule
+        ? <ObjectiveRuleEditor rubric={rubric} value={value} disabled={!actions.edit || busy} text={T} onChange={setTask} />
+        : <CriteriaPanel rubric={rubric} value={value} disabled={!actions.edit || busy} text={T}
+          traitKey={traitKey} onSelectTrait={setTraitKey} onChange={setTask} />)}
     </TabPanel>
     <TabPanel id={`${EDITOR_TABS_ID}-formula`} active={tab === "formula"}>
       {picker}
-      {rubric && value && <ItemFormulaTab rubric={rubric} value={value} check={formulas.check} input={formulas.input}
+      {rubric?.objectiveRule && <Alert>{T.objectiveNoFormula}</Alert>}
+      {rubric && value && !rubric.objectiveRule && <ItemFormulaTab rubric={rubric} value={value} check={formulas.check} input={formulas.input}
         disabled={!actions.edit} text={T} onChange={setTask} onInput={formulas.setInput} />}
     </TabPanel>
     <TabPanel id={`${EDITOR_TABS_ID}-info`} active={tab === "info"}>

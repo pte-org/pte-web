@@ -65,6 +65,7 @@ export const SCORING_RUBRIC_EN = {
   formRange: "{min}–{max}",
   objectiveTitle: "Objective scoring rule",
   objectiveCode: "Rule",
+  objectiveHint: "Each item scores a percentage; the task type's average then enters the formula on the Skill score scale tab, weighted by the score template.",
   azureTitle: "Azure to Pearson band mapping",
   azureVersion: "Mapping version {version}",
   azurePronunciation: "Pronunciation",

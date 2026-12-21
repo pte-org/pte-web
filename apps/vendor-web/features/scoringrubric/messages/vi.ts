@@ -67,6 +67,7 @@ export const SCORING_RUBRIC_VI: ScoringRubricMessages = {
   formRange: "{min}–{max}",
   objectiveTitle: "Quy tắc chấm khách quan",
   objectiveCode: "Quy tắc",
+  objectiveHint: "Điểm mỗi câu tính theo phần trăm; điểm trung bình của dạng câu hỏi sau đó đi vào công thức ở tab Thang điểm kỹ năng, nhân với trọng số của dạng trong mẫu điểm.",
   azureTitle: "Bảng ánh xạ điểm Azure sang mức Pearson",
   azureVersion: "Phiên bản bảng {version}",
   azurePronunciation: "Phát âm",

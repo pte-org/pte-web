@@ -75,9 +75,47 @@ export interface RubricFormBandResponse {
 }
 
 /** How an answer-key task type is scored, for display. */
+/** How an answer-key rule gives part of an item: per right unit, or only when the whole answer is right. */
+export type ObjectiveCredit = "PARTIAL" | "ALL_OR_NOTHING";
+/** What counts as one right unit of a paragraph order. */
+export type ObjectiveOrderUnit = "ADJACENT_PAIRS" | "POSITIONS" | "ALL_OR_NOTHING";
+/** Whether dictated words must keep the reference order. */
+export type ObjectiveWordOrder = "IN_ORDER" | "ANY_ORDER";
+/** A policy field a rule family lets a version change (its key in `objectiveRule`). */
+export type ObjectiveRuleField =
+  | "credit" | "wrongPenalty" | "orderUnit" | "caseSensitive" | "wordOrder" | "rightScore" | "wrongScore";
+
+/**
+ * An answer-key rule in one version: its family (`code`), the policy it scores with, that policy in words, and the
+ * fields the family lets an editor change. The policy fields are absent from an older server.
+ */
 export interface RubricObjectiveRuleResponse {
   code: string;
   descriptionVi: string;
+  descriptionEn?: string;
+  editableFields?: ObjectiveRuleField[];
+  credit?: ObjectiveCredit;
+  wrongPenalty?: number;
+  maxWrongPenalty?: number;
+  orderUnit?: ObjectiveOrderUnit;
+  caseSensitive?: boolean;
+  wordOrder?: ObjectiveWordOrder;
+  /** Single choice: the item score (0-100) of the right option and of a wrong one; a missing answer scores 0. */
+  rightScore?: number;
+  wrongScore?: number;
+  /** True while the version scores with the default (Pearson) policy. */
+  pearsonDefault?: boolean;
+}
+
+/** The policy fields a version changed; a field left out keeps the default. */
+export interface ObjectiveRuleParameters {
+  credit?: ObjectiveCredit;
+  wrongPenalty?: number;
+  orderUnit?: ObjectiveOrderUnit;
+  caseSensitive?: boolean;
+  wordOrder?: ObjectiveWordOrder;
+  rightScore?: number;
+  wrongScore?: number;
 }
 
 /** The lowest Azure score (0-100, inclusive) that earns a band of Pronunciation or Oral Fluency. */
@@ -156,6 +194,8 @@ export interface RubricTaskParameters {
   itemFormula?: FormulaBlock[];
   /** Omitted for half up. */
   itemRounding?: ScoreRounding;
+  /** An answer-key task type's rule policy; omitted while it keeps the default. */
+  objectiveRule?: ObjectiveRuleParameters;
 }
 
 /** Checks a formula being written against the task's parameters as the editor has them. */
