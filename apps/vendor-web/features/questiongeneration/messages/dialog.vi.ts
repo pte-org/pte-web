@@ -12,8 +12,6 @@ export const dialogMessages: DialogMessages = {
   poolPRACTICE: "Luyện tập",
   poolEXAM: "Thi",
   defaultCefrLabel: "Mức chọn nhanh",
-  sharedTopicsLabel: "Chủ đề (không bắt buộc, mỗi dòng một câu)",
-  sharedTopicsHint: "Áp dụng cho mọi dạng bài chưa có chủ đề riêng. Mỗi dòng cho một câu theo thứ tự; câu không có dòng thì AI tự chọn chủ đề, dòng thừa bị bỏ.",
 
   skillSPEAKING: "Speaking",
   skillWRITING: "Writing",

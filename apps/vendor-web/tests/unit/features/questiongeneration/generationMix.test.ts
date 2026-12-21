@@ -95,7 +95,7 @@ describe("full-exam preset with a mix", () => {
     { taskType: "WRITE_ESSAY", section: "WRITING", maxCount: 2 },
   ];
   const supported = new Set(presets.map((p) => p.taskType));
-  const empty: GenerationSelection = { pool: "EXAM", defaultCefr: "B2", sharedTopicText: "", rows: [] };
+  const empty: GenerationSelection = { pool: "EXAM", defaultCefr: "B2", rows: [] };
 
   it("spreads the full exam and marks it; a skill preset keeps one level", () => {
     const full = applyPreset(empty, presets, "FULL", 1, 500, supported, EVEN);

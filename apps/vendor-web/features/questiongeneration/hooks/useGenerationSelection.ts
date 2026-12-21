@@ -47,7 +47,7 @@ export interface GenerationSelectionState {
     shares: readonly CefrShare[],
   ) => void;
   setShared: (
-    patch: Partial<Pick<GenerationSelection, "pool" | "defaultCefr" | "sharedTopicText">>,
+    patch: Partial<Pick<GenerationSelection, "pool" | "defaultCefr">>,
   ) => void;
   /** Own topics or picture kind of a row. */
   update: (taskType: string, patch: Partial<Pick<SelectionRow, "topicText" | "imageKind">>) => void;
@@ -73,7 +73,6 @@ function initialSelection(initial?: InitialTaskType): GenerationSelection {
   return {
     pool: GENERATION_DEFAULT_POOL,
     defaultCefr: GENERATION_DEFAULT_CEFR,
-    sharedTopicText: "",
     rows: initial ? [newRow(initial.taskType, initial.section, GENERATION_DEFAULT_CEFR)] : [],
   };
 }

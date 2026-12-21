@@ -16,7 +16,6 @@ import {
 const selection = (...rows: GenerationSelection["rows"]): GenerationSelection => ({
   pool: "PRACTICE",
   defaultCefr: "B2",
-  sharedTopicText: "",
   rows,
 });
 const READ_ALOUD = { taskType: "READ_ALOUD", section: "SPEAKING" };

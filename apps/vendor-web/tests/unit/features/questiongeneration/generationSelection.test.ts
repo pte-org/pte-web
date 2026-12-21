@@ -27,7 +27,6 @@ const SUPPORTED = new Set(TEMPLATE.map((preset) => preset.taskType));
 const empty = (): GenerationSelection => ({
   pool: "PRACTICE",
   defaultCefr: "B2",
-  sharedTopicText: "",
   rows: [],
 });
 const withRows = (...rows: GenerationSelection["rows"]): GenerationSelection => ({
@@ -212,13 +211,10 @@ describe("validateSelection", () => {
 
 describe("requests", () => {
   it("two types of 10 and 20 make one batch of two rows, 30 questions", () => {
-    const selection = {
-      ...withRows(
-        newRow("READ_ALOUD", "SPEAKING", "B2", 10),
-        newRow("DESCRIBE_IMAGE", "SPEAKING", "C1", 20),
-      ),
-      sharedTopicText: "climate",
-    };
+    const selection = withRows(
+      { ...newRow("READ_ALOUD", "SPEAKING", "B2", 10), topicText: "climate" },
+      newRow("DESCRIBE_IMAGE", "SPEAKING", "C1", 20),
+    );
     const request = toBatchRequest(
       updateRow(selection, "DESCRIBE_IMAGE", { imageKind: "CHART", topicText: "cities" }),
     );

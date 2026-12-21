@@ -10,8 +10,6 @@ export const dialogMessages = {
   poolPRACTICE: "Practice",
   poolEXAM: "Exam",
   defaultCefrLabel: "Shortcut level",
-  sharedTopicsLabel: "Topics (optional, one question per line)",
-  sharedTopicsHint: "Used by every task type that has no topics of its own. Each line is one question, in order; questions without a line get a topic the AI picks, and extra lines are dropped.",
 
   skillSPEAKING: "Speaking",
   skillWRITING: "Writing",

@@ -25,7 +25,7 @@ const render = (ui: ReactElement): string =>
   renderToStaticMarkup(<LocaleProvider>{ui}</LocaleProvider>);
 
 const state = (rows: GenerationSelectionState["selection"]["rows"]): GenerationSelectionState => ({
-  selection: { pool: "PRACTICE", defaultCefr: "B2", sharedTopicText: "", rows },
+  selection: { pool: "PRACTICE", defaultCefr: "B2", rows },
   multiplier: 1,
   overCap: null,
   filledSelection: null,

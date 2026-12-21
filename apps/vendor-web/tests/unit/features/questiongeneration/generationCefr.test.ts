@@ -22,7 +22,6 @@ import {
 const empty = (): GenerationSelection => ({
   pool: "PRACTICE",
   defaultCefr: "B2",
-  sharedTopicText: "",
   rows: [],
 });
 const withRows = (...rows: GenerationSelection["rows"]): GenerationSelection => ({
@@ -59,10 +58,10 @@ describe("split rows (mixed levels)", () => {
   });
 
   it("expands into one batch row per level, handing each level the next topic lines", () => {
-    const selection = {
-      ...withRows(split(0, { A1: 2, C1: 3 }), newRow("WRITE_ESSAY", "WRITING", "B1", 1)),
-      sharedTopicText: "food",
-    };
+    const selection = withRows(
+      { ...split(0, { A1: 2, C1: 3 }), topicText: "food" },
+      { ...newRow("WRITE_ESSAY", "WRITING", "B1", 1), topicText: "food" },
+    );
     expect(toBatchRequest(selection).rows).toEqual([
       {
         taskType: "REPEAT_SENTENCE",
@@ -80,7 +79,7 @@ describe("split rows (mixed levels)", () => {
       },
       { taskType: "WRITE_ESSAY", cefrLevel: "B1", count: 1, topicHints: ["food"], imageKind: null },
     ]);
-    const topics = { ...withRows(split(0, { A1: 1, C1: 2 })), sharedTopicText: "food\nsport\nart\nmusic" };
+    const topics = withRows({ ...split(0, { A1: 1, C1: 2 }), topicText: "food\nsport\nart\nmusic" });
     expect(toBatchRequest(topics).rows.map((row) => row.topicHints)).toEqual([["food"], ["sport", "art"]]);
     expect(expandLevels(newRow("WRITE_ESSAY", "WRITING", "B1", 2))).toEqual([
       { cefrLevel: "B1", count: 2 },

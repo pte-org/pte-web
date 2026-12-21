@@ -34,8 +34,6 @@ export interface SelectionRow {
 export interface GenerationSelection {
   pool: string;
   defaultCefr: string;
-  /** Topics for every row without its own, one per line. */
-  sharedTopicText: string;
   rows: readonly SelectionRow[];
   /** The rows were spread over the active template's CEFR mix by the "full exam" preset. */
   spreadByMix?: boolean;
@@ -220,8 +218,8 @@ export function resolveSubmitMode(
     : "batch";
 }
 
-function rowTopics(selection: GenerationSelection, row: SelectionRow): string[] {
-  return parseTopicHints(row.topicText.trim() ? row.topicText : selection.sharedTopicText);
+function rowTopics(row: SelectionRow): string[] {
+  return parseTopicHints(row.topicText);
 }
 
 function hasInvalidCount(row: SelectionRow): boolean {
@@ -236,7 +234,7 @@ export function validateSelection(
   if (selection.rows.length === 0) return "EMPTY";
   if (selection.rows.some(hasInvalidCount)) return "COUNT";
   if (selection.rows.some((row) => isSplitRow(row) && rowTotal(row) === 0)) return "SPLIT_EMPTY";
-  if (selection.rows.some((row) => topicHintsError(rowTopics(selection, row)))) return "TOPICS";
+  if (selection.rows.some((row) => topicHintsError(rowTopics(row)))) return "TOPICS";
   const total = selectionTotal(selection);
   if (total > maxItemsPerBatch(quota)) return "OVER_CAP";
   const remaining = quotaRemaining(quota);
@@ -255,7 +253,7 @@ export function toBatchRequest(
   return {
     pool: selection.pool,
     rows: selection.rows.flatMap((row) => {
-      const topics = rowTopics(selection, row);
+      const topics = rowTopics(row);
       let used = 0;
       return expandLevels(row).map(({ cefrLevel, count }) => {
         const topicHints = topics.slice(used, used + count);
@@ -281,7 +279,7 @@ export function toSingleJobRequest(
     taskType: row.taskType,
     cefrLevel: expandLevels(row)[0]?.cefrLevel ?? row.cefrLevel,
     pool: selection.pool,
-    topicHint: rowTopics(selection, row)[0] ?? null,
+    topicHint: rowTopics(row)[0] ?? null,
     count: 1,
     saveQuestions: false,
     ...(row.taskType === DESCRIBE_IMAGE_TASK ? { imageKind: row.imageKind } : {}),
