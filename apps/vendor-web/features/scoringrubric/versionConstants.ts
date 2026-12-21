@@ -1,5 +1,8 @@
-export const RUBRIC_EDIT_CONFIG = { basePath: "/admin/scoring-rubric/versions", maxWords: 600, maxReason: 1000,
+/** maxWords only stops typos: the server sets no upper limit on a Form band's word count. */
+export const RUBRIC_EDIT_CONFIG = { basePath: "/admin/scoring-rubric/versions", maxWords: 9999, maxReason: 1000,
   minTopLevel: 1, maxTopLevel: 10, maxLevelText: 1000, maxThreshold: 100 } as const;
+/** The trait whose levels follow the response length; its Form bands are edited in its card. */
+export const FORM_TRAIT_KEY = "FORM";
 /** The version states in which the numbers can still be changed. */
 export const EDITABLE_STATUSES: readonly string[] = ["DRAFT", "REJECTED"];
 /** One version: its task types to read. */
@@ -11,7 +14,7 @@ export const RUBRIC_EDIT_TEXT = {
     title: "Phiên bản rubric", create: "Tạo nháp từ bản đang hiệu lực", clone: "Tạo phiên bản mới từ bản này", open: "Mở",
     save: "Lưu", notSaved: "Chưa lưu", moreActions: "Thao tác khác", submit: "Gửi duyệt", activate: "Kích hoạt", reject: "Từ chối", discard: "Bỏ bản nháp",
     status: "Trạng thái", version: "Phiên bản", task: "Dạng bài",
-    words: "Số từ", min: "Tối thiểu", max: "Tối đa", band: "Band Form", gate: "Bật điều kiện chặn", gateHint: "Nếu {trait} được 0 điểm thì cả câu được 0 điểm, dù các tiêu chí khác cao (quy tắc Pearson).", gateWarning: "Tắt điều kiện chặn có thể làm thay đổi điểm câu.",
+    words: "Số từ", min: "Tối thiểu", max: "Tối đa", band: "Điểm Form", bandsTitle: "Điểm Form theo số từ", bandNoScore: "Cần ít nhất một khoảng số từ có Điểm Form lớn hơn 0.", wordsInvalid: "Nhập số nguyên từ 0 đến {max}.", wordsRange: "Tối thiểu không được lớn hơn tối đa.", gate: "Bật điều kiện chặn", gateHint: "Nếu {trait} được 0 điểm thì cả câu được 0 điểm, dù các tiêu chí khác cao (quy tắc Pearson).", gateWarning: "Tắt điều kiện chặn có thể làm thay đổi điểm câu.",
     perWord: "Tiêu chí này theo độ dài đoạn văn: điểm tối đa bằng số từ.", pending: "Bản này đang chờ duyệt và không thể chỉnh sửa.",
     readonly: "Phiên bản đã kích hoạt chỉ đọc. Tạo phiên bản mới để thay đổi tham số.",
     error: "Không thể xử lý rubric. Tải lại phiên bản và thử lại.", stale: "Phiên bản hoặc diff đã thay đổi. Xem lại và xác nhận diff mới.",
@@ -26,7 +29,7 @@ export const RUBRIC_EDIT_TEXT = {
     on: "Bật", off: "Tắt", change: "Thay đổi", taskTypeColumn: "Dạng bài", empty: "Không có phiên bản rubric.",
     levelsToggle: "Mô tả từng mức ({count} mức)", versionInfo: "Thông tin phiên bản", author: "Tác giả", createdAt: "Ngày tạo", updatedAt: "Cập nhật lần cuối",
     lastUpdated: "Cập nhật lần cuối", by: "bởi", historyHint: "Phiên bản này chưa từng được kích hoạt.",
-    topLevel: "Mức cao nhất (thang 0–N)", topLevelLocked: "Số mức của tiêu chí này cố định theo cách chấm.", topLevelInvalid: "Nhập số nguyên từ {min} đến {max}.",
+    topLevel: "Mức cao nhất (thang 0–N)", topLevelLocked: "Số mức của tiêu chí này cố định theo cách chấm.", topLevelFromBands: "Bằng Điểm Form cao nhất của các khoảng số từ bên dưới.", topLevelInvalid: "Nhập số nguyên từ {min} đến {max}.",
     levelEdited: "Đã sửa so với Pearson", levelNew: "Mức mới", levelRestore: "Khôi phục nguyên văn", traitRestore: "Khôi phục tiêu chí theo Pearson",
     levelTextInvalid: "Nhập mô tả (tối đa {max} ký tự).", levelsEdit: "Mô tả mức của {trait}", levelPlaceholder: "Mô tả mức này",
     thresholdAZURE_SCORE: "Điểm Azure ≥", thresholdSEQUENCE_PERCENT: "% từ đúng thứ tự ≥", thresholdInvalid: "Ngưỡng là số nguyên 0–100, mức sau lớn hơn mức trước.",
@@ -45,7 +48,7 @@ export const RUBRIC_EDIT_TEXT = {
     title: "Rubric versions", create: "Draft from the active version", clone: "Create a new version from this one", open: "Open",
     save: "Save", notSaved: "Unsaved", moreActions: "More actions", submit: "Submit for review", activate: "Activate", reject: "Reject", discard: "Discard draft",
     status: "Status", version: "Version", task: "Task type",
-    words: "Word count", min: "Minimum", max: "Maximum", band: "Form band", gate: "Enable gate", gateHint: "If {trait} scores 0, the whole item scores 0, however high the other traits are (Pearson rule).", gateWarning: "Disabling a gate may change item scores.",
+    words: "Word count", min: "Minimum", max: "Maximum", band: "Form score", bandsTitle: "Form score by word count", bandNoScore: "At least one word range must give a Form score above 0.", wordsInvalid: "Enter a whole number from 0 to {max}.", wordsRange: "The minimum cannot exceed the maximum.", gate: "Enable gate", gateHint: "If {trait} scores 0, the whole item scores 0, however high the other traits are (Pearson rule).", gateWarning: "Disabling a gate may change item scores.",
     perWord: "This trait follows passage length: its maximum is the word count.", pending: "This version is pending review and cannot be edited.",
     readonly: "Activated versions are read-only. Create a new version to change parameters.",
     error: "Unable to process the rubric. Reload the version and try again.", stale: "The version or diff changed. Review and confirm the new diff.",
@@ -60,7 +63,7 @@ export const RUBRIC_EDIT_TEXT = {
     on: "On", off: "Off", change: "Change", taskTypeColumn: "Task type", empty: "No rubric versions.",
     levelsToggle: "Level descriptions ({count} levels)", versionInfo: "Version details", author: "Author", createdAt: "Created", updatedAt: "Last updated",
     lastUpdated: "Last updated", by: "by", historyHint: "This version has never been activated.",
-    topLevel: "Top level (scale 0–N)", topLevelLocked: "This trait's number of levels is fixed by how it is scored.", topLevelInvalid: "Enter a whole number from {min} to {max}.",
+    topLevel: "Top level (scale 0–N)", topLevelLocked: "This trait's number of levels is fixed by how it is scored.", topLevelFromBands: "Equals the highest Form score of the word ranges below.", topLevelInvalid: "Enter a whole number from {min} to {max}.",
     levelEdited: "Edited from Pearson", levelNew: "New level", levelRestore: "Restore original", traitRestore: "Restore trait to Pearson",
     levelTextInvalid: "Enter a description (at most {max} characters).", levelsEdit: "Levels of {trait}", levelPlaceholder: "Describe this level",
     thresholdAZURE_SCORE: "Azure score ≥", thresholdSEQUENCE_PERCENT: "% words in sequence ≥", thresholdInvalid: "Thresholds are whole numbers 0–100, each above the one before.",

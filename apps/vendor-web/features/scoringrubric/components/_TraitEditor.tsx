@@ -2,8 +2,11 @@
 import type { ReactElement } from "react";
 import { useLocale } from "@pte/ui";
 import type { RubricTaskParameters, TaskTypeRubricResponse } from "@pte/api-client";
+import { FORM_TRAIT_KEY } from "../versionConstants";
+import { withFormBands } from "../levelEditing";
 import type { RubricEditText } from "../versionTypes";
 import { TraitEditCard } from "./_TraitEditCard";
+import { FormBandEditor } from "./_FormBandEditor";
 
 interface TraitEditorProps {
   rubric: TaskTypeRubricResponse;
@@ -30,9 +33,13 @@ export const TraitEditor = ({ rubric, value, disabled, text: T, selectedKey, onS
     <div className="space-y-5 p-5">
       <div className="grid gap-4 xl:grid-cols-2">{rubric.traits.map((trait, index) =>
         <TraitEditCard key={`${rubric.taskType}-${trait.key}`} trait={trait} name={nameOf(trait)} index={index} value={value}
-          gated={rubric.gates.some((gate) => gate.traitKey === trait.key)} selected={trait.key === selectedKey}
+          gated={rubric.gates.some((gate) => gate.traitKey === trait.key)}
+          topFromBands={trait.key === FORM_TRAIT_KEY && Boolean(value.formBands)} selected={trait.key === selectedKey}
           disabled={disabled} text={T} onSelect={() => onSelect(trait.key)}
-          onChange={(changed) => { onSelect(trait.key); onChange(changed); }} />)}
+          onChange={(changed) => { onSelect(trait.key); onChange(changed); }}>
+          {trait.key === FORM_TRAIT_KEY && value.formBands && <FormBandEditor bands={value.formBands}
+            disabled={disabled} text={T} onChange={(formBands) => { onSelect(trait.key); onChange(withFormBands(trait, value, formBands)); }} />}
+        </TraitEditCard>)}
       </div>
     </div>
   </section>;

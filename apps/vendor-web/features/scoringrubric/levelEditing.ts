@@ -1,5 +1,5 @@
 import type { RubricLevelResponse, RubricTaskParameters, RubricTraitDetailsResponse } from "@pte/api-client";
-import { RUBRIC_EDIT_CONFIG } from "./versionConstants";
+import { FORM_TRAIT_KEY, RUBRIC_EDIT_CONFIG } from "./versionConstants";
 
 type Trait = RubricTraitDetailsResponse;
 
@@ -28,8 +28,11 @@ export const levelTextsOf = (trait: Trait, value: RubricTaskParameters): string[
 export const levelThresholdsOf = (trait: Trait, value: RubricTaskParameters): number[] =>
   [...(value.levelThresholds?.[trait.key] ?? pearsonThresholdsOf(trait))];
 
-/** The draft's top level (its scale 0..N). */
-export const topLevelOf = (trait: Trait, value: RubricTaskParameters): number => levelTextsOf(trait, value).length - 1;
+/** The draft's top level (its scale 0..N); the read maximum for a trait the API sent without levels. */
+export const topLevelOf = (trait: Trait, value: RubricTaskParameters): number => {
+  const texts = levelTextsOf(trait, value);
+  return texts.length > 0 ? texts.length - 1 : trait.maxScore ?? 0;
+};
 
 const withEntry = <T,>(map: Record<string, T> | undefined, key: string, entry: T | null): Record<string, T> | undefined => {
   const next = { ...(map ?? {}) };
@@ -54,7 +57,20 @@ function store(trait: Trait, value: RubricTaskParameters, texts: string[], thres
   if (levelThresholds) next.levelThresholds = levelThresholds;
   else delete next.levelThresholds;
   if (trait.scaleEditable) next.traitScales = { ...value.traitScales, [trait.key]: texts.length - 1 };
+  const oldTop = topLevelOf(trait, value);
+  const newTop = texts.length - 1;
+  if (trait.key === FORM_TRAIT_KEY && value.formBands && oldTop !== newTop) {
+    next.formBands = rescaleFormBands(value.formBands, oldTop, newTop);
+  }
   return next;
+}
+
+/**
+ * The Form bands after the Form scale changes: a band at the old top follows it to the new top, so one band still
+ * earns the maximum (the server's rule), and a band above the new top is lowered to it.
+ */
+function rescaleFormBands(bands: NonNullable<RubricTaskParameters["formBands"]>, oldTop: number, newTop: number): NonNullable<RubricTaskParameters["formBands"]> {
+  return bands.map((band) => ({ ...band, band: band.band === oldTop ? newTop : Math.min(band.band, newTop) }));
 }
 
 /**
@@ -72,6 +88,17 @@ export function withTopLevel(trait: Trait, value: RubricTaskParameters, top: num
     ? Array.from({ length: top }, (_, index) => thresholds[index] ?? defaults[index] ?? RUBRIC_EDIT_CONFIG.maxThreshold)
     : [];
   return store(trait, value, nextTexts, nextThresholds);
+}
+
+/**
+ * New Form bands. Form's top level is the highest Form score a band gives (the server's rule), so it follows the
+ * bands: a higher score adds levels to describe, a lower one drops the levels above it.
+ */
+export function withFormBands(trait: Trait, value: RubricTaskParameters, bands: NonNullable<RubricTaskParameters["formBands"]>): RubricTaskParameters {
+  const { minTopLevel, maxTopLevel } = RUBRIC_EDIT_CONFIG;
+  const highest = Math.max(0, ...bands.map((band) => band.band));
+  const top = Math.min(maxTopLevel, Math.max(minTopLevel, highest));
+  return { ...withTopLevel(trait, value, top), formBands: bands };
 }
 
 export function withLevelText(trait: Trait, value: RubricTaskParameters, level: number, text: string): RubricTaskParameters {

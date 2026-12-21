@@ -1,6 +1,7 @@
 import type { RubricParametersDocument, RubricTaskParameters, TaskTypeRubricResponse } from "@pte/api-client";
 import type { VersionActions } from "./versionTypes";
-import { levelsLookValid, storedLevels } from "./levelEditing";
+import { levelsLookValid, storedLevels, topLevelOf } from "./levelEditing";
+import { FORM_TRAIT_KEY } from "./versionConstants";
 import { normalizeBlocks, withItemFormula } from "./itemFormula";
 
 export function versionActions(status: string, roles: readonly string[], own: boolean): VersionActions {
@@ -54,7 +55,9 @@ export function parametersLookValid(parameters: RubricParametersDocument, rubric
     if (!task.traits.every((trait) => levelsLookValid(trait, value))) return false;
     const bands = value.formBands;
     if (!bands) return task.formBands === null;
-    const max = task.traits.find((trait) => trait.key === "FORM")?.maxScore;
+    const form = task.traits.find((trait) => trait.key === FORM_TRAIT_KEY);
+    // The draft's Form scale, which the admin may have changed, not the one the version was read with.
+    const max = form ? topLevelOf(form, value) : undefined;
     if (!bands.some((band) => band.band === max)) return false;
     const sorted = [...bands].sort((a, b) => a.minWords - b.minWords);
     return sorted.every((band, index) => Number.isInteger(band.minWords) && Number.isInteger(band.maxWords) && Number.isInteger(band.band)
