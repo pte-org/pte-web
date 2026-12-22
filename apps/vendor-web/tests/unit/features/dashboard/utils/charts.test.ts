@@ -40,6 +40,7 @@ describe("buildStatusDonutSlices", () => {
       byOrganizationType: {},
       newInWindow: { current: 5, previous: 2, changePct: 150 },
       monthlyCreated: [],
+      byProvince: [],
     };
     const slices = buildStatusDonutSlices(tenants, ADMIN_DASHBOARD_EN);
 
@@ -57,6 +58,7 @@ describe("buildStatusDonutSlices", () => {
       byOrganizationType: {},
       newInWindow: { current: 1, previous: 1, changePct: 0 },
       monthlyCreated: [],
+      byProvince: [],
     };
     const slices = buildStatusDonutSlices(tenants, ADMIN_DASHBOARD_EN);
     expect(slices.length).toBe(1);

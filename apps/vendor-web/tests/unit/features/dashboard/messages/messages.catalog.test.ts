@@ -5,6 +5,10 @@ import { ADMIN_DASHBOARD_VI } from "../../../../../features/dashboard/messages/v
 const RUNTIME_PLACEHOLDERS = [
   "name",
   "count",
+  "province",
+  "change",
+  "period",
+  "amount",
   "days",
   "used",
   "limit",
