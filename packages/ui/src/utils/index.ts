@@ -16,3 +16,5 @@ export {
 export type { NewPasswordProblem, ResetLinkState } from "./passwordReset";
 export { levelDotClass, traitTone } from "./traitTone";
 export type { TraitTone } from "./traitTone";
+export { dateRangeDays, normalizeDateRange } from "./normalizeDateRange";
+export type { NormalizeDateRangeOptions } from "./normalizeDateRange";
