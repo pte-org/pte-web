@@ -9,6 +9,7 @@ export type ExaminerAnswerContentKind =
   | "SELECTION"
   | "POSITIONAL_SELECTION"
   | "WORD_INDICES"
+  | "EMPTY"
   | "UNRECOGNIZED";
 
 export type ExaminerAiAvailability = "AVAILABLE" | "PENDING" | "FAILED" | "UNAVAILABLE";

@@ -165,6 +165,7 @@ export const EXAMINER_WORK_TEXT = {
   WORD_COUNT_PREFIX: "Word count: ",
   SELECTED_PREFIX: "Selected: ",
   SELECTED_WORD_INDEXES_PREFIX: "Selected word indexes: ",
+  NO_ANSWER: "The candidate did not answer this question (skipped or ran out of time).",
   NOT_STARTED_TITLE: "Not started",
   SCORE_LABEL_SHORT: "Score:",
   ISSUE_TYPE_AUDIO: "Audio unavailable or unplayable",

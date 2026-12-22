@@ -17,11 +17,17 @@ describe("describeChange", () => {
     expect(line).toMatchObject({ what: "Nội dung · điều kiện chặn", before: T.on, after: T.off });
   });
 
-  it("describes a Form band and keeps an unknown path as it is", () => {
+  it("describes a Form band and a system setting in words, and keeps an unknown path as it is", () => {
     expect(describeChange(change("taskTypes.WRITE_ESSAY.formBands[1].minWords", "200", "180"), names, T).what)
-      .toBe(`${T.changeForm} #2 · minWords`);
+      .toBe("Band Form #2 · số từ tối thiểu");
+    expect(describeChange(change("taskTypes.WRITE_ESSAY.formBands[0].maxWords", "199", "180"), names, T).what)
+      .toBe("Band Form #1 · số từ tối đa");
+    expect(describeChange(change("taskTypes.WRITE_ESSAY.formBands[1].band", "2", "4"), names, T).what)
+      .toBe("Band Form #2 · mức");
     expect(describeChange(change("azureBandMappingVersion", "1", "2"), names, T))
-      .toEqual({ taskType: null, what: "azureBandMappingVersion", before: "1", after: "2" });
+      .toEqual({ taskType: null, what: "Phiên bản bảng quy đổi Azure", before: "1", after: "2" });
+    expect(describeChange(change("catalogVersion", "3", "4"), names, T).what).toBe("Phiên bản danh mục");
+    expect(describeChange(change("somethingNew", "1", "2"), names, T).what).toBe("somethingNew");
   });
 
   it("falls back to the trait key when no name is known", () => {

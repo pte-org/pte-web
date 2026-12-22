@@ -60,16 +60,19 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
   const value = parameters.taskTypes[selected];
   const [traitKey, setTraitKey] = useState<string | undefined>(undefined);
   const setTask = (changed: typeof value): void => setParameters((before) => ({ ...before, taskTypes: { ...before.taskTypes, [selected]: changed } }));
-  // Answer-key task types have a rule to edit but no traits, so only the criteria tab lists them.
-  const criteriaPicker = <TaskTypePicker rubrics={rubrics} selected={selected} edited={edited} text={T} onSelect={setSelected} />;
-  const picker = <TaskTypePicker rubrics={rubrics.filter((entry) => entry.traits.length > 0)} selected={selected} edited={edited} text={T}
-    onSelect={setSelected} />;
+  // Answer-key task types have a scoring rule but no traits, so only the formula tab lists them.
+  const criteriaPicker = <TaskTypePicker rubrics={rubrics.filter((entry) => entry.traits.length > 0)} selected={selected} edited={edited}
+    text={T} onSelect={setSelected} />;
+  const picker = <TaskTypePicker rubrics={rubrics} selected={selected} edited={edited} text={T} onSelect={setSelected} />;
   const save = (): void => update.mutate({ parameters, expectedLockVersion }, { onSuccess: (saved) => {
     setExpectedLockVersion(saved.lockVersion ?? expectedLockVersion);
     setBaseline(JSON.stringify(parameters));
     leaveAfterSave.settle();
   } });
-  const change = (request: RubricStatusRequest): void => status.mutate(request, { onSuccess: () => {
+  // A submit or reject on this page moves the server's lock version on; keep it, or the next save reads as a
+  // concurrent change.
+  const change = (request: RubricStatusRequest): void => status.mutate(request, { onSuccess: (changed) => {
+    setExpectedLockVersion((before) => changed.lockVersion ?? before);
     setDialog(null);
     if (request.action === "DISCARD") router.push(SCORING_RUBRIC_BASE_PATH);
   } });
@@ -97,16 +100,16 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
       onChange={(next) => setTab(next as EditorTab)} />
     <TabPanel id={`${EDITOR_TABS_ID}-criteria`} active={tab === "criteria"}>
       {criteriaPicker}
-      {rubric && value && (rubric.objectiveRule
-        ? <ObjectiveRuleEditor rubric={rubric} value={value} disabled={!actions.edit || busy} text={T} onChange={setTask} />
-        : <CriteriaPanel rubric={rubric} value={value} disabled={!actions.edit || busy} text={T}
-          traitKey={traitKey} onSelectTrait={setTraitKey} onChange={setTask} />)}
+      {rubric?.objectiveRule && <Alert>{T.objectiveNoCriteria}</Alert>}
+      {rubric && value && !rubric.objectiveRule && <CriteriaPanel rubric={rubric} value={value} disabled={!actions.edit || busy} text={T}
+        traitKey={traitKey} onSelectTrait={setTraitKey} onChange={setTask} />}
     </TabPanel>
     <TabPanel id={`${EDITOR_TABS_ID}-formula`} active={tab === "formula"}>
       {picker}
-      {rubric?.objectiveRule && <Alert>{T.objectiveNoFormula}</Alert>}
-      {rubric && value && !rubric.objectiveRule && <ItemFormulaTab rubric={rubric} value={value} check={formulas.check} input={formulas.input}
-        disabled={!actions.edit} text={T} onChange={setTask} onInput={formulas.setInput} />}
+      {rubric && value && (rubric.objectiveRule
+        ? <ObjectiveRuleEditor rubric={rubric} value={value} disabled={!actions.edit || busy} text={T} onChange={setTask} />
+        : <ItemFormulaTab rubric={rubric} value={value} check={formulas.check} input={formulas.input}
+          disabled={!actions.edit} text={T} onChange={setTask} onInput={formulas.setInput} />)}
     </TabPanel>
     <TabPanel id={`${EDITOR_TABS_ID}-info`} active={tab === "info"}>
       <div className="grid items-start gap-5 lg:grid-cols-2">

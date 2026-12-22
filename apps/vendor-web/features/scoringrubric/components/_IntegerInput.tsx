@@ -15,22 +15,30 @@ interface IntegerInputProps {
   className?: string;
   /** The reason on the same line, after the box (where there is room), instead of under it. */
   messageBeside?: boolean;
+  /** The label shown above the box in sentence case, instead of being only read out by screen readers. */
+  showLabel?: boolean;
+  /** How many decimals may be typed; whole numbers only when left out. */
+  decimals?: number;
   onChange: (value: number) => void;
 }
 
 /**
- * A typed whole number. What the admin types is kept as typed while it is not valid, with the reason shown, and only
- * a whole number in range reaches the draft.
+ * A typed whole number (or one with up to {@code decimals} decimals). What the admin types is kept as typed while it
+ * is not valid, with the reason shown, and only a number in range reaches the draft.
  */
-export const IntegerInput = ({ label, value, min, max, disabled, invalidText, error, className, messageBeside, onChange }: IntegerInputProps): ReactElement => {
+export const IntegerInput = ({ label, value, min, max, disabled, invalidText, error, className, messageBeside, showLabel, decimals = 0, onChange }: IntegerInputProps): ReactElement => {
   const [typed, setTyped] = useState<string | null>(null);
   const shown = typed ?? (Number.isFinite(value) ? String(value) : "");
   const inRange = (text: string): boolean => {
     const parsed = Number(text);
-    return text.trim() !== "" && Number.isInteger(parsed) && parsed >= min && parsed <= max;
+    const shaped = decimals > 0
+      ? new RegExp(`^-?\\d+(\\.\\d{1,${decimals}})?$`).test(text.trim())
+      : text.trim() !== "" && Number.isInteger(parsed);
+    return shaped && parsed >= min && parsed <= max;
   };
   return <div className={className ?? (messageBeside ? "min-w-0" : "w-24 shrink-0")}>
-    <Input type="number" messagePlacement={messageBeside ? "end" : undefined} className={messageBeside ? "w-14" : undefined} inputMode="numeric" min={min} max={max} step={1} aria-label={label} value={shown} disabled={disabled}
+    <Input type="number" messagePlacement={messageBeside ? "end" : undefined} className={messageBeside ? "w-14" : undefined} inputMode={decimals > 0 ? "decimal" : "numeric"} min={min} max={max} step={decimals > 0 ? 10 ** -decimals : 1}
+      label={showLabel ? label : undefined} plainLabel={showLabel} aria-label={showLabel ? undefined : label} value={shown} disabled={disabled}
       error={inRange(shown) ? error : invalidText}
       onChange={(event) => {
         const next = event.target.value;

@@ -134,6 +134,7 @@ export const EXAMINER_WORK_TEXT_VI: ExaminerWorkText = {
   WORD_COUNT_PREFIX: "Số từ: ",
   SELECTED_PREFIX: "Đã chọn: ",
   SELECTED_WORD_INDEXES_PREFIX: "Vị trí từ đã chọn: ",
+  NO_ANSWER: "Thí sinh không trả lời câu này (bỏ qua hoặc hết giờ).",
   NOT_STARTED_TITLE: "Chưa bắt đầu",
   SCORE_LABEL_SHORT: "Điểm:",
   ISSUE_TYPE_AUDIO: "Âm thanh không có hoặc không phát được",
