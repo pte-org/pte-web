@@ -92,6 +92,8 @@ export interface QuestionGenerationLiveText {
   thinkingChars?: number;
   /** The model that answered this call (absent from an older server). */
   model?: string;
+  /** The writing round this call began in (see `QuestionGenerationLiveItem.round`); absent from an older server. */
+  round?: number;
 }
 
 export interface QuestionGenerationLiveItem {

@@ -52,13 +52,20 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
   const draftAttempt = live.draft ? roundBase + live.draft.attempt : null;
   const older = round > 1 && !afterWrite && draftAttempt !== null && draftAttempt < round;
   const draftRound = older ? draftAttempt ?? round - 1 : round;
+  // A newer server names the round the reviewer's latest text was written in: an earlier round's review is kept as
+  // that round's, so the review that sent the draft back is still shown after a reload, whatever the current round
+  // is doing. An older server leaves the guess from the reviewer's calls.
+  const reviewerRound = live.reviewer?.round ? roundBase + live.reviewer.round : null;
+  const pastReviewRound = reviewerRound !== null && reviewerRound < round ? reviewerRound : null;
   const steps: ScriptStep[] = [];
 
   if (draftRound - roundBase > 1) {
     steps.push({ key: stepKey("previousRounds", 0), kind: "previousRounds", round: 0, rounds: draftRound - 1 });
   }
-  if (older) {
-    steps.push({ ...newWrite(draftRound, 1), draft: live.draft ?? null });
+  if (older) steps.push({ ...newWrite(draftRound, 1), draft: live.draft ?? null });
+  if (pastReviewRound !== null) {
+    steps.push(reviewStep(live, pastReviewRound, true, false));
+  } else if (older && reviewerRound === null) {
     steps.push(reviewStep(live, draftRound, live.reviewer?.attempt === draftRound));
   }
   const promptCheck = checks.find((check) => check.step === "PROMPT") ?? null;
@@ -72,18 +79,19 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
     draft: older ? null : live.draft ?? null,
     check: checks.find((check) => check.step === "WRITE") ?? null,
   });
-  if (older) return steps;
+  if (older) return byRank(steps);
 
   for (const check of checks) {
     if (!TEXT_CHECKS.includes(check.step) && !REVIEW_CHECKS.includes(check.step)) {
       steps.push(newCheck(round, check));
     }
   }
+  // The reviewer's text and verdict are this round's unless they were written in an earlier one.
+  const ownReview = pastReviewRound === null;
   const hasReview =
-    (live.reviewer?.text ?? "") !== "" ||
-    live.review?.kind === "CONTENT" ||
+    (ownReview && ((live.reviewer?.text ?? "") !== "" || live.review?.kind === "CONTENT")) ||
     checks.some((check) => REVIEW_CHECKS.includes(check.step));
-  if (hasReview) steps.push(reviewStep(live, round, true));
+  if (hasReview) steps.push(reviewStep(live, round, ownReview));
   if (live.audioRef || live.imageRef || live.review?.kind === "IMAGE") {
     steps.push({
       ...newMedia(round),
@@ -92,13 +100,20 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
       imageReview: live.review?.kind === "IMAGE" ? live.review : null,
     });
   }
-  return steps;
+  return byRank(steps);
 }
 
-function reviewStep(live: QuestionGenerationLiveItem, round: number, ownText: boolean): ReviewStep {
+/** The steps in script order; a sort is stable, so steps of one rank keep the order they were made in. */
+const byRank = (steps: ScriptStep[]): ScriptStep[] => [...steps].sort((left, right) => rankOf(left) - rankOf(right));
+
+/**
+ * A review step from the snapshot. `ownText` gives it the reviewer's text and verdict; `ownChecks` the review checks
+ * of the snapshot, which are the current round's (a review of an earlier round has lost its own).
+ */
+function reviewStep(live: QuestionGenerationLiveItem, round: number, ownText: boolean, ownChecks = true): ReviewStep {
   const reviewer = live.reviewer;
   const checks: Record<string, QuestionGenerationLiveCheck> = {};
-  for (const check of live.checks ?? []) {
+  for (const check of ownChecks ? live.checks ?? [] : []) {
     if (REVIEW_CHECKS.includes(check.step)) checks[check.step] = check;
   }
   return {
@@ -107,7 +122,7 @@ function reviewStep(live: QuestionGenerationLiveItem, round: number, ownText: bo
     text: ownText ? reviewer?.text ?? "" : "",
     thinking: ownText ? reviewer?.thinking ?? "" : "",
     thinkingChars: ownText ? reviewer?.thinkingChars ?? 0 : 0,
-    verdict: live.review?.kind === "CONTENT" ? live.review : null,
+    verdict: ownText && live.review?.kind === "CONTENT" ? live.review : null,
     checks,
   };
 }
