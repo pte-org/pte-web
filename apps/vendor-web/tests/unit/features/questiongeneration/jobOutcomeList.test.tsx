@@ -39,7 +39,7 @@ describe("JobOutcomeList", () => {
     expect(html).toContain(`<button`);
     expect(html).toContain(LIVE_TEXT.en.openQuestion);
     expect(html).not.toContain(LIVE_TEXT.en.reviewAll);
-    expect(html).toContain("Not saved: Duplicate of an existing question");
+    expect(html).toContain("Question not created: Duplicate of an existing question");
     expect(html).toContain(LIVE_TEXT.en.cancelledItem);
     expect(html).not.toContain("GENERATION_DUPLICATE_CONTENT");
   });
