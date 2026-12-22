@@ -1,5 +1,6 @@
 import type { PastReview, Playhead } from "./frameTypes";
 import type { ItemScript, ReviewStep } from "./scriptTypes";
+import { typedChars } from "./viewOf";
 
 /**
  * A review that ran to its end. An earlier round only moves on once its review is over, and a review cut off by a
@@ -22,8 +23,9 @@ export function pastReviewOf(item: ItemScript, playhead: Playhead): PastReview |
     const step = item.steps[at];
     if (step?.kind !== "review" || !finished(step)) continue;
     if (step.round >= round) {
-      // The review of this round replaces the earlier one once the replay has shown it to its end.
-      if (at < playhead.step) return null;
+      // The review of this round replaces the earlier one once the replay has shown it to its end: passed, or
+      // standing on it with its verdict in and every character typed.
+      if (at < playhead.step || (step.verdict !== null && typedChars(playhead) >= step.text.length)) return null;
       continue;
     }
     return { round: step.round, text: step.text, checks: Object.values(step.checks) };

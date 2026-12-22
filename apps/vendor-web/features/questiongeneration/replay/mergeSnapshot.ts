@@ -64,9 +64,20 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
   }
   if (older) steps.push({ ...newWrite(draftRound, 1), draft: live.draft ?? null });
   if (pastReviewRound !== null) {
-    steps.push(reviewStep(live, pastReviewRound, true, false));
+    steps.push(reviewStep(live, pastReviewRound, true, false, roundBase));
   } else if (older && reviewerRound === null) {
-    steps.push(reviewStep(live, draftRound, live.reviewer?.attempt === draftRound));
+    steps.push(reviewStep(live, draftRound, live.reviewer?.attempt === draftRound, true, roundBase));
+  }
+  // Once the reviewer works on this round, the server keeps the review that sent the draft back on its own.
+  const kept = live.pastReview;
+  const keptRound = kept ? roundBase + kept.round : null;
+  if (kept && keptRound !== null && keptRound < round && keptRound !== pastReviewRound) {
+    steps.push({
+      ...newReview(keptRound, 1),
+      model: kept.model,
+      text: kept.text,
+      verdict: kept.verdict?.kind === "CONTENT" ? kept.verdict : null,
+    });
   }
   const promptCheck = checks.find((check) => check.step === "PROMPT") ?? null;
   steps.push(newPrompt(round, promptCheck));
@@ -91,7 +102,7 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
   const hasReview =
     (ownReview && ((live.reviewer?.text ?? "") !== "" || live.review?.kind === "CONTENT")) ||
     checks.some((check) => REVIEW_CHECKS.includes(check.step));
-  if (hasReview) steps.push(reviewStep(live, round, ownReview));
+  if (hasReview) steps.push(reviewStep(live, round, ownReview, true, roundBase));
   if (live.audioRef || live.imageRef || live.review?.kind === "IMAGE") {
     steps.push({
       ...newMedia(round),
@@ -107,10 +118,19 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
 const byRank = (steps: ScriptStep[]): ScriptStep[] => [...steps].sort((left, right) => rankOf(left) - rankOf(right));
 
 /**
- * A review step from the snapshot. `ownText` gives it the reviewer's text and verdict; `ownChecks` the review checks
- * of the snapshot, which are the current round's (a review of an earlier round has lost its own).
+ * A review step from the snapshot. `ownText` gives it the reviewer's text and verdict (the verdict only when it was
+ * reported in this round); `ownChecks` the review checks of the snapshot, which are the current round's (a review of
+ * an earlier round has lost its own).
  */
-function reviewStep(live: QuestionGenerationLiveItem, round: number, ownText: boolean, ownChecks = true): ReviewStep {
+function reviewStep(
+  live: QuestionGenerationLiveItem,
+  round: number,
+  ownText: boolean,
+  ownChecks: boolean,
+  roundBase: number,
+): ReviewStep {
+  // A newer server names the round of its verdict: an earlier round's verdict is not the running review's.
+  const verdictHere = !live.reviewRound || roundBase + live.reviewRound === round;
   const reviewer = live.reviewer;
   const checks: Record<string, QuestionGenerationLiveCheck> = {};
   for (const check of ownChecks ? live.checks ?? [] : []) {
@@ -122,7 +142,7 @@ function reviewStep(live: QuestionGenerationLiveItem, round: number, ownText: bo
     text: ownText ? reviewer?.text ?? "" : "",
     thinking: ownText ? reviewer?.thinking ?? "" : "",
     thinkingChars: ownText ? reviewer?.thinkingChars ?? 0 : 0,
-    verdict: ownText && live.review?.kind === "CONTENT" ? live.review : null,
+    verdict: ownText && verdictHere && live.review?.kind === "CONTENT" ? live.review : null,
     checks,
   };
 }

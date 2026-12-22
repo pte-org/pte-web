@@ -17,7 +17,7 @@ const rewritten: ItemScript = {
     { ...newReview(1, 1), text: "{\"verdict\":\"FAIL\"}", verdict: refused },
     newPrompt(2, null),
     newWrite(2, 2),
-    { ...newReview(2, 2), verdict: refused },
+    { ...newReview(2, 2), text: "{\"verdict\":\"FAIL\"}", verdict: refused },
     newMedia(2),
   ],
 };
@@ -31,6 +31,11 @@ describe("the review that sent a draft back", () => {
 
   it("stays while the review of the new round is being written", () => {
     expect(pastReviewOf(rewritten, { ...START_PLAYHEAD, step: 5 })?.round).toBe(1);
+  });
+
+  it("gives way on the new review's own step once its verdict is in and typed to the end", () => {
+    const typedAll = { ...START_PLAYHEAD, step: 5, charMilli: 1000 * "{\"verdict\":\"FAIL\"}".length };
+    expect(pastReviewOf(rewritten, typedAll)).toBeNull();
   });
 
   it("gives way once the review of the new round is over", () => {

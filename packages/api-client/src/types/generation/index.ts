@@ -116,6 +116,20 @@ export interface QuestionGenerationLiveItem {
    * `generator.attempt` it does not count a JSON retry or a fallback model's call.
    */
   round?: number;
+  /** The round `review` was reported in; 0 when there is none (absent from an older server). */
+  reviewRound?: number;
+  /**
+   * The content review an earlier round finished, kept once the reviewer begins in a later round (whose text then
+   * replaces `reviewer.text`); absent from an older server and before a second review.
+   */
+  pastReview?: QuestionGenerationLivePastReview | null;
+}
+
+export interface QuestionGenerationLivePastReview {
+  round: number;
+  text: string;
+  model: string;
+  verdict: QuestionGenerationLiveReview | null;
 }
 
 /** A step inside writing a draft: the prompt, the model writing, the JSON, the task type's rules, duplicates. */

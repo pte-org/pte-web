@@ -375,3 +375,44 @@ describe("snapshot review of an earlier round: kept as that round's", () => {
     expect(of(item, "review").text).toBe("{\"verdict\":");
   });
 });
+
+describe("snapshot past review: the server keeps it once the next review begins", () => {
+  const sentBack = "{\"verdict\":\"FAIL\",\"checks\":{\"clarity\":{\"ok\":false,\"note\":\"unclear\"}}}";
+  // Round 2's review has just begun: the reviewer's text is round 2's (still empty), round 1's is kept apart.
+  const reviewingRound2 = live({
+    stage: "REVIEWING",
+    activeAgent: "REVIEWER",
+    generator: { attempt: 4, text: "{}", round: 2 },
+    reviewer: { attempt: 2, text: "", round: 2 },
+    draft: liveDraft(2),
+    review: liveReview(false),
+    reviewRound: 1,
+    pastReview: { round: 1, text: sentBack, model: "m", verdict: liveReview(false) },
+    checks: [liveCheck("PROMPT"), liveCheck("WRITE"), liveCheck("JSON"), liveCheck("REVIEW_PROMPT")],
+    round: 2,
+  });
+
+  it("is the review of round 1, with its verdict", () => {
+    const item = fromSnapshot(reviewingRound2);
+    const past = of(item, "review", 0);
+
+    expect(past.round).toBe(1);
+    expect(past.text).toBe(sentBack);
+    expect(past.verdict?.passed).toBe(false);
+    expect(rankedUp(item)).toBe(true);
+  });
+
+  it("leaves round 1's verdict off the review round 2 is writing", () => {
+    const current = of(fromSnapshot(reviewingRound2), "review", 1);
+
+    expect(current.round).toBe(2);
+    expect(current.verdict).toBeNull();
+  });
+
+  it("is what the review step shows after a reload while round 2 is reviewed", () => {
+    const item = fromSnapshot(reviewingRound2)!;
+    const at = item.steps.findIndex((step) => step.kind === "review" && step.round === 2);
+
+    expect(pastReviewOf(item, { ...START_PLAYHEAD, step: at })?.round).toBe(1);
+  });
+});
