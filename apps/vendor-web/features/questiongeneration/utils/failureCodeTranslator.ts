@@ -17,6 +17,7 @@ export function getFailureReasonTranslation(failureCode: string): string {
     GENERATION_SCHEMA_INVALID: "Generated question has invalid structure",
     GENERATION_VALIDATION_FAILED: "Question failed validation checks",
     GENERATION_REVIEW_FAILED: "AI reviewer rejected this question",
+    GENERATION_REVIEW_REFUSED: "No round passed the review: the prompt rules may contradict each other",
     GENERATION_IMAGE_REVIEW_FAILED: "AI reviewer rejected the chart image",
     GENERATION_IMAGE_FAILED: "The AI could not make the picture",
     GENERATION_REVIEW_PARSING_FAILED: "Could not parse reviewer feedback",

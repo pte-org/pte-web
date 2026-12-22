@@ -104,6 +104,11 @@ export interface QuestionGenerationBatchQuestion {
   /** Criteria the reviewer passed, out of `reviewTotal`; null when the question has no review. */
   reviewPassed: number | null;
   reviewTotal: number | null;
+  /**
+   * Why a failed slot failed, in the words of the step that failed it (the reviewer's last fix for a question no
+   * round got through review); absent from an older server.
+   */
+  failureNote?: string | null;
 }
 
 /**

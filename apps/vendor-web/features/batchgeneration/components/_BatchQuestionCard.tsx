@@ -103,6 +103,12 @@ export const BatchQuestionCard = ({
           <div className="flex h-full flex-col items-center justify-center gap-1 text-center text-xs text-rose-700">
             <b>{`✕ ${messages.notSaved}`}</b>
             {slot.failureCode && failureLabel(slot.failureCode, locale === "vi" ? "vi" : "en")}
+            {/* The step that failed it says why in its own words: for a refused review, the reviewer's last fix. */}
+            {slot.failureNote && (
+              <p className="mt-1 max-h-24 overflow-y-auto whitespace-pre-wrap break-words px-2 text-[var(--ink-secondary)]">
+                {slot.failureNote}
+              </p>
+            )}
           </div>
         ) : (
           <QuestionPreview slot={slot} messages={messages} />
