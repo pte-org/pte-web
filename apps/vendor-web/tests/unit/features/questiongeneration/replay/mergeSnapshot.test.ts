@@ -266,3 +266,48 @@ describe("mergeSnapshot into a script that exists", () => {
     expect(of(fresh, "review").model).toBe("Capstone");
   });
 });
+
+describe("snapshot round: the server's count, not the writer's calls", () => {
+  // Round 4 is being reviewed; a broken JSON was written again in every round, so the writer was called 8 times.
+  const reviewing = (round?: number) =>
+    live({
+      stage: "REVIEWING",
+      activeAgent: "REVIEWER",
+      generator: { attempt: 8, text: "{}" },
+      reviewer: { attempt: 4, text: "{\"verdict\":" },
+      draft: liveDraft(4),
+      checks: [liveCheck("PROMPT"), liveCheck("WRITE"), liveCheck("JSON"), liveCheck("REVIEW_PROMPT")],
+      ...(round === undefined ? {} : { round }),
+    });
+
+  it("labels the steps with the round the server counts", () => {
+    const item = fromSnapshot(reviewing(4));
+
+    expect(item?.round).toBe(4);
+    expect(of(item, "write").round).toBe(4);
+    expect(of(item, "review").round).toBe(4);
+  });
+
+  it("has the step a reload marked, so the screen goes back to the review it showed", () => {
+    // The mark kept across the reload names the step by its key.
+    const item = fromSnapshot(reviewing(4));
+
+    expect(item?.steps.map((step) => step.key)).toContain(of(item, "review").key);
+    expect(of(item, "review").key).toBe("review:4:1:");
+  });
+
+  it("still guesses from the writer's calls for an older server", () => {
+    expect(fromSnapshot(reviewing())?.round).toBe(8);
+  });
+
+  it("adds the round to the rounds of the earlier runs of a resumed job", () => {
+    const resumed: ItemScript = { ...fromSnapshot(reviewing(4))!, runBase: { round: 4, writes: 8 } };
+    const merged = mergeSnapshot(
+      { ...buildScript(null, [], ctx), items: { [INDEX]: resumed } },
+      [live({ generator: { attempt: 3, text: "{" }, checks: [liveCheck("PROMPT")], round: 2 })],
+      ctx,
+    ).items[INDEX];
+
+    expect(merged?.round).toBe(6);
+  });
+});

@@ -21,6 +21,7 @@ import type {
  *
  * | Situation                                                          | Steps inferred                              |
  * |--------------------------------------------------------------------|---------------------------------------------|
+ * | the server sends its round (a newer server)                         | that round, whatever G says                 |
  * | G is null and nothing else is known                                | none: the question has not begun            |
  * | G = 1, checks hold the PROMPT                                      | round 1: prompt, write, the checks in order |
  * | a review (verdict or reviewer text) is present                     | the review of that round                    |
@@ -43,8 +44,10 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
   // G counts every call of the writer, retries and the fallback model included, so it can run ahead of the round.
   // A script that has already seen as many writes as G says knows the round better than G does.
   // A resumed run counts its rounds from 1 again: they follow the rounds of the earlier runs (roundBase).
+  // The round the server counts is exact; the writer's calls are only a guess, run ahead by every JSON retry.
+  const serverRound = live.round !== undefined && live.round > 0 ? live.round : null;
   const runRound = knownRound === null ? Math.max(writer?.attempt ?? 1, live.draft?.attempt ?? 1, 1) : null;
-  const round = knownRound ?? roundBase + (runRound ?? 1);
+  const round = serverRound !== null ? roundBase + serverRound : knownRound ?? roundBase + (runRound ?? 1);
   const afterWrite = checks.some((check) => !TEXT_CHECKS.includes(check.step));
   const draftAttempt = live.draft ? roundBase + live.draft.attempt : null;
   const older = round > 1 && !afterWrite && draftAttempt !== null && draftAttempt < round;

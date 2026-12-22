@@ -109,6 +109,11 @@ export interface QuestionGenerationLiveItem {
   review?: QuestionGenerationLiveReview | null;
   /** The checks of the current round of writing, in the order they started (absent from an older server). */
   checks?: QuestionGenerationLiveCheck[];
+  /**
+   * The writing round this run is in (1 for its first), 0 before the first; absent from an older server. Unlike
+   * `generator.attempt` it does not count a JSON retry or a fallback model's call.
+   */
+  round?: number;
 }
 
 /** A step inside writing a draft: the prompt, the model writing, the JSON, the task type's rules, duplicates. */
