@@ -105,8 +105,8 @@ export interface QuestionGenerationBatchQuestion {
   reviewPassed: number | null;
   reviewTotal: number | null;
   /**
-   * Why a failed slot failed, in the words of the step that failed it (the reviewer's last fix for a question no
-   * round got through review); absent from an older server.
+   * Why a failed slot failed, in the words of the step that failed it (for a question no round got through review,
+   * each criterion the last review failed with its note, one a line); absent from an older server.
    */
   failureNote?: string | null;
 }
