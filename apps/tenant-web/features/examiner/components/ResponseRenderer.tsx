@@ -131,6 +131,8 @@ export const ResponseRenderer = ({
             ?.map((value, index) => `${index + 1}. ${value ?? "—"}`)
             .join(" · ") || "—"}
         </p>
+      ) : response.kind === "EMPTY" ? (
+        <p className="mt-2 text-sm text-slate-500">{T.NO_ANSWER}</p>
       ) : response.kind === "WORD_INDICES" ? (
         <p className="mt-2 text-sm text-slate-700">
           {T.SELECTED_WORD_INDEXES_PREFIX}{response.wordIndices?.join(", ") || "—"}

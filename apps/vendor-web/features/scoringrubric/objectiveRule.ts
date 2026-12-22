@@ -1,13 +1,13 @@
 import type {
   ObjectiveRuleField, ObjectiveRuleParameters, RubricObjectiveRuleResponse, RubricTaskParameters,
 } from "@pte/api-client";
-import { OBJECTIVE_DEFAULT_POLICY, OBJECTIVE_FULL_SCORE } from "./versionConstants";
+import { OBJECTIVE_DEFAULT_POLICY, OBJECTIVE_FULL_SCORE, OBJECTIVE_POINT_DECIMALS } from "./versionConstants";
 
 /** Every policy field with a value: the version's own choices over the default. */
 export type ObjectivePolicy = { -readonly [K in keyof typeof OBJECTIVE_DEFAULT_POLICY]: NonNullable<ObjectiveRuleParameters[K]> };
 
 const FIELDS: readonly ObjectiveRuleField[] = [
-  "credit", "wrongPenalty", "orderUnit", "caseSensitive", "wordOrder", "rightScore", "wrongScore",
+  "credit", "rightPoints", "wrongPoints", "caseSensitive", "wordOrder", "rightScore", "wrongScore", "rounding",
 ];
 const FULL_SCORE = OBJECTIVE_FULL_SCORE;
 
@@ -25,12 +25,13 @@ export function storedPolicy(rule: RubricObjectiveRuleResponse | null): Objectiv
   if (!rule || rule.pearsonDefault !== false) return null;
   return compact({
     credit: rule.credit ?? OBJECTIVE_DEFAULT_POLICY.credit,
-    wrongPenalty: rule.wrongPenalty ?? OBJECTIVE_DEFAULT_POLICY.wrongPenalty,
-    orderUnit: rule.orderUnit ?? OBJECTIVE_DEFAULT_POLICY.orderUnit,
+    rightPoints: rule.rightPoints ?? OBJECTIVE_DEFAULT_POLICY.rightPoints,
+    wrongPoints: rule.wrongPoints ?? OBJECTIVE_DEFAULT_POLICY.wrongPoints,
     caseSensitive: rule.caseSensitive ?? OBJECTIVE_DEFAULT_POLICY.caseSensitive,
     wordOrder: rule.wordOrder ?? OBJECTIVE_DEFAULT_POLICY.wordOrder,
     rightScore: rule.rightScore ?? OBJECTIVE_DEFAULT_POLICY.rightScore,
     wrongScore: rule.wrongScore ?? OBJECTIVE_DEFAULT_POLICY.wrongScore,
+    rounding: rule.rounding ?? OBJECTIVE_DEFAULT_POLICY.rounding,
   });
 }
 
@@ -45,16 +46,33 @@ export function withPolicy(value: RubricTaskParameters, policy: ObjectivePolicy 
 
 export const isDefaultPolicy = (value: RubricTaskParameters): boolean => !value.objectiveRule;
 
-export const penaltyValid = (penalty: number, max: number): boolean => Number.isInteger(penalty) && penalty >= 0 && penalty <= max;
+export const wholeScoreValid = (score: number, max: number): boolean => Number.isInteger(score) && score >= 0 && score <= max;
 
 /** Single-choice scores: whole numbers 0-100, the wrong one not above the right one (the server's rule). */
 export const singleScoresValid = (policy: ObjectivePolicy): boolean =>
-  penaltyValid(policy.rightScore, FULL_SCORE) && penaltyValid(policy.wrongScore, FULL_SCORE)
+  wholeScoreValid(policy.rightScore, FULL_SCORE) && wholeScoreValid(policy.wrongScore, FULL_SCORE)
   && policy.wrongScore <= policy.rightScore;
 
-const share = (earned: number, total: number, policy: ObjectivePolicy): number => {
+/** The points of a unit: 0 or more, with at most two decimals (the server's rule). */
+export const pointsValid = (points: number): boolean =>
+  Number.isFinite(points) && points >= 0 && Number(points.toFixed(OBJECTIVE_POINT_DECIMALS)) === points;
+
+/** A fully right answer scores the points of a right unit, so above 100 the rule could not be used. */
+export const choicePointsTooHigh = (policy: ObjectivePolicy): boolean => policy.rightPoints > FULL_SCORE;
+
+/** Points the server takes: both valid and a right unit worth at most 100. */
+export const choicePointsValid = (policy: ObjectivePolicy): boolean =>
+  pointsValid(policy.rightPoints) && pointsValid(policy.wrongPoints) && !choicePointsTooHigh(policy);
+
+// As the server rounds: a tiny nudge keeps an exact half (12.5) from reading as 12.4999… or 12.5000…1 in binary.
+const rounded = (value: number, policy: ObjectivePolicy): number =>
+  // Scores are never negative; the floor also keeps 0.5 rounded down from reading as -0.
+  Math.max(0, policy.rounding === "HALF_DOWN" ? Math.ceil(value - 0.5 - 1e-9) : Math.round(value + 1e-9));
+
+/** Right units without a penalty, as the server's `partial`: each right unit earns its points out of `total`. */
+const partial = (earned: number, total: number, policy: ObjectivePolicy): number => {
   if (policy.credit === "ALL_OR_NOTHING") return earned >= total ? FULL_SCORE : 0;
-  return Math.round((FULL_SCORE * Math.max(earned, 0)) / total);
+  return rounded((policy.rightPoints * Math.max(earned, 0)) / total, policy);
 };
 
 /**
@@ -66,15 +84,15 @@ export function exampleScore(family: string, policy: ObjectivePolicy): number {
   switch (family) {
     case "CHOICES":
     case "WORD_CHOICES":
-      return policy.credit === "ALL_OR_NOTHING" ? 0 : share(2 - policy.wrongPenalty, 3, policy);
+      if (policy.credit === "ALL_OR_NOTHING") return 0;
+      return rounded(Math.max(policy.rightPoints * 2 - policy.wrongPoints, 0) / 3, policy);
     case "ORDER":
-      if (policy.orderUnit === "ALL_OR_NOTHING") return 0;
-      return policy.orderUnit === "POSITIONS" ? share(3, 5, policy) : share(1, 4, policy);
+      return partial(1, 4, policy);
     case "GAPS":
     case "TYPED_GAPS":
-      return share(3, 4, policy);
+      return partial(3, 4, policy);
     case "DICTATION":
-      return share(policy.wordOrder === "ANY_ORDER" ? 4 : 3, 5, policy);
+      return partial(policy.wordOrder === "ANY_ORDER" ? 4 : 3, 5, policy);
     default:
       return policy.rightScore;
   }

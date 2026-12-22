@@ -3,7 +3,7 @@ import type { VersionActions } from "./versionTypes";
 import { levelsLookValid, storedLevels, topLevelOf } from "./levelEditing";
 import { FORM_TRAIT_KEY } from "./versionConstants";
 import { normalizeBlocks, withItemFormula } from "./itemFormula";
-import { policyOf, penaltyValid, singleScoresValid, storedPolicy } from "./objectiveRule";
+import { choicePointsValid, policyOf, singleScoresValid, storedPolicy } from "./objectiveRule";
 
 export function versionActions(status: string, roles: readonly string[], own: boolean): VersionActions {
   const author = roles.some((role) => ["PLATFORM_ADMIN", "ACADEMIC_MANAGER", "ACADEMIC_STAFF", "PLATFORM_AUTHOR"].includes(role));
@@ -58,7 +58,7 @@ export function parametersLookValid(parameters: RubricParametersDocument, rubric
     if (!task.traits.every((trait) => levelsLookValid(trait, value))) return false;
     if (task.objectiveRule) {
       const policy = policyOf(value);
-      if (!penaltyValid(policy.wrongPenalty, task.objectiveRule.maxWrongPenalty ?? 0) || !singleScoresValid(policy)) return false;
+      if (!choicePointsValid(policy) || !singleScoresValid(policy)) return false;
     }
     const bands = value.formBands;
     if (!bands) return task.formBands === null;
