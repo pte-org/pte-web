@@ -81,7 +81,7 @@ describe("a tenant without data shows zeros and empty states, never blanks", () 
   });
 
   it("shows 0 in the key figures and a dash where there is no previous period", () => {
-    expect(text).toMatch(/Learners 0 0 new in the last 30 days/);
+    expect(text).toMatch(/Learners 0 0 new in this period/);
     expect(text).toMatch(/Exam sessions created 0 – No previous period to compare/);
     expect(text).toMatch(/Attempts submitted 0 – No previous period to compare vs previous 30 days 0 in progress now/);
   });

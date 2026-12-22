@@ -79,6 +79,21 @@ export function formatDate(iso: string, locale: Locale, timeZone?: string): stri
   return formatterFor(locale, { dateStyle: "medium" }, timeZone).format(date);
 }
 
+/**
+ * First and last day of the dashboard window on its own calendar. `windowEnd` is exclusive, so the
+ * last day is the one containing the instant just before it.
+ */
+export function formatWindowDays(
+  meta: { windowStart: string; windowEnd: string; zone: string },
+  locale: Locale,
+): { from: string; to: string } {
+  const lastInstant = new Date(new Date(meta.windowEnd).getTime() - 1).toISOString();
+  return {
+    from: formatDate(meta.windowStart, locale, meta.zone),
+    to: formatDate(lastInstant, locale, meta.zone),
+  };
+}
+
 /** `yyyy-MM` to a short month and year such as "Oct 2026"; the input is returned if malformed. */
 export function formatMonthLabel(month: string, locale: Locale): string {
   const match = MONTH_KEY_PATTERN.exec(month);

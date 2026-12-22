@@ -14,11 +14,21 @@ export const HOST_DASHBOARD_VI: HostDashboardMessages = {
   analysisTitle: "Phân tích chi tiết",
   analysisSubtitle: "Xu hướng, hoạt động và các tín hiệu bổ sung khi cần xem sâu hơn.",
 
+  // Period filter
+  filterAriaLabel: "Lọc tổng quan theo khoảng thời gian",
+  filterPlaceholder: "Khoảng thời gian",
+  filterPresetDays: "{days} ngày",
+  compareLabel: "So sánh với",
+  comparePrevious: "Kỳ liền trước",
+  compareYear: "Cùng kỳ năm trước",
+  changePeriodYear: "so với cùng kỳ năm trước",
+
   // Key figures
   kpiTitle: "Chỉ số chính",
-  kpiSubtitle: "{days} ngày gần nhất so với {days} ngày trước đó.",
+  kpiSubtitle: "{from} – {to}, so với {days} ngày liền trước.",
+  kpiSubtitleYear: "{from} – {to}, so với cùng kỳ năm trước.",
   kpiTotalLearners: "Học viên",
-  kpiTotalLearnersNote: "{count} mới trong {days} ngày qua",
+  kpiTotalLearnersNote: "{count} mới trong kỳ",
   kpiActiveLearners: "Học viên hoạt động",
   kpiActiveLearnersNote: "Đã bắt đầu ít nhất một lượt thi",
   kpiSessions: "Kỳ thi đã tạo",

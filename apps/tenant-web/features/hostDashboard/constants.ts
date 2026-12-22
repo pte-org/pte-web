@@ -6,6 +6,24 @@ import type { AttentionKind } from "./types";
 /** Single cache identity of the host dashboard; mutations elsewhere invalidate this prefix. */
 export const HOST_DASHBOARD_QUERY_KEY = ["hostDashboard"] as const;
 
+/** URL parameters holding the dashboard period, so a filtered view survives reloads and can be shared. */
+export const DASHBOARD_RANGE_PARAMS = { from: "from", to: "to", compare: "compare" } as const;
+
+/** `?compare=` value of the same-period-last-year comparison; its absence means the previous period. */
+export const DASHBOARD_COMPARE_YEAR = "year";
+
+/** Session-storage names of the overview state kept while visiting other pages in the same tab. */
+export const DASHBOARD_PERIOD_MEMORY_KEY = "period";
+export const DASHBOARD_ANALYSIS_MEMORY_KEY = "analysis";
+export const DASHBOARD_ANALYSIS_STATES = ["collapsed", "expanded"] as const;
+export type DashboardAnalysisState = (typeof DASHBOARD_ANALYSIS_STATES)[number];
+
+/** Period shown when the URL names none: the last 30 days, today included. */
+export const DASHBOARD_DEFAULT_RANGE_DAYS = 30;
+
+/** One-click periods next to the date picker, in days ending today. */
+export const DASHBOARD_RANGE_PRESET_DAYS = [7, 30, 90] as const;
+
 /** Server counts are cached for a short time already; avoid refetching on every remount/focus. */
 export const HOST_DASHBOARD_STALE_TIME_MS = 30_000;
 
