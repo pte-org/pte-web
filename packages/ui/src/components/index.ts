@@ -196,3 +196,18 @@ export type { PteOrbitPanelProps } from "./PteOrbitPanel";
 export { OrganizationIcon, PackageIcon, KeyRoundIcon, PanelsTopLeftIcon, ShapesIcon, LayoutTemplateIcon, SlidersHorizontalIcon, CalculatorIcon, LibraryBigIcon, GearIcon, HeadsetIcon, HistoryIcon, MessageSquareTextIcon, ClipboardCheckIcon, SparklesIcon } from "./SidebarIcons";
 
 export { IdCardIcon, PresentationIcon, ClipboardListIcon, CreditCardIcon } from "./SidebarIcons";
+export { dotMapLayers, VietnamDotMap } from "./VietnamDotMap";
+export type { VietnamDotMapPoint, VietnamDotMapProps } from "./VietnamDotMap";
+export {
+  HOANG_SA,
+  MAINLAND,
+  MAP_BOUNDS,
+  MAP_HEIGHT,
+  MAP_SCALE,
+  MAP_WIDTH,
+  PHU_QUOC,
+  project,
+  toPath,
+  TRUONG_SA,
+} from "./vietnamMapGeometry";
+export type { LonLat } from "./vietnamMapGeometry";
