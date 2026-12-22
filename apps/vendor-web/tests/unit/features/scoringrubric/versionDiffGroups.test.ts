@@ -58,15 +58,62 @@ describe("groupChanges", () => {
       .toEqual([]);
   });
 
-  it("keeps Form bands and unknown paths in their own groups", () => {
+  it("keeps Form bands, system settings and unknown paths in their own groups", () => {
     const groups = groupChanges([
       change("taskTypes.WRITE_ESSAY.formBands[0].minWords", "200", "180"),
       change("azureBandMappingVersion", "1", "2"),
+      change("catalogVersion", "3", "4"),
+      change("somethingNew", "1", "2"),
     ], names, T);
 
-    expect(groups.map((group) => [group.key, group.title])).toEqual([
-      ["WRITE_ESSAY.FORM_BANDS", T.changeForm],
-      ["OTHER", T.change],
+    expect(groups.map((group) => [group.key, group.title, group.count])).toEqual([
+      ["WRITE_ESSAY.FORM_BANDS", T.changeForm, 1],
+      ["SYSTEM", "Hệ thống", 2],
+      ["OTHER", T.change, 1],
     ]);
+  });
+
+  it("reads a trait's thresholds as one line in its own group, the before side filled from the active rubric", () => {
+    const pronunciation = "taskTypes.READ_ALOUD.levelThresholds.PRONUNCIATION";
+    const thresholds = new Map([["READ_ALOUD.PRONUNCIATION", { kind: "AZURE_SCORE", active: [20, 40, 60, 80, 90], pearson: [20, 40, 60, 80, 90] }]]);
+    const groups = groupChanges([
+      change("taskTypes.READ_ALOUD.traitScales.PRONUNCIATION", "5", "6"),
+      ...[30, 45, 60, 75, 90, 100].map((value, index) => change(`${pronunciation}[${index}]`, null, String(value))),
+    ], new Map([["READ_ALOUD.PRONUNCIATION", "Phát âm"]]), T, new Map(), new Map(), thresholds);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0]).toMatchObject({ key: "READ_ALOUD.PRONUNCIATION", title: "Phát âm", count: 2 });
+    expect(groups[0].facts[1]).toEqual({ taskType: "READ_ALOUD", what: "ngưỡng mức (Điểm Azure ≥)",
+      before: "20 · 40 · 60 · 80 · 90", after: "30 · 45 · 60 · 75 · 90 · 100" });
+  });
+
+  it("does not count a threshold line that only follows from a level added, but counts one that edits a kept level", () => {
+    const pronunciation = "taskTypes.DESCRIBE_IMAGE.levelThresholds.PRONUNCIATION";
+    const key = "DESCRIBE_IMAGE.PRONUNCIATION";
+    const thresholds = new Map([[key, { kind: "AZURE_SCORE", active: [30, 45, 60, 75, 90], pearson: [30, 45, 60, 75, 90] }]]);
+    const levelSix = (secondLevel: number) => groupChanges([
+      change(`${pronunciation}[1]`, null, String(secondLevel)),
+      ...[30, 60, 75, 90, 100].map((value, index) => change(`${pronunciation}[${index === 0 ? 0 : index + 1}]`, null, String(value))),
+      change("taskTypes.DESCRIBE_IMAGE.levelTexts.PRONUNCIATION[6]", null, "\"hehe\""),
+      change("taskTypes.DESCRIBE_IMAGE.traitScales.PRONUNCIATION", "5", "6"),
+    ], new Map([[key, "Phát âm"]]), T, new Map(), new Map(), thresholds);
+
+    const added = levelSix(45);
+    expect(added[0].facts.map((fact) => fact.after)).toContain("30 · 45 · 60 · 75 · 90 · 100");
+    expect(added[0].count).toBe(1);
+    expect(levelSix(50)[0].count).toBe(2);
+  });
+
+  it("shows only the thresholds that stay when a stored list gets shorter, and the defaults when none is stored", () => {
+    const content = "taskTypes.REPEAT_SENTENCE.levelThresholds.CONTENT";
+    const source = { kind: "SEQUENCE_PERCENT", active: [10, 30, 50, 70], pearson: [25, 50, 75] };
+    const thresholds = new Map([["REPEAT_SENTENCE.CONTENT", source]]);
+    const shorter = groupChanges([change(`${content}[2]`, "50", "60"), change(`${content}[3]`, "70", null)], names, T,
+      new Map(), new Map(), thresholds);
+    expect(shorter[0].facts[0]).toMatchObject({ what: "ngưỡng mức (% từ đúng thứ tự ≥)", before: "10 · 30 · 50 · 70", after: "10 · 30 · 60" });
+
+    const reset = groupChanges([10, 30, 50, 70].map((value, index) => change(`${content}[${index}]`, String(value), null)), names, T,
+      new Map(), new Map(), thresholds);
+    expect(reset[0].facts[0]).toMatchObject({ before: "10 · 30 · 50 · 70", after: "25 · 50 · 75" });
   });
 });

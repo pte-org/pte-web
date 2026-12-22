@@ -26,10 +26,13 @@ export const ActivationAcknowledgement = ({ diff, activeRubrics, pending, text: 
     rubric.traits.map((trait) => [`${rubric.taskType}.${trait.key}`, levelTexts(trait.levels)] as const))), [activeRubrics]);
   const pearsonLevels = useMemo(() => new Map(activeRubrics.flatMap((rubric) =>
     rubric.traits.map((trait) => [`${rubric.taskType}.${trait.key}`, levelTexts(trait.pearsonLevels ?? trait.levels)] as const))), [activeRubrics]);
+  const thresholds = useMemo(() => new Map(activeRubrics.flatMap((rubric) => rubric.traits.map((trait) =>
+    [`${rubric.taskType}.${trait.key}`, { kind: String(trait.thresholdKind ?? ""), active: trait.thresholds ?? [],
+      pearson: trait.pearsonThresholds ?? trait.thresholds ?? [] }] as const))), [activeRubrics]);
 
   return <div className="space-y-4">
     <Alert tone="info">{T.scopeWarning}</Alert>
-    <VersionDiffPanel diff={diff} traitNames={traitNames} activeLevels={activeLevels} pearsonLevels={pearsonLevels} text={T} />
+    <VersionDiffPanel diff={diff} traitNames={traitNames} activeLevels={activeLevels} pearsonLevels={pearsonLevels} thresholds={thresholds} text={T} />
     {/* Pinned to the dialog's bottom edge, so the confirmation stays in reach however long the diff is. */}
     <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--surface-card)] py-3">
       <Checkbox label={T.confirm} checked={checked} disabled={pending} onChange={(event) => setChecked(event.target.checked)} />

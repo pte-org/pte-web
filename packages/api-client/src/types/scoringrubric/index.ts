@@ -81,7 +81,7 @@ export type ObjectiveCredit = "PARTIAL" | "ALL_OR_NOTHING";
 export type ObjectiveWordOrder = "IN_ORDER" | "ANY_ORDER";
 /** A policy field a rule family lets a version change (its key in `objectiveRule`). */
 export type ObjectiveRuleField =
-  | "credit" | "rightPoints" | "wrongPoints" | "caseSensitive" | "wordOrder" | "rightScore" | "wrongScore";
+  | "credit" | "rightPoints" | "wrongPoints" | "caseSensitive" | "wordOrder" | "rightScore" | "wrongScore" | "rounding";
 
 /**
  * An answer-key rule in one version: its family (`code`), the policy it scores with, that policy in words, and the
@@ -105,6 +105,8 @@ export interface RubricObjectiveRuleResponse {
   /** Single choice: the item score (0-100) of the right option and of a wrong one; a missing answer scores 0. */
   rightScore?: number;
   wrongScore?: number;
+  /** Every family but single choice: how a partly right answer rounds to a whole item score. */
+  rounding?: ScoreRounding;
   /** True while the version scores with the default (Pearson) policy. */
   pearsonDefault?: boolean;
 }
@@ -118,6 +120,7 @@ export interface ObjectiveRuleParameters {
   wordOrder?: ObjectiveWordOrder;
   rightScore?: number;
   wrongScore?: number;
+  rounding?: ScoreRounding;
 }
 
 /** The lowest Azure score (0-100, inclusive) that earns a band of Pronunciation or Oral Fluency. */

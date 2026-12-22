@@ -1,5 +1,5 @@
 import type { RubricDiffResponse } from "@pte/api-client";
-import { describeChange, type DescribedChange } from "./versionImpact";
+import { describeChange, SYSTEM_PATH, type DescribedChange } from "./versionImpact";
 import type { RubricEditText } from "./versionTypes";
 
 type Change = RubricDiffResponse["changes"][number];
@@ -24,8 +24,9 @@ export interface DiffGroup {
   count: number;
 }
 
-const TRAIT_PATH = /^taskTypes\.([A-Z0-9_]+)\.(?:traitWeights|traitScales|gateEnabled|levelTexts)\.([A-Z0-9_]+)/;
+const TRAIT_PATH = /^taskTypes\.([A-Z0-9_]+)\.(?:traitWeights|traitScales|gateEnabled|levelTexts|levelThresholds)\.([A-Z0-9_]+)/;
 const LEVEL_TEXT_PATH = /^taskTypes\.([A-Z0-9_]+)\.levelTexts\.([A-Z0-9_]+)\[(\d+)]$/;
+const THRESHOLD_PATH = /^taskTypes\.([A-Z0-9_]+)\.levelThresholds\.([A-Z0-9_]+)\[(\d+)]$/;
 const FORM_BAND_PATH = /^taskTypes\.([A-Z0-9_]+)\.formBands\[/;
 const SCALE_PATH = /^taskTypes\.([A-Z0-9_]+)\.traitScales\.([A-Z0-9_]+)$/;
 const ITEM_FORMULA_PATH = /^taskTypes\.([A-Z0-9_]+)\.(?:itemFormula|itemRounding)$/;
@@ -35,6 +36,13 @@ const NAME_SEPARATOR = " · ";
 /** A trait's level texts in level order, 0..N. */
 export const levelTexts = (levels: readonly { level: number; text: string }[]): string[] =>
   [...levels].sort((left, right) => left.level - right.level).map((entry) => entry.text);
+
+/** A trait's thresholds of levels 1..N in the active rubric (its own or the defaults it reads), and the defaults. */
+export interface TraitThresholds {
+  kind: string;
+  active: readonly number[];
+  pearson: readonly number[];
+}
 
 interface LevelSources {
   active: ReadonlyMap<string, readonly string[]>;
@@ -55,6 +63,7 @@ function groupOf(change: Change, traitNames: ReadonlyMap<string, string>, text: 
   if (formula) return { key: `${formula[1]}.ITEM_FORMULA`, taskType: formula[1], title: text.tabFormula };
   const objective = OBJECTIVE_RULE_PATH.exec(change.path);
   if (objective) return { key: `${objective[1]}.OBJECTIVE_RULE`, taskType: objective[1], title: text.objectiveRule };
+  if (SYSTEM_PATH.test(change.path)) return { key: "SYSTEM", taskType: null, title: text.diffSystem };
   return { key: "OTHER", taskType: null, title: text.change };
 }
 
@@ -73,6 +82,45 @@ function levelChange(match: RegExpExecArray, change: Change, levels: LevelSource
   const onNewScale = top === undefined || level <= top;
   const after = unquote(change.afterValue) ?? (onNewScale ? levels.pearson.get(key)?.[level] ?? null : null);
   return before === after ? null : { level, before, after };
+}
+
+const thresholdValue = (value: string | null): number | null => (value === null ? null : Number(unquote(value)));
+
+/**
+ * All of a trait's threshold edits as one line, both sides in full. A side that stores no thresholds reads the
+ * defaults, so a null before is the active rubric's own list; a draft that drops every stored value reads Pearson's.
+ */
+function thresholdFact(changes: readonly Change[], source: TraitThresholds | undefined, text: RubricEditText): { fact: DescribedChange; follows: boolean } {
+  const byIndex = new Map(changes.map((change) => [Number(THRESHOLD_PATH.exec(change.path)?.[3]), change] as const));
+  const active = source?.active ?? [];
+  const length = Math.max(active.length, ...[...byIndex.keys()].map((index) => index + 1));
+  const before: (number | null)[] = [];
+  const after: (number | null)[] = [];
+  for (let index = 0; index < length; index += 1) {
+    const change = byIndex.get(index);
+    const kept = active[index] ?? null;
+    before.push(change ? thresholdValue(change.beforeValue) ?? kept : kept);
+    after.push(change ? thresholdValue(change.afterValue) : kept);
+  }
+  const storesNone = changes.every((change) => change.afterValue === null) && byIndex.size >= active.length;
+  const present = (values: readonly (number | null)[]): number[] => values.filter((value): value is number => value !== null);
+  const shown = (values: readonly number[]): string => (values.length > 0 ? values.join(" · ") : "—");
+  const beforeList = present(before);
+  const afterList = storesNone ? [...(source?.pearson ?? [])] : present(after);
+  // Only a level added or removed: the levels on both sides keep their thresholds, so the line is no edit of its own.
+  const follows = beforeList.length !== afterList.length
+    && beforeList.slice(0, Math.min(beforeList.length, afterList.length)).every((value, index) => value === afterList[index]);
+  const words = text as Readonly<Record<string, string | undefined>>;
+  const kind = source ? words[`threshold${source.kind}`] : undefined;
+  return {
+    fact: {
+      taskType: THRESHOLD_PATH.exec(changes[0].path)?.[1] ?? null,
+      what: kind ? `${text.changeThresholds} (${kind})` : text.changeThresholds,
+      before: shown(beforeList),
+      after: shown(afterList),
+    },
+    follows,
+  };
 }
 
 /** Each trait's new top level, for the traits whose scale the version changes to a number. */
@@ -95,11 +143,24 @@ export function groupChanges(
   activeLevels: ReadonlyMap<string, readonly string[]> = new Map(),
   /** Pearson's level texts by "TASK_TYPE.TRAIT", levels 0..N: what a version that stores no texts reads. */
   pearsonLevels: ReadonlyMap<string, readonly string[]> = new Map(),
+  /** The active rubric's thresholds by "TASK_TYPE.TRAIT", for the traits a formula bands into levels. */
+  thresholds: ReadonlyMap<string, TraitThresholds> = new Map(),
 ): DiffGroup[] {
   const groups = new Map<string, DiffGroup>();
+  const thresholdChanges = new Map<string, Change[]>();
+  /** Per group, the threshold lines that only follow from adding or removing levels. */
+  const followingThresholds = new Map<string, number>();
+  for (const change of changes) {
+    const match = THRESHOLD_PATH.exec(change.path);
+    if (match) thresholdChanges.set(`${match[1]}.${match[2]}`, [...(thresholdChanges.get(`${match[1]}.${match[2]}`) ?? []), change]);
+  }
   const levels: LevelSources = { active: activeLevels, pearson: pearsonLevels };
   const newTops = newTopLevels(changes);
   for (const change of changes) {
+    const threshold = THRESHOLD_PATH.exec(change.path);
+    const thresholdKey = threshold ? `${threshold[1]}.${threshold[2]}` : null;
+    // A trait's thresholds read as one line, written where the first of them appears.
+    if (thresholdKey && !thresholdChanges.has(thresholdKey)) continue;
     const levelMatch = LEVEL_TEXT_PATH.exec(change.path);
     const level = levelMatch ? levelChange(levelMatch, change, levels, newTops) : null;
     if (levelMatch && !level) continue;
@@ -110,6 +171,13 @@ export function groupChanges(
       group.texts.push(level);
       continue;
     }
+    if (thresholdKey) {
+      const { fact, follows } = thresholdFact(thresholdChanges.get(thresholdKey) ?? [], thresholds.get(thresholdKey), text);
+      group.facts.push(fact);
+      if (follows) followingThresholds.set(head.key, (followingThresholds.get(head.key) ?? 0) + 1);
+      thresholdChanges.delete(thresholdKey);
+      continue;
+    }
     const line = describeChange(change, traitNames, text);
     const prefix = `${head.title}${NAME_SEPARATOR}`;
     group.facts.push({ ...line, what: line.what.startsWith(prefix) ? line.what.slice(prefix.length) : line.what });
@@ -118,7 +186,7 @@ export function groupChanges(
     group.texts.sort((left, right) => left.level - right.level);
     const levelsMoved = group.texts.some((level) => level.before === null || level.after === null);
     const scaleFollows = levelsMoved ? group.facts.filter((fact) => fact.what === text.changeScale).length : 0;
-    group.count = group.facts.length - scaleFollows + group.texts.length;
+    group.count = group.facts.length - scaleFollows - (followingThresholds.get(group.key) ?? 0) + group.texts.length;
   }
   return [...groups.values()];
 }

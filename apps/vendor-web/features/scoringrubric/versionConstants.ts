@@ -6,7 +6,7 @@ export const FORM_TRAIT_KEY = "FORM";
 /** The answer-key rule policy a version scores with until it sets its own (the Pearson Score Guide). */
 export const OBJECTIVE_DEFAULT_POLICY = {
   credit: "PARTIAL", rightPoints: 100, wrongPoints: 100, caseSensitive: false, wordOrder: "IN_ORDER",
-  rightScore: 100, wrongScore: 0,
+  rightScore: 100, wrongScore: 0, rounding: "HALF_UP",
 } as const;
 /** The highest item score an answer-key task type can give: a single-choice score or a right unit's points. */
 export const OBJECTIVE_FULL_SCORE = 100;
@@ -35,6 +35,8 @@ export const RUBRIC_EDIT_TEXT = {
     review: "Xem xét và duyệt", cloneVersion: "Tạo bản nháp từ phiên bản này",
     scopeWarning: "Bản này chỉ áp dụng cho đề thi tạo sau khi kích hoạt. Đề thi và bài đã chấm trước đó giữ nguyên điểm.",
     changeScale: "thang điểm", changeGate: "điều kiện chặn", changeForm: "Band Form, khoảng số từ",
+    formBand: "Band Form", bandminWords: "số từ tối thiểu", bandmaxWords: "số từ tối đa", bandband: "mức", changeThresholds: "ngưỡng mức",
+    diffSystem: "Hệ thống", systemcatalogVersion: "Phiên bản danh mục", systemazureBandMappingVersion: "Phiên bản bảng quy đổi Azure",
     on: "Bật", off: "Tắt", change: "Thay đổi", taskTypeColumn: "Dạng bài", empty: "Không có phiên bản rubric.",
     levelsToggle: "Mô tả từng mức ({count} mức)", versionInfo: "Thông tin phiên bản", author: "Tác giả", createdAt: "Ngày tạo", updatedAt: "Cập nhật lần cuối",
     lastUpdated: "Cập nhật lần cuối", by: "bởi", historyHint: "Phiên bản này chưa từng được kích hoạt.",
@@ -47,6 +49,7 @@ export const RUBRIC_EDIT_TEXT = {
     fieldrightPointsWords: "Điểm cộng mỗi từ chọn đúng", fieldwrongPointsWords: "Điểm trừ mỗi từ chọn nhầm",
     fieldrightPointsPairs: "Điểm cộng mỗi cặp đoạn đúng", fieldrightPointsGaps: "Điểm cộng mỗi ô điền đúng",
     fieldrightPointsDictation: "Điểm cộng mỗi từ viết đúng", changerightPoints: "Điểm cộng", changewrongPoints: "Điểm trừ",
+    fieldrounding: "Làm tròn", changerounding: "Làm tròn",
     fieldcaseSensitive: "Phân biệt chữ hoa, chữ thường", fieldwordOrder: "Thứ tự từ",
     pointsInvalid: "Nhập số không âm, tối đa {decimals} chữ số thập phân.", pointsAboveFull: "Quy tắc có thể ra tới {value} điểm, vượt mức 100.",
     creditPARTIAL: "Cho điểm từng phần", creditALL_OR_NOTHING: "Chỉ khi đúng hết",
@@ -85,6 +88,8 @@ export const RUBRIC_EDIT_TEXT = {
     review: "Review and approve", cloneVersion: "Create a draft from this version",
     scopeWarning: "This version applies only to exams created after it is activated. Existing exams and answers already scored keep their scores.",
     changeScale: "scale", changeGate: "gate", changeForm: "Form band, word range",
+    formBand: "Form band", bandminWords: "min words", bandmaxWords: "max words", bandband: "level", changeThresholds: "level thresholds",
+    diffSystem: "System", systemcatalogVersion: "Catalog version", systemazureBandMappingVersion: "Azure mapping version",
     on: "On", off: "Off", change: "Change", taskTypeColumn: "Task type", empty: "No rubric versions.",
     levelsToggle: "Level descriptions ({count} levels)", versionInfo: "Version details", author: "Author", createdAt: "Created", updatedAt: "Last updated",
     lastUpdated: "Last updated", by: "by", historyHint: "This version has never been activated.",
@@ -97,6 +102,7 @@ export const RUBRIC_EDIT_TEXT = {
     fieldrightPointsWords: "Points per right word", fieldwrongPointsWords: "Points off per wrong pick",
     fieldrightPointsPairs: "Points per right pair", fieldrightPointsGaps: "Points per right gap",
     fieldrightPointsDictation: "Points per word written right", changerightPoints: "Points added", changewrongPoints: "Points off",
+    fieldrounding: "Rounding", changerounding: "Rounding",
     fieldcaseSensitive: "Capitals count", fieldwordOrder: "Word order",
     pointsInvalid: "Enter a number of 0 or more, with at most {decimals} decimals.", pointsAboveFull: "The rule can give {value} points, above 100.",
     creditPARTIAL: "Partial credit", creditALL_OR_NOTHING: "All or nothing",

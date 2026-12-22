@@ -69,7 +69,10 @@ export const RubricVersionEditor = ({ version, rubrics }: RubricVersionEditorPro
     setBaseline(JSON.stringify(parameters));
     leaveAfterSave.settle();
   } });
-  const change = (request: RubricStatusRequest): void => status.mutate(request, { onSuccess: () => {
+  // A submit or reject on this page moves the server's lock version on; keep it, or the next save reads as a
+  // concurrent change.
+  const change = (request: RubricStatusRequest): void => status.mutate(request, { onSuccess: (changed) => {
+    setExpectedLockVersion((before) => changed.lockVersion ?? before);
     setDialog(null);
     if (request.action === "DISCARD") router.push(SCORING_RUBRIC_BASE_PATH);
   } });

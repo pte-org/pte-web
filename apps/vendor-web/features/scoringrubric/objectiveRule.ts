@@ -7,7 +7,7 @@ import { OBJECTIVE_DEFAULT_POLICY, OBJECTIVE_FULL_SCORE, OBJECTIVE_POINT_DECIMAL
 export type ObjectivePolicy = { -readonly [K in keyof typeof OBJECTIVE_DEFAULT_POLICY]: NonNullable<ObjectiveRuleParameters[K]> };
 
 const FIELDS: readonly ObjectiveRuleField[] = [
-  "credit", "rightPoints", "wrongPoints", "caseSensitive", "wordOrder", "rightScore", "wrongScore",
+  "credit", "rightPoints", "wrongPoints", "caseSensitive", "wordOrder", "rightScore", "wrongScore", "rounding",
 ];
 const FULL_SCORE = OBJECTIVE_FULL_SCORE;
 
@@ -31,6 +31,7 @@ export function storedPolicy(rule: RubricObjectiveRuleResponse | null): Objectiv
     wordOrder: rule.wordOrder ?? OBJECTIVE_DEFAULT_POLICY.wordOrder,
     rightScore: rule.rightScore ?? OBJECTIVE_DEFAULT_POLICY.rightScore,
     wrongScore: rule.wrongScore ?? OBJECTIVE_DEFAULT_POLICY.wrongScore,
+    rounding: rule.rounding ?? OBJECTIVE_DEFAULT_POLICY.rounding,
   });
 }
 
@@ -63,13 +64,15 @@ export const choicePointsTooHigh = (policy: ObjectivePolicy): boolean => policy.
 export const choicePointsValid = (policy: ObjectivePolicy): boolean =>
   pointsValid(policy.rightPoints) && pointsValid(policy.wrongPoints) && !choicePointsTooHigh(policy);
 
-// Half up, as the server: a tiny nudge keeps 12.5 from reading as 12.4999… in binary.
-const halfUp = (value: number): number => Math.round(value + 1e-9);
+// As the server rounds: a tiny nudge keeps an exact half (12.5) from reading as 12.4999… or 12.5000…1 in binary.
+const rounded = (value: number, policy: ObjectivePolicy): number =>
+  // Scores are never negative; the floor also keeps 0.5 rounded down from reading as -0.
+  Math.max(0, policy.rounding === "HALF_DOWN" ? Math.ceil(value - 0.5 - 1e-9) : Math.round(value + 1e-9));
 
 /** Right units without a penalty, as the server's `partial`: each right unit earns its points out of `total`. */
 const partial = (earned: number, total: number, policy: ObjectivePolicy): number => {
   if (policy.credit === "ALL_OR_NOTHING") return earned >= total ? FULL_SCORE : 0;
-  return halfUp((policy.rightPoints * Math.max(earned, 0)) / total);
+  return rounded((policy.rightPoints * Math.max(earned, 0)) / total, policy);
 };
 
 /**
@@ -82,7 +85,7 @@ export function exampleScore(family: string, policy: ObjectivePolicy): number {
     case "CHOICES":
     case "WORD_CHOICES":
       if (policy.credit === "ALL_OR_NOTHING") return 0;
-      return halfUp(Math.max(policy.rightPoints * 2 - policy.wrongPoints, 0) / 3);
+      return rounded(Math.max(policy.rightPoints * 2 - policy.wrongPoints, 0) / 3, policy);
     case "ORDER":
       return partial(1, 4, policy);
     case "GAPS":

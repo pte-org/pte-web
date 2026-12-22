@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Badge } from "@pte/ui";
 import type { RubricDiffResponse } from "@pte/api-client";
-import { groupChanges, type DiffGroup, type LevelTextChange } from "../versionDiffGroups";
+import { groupChanges, type DiffGroup, type LevelTextChange, type TraitThresholds } from "../versionDiffGroups";
 import { taskTypeLabel } from "../../questiongeneration/utils/taskTypeLabel";
 import type { RubricEditText } from "../versionTypes";
 
@@ -13,6 +13,8 @@ interface VersionDiffPanelProps {
   activeLevels: ReadonlyMap<string, readonly string[]>;
   /** Pearson's level texts by "TASK_TYPE.TRAIT", so a level reset to Pearson is not reported as removed. */
   pearsonLevels?: ReadonlyMap<string, readonly string[]>;
+  /** The active rubric's level thresholds by "TASK_TYPE.TRAIT", so a threshold edit reads as two full lists. */
+  thresholds?: ReadonlyMap<string, TraitThresholds>;
   text: RubricEditText;
 }
 
@@ -55,7 +57,9 @@ const Group = ({ group, text: T }: { group: DiffGroup; text: RubricEditText }): 
       {group.facts.length > 0 && <ul className="flex flex-wrap gap-2">
         {group.facts.map((fact) => <li key={fact.what} className="rounded-md bg-[var(--surface-subtle)] px-2 py-1 text-sm">
           <span className="text-[var(--ink-secondary)]">{fact.what}</span>{" "}
-          <span className="font-medium">{fact.before} → {fact.after}</span>
+          {/* Before struck through and after in blue, as the level text blocks mark an edit. */}
+          <span className="text-[var(--ink-secondary)] line-through">{fact.before}</span>{" → "}
+          <span className="font-semibold text-sky-700 dark:text-sky-300">{fact.after}</span>
         </li>)}
       </ul>}
       {group.texts.map((change) => <LevelText key={change.level} change={change} text={T} />)}
@@ -64,9 +68,9 @@ const Group = ({ group, text: T }: { group: DiffGroup; text: RubricEditText }): 
 );
 
 /** What the version changes, grouped by trait: short settings as chips, level descriptions as full-width blocks. */
-export const VersionDiffPanel = ({ diff, traitNames, activeLevels, pearsonLevels, text: T }: VersionDiffPanelProps): ReactElement => {
+export const VersionDiffPanel = ({ diff, traitNames, activeLevels, pearsonLevels, thresholds, text: T }: VersionDiffPanelProps): ReactElement => {
   if (diff.changes.length === 0) return <p>{T.noChanges}</p>;
-  const groups = groupChanges(diff.changes, traitNames, T, activeLevels, pearsonLevels);
+  const groups = groupChanges(diff.changes, traitNames, T, activeLevels, pearsonLevels, thresholds);
   if (groups.length === 0) return <p>{T.noChanges}</p>;
   const count = groups.reduce((sum, group) => sum + group.count, 0);
   return <section className="space-y-2">

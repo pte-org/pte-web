@@ -30,9 +30,9 @@ it("shows the change in words, not as a parameter path", () => {
   expect(html).toContain(">Nội dung<"); expect(html).toContain(">thang điểm<");
   expect(html).not.toContain(diff.changes[0].path);
 });
-it("shows server diff values", () => {
+it("shows server diff values, the old one struck through and the new one in blue", () => {
   const html = renderToStaticMarkup(<VersionDiffPanel diff={diff} traitNames={names} activeLevels={new Map()} text={RUBRIC_EDIT_TEXT.vi} />);
-  expect(html).toContain("6 → 4");
+  expect(html).toMatch(/<span class="[^"]*line-through[^"]*">6<\/span> → <span class="[^"]*text-sky-700[^"]*">4<\/span>/);
 });
 it("edits no weight and explains the RA dynamic scale", () => {
   const ra = rubric("READ_ALOUD", ["SPEAKING"], { traits: [trait("CONTENT", null, true)] });

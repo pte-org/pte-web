@@ -43,6 +43,10 @@ describe("objective rule policy", () => {
     expect(exampleScore("ORDER", d)).toBe(25); // 1 of 4 pairs
     expect(exampleScore("ORDER", { ...d, rightPoints: 80 })).toBe(20); // 80 x 1 / 4
     expect(exampleScore("ORDER", { ...d, rightPoints: 50 })).toBe(13); // 12.5 rounds up
+    expect(exampleScore("ORDER", { ...d, rightPoints: 50, rounding: "HALF_DOWN" })).toBe(12); // 12.5 rounds down
+    expect(exampleScore("GAPS", { ...d, rightPoints: 50, rounding: "HALF_DOWN" })).toBe(37); // 37.5
+    expect(exampleScore("DICTATION", { ...d, rightPoints: 80, rounding: "HALF_DOWN" })).toBe(48); // not a half
+    expect(exampleScore("CHOICES", { ...d, rightPoints: 0.75, wrongPoints: 0, rounding: "HALF_DOWN" })).toBe(0); // 0.5
     expect(exampleScore("GAPS", d)).toBe(75);
     expect(exampleScore("GAPS", { ...d, rightPoints: 80 })).toBe(60); // 80 x 3 / 4
     expect(exampleScore("TYPED_GAPS", { ...d, rightPoints: 80, credit: "ALL_OR_NOTHING" })).toBe(0);

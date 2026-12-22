@@ -18,6 +18,8 @@ const FORM_BAND_PATH = /^taskTypes\.([A-Z0-9_]+)\.formBands\[(\d+)]\.(\w+)$/;
 const FORMULA_PATH = /^taskTypes\.([A-Z0-9_]+)\.(itemFormula|itemRounding)$/;
 const TASK_TYPE_PATH = /^taskTypes\.([A-Z0-9_]+)\./;
 const OBJECTIVE_PATH = /^taskTypes\.([A-Z0-9_]+)\.objectiveRule\.(\w+)$/;
+/** Settings of the whole version, not of a task type: the system sets them, an admin does not edit them. */
+export const SYSTEM_PATH = /^(catalogVersion|azureBandMappingVersion)$/;
 
 const unquote = (value: string | null): string => (value === null ? "—" : value.replace(/^"|"$/g, ""));
 
@@ -48,6 +50,7 @@ export function describeChange(
   traitNames: ReadonlyMap<string, string>,
   text: RubricEditText,
 ): DescribedChange {
+  const words = text as Readonly<Record<string, string | undefined>>;
   const setting = CHANGE_PATH.exec(change.path);
   if (setting) {
     const [, taskType, kind, trait] = setting;
@@ -73,7 +76,6 @@ export function describeChange(
   const objective = OBJECTIVE_PATH.exec(change.path);
   if (objective) {
     const [, taskType, field] = objective;
-    const words = text as Readonly<Record<string, string | undefined>>;
     return {
       taskType,
       // The points' box is named per family in the editor; a diff line has only the key, so it says points added/off.
@@ -82,11 +84,15 @@ export function describeChange(
       after: objectiveWords(field, change.afterValue, text),
     };
   }
+  const system = SYSTEM_PATH.exec(change.path);
+  if (system) {
+    return { taskType: null, what: words[`system${system[1]}`] ?? system[1], before: unquote(change.beforeValue), after: unquote(change.afterValue) };
+  }
   const band = FORM_BAND_PATH.exec(change.path);
   if (band) {
     return {
       taskType: band[1],
-      what: `${text.changeForm} #${Number(band[2]) + 1} · ${band[3]}`,
+      what: `${text.formBand} #${Number(band[2]) + 1} · ${words[`band${band[3]}`] ?? band[3]}`,
       before: unquote(change.beforeValue),
       after: unquote(change.afterValue),
     };

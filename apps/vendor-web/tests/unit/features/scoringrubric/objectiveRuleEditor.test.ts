@@ -31,6 +31,19 @@ describe("ObjectiveRuleEditor", () => {
     expect(order).toContain("25 điểm");
   });
 
+  it("offers half up or half down rounding and greys it when only a fully right answer scores", () => {
+    const fields: RubricObjectiveRuleResponse["editableFields"] = ["credit", "rightPoints", "wrongPoints", "rounding"];
+    const html = editor(rule("CHOICES", fields));
+    expect(html).toContain(T.fieldrounding);
+    expect(html).toContain(T.roundingHALF_UP);
+    const order = editor(rule("ORDER", ["rightPoints", "rounding"]), value({ rightPoints: 50, rounding: "HALF_DOWN" }));
+    expect(order).toContain(T.roundingHALF_DOWN);
+    expect(order).toContain("12 điểm");
+    const all = editor(rule("CHOICES", fields), value({ credit: "ALL_OR_NOTHING" }));
+    expect(all.match(/<button[^>]*disabled=""[^>]*>/g)?.length ?? 0).toBeGreaterThan(0);
+    expect(editor(rule("SINGLE_CHOICE", ["rightScore", "wrongScore"]))).not.toContain(T.fieldrounding);
+  });
+
   it("names the points' box after the unit of each family", () => {
     expect(editor(rule("GAPS", ["credit", "rightPoints"]))).toContain(T.fieldrightPointsGaps);
     expect(editor(rule("TYPED_GAPS", ["credit", "caseSensitive", "rightPoints"]))).toContain(T.fieldrightPointsGaps);
