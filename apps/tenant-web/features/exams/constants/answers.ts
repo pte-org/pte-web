@@ -61,6 +61,8 @@ export const ANSWER_DETAIL_TEXT = {
   LEFT_EMPTY: "Left empty",
   WORD_INDICES_TITLE: "Selected word positions",
   AUDIO_UNAVAILABLE: "Audio recording is not available right now.",
+  NO_RECORDING: "The candidate did not record an answer to this question (skipped or ran out of time).",
+  NO_ANSWER: "The candidate did not answer this question.",
   UNRECOGNIZED_NOTICE:
     "This answer's format could not be decoded automatically. Showing the raw submitted value below.",
   LOAD_ERROR: "This answer could not be loaded. Reload the page and try again.",
