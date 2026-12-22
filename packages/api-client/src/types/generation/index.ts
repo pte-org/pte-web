@@ -130,6 +130,8 @@ export interface QuestionGenerationLivePastReview {
   text: string;
   model: string;
   verdict: QuestionGenerationLiveReview | null;
+  /** That round's review checks: their details name each criterion it answered (absent from an older server). */
+  checks?: QuestionGenerationLiveCheck[];
 }
 
 /** A step inside writing a draft: the prompt, the model writing, the JSON, the task type's rules, duplicates. */

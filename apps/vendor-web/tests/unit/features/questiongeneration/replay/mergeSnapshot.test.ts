@@ -416,3 +416,24 @@ describe("snapshot past review: the server keeps it once the next review begins"
     expect(pastReviewOf(item, { ...START_PLAYHEAD, step: at })?.round).toBe(1);
   });
 });
+
+describe("snapshot past review: its criteria are named from the start", () => {
+  it("carries round 1's review checks while round 2 is still written", () => {
+    const named = {
+      ...liveCheck("REVIEW_PROMPT"),
+      details: [{ key: "requirement.note-1", unit: "TEXT", text: "Note: topic must be birds", count: null }],
+    } as NonNullable<ReturnType<typeof live>["checks"]>[number];
+    const item = fromSnapshot(live({
+      generator: { attempt: 2, text: "{", round: 2 },
+      reviewer: { attempt: 1, text: "{\"verdict\":\"FAIL\"}", round: 1 },
+      draft: liveDraft(1),
+      review: liveReview(false),
+      pastReview: { round: 1, text: "{\"verdict\":\"FAIL\"}", model: "m", verdict: liveReview(false), checks: [named] },
+      checks: [liveCheck("PROMPT"), liveCheck("WRITE", "RUNNING")],
+      round: 2,
+    }));
+
+    expect(of(item, "review").round).toBe(1);
+    expect(of(item, "review").checks.REVIEW_PROMPT?.details?.[0]?.text).toBe("Note: topic must be birds");
+  });
+});

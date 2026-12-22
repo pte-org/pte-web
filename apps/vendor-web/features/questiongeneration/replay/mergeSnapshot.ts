@@ -63,21 +63,22 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
     steps.push({ key: stepKey("previousRounds", 0), kind: "previousRounds", round: 0, rounds: draftRound - 1 });
   }
   if (older) steps.push({ ...newWrite(draftRound, 1), draft: live.draft ?? null });
-  if (pastReviewRound !== null) {
-    steps.push(reviewStep(live, pastReviewRound, true, false, roundBase));
-  } else if (older && reviewerRound === null) {
-    steps.push(reviewStep(live, draftRound, live.reviewer?.attempt === draftRound, true, roundBase));
-  }
-  // Once the reviewer works on this round, the server keeps the review that sent the draft back on its own.
+  // A newer server keeps the review that sent the draft back on its own, with the checks naming its criteria: it is
+  // used first. Else the reviewer's text of an earlier round stands for it; an older server leaves the guess.
   const kept = live.pastReview;
   const keptRound = kept ? roundBase + kept.round : null;
-  if (kept && keptRound !== null && keptRound < round && keptRound !== pastReviewRound) {
+  if (kept && keptRound !== null && keptRound < round) {
     steps.push({
       ...newReview(keptRound, 1),
       model: kept.model,
       text: kept.text,
       verdict: kept.verdict?.kind === "CONTENT" ? kept.verdict : null,
+      checks: Object.fromEntries((kept.checks ?? []).map((check) => [check.step, check])),
     });
+  } else if (pastReviewRound !== null) {
+    steps.push(reviewStep(live, pastReviewRound, true, false, roundBase));
+  } else if (older && reviewerRound === null) {
+    steps.push(reviewStep(live, draftRound, live.reviewer?.attempt === draftRound, true, roundBase));
   }
   const promptCheck = checks.find((check) => check.step === "PROMPT") ?? null;
   steps.push(newPrompt(round, promptCheck));
