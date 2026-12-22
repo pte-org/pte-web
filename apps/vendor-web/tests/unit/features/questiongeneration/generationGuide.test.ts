@@ -10,10 +10,10 @@ describe("generation guide copy", () => {
     expect(vi.STOPS).toHaveLength(en.STOPS.length);
   });
 
-  it("names the configured limits", () => {
+  it("names the configured rounds, not the AI calls behind them", () => {
     for (const copy of Object.values(GENERATION_GUIDE_COPY)) {
       expect(copy.ROUNDS_BODY).toContain("{rounds}");
-      expect(copy.ROUNDS_BODY).toContain("{calls}");
+      expect(copy.ROUNDS_BODY).not.toContain("{calls}");
     }
   });
 });
