@@ -94,13 +94,17 @@ function thresholdFact(changes: readonly Change[], source: TraitThresholds | und
   const byIndex = new Map(changes.map((change) => [Number(THRESHOLD_PATH.exec(change.path)?.[3]), change] as const));
   const active = source?.active ?? [];
   const length = Math.max(active.length, ...[...byIndex.keys()].map((index) => index + 1));
+  // A threshold the diff does not list is the same on both sides: stored by both, or by neither. The active version
+  // stores a list when one of its values shows; the draft stores at least up to the last value it sets.
+  const activeStores = changes.some((change) => change.beforeValue !== null);
+  const draftLength = Math.max(0, ...[...byIndex].filter(([, change]) => change.afterValue !== null).map(([index]) => index + 1));
   const before: (number | null)[] = [];
   const after: (number | null)[] = [];
   for (let index = 0; index < length; index += 1) {
     const change = byIndex.get(index);
     const kept = active[index] ?? null;
     before.push(change ? thresholdValue(change.beforeValue) ?? kept : kept);
-    after.push(change ? thresholdValue(change.afterValue) : kept);
+    after.push(change ? thresholdValue(change.afterValue) : activeStores || index < draftLength ? kept : null);
   }
   const storesNone = changes.every((change) => change.afterValue === null) && byIndex.size >= active.length;
   const present = (values: readonly (number | null)[]): number[] => values.filter((value): value is number => value !== null);
@@ -132,6 +136,28 @@ function newTopLevels(changes: readonly Change[]): Map<string, number> {
     if (match && Number.isInteger(top)) tops.set(`${match[1]}.${match[2]}`, top);
   }
   return tops;
+}
+
+/**
+ * A lower scale drops the levels above its new top. When neither side stores its own texts the server lists no level
+ * text, so the dropped levels are added here from the active rubric's texts: the approver sees what goes.
+ */
+function addRemovedLevels(changes: readonly Change[], groups: ReadonlyMap<string, DiffGroup>,
+  activeLevels: ReadonlyMap<string, readonly string[]>): void {
+  for (const change of changes) {
+    const match = SCALE_PATH.exec(change.path);
+    const before = Number(unquote(change.beforeValue));
+    const after = Number(unquote(change.afterValue));
+    if (!match || !Number.isInteger(before) || !Number.isInteger(after) || after >= before) continue;
+    const key = `${match[1]}.${match[2]}`;
+    const group = groups.get(key);
+    const texts = activeLevels.get(key);
+    if (!group || !texts) continue;
+    for (let level = after + 1; level <= before; level += 1) {
+      const text = texts[level];
+      if (text !== undefined && !group.texts.some((entry) => entry.level === level)) group.texts.push({ level, before: text, after: null });
+    }
+  }
 }
 
 /** The diff grouped by trait, in order of first appearance; level descriptions sorted by level. */
@@ -182,6 +208,7 @@ export function groupChanges(
     const prefix = `${head.title}${NAME_SEPARATOR}`;
     group.facts.push({ ...line, what: line.what.startsWith(prefix) ? line.what.slice(prefix.length) : line.what });
   }
+  addRemovedLevels(changes, groups, activeLevels);
   for (const group of groups.values()) {
     group.texts.sort((left, right) => left.level - right.level);
     const levelsMoved = group.texts.some((level) => level.before === null || level.after === null);

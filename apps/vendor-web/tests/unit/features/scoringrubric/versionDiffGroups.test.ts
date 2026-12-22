@@ -104,6 +104,38 @@ describe("groupChanges", () => {
     expect(levelSix(50)[0].count).toBe(2);
   });
 
+  it("drops the removed level's threshold when the active version reads the defaults and the draft stores fewer", () => {
+    const pronunciation = "taskTypes.READ_ALOUD.levelThresholds.PRONUNCIATION";
+    const key = "READ_ALOUD.PRONUNCIATION";
+    const thresholds = new Map([[key, { kind: "AZURE_SCORE", active: [30, 45, 60, 75, 90], pearson: [30, 45, 60, 75, 90] }]]);
+    const groups = groupChanges([
+      ...[30, 45, 60, 75].map((value, index) => change(`${pronunciation}[${index}]`, null, String(value))),
+      change("taskTypes.READ_ALOUD.traitScales.PRONUNCIATION", "5", "4"),
+    ], new Map([[key, "Phát âm"]]), T, new Map([[key, ["zero", "one", "two", "three", "four", "five"]]]), new Map(), thresholds);
+
+    expect(groups[0].facts[0]).toMatchObject({ before: "30 · 45 · 60 · 75 · 90", after: "30 · 45 · 60 · 75" });
+    // Neither side stores level texts, so the dropped level comes from the active rubric; it is the one change counted.
+    expect(groups[0].texts).toEqual([{ level: 5, before: "five", after: null }]);
+    expect(groups[0].count).toBe(1);
+  });
+
+  it("does not add a dropped level twice when the server already lists its text", () => {
+    const key = "SUMMARIZE_WRITTEN_TEXT.CONTENT";
+    const groups = groupChanges([
+      change("taskTypes.SUMMARIZE_WRITTEN_TEXT.traitScales.CONTENT", "2", "1"),
+      change("taskTypes.SUMMARIZE_WRITTEN_TEXT.levelTexts.CONTENT[2]", "\"two\"", null),
+    ], names, T, new Map([[key, ["zero", "one", "two"]]]));
+    expect(groups[0].texts).toEqual([{ level: 2, before: "two", after: null }]);
+    expect(groups[0].count).toBe(1);
+  });
+
+  it("keeps the thresholds a draft does not touch when it appends one to a stored list", () => {
+    const content = "taskTypes.REPEAT_SENTENCE.levelThresholds.CONTENT";
+    const thresholds = new Map([["REPEAT_SENTENCE.CONTENT", { kind: "SEQUENCE_PERCENT", active: [10, 30, 50], pearson: [25, 50, 75] }]]);
+    const groups = groupChanges([change(`${content}[3]`, null, "90")], names, T, new Map(), new Map(), thresholds);
+    expect(groups[0].facts[0]).toMatchObject({ before: "10 · 30 · 50", after: "10 · 30 · 50 · 90" });
+  });
+
   it("shows only the thresholds that stay when a stored list gets shorter, and the defaults when none is stored", () => {
     const content = "taskTypes.REPEAT_SENTENCE.levelThresholds.CONTENT";
     const source = { kind: "SEQUENCE_PERCENT", active: [10, 30, 50, 70], pearson: [25, 50, 75] };
