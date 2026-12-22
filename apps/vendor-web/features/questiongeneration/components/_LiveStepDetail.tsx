@@ -10,7 +10,13 @@ import { CHECK_COPY, detailValue } from "../liveCheckCopy";
 import { DRAFT_FIELD_LABELS, LANE_LABELS, REVIEW_CHECK_LABELS } from "../liveConstants";
 import { humanizeKey } from "../utils/draftFields";
 import type { StepId, StepView } from "../replay";
-import { requirementKeyOf, reviewRequirements, type ReviewSummary } from "../utils/reviewSummary";
+import {
+  isShownCriterion,
+  requirementKeyOf,
+  reviewChecklist,
+  reviewRequirements,
+  type ReviewSummary,
+} from "../utils/reviewSummary";
 
 /** Detail key of a section an editor wrote in the writer prompt: "section.<title>". */
 const SECTION_PREFIX = "section.";
@@ -57,7 +63,8 @@ function rowsOf({
   if (step.id === "review") {
     const labels = REVIEW_CHECK_LABELS[locale];
     const requirements = new Map(reviewRequirements(reviewChecks).map((line) => [line.key, line.text]));
-    const criteria: Row[] = review.checks.map((check) => [
+    const listed = reviewChecklist(reviewChecks);
+    const criteria: Row[] = review.checks.filter((check) => isShownCriterion(check.key, listed)).map((check) => [
       requirements.get(check.key) ?? labels[check.key] ?? humanizeKey(check.key),
       <span key={check.key}
         className={!check.applicable ? "text-[var(--ink-muted)]" : check.ok === false ? "text-rose-700" : "text-emerald-700"}>
@@ -104,14 +111,25 @@ function rowsOf({
     : [];
 }
 
+const RowList = ({ rows }: { rows: readonly Row[] }): ReactElement => (
+  <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
+    {rows.map(([label, value], index) => (
+      <div key={index} className="contents">
+        {/* Long criteria and reviewer notes wrap: the person reads them in full. */}
+        <dt className="max-w-xs break-words text-[var(--ink-muted)]">{label}</dt>
+        <dd className="m-0 min-w-0 whitespace-pre-wrap break-words">{value}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
 /** What one step did, opened from the step bar: its checks and their findings, the reviewer's criteria, or the save. */
 export const LiveStepDetail = (props: StepDetailProps): ReactElement => {
   const { step, text, onClose, live } = props;
-  // A round written again has not reached its review yet: the review that sent it back is shown meanwhile.
-  const past = step.id === "review" && step.status === "waiting" ? props.pastReview ?? null : null;
-  const rows = past
-    ? rowsOf({ ...props, review: past.review, reviewChecks: past.checks })
-    : step.status === "waiting" ? [] : rowsOf({ ...props, reviewChecks: live?.checks ?? [] });
+  // The review that sent the draft back stays until the new round's review is over, also while it is written.
+  const past = step.id === "review" ? props.pastReview ?? null : null;
+  const pastRows = past ? rowsOf({ ...props, review: past.review, reviewChecks: past.checks }) : [];
+  const rows = step.status === "waiting" ? [] : rowsOf({ ...props, reviewChecks: live?.checks ?? [] });
   return (
     <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-[13px]">
       <div className="mb-2 flex items-center gap-2">
@@ -128,14 +146,13 @@ export const LiveStepDetail = (props: StepDetailProps): ReactElement => {
           {text.closeDetail} ✕
         </button>
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1">
-        {rows.map(([label, value], index) => (
-          <div key={index} className="contents">
-            <dt className="text-[var(--ink-muted)]">{label}</dt>
-            <dd className="m-0 min-w-0 truncate">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {past && <RowList rows={pastRows} />}
+      {past && rows.length > 0 && (
+        <div className="mb-2 mt-3 font-medium text-[var(--ink-secondary)]">
+          {text.currentReview.replace("{n}", text.round.replace("{n}", String(step.round ?? "")))}
+        </div>
+      )}
+      <RowList rows={rows} />
     </div>
   );
 };
