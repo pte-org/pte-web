@@ -8,6 +8,28 @@
 export type DashboardWindowDays = 7 | 30 | 90;
 
 /**
+ * Explicit calendar range sent as `?from=&to=`: ISO dates (`yyyy-MM-dd`), both inclusive, read in
+ * Asia/Ho_Chi_Minh. The backend rejects (400 `INVALID_DASHBOARD_WINDOW`) a reversed range, a `to`
+ * after today, more than 366 days, or a range mixed with `windowDays`.
+ */
+export interface DashboardDateRange {
+  from: string;
+  to: string;
+}
+
+/**
+ * What trends compare the period with, sent as `?compare=`: `previous` (the default, the equally long
+ * stretch right before) or `year` (the same days one year earlier, free of seasonality).
+ */
+export type DashboardCompareMode = "previous" | "year";
+
+/** The comparison the backend applied, echoed in `meta.compare`. */
+export type DashboardCompareBasis = "PREVIOUS_PERIOD" | "SAME_PERIOD_LAST_YEAR";
+
+/** Either a rolling preset or an explicit range; omit it to let the backend default (30 days) apply. */
+export type DashboardWindowFilter = DashboardWindowDays | DashboardDateRange;
+
+/**
  * Outcome of computing one section. `ERROR` and `FORBIDDEN` carry `data: null` and never fail the
  * page (HTTP stays 200); `FORBIDDEN` means the caller's role may not see the section, so hide it.
  */
@@ -37,14 +59,20 @@ export interface TrendValue {
 
 /**
  * Response metadata. All instants are ISO-8601 strings. `zone` is the IANA zone used for the
- * calendar-month buckets of the series (always `Asia/Ho_Chi_Minh` today).
+ * calendar day and month buckets (always `Asia/Ho_Chi_Minh` today). `windowDays` is the length of
+ * the window: one of the presets, or any 1..366 when `customRange` is true. Every trend compares the
+ * window with `[previousStart, previousEnd)`, chosen by `compare`.
  */
 export interface DashboardMeta {
   generatedAt: string;
-  windowDays: DashboardWindowDays;
+  windowDays: number;
   windowStart: string;
   windowEnd: string;
   zone: string;
+  customRange: boolean;
+  compare: DashboardCompareBasis;
+  previousStart: string;
+  previousEnd: string;
 }
 
 /** One calendar-month bucket. `month` is `yyyy-MM`; `partial` marks the month still in progress. */

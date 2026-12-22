@@ -70,6 +70,8 @@ export const NULLABLE_FIELDS: ReadonlySet<string> = new Set([
   "AdminSectionData.RecentTenant.subscriptionExpiresAt",
   "AdminSectionData.OldestTicket.tenantName",
   "AdminSectionData.CurrencyRevenue.changePct",
+  "AdminSectionData.ProvinceCount.provinceCode",
+  "AdminSectionData.ProvinceCount.provinceName",
 ]);
 
 /** String components that carry an enum name, and which enum. */
