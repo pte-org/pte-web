@@ -101,8 +101,8 @@ export const BatchQuestionCard = ({
       >
         {state === "failed" ? (
           <div className="flex h-full flex-col items-center justify-center gap-1 text-center text-xs text-rose-700">
-            <b>{`✕ ${messages.notSaved}`}</b>
-            {slot.failureCode && failureLabel(slot.failureCode, locale === "vi" ? "vi" : "en")}
+            {/* The reason is the heading; "not saved" only stands in when the slot gives none. */}
+            <b>{`✕ ${slot.failureCode ? failureLabel(slot.failureCode, locale === "vi" ? "vi" : "en") : messages.notSaved}`}</b>
             {/* The step that failed it says why: for a refused review, each criterion it failed with the note. */}
             {slot.failureNote && (
               <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap break-words px-2 text-left text-[var(--ink-secondary)]">
