@@ -69,8 +69,6 @@ function clearFieldError(
     case "maxRetriesPerStudent":
     case "sources":
       return { ...errors, [field]: undefined };
-    case "difficulty":
-      return { ...errors, difficulty: undefined };
     default:
       return errors;
   }

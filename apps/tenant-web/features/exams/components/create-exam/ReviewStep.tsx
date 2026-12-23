@@ -4,7 +4,6 @@ import { Badge, Chip } from "@pte/ui";
 import { sectionTone } from "@/lib/chipTones";
 import { CREATE_EXAM_WIZARD_TEXT } from "../../constants";
 import type { CreateExamWorkflowInput, ExamSkill } from "../../types";
-import { difficultyTargets, type DifficultySelection } from "../../utils/cefrTargets";
 import type { CreateExamStep } from "../../utils/createExamWizard";
 import { fillTemplate } from "../../utils/fillTemplate";
 import { formatReviewWindow } from "../../utils/reviewWindow";
@@ -23,17 +22,6 @@ export interface ReviewStepProps {
   proctorCount: number;
   /** Jumps back to the step a block of this summary came from. */
   onEditStep: (step: CreateExamStep) => void;
-}
-
-/** The chosen difficulty in words, e.g. "B1 50%, B2 50%"; "Follow the template" when none was set. */
-function difficultySummary(
-  selection: DifficultySelection | undefined,
-  wizardText: WizardText,
-): string {
-  const targets = difficultyTargets(selection);
-  return targets
-    ? targets.map((target) => `${target.level} ${target.percent}%`).join(", ")
-    : wizardText.DIFFICULTY_TEMPLATE;
 }
 
 export function ReviewStep({
@@ -76,9 +64,6 @@ export function ReviewStep({
               ))}
             </span>
           )}
-        </ReviewField>
-        <ReviewField label={wizardText.REVIEW_DIFFICULTY}>
-          {difficultySummary(form.difficulty, wizardText)}
         </ReviewField>
         <ReviewField label={wizardText.REVIEW_REPEAT}>
           {form.avoidRepeats ? wizardText.REPEAT_AVOID : wizardText.REPEAT_ALLOW}
