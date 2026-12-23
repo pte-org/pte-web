@@ -171,5 +171,6 @@ export const EXAM_STUDIO_TEXT = {
   QUICK_DELETE_BODY: "The draft is deleted for good. This cannot be undone.",
   QUICK_DELETE_DONE: "Draft deleted",
   QUICK_WITHDRAW: "Move to draft",
+  KANBAN_REJECTED: "Rejected: {reason}",
   QUICK_WITHDRAW_DONE: "Moved back to draft",
 } as const;
