@@ -63,7 +63,7 @@ export const EditQuestionView = ({ publicId }: { publicId: string }): ReactEleme
     <div className="space-y-5">
       <PageHeader title={T.FORM_EDIT_TITLE} />
       {question.status === "DRAFT" && question.rejectionReason?.trim() && (
-        <Alert tone="warning" title={T.REJECTED_TITLE}>
+        <Alert tone="error" title={T.REJECTED_TITLE}>
           <p>{question.rejectionReason.trim()}</p>
           <p className="mt-1 opacity-80">{T.REJECTED_HINT}</p>
         </Alert>

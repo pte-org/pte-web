@@ -169,6 +169,12 @@ export const QuestionDetailView = ({ publicId }: QuestionDetailViewProps) => {
           {backTarget === "/admin/questions" ? T.BACK_TO_BANK : T.BACK_TO_STUDIO}
         </Button>
       )}
+      {/* At the top and in red: the author opens this page to learn what to fix, so the reason must not hide. */}
+      {question.rejectionReason?.trim() && (
+        <Alert tone="error" title={T.REJECTION_REASON}>
+          {question.rejectionReason.trim()}
+        </Alert>
+      )}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start">
         <div className="flex flex-col gap-5">
           <section className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-5 shadow-card">
@@ -222,15 +228,6 @@ export const QuestionDetailView = ({ publicId }: QuestionDetailViewProps) => {
                     </Chip>
                   ),
                 },
-                ...(question.rejectionReason?.trim()
-                  ? [
-                      {
-                        label: T.REJECTION_REASON,
-                        value: question.rejectionReason,
-                        fullWidth: true,
-                      },
-                    ]
-                  : []),
               ]}
             />
           </section>
