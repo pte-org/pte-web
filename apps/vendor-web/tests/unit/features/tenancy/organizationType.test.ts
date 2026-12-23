@@ -4,13 +4,13 @@ import { formatStudentCount } from "../../../../features/tenancy/tenantInfoCopy"
 
 describe("organizationTypeLabel", () => {
   it("reads the registration form's spelling and the operator form's spelling as one kind", () => {
-    expect(organizationTypeLabel("training-center", ORGANIZATION_TYPE_LABELS)).toBe("Training Center");
+    expect(organizationTypeLabel("school", ORGANIZATION_TYPE_LABELS)).toBe("School");
+    expect(organizationTypeLabel(" University ", ORGANIZATION_TYPE_LABELS)).toBe("University");
     expect(organizationTypeLabel("TRAINING_CENTER", ORGANIZATION_TYPE_LABELS)).toBe("Training Center");
-    expect(organizationTypeLabel(" Language-Center ", ORGANIZATION_TYPE_LABELS)).toBe("Language center");
   });
 
-  it("shows an unknown kind as it was stored rather than hiding it", () => {
-    expect(organizationTypeLabel("franchise", ORGANIZATION_TYPE_LABELS)).toBe("franchise");
+  it.each(["language-center", "CORPORATE", "other"])("reads the retired kind %s as a training center", (stored) => {
+    expect(organizationTypeLabel(stored, ORGANIZATION_TYPE_LABELS)).toBe("Training Center");
   });
 });
 

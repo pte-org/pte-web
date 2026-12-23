@@ -4,9 +4,9 @@ import type { ReactElement } from "react";
 import { Button, CheckCircleIcon, Modal } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import {
-  ORGANIZATION_TYPE_OPTIONS as RAW_ORGANIZATION_TYPE_OPTIONS,
   TENANT_CREATED_TEXT as RAW_TENANT_CREATED_TEXT,
 } from "../constants";
+import { ORGANIZATION_TYPE_LABELS, organizationTypeLabel } from "../organizationType";
 import type { Tenant } from "../types";
 
 interface TenantCreatedModalProps {
@@ -33,9 +33,7 @@ export const TenantCreatedModal = ({
   onGrantPackage,
 }: TenantCreatedModalProps): ReactElement => {
   const T = useAdminCopy(RAW_TENANT_CREATED_TEXT);
-  const organizationTypeOptions = useAdminCopy(RAW_ORGANIZATION_TYPE_OPTIONS);
-  const organizationTypeLabel = (value: string): string =>
-    organizationTypeOptions.find((option) => option.value === value)?.label ?? value;
+  const organizationTypeLabels = useAdminCopy(ORGANIZATION_TYPE_LABELS);
   return (
     <Modal
       open={tenant !== null}
@@ -67,7 +65,7 @@ export const TenantCreatedModal = ({
             <DetailRow label={T.NAME_LABEL} value={tenant.name} />
             <DetailRow
               label={T.ORG_TYPE_LABEL}
-              value={organizationTypeLabel(tenant.organizationType)}
+              value={organizationTypeLabel(tenant.organizationType, organizationTypeLabels)}
             />
             <DetailRow label={T.TAX_CODE_LABEL} value={tenant.taxCode ?? T.EMPTY_VALUE} />
             <DetailRow label={T.STUDENT_LIMIT_LABEL} value={String(tenant.seatsTotal)} />

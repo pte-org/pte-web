@@ -2,7 +2,8 @@
 
 import type { ReactElement } from "react";
 import { OfficeBuildingIcon, UserCircleIcon } from "@pte/ui";
-import type { TenantApplicationResponse } from "@pte/api-client";
+import type { OrganizationType, TenantApplicationResponse } from "@pte/api-client";
+import { organizationTypeLabel } from "@/features/tenancy/organizationType";
 import { ADMIN_APPLICATION_DETAIL_TEXT as RAW_TEXT } from "../constants";
 import { ApplicationAddress, ApplicationAnswers } from "./ApplicationAddressAndAnswers";
 import { CopyButton } from "./CopyButton";
@@ -16,7 +17,7 @@ const LABEL = "text-xs font-medium text-slate-500";
 interface ApplicationInfoSectionsProps {
   application: TenantApplicationResponse;
   text: DetailText;
-  organizationTypeLabels: Record<string, string>;
+  organizationTypeLabels: Record<OrganizationType, string>;
   /** Captured once per mount so the elapsed and remaining times do not shift while rendering. */
   nowMs: number;
 }
@@ -51,7 +52,7 @@ export const ApplicationInfoSections = ({
                 {T.ORGANIZATION_TYPE}
               </p>
               <p className="mt-1 text-sm font-medium text-slate-800">
-                {organizationTypeLabels[application.orgType] ?? application.orgType}
+                {organizationTypeLabel(application.orgType, organizationTypeLabels)}
               </p>
             </div>
             <div>
