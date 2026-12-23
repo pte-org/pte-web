@@ -38,7 +38,7 @@ export function deriveAttention(
         count: failedAnswers,
         unit: "count",
         tone: "danger",
-        href: HOST_DASHBOARD_ROUTES.exams,
+        href: HOST_DASHBOARD_ROUTES.examsInGradingStage("FAILED"),
       });
     }
     if (pendingAnswers + aiScoringAnswers > 0) {
@@ -47,7 +47,7 @@ export function deriveAttention(
         count: pendingAnswers + aiScoringAnswers,
         unit: "count",
         tone: "warning",
-        href: HOST_DASHBOARD_ROUTES.exams,
+        href: HOST_DASHBOARD_ROUTES.examsInGradingStage("SCORING"),
       });
     }
     if (grading.closedSessionsAwaitingFinalisation > 0) {
@@ -56,7 +56,7 @@ export function deriveAttention(
         count: grading.closedSessionsAwaitingFinalisation,
         unit: "count",
         tone: "warning",
-        href: HOST_DASHBOARD_ROUTES.exams,
+        href: HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_FINALISATION"),
       });
     }
     if (grading.reportsAwaitingPublication > 0) {
@@ -65,7 +65,7 @@ export function deriveAttention(
         count: grading.reportsAwaitingPublication,
         unit: "count",
         tone: "info",
-        href: HOST_DASHBOARD_ROUTES.exams,
+        href: HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_PUBLICATION"),
       });
     }
   }

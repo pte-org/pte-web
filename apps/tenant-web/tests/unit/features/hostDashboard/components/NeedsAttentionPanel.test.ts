@@ -50,13 +50,13 @@ const quiet = (): HostDashboardResponse =>
 describe("NeedsAttentionPanel items", () => {
   it("lists every source in severity order with its count, unit and destination", () => {
     expect(itemsOf(render(richDashboard()))).toEqual([
-      { title: "Answers that failed to score", count: "2", href: "/host/exams" },
-      { title: "Answers waiting to be graded", count: "6", href: "/host/exams" },
-      { title: "Closed sessions awaiting finalization", count: "1", href: "/host/exams" },
+      { title: "Answers that failed to score", count: "2", href: "/host/exams?grading=FAILED" },
+      { title: "Answers waiting to be graded", count: "6", href: "/host/exams?grading=SCORING" },
+      { title: "Closed sessions awaiting finalization", count: "1", href: "/host/exams?grading=AWAITING_FINALISATION" },
       { title: "Subscription expiring soon", count: "7 days", href: "/host/billing" },
       { title: "Seat limit almost reached", count: "95%", href: "/host/billing" },
       { title: "Orders awaiting payment", count: "1", href: "/host/orders" },
-      { title: "Reports awaiting publication", count: "2", href: "/host/exams" },
+      { title: "Reports awaiting publication", count: "2", href: "/host/exams?grading=AWAITING_PUBLICATION" },
       { title: "Open support tickets", count: "2", href: "/host/support-tickets" },
     ]);
   });

@@ -1,4 +1,4 @@
-import type { SessionStatus, SubscriptionStatus } from "@pte/api-client";
+import type { ExamGradingStage, SessionStatus, SubscriptionStatus } from "@pte/api-client";
 import type { BadgeVariant, ChartTone } from "@pte/ui";
 import type { HostDashboardMessageKey } from "./messages/en";
 import type { AttentionKind } from "./types";
@@ -42,6 +42,8 @@ export const HOST_DASHBOARD_ROUTES = {
   students: "/host/students",
   programs: "/host/programs",
   exams: "/host/exams",
+  /** The exam list narrowed to one grading stage (see the exams feature's `?grading=` filter). */
+  examsInGradingStage: (stage: ExamGradingStage): string => `/host/exams?grading=${stage}`,
   examStaff: "/host/exam-staff",
   billing: "/host/billing",
   orders: "/host/orders",
