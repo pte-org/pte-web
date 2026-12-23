@@ -27,28 +27,9 @@ export const ADMIN_DASHBOARD_OK: AdminDashboardResponse = {
     byOrganizationType: { UNIVERSITY: 8, TRAINING_CENTER: 4, SCHOOL: 2 },
     newInWindow: TREND_GROWING,
     monthlyCreated: monthlyPoints([0, 1, 0, 2, 1, 3, 1, 2, 0, 1, 2, 1]),
-  }),
-  learners: ok({
-    totalStudents: 640,
-    totalSeats: 1000,
-    activeLearners: TREND_GROWING,
-    topUtilisation: [
-      {
-        tenantId: TENANT_ID_1,
-        code: "FPT",
-        name: "FPT University",
-        students: 180,
-        seatLimit: 200,
-        utilisationPct: 90,
-      },
-      {
-        tenantId: TENANT_ID_2,
-        code: "HUST",
-        name: "Hanoi University",
-        students: 95,
-        seatLimit: 150,
-        utilisationPct: 63.3,
-      },
+    byProvince: [
+      { provinceCode: "79", provinceName: "Thành phố Hồ Chí Minh", count: 8 },
+      { provinceCode: null, provinceName: null, count: 2 },
     ],
   }),
   recentTenants: ok({
@@ -60,7 +41,6 @@ export const ADMIN_DASHBOARD_OK: AdminDashboardResponse = {
         organizationType: "UNIVERSITY",
         status: "ACTIVE",
         planName: "Capacity 200",
-        studentCount: 180,
         seatLimit: 200,
         subscriptionExpiresAt: "2027-06-01T00:00:00Z",
         createdAt: "2026-09-01T00:00:00Z",
@@ -160,7 +140,6 @@ export const ADMIN_DASHBOARD_NULLABLES: AdminDashboardResponse = {
         organizationType: "SCHOOL",
         status: "SUSPENDED",
         planName: null,
-        studentCount: 0,
         seatLimit: 0,
         subscriptionExpiresAt: null,
         createdAt: "2026-10-12T00:00:00Z",
@@ -207,8 +186,8 @@ export const ADMIN_DASHBOARD_EMPTY: AdminDashboardResponse = {
     byOrganizationType: {},
     newInWindow: TREND_ZERO,
     monthlyCreated: monthlyPoints([]),
+    byProvince: [],
   }),
-  learners: ok({ totalStudents: 0, totalSeats: 0, activeLearners: TREND_ZERO, topUtilisation: [] }),
   recentTenants: ok({ items: [] }),
   applications: ok({ pending: 0, receivedInWindow: TREND_ZERO, oldestPending: [] }),
   licenses: ok({
@@ -244,7 +223,6 @@ export const ADMIN_DASHBOARD_EMPTY: AdminDashboardResponse = {
 export const ADMIN_DASHBOARD_FORBIDDEN: AdminDashboardResponse = {
   ...ADMIN_DASHBOARD_OK,
   tenants: forbidden(),
-  learners: forbidden(),
   recentTenants: forbidden(),
   applications: forbidden(),
   licenses: forbidden(),
@@ -258,7 +236,6 @@ export const ADMIN_DASHBOARD_FORBIDDEN: AdminDashboardResponse = {
 export const ADMIN_DASHBOARD_ERROR: AdminDashboardResponse = {
   meta: DASHBOARD_META_FIXTURE,
   tenants: failed(),
-  learners: failed(),
   recentTenants: failed(),
   applications: failed(),
   licenses: failed(),

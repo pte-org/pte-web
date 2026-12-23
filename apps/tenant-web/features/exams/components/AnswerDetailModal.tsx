@@ -10,6 +10,12 @@ import { useAnswer } from "../api";
 import { ReorderReview, TypeInReview, WordIndicesReview } from "./AnswerPayloadSections";
 import { taskTypeLabel } from "@/features/hostTemplates/utils/taskTypeLabel";
 
+/** The task types answered by recording; a skipped one says no recording was made. */
+const SPEAKING_TASK_TYPES: ReadonlySet<string> = new Set([
+  "PERSONAL_INTRODUCTION", "READ_ALOUD", "REPEAT_SENTENCE", "DESCRIBE_IMAGE", "RE_TELL_LECTURE",
+  "ANSWER_SHORT_QUESTION", "RESPOND_TO_A_SITUATION", "SUMMARIZE_GROUP_DISCUSSION",
+]);
+
 interface AnswerDetailModalProps {
   answerPublicId: string | null;
   onClose: () => void;
@@ -87,6 +93,8 @@ export const AnswerDetailModal = ({
     leftEmpty: t("tenant.answerDetail.leftEmpty", T.LEFT_EMPTY),
     wordIndices: t("tenant.answerDetail.wordIndices", T.WORD_INDICES_TITLE),
     audioUnavailable: t("tenant.answerDetail.audioUnavailable", T.AUDIO_UNAVAILABLE),
+    noRecording: t("tenant.answerDetail.noRecording", T.NO_RECORDING),
+    noAnswer: t("tenant.answerDetail.noAnswer", T.NO_ANSWER),
     unrecognized: t("tenant.answerDetail.unrecognized", T.UNRECOGNIZED_NOTICE),
     loadError: t("tenant.answerDetail.loadError", T.LOAD_ERROR),
   };
@@ -177,6 +185,27 @@ export const AnswerDetailModal = ({
               <p className="whitespace-pre-wrap text-sm text-[var(--ink-primary)]">
                 {answer.payload.text}
               </p>
+            )}
+
+            {/* A skipped question is no error: a plain note, then a choice question's options, none picked. */}
+            {answer.payload.kind === "EMPTY" && (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-[var(--ink-secondary)]">
+                  {SPEAKING_TASK_TYPES.has(answer.taskType) ? text.noRecording : text.noAnswer}
+                </p>
+                {answer.payload.options && (
+                  <ul className="flex flex-col gap-2">
+                    {answer.payload.options.map((option) => (
+                      <OptionRow
+                        key={option.orderIndex ?? option.text}
+                        option={option}
+                        selectedLabel={text.selected}
+                        correctLabel={text.correct}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </div>
             )}
 
             {answer.payload.kind === "UNRECOGNIZED" && (

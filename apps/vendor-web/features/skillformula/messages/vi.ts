@@ -72,6 +72,7 @@ export const SKILL_FORMULA_VI: SkillFormulaMessages = {
   activatedAt: "Kích hoạt lúc",
   retiredAt: "Ngừng lúc",
   activateTitle: "Kích hoạt “{name}” v{versionNo}?",
+  confirmActivation: "Tôi đã đọc và xác nhận các thay đổi này.",
   currentFormula: "Đang hiệu lực: “{name}” v{versionNo}",
   newFormula: "Bản mới: “{name}” v{versionNo}",
   rejectTitle: "Từ chối “{name}” v{versionNo}?",

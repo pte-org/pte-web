@@ -19,7 +19,10 @@ interface CompactMetricPanelProps<T> {
   linkLabel: string;
 }
 
-/** Small label/value card for a section that has no chart: a few counts and a link to the full screen. */
+/**
+ * Small card for a section that has no chart: its few counts side by side on one line, with the link
+ * to the full screen in the header so the card stays one row tall.
+ */
 export const CompactMetricPanel = <T,>({
   title,
   section,
@@ -32,26 +35,18 @@ export const CompactMetricPanel = <T,>({
     title={title}
     section={section}
     onRetry={onRetry}
+    actions={<PanelLink href={href}>{linkLabel}</PanelLink>}
     className="h-full"
-    contentClassName="flex-1 flex flex-col justify-between gap-3"
   >
     {(data) => (
-      <div className="flex h-full flex-col justify-between gap-3">
-        <dl className="flex flex-col gap-2">
-          {rows(data).map((row) => (
-            <div
-              key={row.label}
-              className="flex items-center justify-between gap-3 rounded-lg bg-[var(--surface-subtle)]/60 px-3 py-2 text-sm transition-colors hover:bg-[var(--surface-subtle)]"
-            >
-              <dt className="text-[var(--ink-secondary)]">{row.label}</dt>
-              <dd className="font-semibold tabular-nums text-[var(--ink-primary)]">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-auto border-t border-[var(--shell-border)]/50 pt-2.5">
-          <PanelLink href={href}>{linkLabel}</PanelLink>
-        </div>
-      </div>
+      <dl className="flex flex-wrap gap-x-6 gap-y-2">
+        {rows(data).map((row) => (
+          <div key={row.label} className="flex min-w-0 flex-col">
+            <dt className="truncate text-xs text-[var(--ink-secondary)]">{row.label}</dt>
+            <dd className="text-lg font-semibold tabular-nums text-[var(--ink-primary)]">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
     )}
   </SectionPanel>
 );

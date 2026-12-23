@@ -24,6 +24,10 @@ export function makeAdminDashboard(
       windowStart: "2026-09-14T03:00:00Z",
       windowEnd: "2026-10-14T03:00:00Z",
       zone: "Asia/Ho_Chi_Minh",
+      customRange: false,
+      compare: "PREVIOUS_PERIOD",
+      previousStart: "2026-08-14T03:00:00Z",
+      previousEnd: "2026-09-13T03:00:00Z",
     },
     tenants: ok({
       total: 50,
@@ -35,20 +39,10 @@ export function makeAdminDashboard(
         { month: "2026-09", count: 4, partial: false },
         { month: "2026-10", count: 2, partial: true },
       ],
-    }),
-    learners: ok({
-      totalStudents: 1500,
-      totalSeats: 2000,
-      activeLearners: TREND_GROWING,
-      topUtilisation: [
-        {
-          tenantId: "t-1",
-          code: "T1",
-          name: "Tenant Alpha",
-          students: 190,
-          seatLimit: 200,
-          utilisationPct: 95.0,
-        },
+      byProvince: [
+        { provinceCode: "79", provinceName: "Thành phố Hồ Chí Minh", count: 30 },
+        { provinceCode: "1", provinceName: "Thành phố Hà Nội", count: 15 },
+        { provinceCode: null, provinceName: null, count: 5 },
       ],
     }),
     recentTenants: ok({
@@ -60,7 +54,6 @@ export function makeAdminDashboard(
           organizationType: "UNIVERSITY",
           status: "ACTIVE",
           planName: "Pro Tier",
-          studentCount: 190,
           seatLimit: 200,
           subscriptionExpiresAt: "2027-01-01T00:00:00Z",
           createdAt: "2026-10-01T00:00:00Z",

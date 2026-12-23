@@ -7,9 +7,8 @@ import { sectionAvailability, sectionData } from "./sections";
 import { buildDelta } from "./trend";
 
 export function buildAdminKpis(dashboard: AdminDashboardResponse, locale: Locale): KpiViewModel[] {
-  const { meta } = dashboard;
   const tenants = sectionData(dashboard.tenants);
-  const learners = sectionData(dashboard.learners);
+  const applications = sectionData(dashboard.applications);
   const subscriptions = sectionData(dashboard.subscriptions);
 
   const cards: KpiViewModel[] = [];
@@ -25,10 +24,7 @@ export function buildAdminKpis(dashboard: AdminDashboardResponse, locale: Locale
             value: formatNumber(tenants.total, locale),
             delta: buildDelta(tenants.newInWindow, locale),
             noteKey: "kpiNewTenantsNote",
-            noteValues: {
-              count: formatNumber(tenants.newInWindow.current, locale),
-              days: meta.windowDays,
-            },
+            noteValues: { count: formatNumber(tenants.newInWindow.current, locale) },
             href: ADMIN_DASHBOARD_ROUTES.tenants,
           }
         : {
@@ -40,47 +36,48 @@ export function buildAdminKpis(dashboard: AdminDashboardResponse, locale: Locale
     );
   }
 
-  // Card 2: Active Learners
-  if (sectionAvailability(dashboard.learners) !== "forbidden") {
+  // Card 2: Pending Applications (onboarding backlog; trend = applications received in the period)
+  if (sectionAvailability(dashboard.applications) !== "forbidden") {
     cards.push(
-      learners
+      applications
         ? {
-            key: "activeLearners",
+            key: "pendingApplications",
             state: "ready",
-            labelKey: "kpiActiveLearners",
-            value: formatNumber(learners.activeLearners.current, locale),
-            delta: buildDelta(learners.activeLearners, locale),
-            noteKey: "kpiActiveLearnersNote",
-            href: ADMIN_DASHBOARD_ROUTES.tenants,
+            labelKey: "kpiPendingApplications",
+            value: formatNumber(applications.pending, locale),
+            delta: buildDelta(applications.receivedInWindow, locale),
+            noteKey: "kpiPendingApplicationsNote",
+            noteValues: { count: formatNumber(applications.receivedInWindow.current, locale) },
+            href: ADMIN_DASHBOARD_ROUTES.applications,
           }
         : {
-            key: "activeLearners",
+            key: "pendingApplications",
             state: "unavailable",
-            labelKey: "kpiActiveLearners",
-            href: ADMIN_DASHBOARD_ROUTES.tenants,
+            labelKey: "kpiPendingApplications",
+            href: ADMIN_DASHBOARD_ROUTES.applications,
           },
     );
+  }
 
-    // Card 3: Total Enrolled Students
+  // Card 3: Active Subscriptions (commercial reach; trend = subscriptions activated in the period)
+  if (sectionAvailability(dashboard.subscriptions) !== "forbidden") {
     cards.push(
-      learners
+      subscriptions
         ? {
-            key: "totalStudents",
+            key: "activeSubscriptions",
             state: "ready",
-            labelKey: "kpiTotalStudents",
-            value: formatNumber(learners.totalStudents, locale),
-            delta: null,
-            noteKey: "kpiTotalSeats",
-            noteValues: {
-              count: formatNumber(learners.totalSeats, locale),
-            },
-            href: ADMIN_DASHBOARD_ROUTES.tenants,
+            labelKey: "kpiActiveSubscriptions",
+            value: formatNumber(subscriptions.active, locale),
+            delta: buildDelta(subscriptions.activatedInWindow, locale),
+            noteKey: "kpiActiveSubscriptionsNote",
+            noteValues: { count: formatNumber(subscriptions.activatedInWindow.current, locale) },
+            href: ADMIN_DASHBOARD_ROUTES.subscriptions,
           }
         : {
-            key: "totalStudents",
+            key: "activeSubscriptions",
             state: "unavailable",
-            labelKey: "kpiTotalStudents",
-            href: ADMIN_DASHBOARD_ROUTES.tenants,
+            labelKey: "kpiActiveSubscriptions",
+            href: ADMIN_DASHBOARD_ROUTES.subscriptions,
           },
     );
   }
@@ -94,7 +91,8 @@ export function buildAdminKpis(dashboard: AdminDashboardResponse, locale: Locale
             state: "ready",
             labelKey: "kpiExpiringSubscriptions",
             value: formatNumber(subscriptions.expiringSoon, locale),
-            delta: buildDelta(subscriptions.activatedInWindow, locale),
+            // A point-in-time count with no history: comparing it with activations would mislabel the trend.
+            delta: null,
             noteKey: "kpiExpiringSubscriptionsNote",
             noteValues: {
               days: subscriptions.expiringSoonDays,

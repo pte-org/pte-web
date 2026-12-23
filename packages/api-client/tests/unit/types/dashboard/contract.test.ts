@@ -131,7 +131,7 @@ describe.skipIf(!present)("dashboard contract vs pte-api overview records", () =
       "subscription", "billing", "support", "recentActivity",
     ]);
     expect(sections("AdminDashboardResponse")).toEqual([
-      "meta", "tenants", "learners", "recentTenants", "applications", "licenses", "subscriptions",
+      "meta", "tenants", "recentTenants", "applications", "licenses", "subscriptions",
       "plans", "support", "revenue", "questionBank",
     ]);
   });

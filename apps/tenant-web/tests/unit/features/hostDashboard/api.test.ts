@@ -1,5 +1,5 @@
 import type { HostDashboardResponse } from "@pte/api-client";
-import { QueryClient, QueryObserver, type UseQueryOptions } from "@tanstack/react-query";
+import { keepPreviousData, QueryClient, QueryObserver, type UseQueryOptions } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({
@@ -30,10 +30,12 @@ import { makeDashboard } from "./testing/fixtures";
 type DashboardOptions = UseQueryOptions<HostDashboardResponse>;
 
 /** The options object `useHostDashboard` hands to `useQuery`, captured without rendering React. */
+const RANGE = { from: "2026-09-14", to: "2026-10-13" };
+
 const harness = {
   // Named like a hook because it calls one; `useQuery` is mocked, so no React renderer is involved.
   useCaptured(): DashboardOptions {
-    useHostDashboard();
+    useHostDashboard(RANGE);
     return hoisted.options as DashboardOptions;
   },
 };
@@ -63,13 +65,17 @@ afterEach(() => {
 
 describe("useHostDashboard query options", () => {
   it("passes the useQuery result straight through", () => {
-    expect(useHostDashboard()).toBe(hoisted.sentinel);
+    expect(useHostDashboard(RANGE)).toBe(hoisted.sentinel);
   });
 
-  it("uses the shared dashboard key so mutations elsewhere can invalidate it", () => {
+  it("keys the query under the shared prefix (so mutations elsewhere invalidate it) plus the period", () => {
     const options = harness.useCaptured();
-    expect(options.queryKey).toEqual(["hostDashboard"]);
-    expect(options.queryKey).toBe(HOST_DASHBOARD_QUERY_KEY);
+    expect(options.queryKey).toEqual(["hostDashboard", RANGE.from, RANGE.to, "previous"]);
+    expect((options.queryKey as readonly unknown[]).slice(0, 1)).toEqual([...HOST_DASHBOARD_QUERY_KEY]);
+  });
+
+  it("keeps the previous period on screen while a new one loads", () => {
+    expect(harness.useCaptured().placeholderData).toBe(keepPreviousData);
   });
 
   it("keeps data fresh for 30 seconds, and does not retry a failure", () => {
@@ -79,13 +85,12 @@ describe("useHostDashboard query options", () => {
     expect(options.retry).toBe(false);
   });
 
-  it("fetches the aggregate with the shared client and no window argument", async () => {
+  it("fetches the aggregate with the shared client for the selected period", async () => {
     const options = harness.useCaptured();
     const queryFn = options.queryFn as () => Promise<HostDashboardResponse>;
     await queryFn();
     expect(hoisted.getHostDashboard).toHaveBeenCalledTimes(1);
-    expect(hoisted.getHostDashboard).toHaveBeenCalledWith(hoisted.apiClient);
-    expect(hoisted.getHostDashboard.mock.calls[0]).toHaveLength(1);
+    expect(hoisted.getHostDashboard).toHaveBeenCalledWith(hoisted.apiClient, RANGE, "previous");
   });
 });
 

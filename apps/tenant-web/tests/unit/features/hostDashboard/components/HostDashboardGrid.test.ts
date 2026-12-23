@@ -39,6 +39,10 @@ const render = (
 const EXPECTED_TITLES_EN = [
   "Needs attention",
   "Key figures",
+  "Staff coverage",
+  "Academic structure",
+  "Support tickets",
+  "Pending orders",
   "Seats and subscription",
   "Upcoming sessions",
   "Detailed analysis",
@@ -47,10 +51,6 @@ const EXPECTED_TITLES_EN = [
   "Sessions by status",
   "Learner assignment",
   "Grading pipeline",
-  "Staff coverage",
-  "Academic structure",
-  "Support tickets",
-  "Pending orders",
 ];
 
 describe("HostDashboardGrid with every section loaded", () => {

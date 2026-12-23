@@ -52,6 +52,7 @@ export type {
   QuestionGenerationJobStatusRequest,
   QuestionGenerationLiveAgent,
   QuestionGenerationLiveText,
+  QuestionGenerationLivePastReview,
   QuestionGenerationLiveItem,
   QuestionGenerationLiveDraft,
   QuestionGenerationLiveReview,

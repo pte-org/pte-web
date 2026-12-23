@@ -17,6 +17,8 @@ const RUNTIME_PLACEHOLDERS = [
   "expires",
   "label",
   "share",
+  "from",
+  "to",
 ];
 
 const KEYS = Object.keys(HOST_DASHBOARD_EN) as HostDashboardMessageKey[];

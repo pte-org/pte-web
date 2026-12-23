@@ -21,6 +21,7 @@ import type {
  *
  * | Situation                                                          | Steps inferred                              |
  * |--------------------------------------------------------------------|---------------------------------------------|
+ * | the server sends its round (a newer server)                         | that round, whatever G says                 |
  * | G is null and nothing else is known                                | none: the question has not begun            |
  * | G = 1, checks hold the PROMPT                                      | round 1: prompt, write, the checks in order |
  * | a review (verdict or reviewer text) is present                     | the review of that round                    |
@@ -43,20 +44,41 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
   // G counts every call of the writer, retries and the fallback model included, so it can run ahead of the round.
   // A script that has already seen as many writes as G says knows the round better than G does.
   // A resumed run counts its rounds from 1 again: they follow the rounds of the earlier runs (roundBase).
+  // The round the server counts is exact; the writer's calls are only a guess, run ahead by every JSON retry.
+  const serverRound = live.round !== undefined && live.round > 0 ? live.round : null;
   const runRound = knownRound === null ? Math.max(writer?.attempt ?? 1, live.draft?.attempt ?? 1, 1) : null;
-  const round = knownRound ?? roundBase + (runRound ?? 1);
+  const round = serverRound !== null ? roundBase + serverRound : knownRound ?? roundBase + (runRound ?? 1);
   const afterWrite = checks.some((check) => !TEXT_CHECKS.includes(check.step));
   const draftAttempt = live.draft ? roundBase + live.draft.attempt : null;
   const older = round > 1 && !afterWrite && draftAttempt !== null && draftAttempt < round;
   const draftRound = older ? draftAttempt ?? round - 1 : round;
+  // A newer server names the round the reviewer's latest text was written in: an earlier round's review is kept as
+  // that round's, so the review that sent the draft back is still shown after a reload, whatever the current round
+  // is doing. An older server leaves the guess from the reviewer's calls.
+  const reviewerRound = live.reviewer?.round ? roundBase + live.reviewer.round : null;
+  const pastReviewRound = reviewerRound !== null && reviewerRound < round ? reviewerRound : null;
   const steps: ScriptStep[] = [];
 
   if (draftRound - roundBase > 1) {
     steps.push({ key: stepKey("previousRounds", 0), kind: "previousRounds", round: 0, rounds: draftRound - 1 });
   }
-  if (older) {
-    steps.push({ ...newWrite(draftRound, 1), draft: live.draft ?? null });
-    steps.push(reviewStep(live, draftRound, live.reviewer?.attempt === draftRound));
+  if (older) steps.push({ ...newWrite(draftRound, 1), draft: live.draft ?? null });
+  // A newer server keeps the review that sent the draft back on its own, with the checks naming its criteria: it is
+  // used first. Else the reviewer's text of an earlier round stands for it; an older server leaves the guess.
+  const kept = live.pastReview;
+  const keptRound = kept ? roundBase + kept.round : null;
+  if (kept && keptRound !== null && keptRound < round) {
+    steps.push({
+      ...newReview(keptRound, 1),
+      model: kept.model,
+      text: kept.text,
+      verdict: kept.verdict?.kind === "CONTENT" ? kept.verdict : null,
+      checks: Object.fromEntries((kept.checks ?? []).map((check) => [check.step, check])),
+    });
+  } else if (pastReviewRound !== null) {
+    steps.push(reviewStep(live, pastReviewRound, true, false, roundBase));
+  } else if (older && reviewerRound === null) {
+    steps.push(reviewStep(live, draftRound, live.reviewer?.attempt === draftRound, true, roundBase));
   }
   const promptCheck = checks.find((check) => check.step === "PROMPT") ?? null;
   steps.push(newPrompt(round, promptCheck));
@@ -69,18 +91,19 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
     draft: older ? null : live.draft ?? null,
     check: checks.find((check) => check.step === "WRITE") ?? null,
   });
-  if (older) return steps;
+  if (older) return byRank(steps);
 
   for (const check of checks) {
     if (!TEXT_CHECKS.includes(check.step) && !REVIEW_CHECKS.includes(check.step)) {
       steps.push(newCheck(round, check));
     }
   }
+  // The reviewer's text and verdict are this round's unless they were written in an earlier one.
+  const ownReview = pastReviewRound === null;
   const hasReview =
-    (live.reviewer?.text ?? "") !== "" ||
-    live.review?.kind === "CONTENT" ||
+    (ownReview && ((live.reviewer?.text ?? "") !== "" || live.review?.kind === "CONTENT")) ||
     checks.some((check) => REVIEW_CHECKS.includes(check.step));
-  if (hasReview) steps.push(reviewStep(live, round, true));
+  if (hasReview) steps.push(reviewStep(live, round, ownReview, true, roundBase));
   if (live.audioRef || live.imageRef || live.review?.kind === "IMAGE") {
     steps.push({
       ...newMedia(round),
@@ -89,13 +112,29 @@ function snapshotSteps(live: QuestionGenerationLiveItem, knownRound: number | nu
       imageReview: live.review?.kind === "IMAGE" ? live.review : null,
     });
   }
-  return steps;
+  return byRank(steps);
 }
 
-function reviewStep(live: QuestionGenerationLiveItem, round: number, ownText: boolean): ReviewStep {
+/** The steps in script order; a sort is stable, so steps of one rank keep the order they were made in. */
+const byRank = (steps: ScriptStep[]): ScriptStep[] => [...steps].sort((left, right) => rankOf(left) - rankOf(right));
+
+/**
+ * A review step from the snapshot. `ownText` gives it the reviewer's text and verdict (the verdict only when it was
+ * reported in this round); `ownChecks` the review checks of the snapshot, which are the current round's (a review of
+ * an earlier round has lost its own).
+ */
+function reviewStep(
+  live: QuestionGenerationLiveItem,
+  round: number,
+  ownText: boolean,
+  ownChecks: boolean,
+  roundBase: number,
+): ReviewStep {
+  // A newer server names the round of its verdict: an earlier round's verdict is not the running review's.
+  const verdictHere = !live.reviewRound || roundBase + live.reviewRound === round;
   const reviewer = live.reviewer;
   const checks: Record<string, QuestionGenerationLiveCheck> = {};
-  for (const check of live.checks ?? []) {
+  for (const check of ownChecks ? live.checks ?? [] : []) {
     if (REVIEW_CHECKS.includes(check.step)) checks[check.step] = check;
   }
   return {
@@ -104,7 +143,7 @@ function reviewStep(live: QuestionGenerationLiveItem, round: number, ownText: bo
     text: ownText ? reviewer?.text ?? "" : "",
     thinking: ownText ? reviewer?.thinking ?? "" : "",
     thinkingChars: ownText ? reviewer?.thinkingChars ?? 0 : 0,
-    verdict: live.review?.kind === "CONTENT" ? live.review : null,
+    verdict: ownText && verdictHere && live.review?.kind === "CONTENT" ? live.review : null,
     checks,
   };
 }

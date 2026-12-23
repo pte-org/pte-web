@@ -87,6 +87,8 @@ export type AnswerPayloadKind =
   | "SELECTION"
   | "POSITIONAL_SELECTION"
   | "WORD_INDICES"
+  /** No answer: the question was skipped or ran out of time. `options` still lists a choice question's options. */
+  | "EMPTY"
   | "UNRECOGNIZED";
 
 /** Matches scoring's real `AnswerOptionView` record exactly. */

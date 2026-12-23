@@ -29,31 +29,24 @@ export interface AdminTenantsData {
   byOrganizationType: Record<string, number>;
   newInWindow: TrendValue;
   monthlyCreated: MonthlyPoint[];
-}
-
-/** `utilisationPct` is `students / seatLimit * 100` rounded to one decimal by the backend. */
-export interface DashboardSeatUtilisation {
-  tenantId: string;
-  code: string;
-  name: string;
-  students: number;
-  seatLimit: number;
-  utilisationPct: number;
+  byProvince: DashboardProvinceCount[];
 }
 
 /**
- * `totalStudents` and `totalSeats` are current values (seat usage has no history).
- * `activeLearners` counts distinct students who started an attempt in the window, platform-wide.
- * `topUtilisation` lists the fullest tenants.
+ * Current tenants in one province, most first. `provinceCode`/`provinceName` are null on the single
+ * last row of tenants that registered without a province.
  */
-export interface AdminLearnersData {
-  totalStudents: number;
-  totalSeats: number;
-  activeLearners: TrendValue;
-  topUtilisation: DashboardSeatUtilisation[];
+export interface DashboardProvinceCount {
+  provinceCode: string | null;
+  provinceName: string | null;
+  count: number;
 }
 
-/** `planName` and `subscriptionExpiresAt` are null when the tenant has no usable subscription. */
+/**
+ * `planName` and `subscriptionExpiresAt` are null when the tenant has no usable subscription.
+ * `seatLimit` is the purchased seat count; students belong to their tenant only, so the admin
+ * dashboard carries no learner count of any kind.
+ */
 export interface DashboardRecentTenant {
   tenantId: string;
   code: string;
@@ -61,7 +54,6 @@ export interface DashboardRecentTenant {
   organizationType: string;
   status: TenantStatusResponse;
   planName: string | null;
-  studentCount: number;
   seatLimit: number;
   subscriptionExpiresAt: string | null;
   createdAt: string;
@@ -189,7 +181,6 @@ export interface AdminQuestionBankData {
 export interface AdminDashboardResponse {
   meta: DashboardMeta;
   tenants: DashboardSection<AdminTenantsData>;
-  learners: DashboardSection<AdminLearnersData>;
   recentTenants: DashboardSection<AdminRecentTenantsData>;
   applications: DashboardSection<AdminApplicationsData>;
   licenses: DashboardSection<AdminLicensesData>;

@@ -1115,6 +1115,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answerDetail.leftEmpty": "Bỏ trống",
     "tenant.answerDetail.wordIndices": "Vị trí từ đã chọn",
     "tenant.answerDetail.audioUnavailable": "Hiện không có bản ghi âm.",
+    "tenant.answerDetail.noRecording": "Thí sinh không ghi âm câu này (bỏ qua hoặc hết giờ).",
+    "tenant.answerDetail.noAnswer": "Thí sinh không trả lời câu này.",
     "tenant.answerDetail.unrecognized":
       "Không thể tự động giải mã định dạng câu trả lời này. Dữ liệu gốc đã nộp được hiển thị bên dưới.",
     "tenant.answerDetail.loadError": "Không tải được câu trả lời này. Hãy tải lại trang và thử lại.",
@@ -2582,6 +2584,8 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.answerDetail.leftEmpty": "Left empty",
     "tenant.answerDetail.wordIndices": "Selected word positions",
     "tenant.answerDetail.audioUnavailable": "Audio recording is not available right now.",
+    "tenant.answerDetail.noRecording": "The candidate did not record an answer to this question (skipped or ran out of time).",
+    "tenant.answerDetail.noAnswer": "The candidate did not answer this question.",
     "tenant.answerDetail.unrecognized":
       "This answer's format could not be decoded automatically. Showing the raw submitted value below.",
     "tenant.answerDetail.loadError": "This answer could not be loaded. Reload the page and try again.",

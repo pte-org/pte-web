@@ -70,6 +70,7 @@ export const SKILL_FORMULA_EN = {
   activatedAt: "Activated",
   retiredAt: "Retired",
   activateTitle: "Activate “{name}” v{versionNo}?",
+  confirmActivation: "I have read and confirm these changes.",
   currentFormula: "Active now: “{name}” v{versionNo}",
   newFormula: "New: “{name}” v{versionNo}",
   rejectTitle: "Reject “{name}” v{versionNo}?",

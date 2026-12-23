@@ -2,8 +2,11 @@
 
 import type { ReactElement } from "react";
 import type { AdminDashboardResponse } from "@pte/api-client";
-import { CollapsibleSection } from "@pte/ui";
+import { CollapsibleSection, useRememberedState } from "@pte/ui";
 import {
+  DASHBOARD_ANALYSIS_MEMORY_KEY,
+  DASHBOARD_ANALYSIS_STATES,
+  type DashboardAnalysisState,
   DASHBOARD_GRID_CLASS,
   DASHBOARD_SINGLE_COLUMN_GRID_CLASS,
   DASHBOARD_TWO_COLUMN_GRID_CLASS,
@@ -17,7 +20,6 @@ import { CommercialCards } from "./CommercialCards";
 import { QuestionBankPanel } from "./QuestionBankPanel";
 import { RecentTenantsPanel } from "./RecentTenantsPanel";
 import { RevenuePanel } from "./RevenuePanel";
-import { SeatUtilisationPanel } from "./SeatUtilisationPanel";
 import { SupportTicketsPanel } from "./SupportTicketsPanel";
 import { TenantGrowthPanel } from "./TenantGrowthPanel";
 import {
@@ -38,6 +40,12 @@ export const AdminDashboardGrid = ({
   onViewTenant,
 }: AdminDashboardGridProps): ReactElement => {
   const { messages } = useAdminDashboardText();
+  // Open or closed survives a visit to another page in the same tab.
+  const [analysisState, setAnalysisState] = useRememberedState<DashboardAnalysisState>(
+    DASHBOARD_ANALYSIS_MEMORY_KEY,
+    "collapsed",
+    DASHBOARD_ANALYSIS_STATES,
+  );
   const hasAttentionSources = [
     dashboard.applications,
     dashboard.subscriptions,
@@ -46,7 +54,6 @@ export const AdminDashboardGrid = ({
   ].some((section) => sectionAvailability(section) !== "forbidden");
   const hasTenantGrowth = sectionAvailability(dashboard.tenants) !== "forbidden";
   const hasRecentTenants = sectionAvailability(dashboard.recentTenants) !== "forbidden";
-  const hasLearnerUtilisation = sectionAvailability(dashboard.learners) !== "forbidden";
   const hasTenantDistribution = sectionAvailability(dashboard.tenants) !== "forbidden";
   const hasApplications = sectionAvailability(dashboard.applications) !== "forbidden";
   const hasSupport = sectionAvailability(dashboard.support) !== "forbidden";
@@ -91,28 +98,32 @@ export const AdminDashboardGrid = ({
       <CollapsibleSection
         title={messages.analysisTitle}
         subtitle={messages.analysisSubtitle}
-        defaultExpanded={false}
+        expanded={analysisState === "expanded"}
+        onExpandedChange={(open) => setAnalysisState(open ? "expanded" : "collapsed")}
       >
         <div className="flex flex-col gap-5">
-          {(hasLearnerUtilisation || hasTenantDistribution) && (
+          {hasTenantDistribution && (
             <div className={DASHBOARD_TWO_COLUMN_GRID_CLASS}>
-              {hasLearnerUtilisation && (
-                <SeatUtilisationPanel
-                  section={dashboard.learners}
-                  onRetry={onRetry}
-                  className="h-full md:col-span-2"
-                />
-              )}
-              {hasTenantDistribution && (
-                <>
-                  <TenantStatusDonutPanel section={dashboard.tenants} onRetry={onRetry} className="h-full" />
-                  <TenantOrgTypeDonutPanel section={dashboard.tenants} onRetry={onRetry} className="h-full" />
-                </>
-              )}
+              <TenantStatusDonutPanel
+                section={dashboard.tenants}
+                onRetry={onRetry}
+                className="h-full"
+              />
+              <TenantOrgTypeDonutPanel
+                section={dashboard.tenants}
+                onRetry={onRetry}
+                className="h-full"
+              />
             </div>
           )}
 
-          <VietnamTenantMapPanel className="h-full" />
+          {hasTenantDistribution && (
+            <VietnamTenantMapPanel
+              section={dashboard.tenants}
+              onRetry={onRetry}
+              className="h-full"
+            />
+          )}
 
           {(hasApplications || hasSupport) && (
             <div className={requestGridClass}>
@@ -126,7 +137,7 @@ export const AdminDashboardGrid = ({
           )}
 
           <CommercialCards dashboard={dashboard} onRetry={onRetry} />
-          <RevenuePanel section={dashboard.revenue} onRetry={onRetry} />
+          <RevenuePanel section={dashboard.revenue} meta={dashboard.meta} onRetry={onRetry} />
           <QuestionBankPanel section={dashboard.questionBank} onRetry={onRetry} />
         </div>
       </CollapsibleSection>

@@ -27,7 +27,6 @@ describe.skipIf(!present)("facade records feed the dashboard records", () => {
   /** Facade record (file, name) -> response record, with the renames the overview module applies. */
   const MAPPINGS = [
     { file: "tenancy/RecentTenantView.java", source: "RecentTenantView", target: "AdminSectionData.RecentTenant", renames: { publicId: "tenantId", studentLimit: "seatLimit" } },
-    { file: "tenancy/TenantSeatLimit.java", source: "TenantSeatLimit", target: "AdminSectionData.SeatUtilisation", renames: { publicId: "tenantId", studentLimit: "seatLimit" } },
     { file: "tenancy/PlatformTenantCounts.java", source: "PlatformTenantCounts", target: "AdminSectionData.Tenants" },
     { file: "tenancy/StudentQuota.java", source: "StudentQuota", target: "HostSectionData.Quota", renames: { current: "used" } },
     { file: "billing/BillingOverviewService.java", source: "LicenseCounts", target: "AdminSectionData.Licenses" },

@@ -48,6 +48,21 @@ export function reviewChecklist(checks: readonly QuestionGenerationLiveCheck[]):
   return listed ? listed.split(",").map((key) => key.trim()).filter((key) => key.length > 0) : [];
 }
 
+/** A requirement line of the writer prompt: the pipeline checks it, but it is not a criterion of the reviewer prompt. */
+const WRITER_REQUIREMENT = /^req-\d+$/;
+/** A section an editor added to the reviewer prompt, answered as a criterion of its own. */
+const REVIEWER_NOTE = /^note-\d+$/;
+
+/**
+ * Whether a criterion is shown on the review screens: only those an editor set in the reviewer prompt (its checklist
+ * and the sections added to it), never the writer prompt's requirements nor a key the reviewer made up. `listed` is the
+ * checklist the server sent; without one (an older server, a snapshot) only the writer's requirements are left out.
+ */
+export function isShownCriterion(key: string, listed: readonly string[] = []): boolean {
+  if (WRITER_REQUIREMENT.test(key)) return false;
+  return listed.length === 0 || listed.includes(key) || REVIEWER_NOTE.test(key);
+}
+
 /** The task prompt's requirement lines the reviewer answers as checks, in prompt order. */
 export function reviewRequirements(
   checks: readonly QuestionGenerationLiveCheck[],

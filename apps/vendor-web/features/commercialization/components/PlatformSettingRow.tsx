@@ -58,7 +58,10 @@ export const PlatformSettingRow = ({ setting, presentation, text, value, tone, o
     <div
       className={cn(
         "-mx-3 flex flex-col gap-3 rounded-lg px-3 py-4 transition-colors sm:flex-row sm:items-start sm:justify-between sm:gap-8",
-        isOffWarning ? "bg-amber-50/40 hover:bg-amber-50/70" : "hover:bg-slate-50/70",
+        // Theme-aware surfaces: a fixed light tint washed out the light text of dark mode on hover.
+        isOffWarning
+          ? "bg-amber-50/40 hover:bg-amber-50/70 dark:bg-amber-500/10 dark:hover:bg-amber-500/15"
+          : "hover:bg-[var(--surface-subtle)]",
       )}
     >
       <div className="flex min-w-0 items-start gap-3 sm:max-w-[60%]">

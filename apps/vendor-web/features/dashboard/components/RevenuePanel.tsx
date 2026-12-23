@@ -1,15 +1,22 @@
 "use client";
 
 import type { ReactElement } from "react";
-import type { AdminDashboardResponse, DashboardCurrencyRevenue } from "@pte/api-client";
-import { TrendBarChart, type Locale, type TrendChartSeries } from "@pte/ui";
+import type {
+  AdminDashboardResponse,
+  DashboardCurrencyRevenue,
+  DashboardMeta,
+} from "@pte/api-client";
+import { cn, TrendBarChart, type Locale, type TrendChartSeries } from "@pte/ui";
 import { useAdminDashboardText } from "../hooks/useAdminDashboardText";
 import { buildRevenueSeries, REVENUE_SERIES_KEY } from "../utils/charts";
+import { comparisonPeriodLabel } from "../utils/comparison";
 import { formatCurrency, formatNumber, formatPercent } from "../utils/format";
 import { SectionPanel } from "./SectionPanel";
 
 export interface RevenuePanelProps {
   section: AdminDashboardResponse["revenue"];
+  /** Names the comparison ("vs the same period last year") next to each currency's change. */
+  meta: DashboardMeta;
   onRetry: () => void;
   className?: string;
 }
@@ -20,8 +27,18 @@ interface CurrencyCardProps {
   series: TrendChartSeries[];
   messages: ReturnType<typeof useAdminDashboardText>["messages"];
   paidOrdersText: string;
+  comparisonText: string;
+  previousText: string;
   isSingle: boolean;
 }
+
+/** Green when revenue grew, red when it fell; no colour without a ratio. */
+const changeToneClass = (changePct: number | null): string =>
+  changePct === null || changePct === 0
+    ? "text-[var(--ink-secondary)]"
+    : changePct > 0
+      ? "text-[var(--mint-action)]"
+      : "text-[var(--blush-action)]";
 
 const CurrencyCard = ({
   curr,
@@ -29,13 +46,19 @@ const CurrencyCard = ({
   series,
   messages,
   paidOrdersText,
+  comparisonText,
+  previousText,
   isSingle,
 }: CurrencyCardProps): ReactElement => {
   const chartData = buildRevenueSeries(curr.monthly, locale);
-  const changeText =
-    curr.changePct !== null
-      ? `${curr.changePct > 0 ? "+" : ""}${formatPercent(curr.changePct, locale)}`
-      : null;
+  const comparison = (
+    <div className="flex flex-col gap-0.5">
+      <span className={cn("text-xs font-semibold tabular-nums", changeToneClass(curr.changePct))}>
+        {comparisonText}
+      </span>
+      <span className="text-xs text-[var(--ink-muted)]">{previousText}</span>
+    </div>
+  );
 
   if (isSingle) {
     return (
@@ -52,11 +75,7 @@ const CurrencyCard = ({
               {formatCurrency(curr.current, curr.currency, locale)}
             </p>
           </div>
-          {changeText && (
-            <span className="text-xs font-semibold tabular-nums text-[var(--ink-secondary)]">
-              {changeText}
-            </span>
-          )}
+          {comparison}
           <p className="text-xs text-[var(--ink-secondary)]">{paidOrdersText}</p>
         </div>
 
@@ -89,11 +108,7 @@ const CurrencyCard = ({
             {formatCurrency(curr.current, curr.currency, locale)}
           </p>
         </div>
-        {changeText && (
-          <span className="text-xs font-semibold tabular-nums text-[var(--ink-secondary)]">
-            {changeText}
-          </span>
-        )}
+        {comparison}
       </div>
 
       <p className="text-xs text-[var(--ink-secondary)]">{paidOrdersText}</p>
@@ -115,10 +130,19 @@ const CurrencyCard = ({
 
 export const RevenuePanel = ({
   section,
+  meta,
   onRetry,
   className,
 }: RevenuePanelProps): ReactElement | null => {
   const { locale, messages, format } = useAdminDashboardText();
+  const period = comparisonPeriodLabel(meta, { messages, format });
+  const comparisonText = (curr: DashboardCurrencyRevenue): string =>
+    curr.changePct === null
+      ? format("revenueNoComparison", { period })
+      : format("revenueChange", {
+          change: `${curr.changePct > 0 ? "+" : ""}${formatPercent(curr.changePct, locale)}`,
+          period,
+        });
 
   const series: TrendChartSeries[] = [
     { key: REVENUE_SERIES_KEY, label: messages.revenueSeries, tone: "success" },
@@ -152,6 +176,10 @@ export const RevenuePanel = ({
                   messages={messages}
                   paidOrdersText={format("revenuePaidOrders", {
                     count: formatNumber(curr.paidOrders.current, locale),
+                  })}
+                  comparisonText={comparisonText(curr)}
+                  previousText={format("revenuePreviousAmount", {
+                    amount: formatCurrency(curr.previous, curr.currency, locale),
                   })}
                   isSingle={isSingle}
                 />

@@ -2,8 +2,14 @@
 
 import type { ReactElement } from "react";
 import type { HostDashboardResponse } from "@pte/api-client";
-import { CollapsibleSection } from "@pte/ui";
-import { DASHBOARD_GRID_CLASS, DASHBOARD_SLOT_CLASS } from "../constants";
+import { CollapsibleSection, useRememberedState } from "@pte/ui";
+import {
+  DASHBOARD_ANALYSIS_MEMORY_KEY,
+  DASHBOARD_ANALYSIS_STATES,
+  type DashboardAnalysisState,
+  DASHBOARD_GRID_CLASS,
+  DASHBOARD_SLOT_CLASS,
+} from "../constants";
 import { useHostDashboardText } from "../hooks/useHostDashboardText";
 import { sectionAvailability } from "../utils/sections";
 import { AttemptsTrendPanel } from "./AttemptsTrendPanel";
@@ -33,6 +39,12 @@ export const HostDashboardGrid = ({
   analysisDefaultExpanded = false,
 }: HostDashboardGridProps): ReactElement => {
   const { messages } = useHostDashboardText();
+  // Open or closed survives a visit to another page in the same tab.
+  const [analysisState, setAnalysisState] = useRememberedState<DashboardAnalysisState>(
+    DASHBOARD_ANALYSIS_MEMORY_KEY,
+    analysisDefaultExpanded ? "expanded" : "collapsed",
+    DASHBOARD_ANALYSIS_STATES,
+  );
   const showDonuts =
     sectionAvailability(dashboard.exams) !== "forbidden" ||
     sectionAvailability(dashboard.learners) !== "forbidden";
@@ -45,6 +57,8 @@ export const HostDashboardGrid = ({
     dashboard.grading,
     dashboard.billing,
     dashboard.support,
+    dashboard.staff,
+    dashboard.academics,
   ].some((section) => sectionAvailability(section) !== "forbidden");
   const hasAnalysisContent = [
     dashboard.attempts,
@@ -52,10 +66,6 @@ export const HostDashboardGrid = ({
     dashboard.exams,
     dashboard.learners,
     dashboard.grading,
-    dashboard.staff,
-    dashboard.academics,
-    dashboard.support,
-    dashboard.billing,
   ].some((section) => sectionAvailability(section) !== "forbidden");
 
   return (
@@ -64,6 +74,7 @@ export const HostDashboardGrid = ({
         <div className={DASHBOARD_GRID_CLASS}>
           <NeedsAttentionPanel dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.attention} />
           <KpiRow dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.kpis} />
+          <CompactCards dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.compact} />
           <UsagePanel dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.usage} />
           <UpcomingSessionsPanel dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.upcoming} />
         </div>
@@ -73,7 +84,8 @@ export const HostDashboardGrid = ({
         <CollapsibleSection
           title={messages.analysisTitle}
           subtitle={messages.analysisSubtitle}
-          defaultExpanded={analysisDefaultExpanded}
+          expanded={analysisState === "expanded"}
+          onExpandedChange={(open) => setAnalysisState(open ? "expanded" : "collapsed")}
         >
           <div className={DASHBOARD_GRID_CLASS}>
             <AttemptsTrendPanel section={dashboard.attempts} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.trend} />
@@ -85,7 +97,6 @@ export const HostDashboardGrid = ({
               </div>
             )}
             <GradingPipelinePanel section={dashboard.grading} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.grading} />
-            <CompactCards dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.compact} />
           </div>
         </CollapsibleSection>
       )}

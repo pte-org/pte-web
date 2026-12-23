@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactElement } from "react";
-import { Button, ErrorState, LoadingState, Modal } from "@pte/ui";
+import { useState, type ReactElement } from "react";
+import { Button, Checkbox, ErrorState, LoadingState, Modal } from "@pte/ui";
 import type { SkillFormulaVersionResponse } from "@pte/api-client";
 import { useSkillFormulaVersions } from "../api";
 import { useSkillFormulaText } from "../hooks/useSkillFormulaText";
@@ -22,6 +22,8 @@ export const ActivateFormulaDialog = ({
 }: ActivateFormulaDialogProps): ReactElement => {
   const { messages: M, format } = useSkillFormulaText();
   const versions = useSkillFormulaVersions();
+  // As on the rubric activation: the approver ticks that both formulas were read before the button works.
+  const [checked, setChecked] = useState(false);
   const active = versions.data?.find((version) => version.status === "ACTIVE");
   const sides = [
     ...(active ? [{ title: format("currentFormula", { name: active.name, versionNo: active.versionNo }), version: active }] : []),
@@ -32,12 +34,15 @@ export const ActivateFormulaDialog = ({
     <Modal open title={format("activateTitle", { name: candidate.name, versionNo: candidate.versionNo })} onClose={onClose} size="xl"
       isDismissDisabled={pending}
       footer={
-        <>
-          <Button variant="ghost" onClick={onClose} disabled={pending}>{M.cancel}</Button>
-          <Button isLoading={pending} disabled={!active || versions.isFetching} onClick={() => active && onConfirm(active.publicId)}>
-            {M.activate}
-          </Button>
-        </>
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <Checkbox label={M.confirmActivation} checked={checked} disabled={pending} onChange={(event) => setChecked(event.target.checked)} />
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" onClick={onClose} disabled={pending}>{M.cancel}</Button>
+            <Button isLoading={pending} disabled={!checked || !active || versions.isFetching} onClick={() => active && onConfirm(active.publicId)}>
+              {M.activate}
+            </Button>
+          </div>
+        </div>
       }>
       <div className="space-y-4">
         {versions.isLoading && <LoadingState rows={3} />}

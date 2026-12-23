@@ -63,7 +63,7 @@ export const TenantDetailModal = ({
           />
           <DetailItem
             label={messages.tenantDetailSeats}
-            value={`${tenant.seatsUsed} / ${tenant.seatsTotal === 0 ? messages.unmeteredSeats : tenant.seatsTotal}`}
+            value={tenant.seatsTotal === 0 ? messages.unmeteredSeats : tenant.seatsTotal}
           />
           <DetailItem label={messages.tenantDetailActivated} value={formatDate(tenant.activatedAt, locale)} />
           <DetailItem label={messages.tenantDetailExpires} value={formatDate(tenant.expiresAt, locale)} />
