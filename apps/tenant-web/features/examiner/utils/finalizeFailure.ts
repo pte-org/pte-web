@@ -34,5 +34,6 @@ export function getFinalizeFailureText(error: unknown, text: ExaminerWorkText, a
   if (message === "Work is already finalized") return text.FINALIZE_ALREADY;
   if (message.startsWith("Drafts handed over from the previous examiner")) return text.FINALIZE_CARRIED_OVER;
   if (message === "Session scores already published") return text.FINALIZE_PUBLISHED;
+  if (message === "Open grading issues must be resolved before finalizing") return text.BLOCK_OPEN_GRADING_ISSUES;
   return text.FINALIZE_FAILED;
 }

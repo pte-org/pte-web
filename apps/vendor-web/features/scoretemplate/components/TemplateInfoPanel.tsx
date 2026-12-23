@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import type { ScoreTemplateResponse } from "@pte/api-client";
+import { CEFR_MIX_LEVELS, type ScoreTemplateResponse } from "@pte/api-client";
 import { Badge, Chip, InfoPanel, Input, useLocale } from "@pte/ui";
 import { cefrTone } from "../../../lib/chipTones";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
@@ -11,7 +11,6 @@ import {
   SCORE_TEMPLATE_TEXT as RAW_SCORE_TEMPLATE_TEXT,
 } from "../constants";
 import { getDisplayStatus } from "../displayStatus";
-import { CEFR_MIX_LEVELS } from "../cefrMix";
 import { formatTemplateTimestamp } from "../templateInfo";
 
 interface TemplateInfoPanelProps {

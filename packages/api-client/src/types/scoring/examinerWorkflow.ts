@@ -107,7 +107,7 @@ export interface FinalizeExaminerWorkRequest {
 export interface ReportGradingIssueRequest {
   requestPublicId: string;
   expectedWorkVersion: number;
-  answerPublicId?: string | null;
+  answerPublicId: string;
   type: ExaminerGradingIssueType;
   description: string;
 }
@@ -115,6 +115,27 @@ export interface ReportGradingIssueRequest {
 export interface ResolveGradingIssueRequest {
   requestPublicId: string;
   resolution: string;
+}
+
+export interface WithdrawGradingIssueRequest {
+  requestPublicId: string;
+}
+
+/** One grading issue of a session as the host sees it; questionNumber is 1-based, null when no answer is named. */
+export interface HostGradingIssueResponse {
+  issuePublicId: string;
+  attemptPublicId: string;
+  answerPublicId: string | null;
+  studentPublicId: string | null;
+  studentName: string | null;
+  questionNumber: number | null;
+  examinerPublicId: string;
+  type: ExaminerGradingIssueType;
+  description: string;
+  status: ExaminerGradingIssueStatus;
+  reportedAt: string;
+  resolvedAt: string | null;
+  resolution: string | null;
 }
 
 export interface ExaminerGradingIssueResponse {

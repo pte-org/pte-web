@@ -192,7 +192,8 @@ export type ExaminerGradingOperation =
   | "REOPEN"
   | "REGRADE"
   | "REPORT_ISSUE"
-  | "RESOLVE_ISSUE";
+  | "RESOLVE_ISSUE"
+  | "WITHDRAW_ISSUE";
 
 export type ExaminerGradingIssueType =
   | "AUDIO_UNAVAILABLE"
@@ -200,7 +201,7 @@ export type ExaminerGradingIssueType =
   | "RESPONSE_DATA"
   | "OTHER";
 
-export type ExaminerGradingIssueStatus = "OPEN" | "RESOLVED";
+export type ExaminerGradingIssueStatus = "OPEN" | "RESOLVED" | "WITHDRAWN";
 
 
 export * from "./examinerWorkflow";

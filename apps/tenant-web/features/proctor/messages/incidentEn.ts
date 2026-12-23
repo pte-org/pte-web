@@ -78,11 +78,6 @@ export const INCIDENT_EN = {
   noteSaved: "Information added to the incident record.",
 
   hostTitle: "Handle incidents",
-  hostIntro:
-    "Reports from the proctors during the exam. Open a report to reply, update the outcome or hand it over.",
-  hostWorkflow: "Incident handling process",
-  hostFlow:
-    "New report → In progress → Resolved → Closed. A resolved incident can be reopened to keep working on it. A closed incident can no longer be edited.",
   hostUpdate: "Update handling",
   hostStatus: "Next status",
   hostNote: "Reply / handling note",

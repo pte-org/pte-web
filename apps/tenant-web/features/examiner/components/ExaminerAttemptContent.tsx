@@ -6,6 +6,7 @@ import { ExaminerMarkingToolbar } from "./ExaminerMarkingToolbar";
 import { PromptRenderer, ResponseRenderer } from "./AnswerContentRenderer";
 import { AiReferencePanel } from "./AiReferencePanel";
 import { DecisionPanel } from "./DecisionPanel";
+import { QuestionIssueLine } from "./QuestionIssueLine";
 import { BlindMarkingNotice } from "./BlindMarkingNotice";
 import { ExaminerColumn } from "./ExaminerColumn";
 import { PromptMeta } from "./PromptMeta";
@@ -23,7 +24,7 @@ interface ExaminerAttemptContentProps { state: ExaminerAttemptController }
 export const ExaminerAttemptContent = ({ state }: ExaminerAttemptContentProps): ReactElement => {
   const { T, query, answers, currentAnswer, setPromptMedia, setResponseMedia, handleApplyAiScore, activeDraft, handleTraitChange,
     handleGapReasonChange, carriedOverIds, isStale, promptMedia, responseMedia, handleScoreChange, handleCommentChange,
-    handleAcknowledgeStale, isSavingDraft } = state;
+    handleAcknowledgeStale, isSavingDraft, currentIssue, currentLocked, setWithdrawOpen } = state;
   const aiReveal = useAiReveal(currentAnswer ?? undefined, activeDraft?.traitScores);
   const { locale } = useLocale();
   const text = EXAMINER_TRAIT_TEXT[locale === "vi" ? "vi" : "en"];
@@ -63,7 +64,8 @@ export const ExaminerAttemptContent = ({ state }: ExaminerAttemptContentProps): 
       </ExaminerColumn>
 
       <ExaminerColumn title={text.colExaminer} tone="examiner">
-        <DecisionPanel answer={currentAnswer} showSaveAction={false} aiRevealed={aiReveal.revealed}
+        {currentIssue && <QuestionIssueLine issue={currentIssue} onWithdraw={() => setWithdrawOpen(true)} />}
+        <DecisionPanel locked={currentLocked} answer={currentAnswer} showSaveAction={false} aiRevealed={aiReveal.revealed}
           gapReasons={activeDraft?.aiGapReasons} onGapReasonChange={handleGapReasonChange}
           draftScore={activeDraft?.score ?? ""} traitScores={activeDraft?.traitScores} itemScore={activeDraft?.itemScore}
           scoreTrace={activeDraft?.scoreTrace} onTraitChange={handleTraitChange}

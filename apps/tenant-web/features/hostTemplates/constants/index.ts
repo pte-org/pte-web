@@ -86,6 +86,8 @@ export const EDITOR_TEXT = {
   INFO_UPDATED: "Updated",
   INFO_CEFR_MIX: "CEFR mix",
   INFO_CEFR_MIX_NONE: "Not set",
+  INFO_CEFR_TOTAL: "Total",
+  INFO_CEFR_INVALID: "Use whole numbers from 0 to 100 that add up to 100.",
   INFO_UNKNOWN: "Unknown",
   INFO_SYSTEM: "System",
   ACTIONS_LABEL: "Template actions",

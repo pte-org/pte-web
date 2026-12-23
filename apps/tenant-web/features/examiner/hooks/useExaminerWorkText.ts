@@ -62,6 +62,7 @@ export const useExaminerOperationBadges = (): Record<
       REGRADE: { label: H.OP_REGRADED, variant: "warning" },
       REPORT_ISSUE: { label: H.OP_ISSUE_REPORTED, variant: "danger" },
       RESOLVE_ISSUE: { label: H.OP_ISSUE_RESOLVED, variant: "success" },
+      WITHDRAW_ISSUE: { label: H.OP_ISSUE_WITHDRAWN, variant: "neutral" },
     }),
     [H],
   );
@@ -80,6 +81,8 @@ export const getExaminerBlockingText = (T: ExaminerWorkText, reason: string): st
       return T.BLOCK_EXCLUDED_FROM_COHORT;
     case "CARRIED_OVER_DRAFTS_UNCONFIRMED":
       return T.BLOCK_CARRIED_OVER_DRAFTS;
+    case "OPEN_GRADING_ISSUES":
+      return T.BLOCK_OPEN_GRADING_ISSUES;
     default:
       return reason;
   }

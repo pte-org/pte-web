@@ -17,7 +17,7 @@ export const ExaminerMarkingToolbar = ({ state }: ExaminerMarkingToolbarProps): 
   const machineReady = !answer?.rubric || answer.rubric.traits.filter((trait) => trait.useAiWhenNull).every((trait) =>
     draft?.traitScores?.[trait.key] != null ||
     answer.aiReference?.availability === "AVAILABLE" && answer.aiReference.rubricVersionPublicId === answer.rubric?.rubricVersionPublicId && answer.aiReference.traitScores?.[trait.key] !== undefined);
-  const canSave = Boolean(answer?.canFinalize && valid && machineReady && !state.isStale && state.promptMedia !== "failed" && state.responseMedia !== "failed" && state.promptMedia !== "loading" && state.responseMedia !== "loading");
+  const canSave = Boolean(!state.currentLocked && answer?.canFinalize && valid && machineReady && !state.isStale && state.promptMedia !== "failed" && state.responseMedia !== "failed" && state.promptMedia !== "loading" && state.responseMedia !== "loading");
   const needsSave = !saved && (draft?.isDirty || !draft?.savedAt);
   const saveAndNext = async (): Promise<void> => {
     if (await state.handleSaveClick()) {
