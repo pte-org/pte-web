@@ -30,7 +30,7 @@ export const NO_FILTERS: QuestionFilters = {
 export interface CefrCell {
   level: string;
   actual: number;
-  /** Null when the exam has no stored plan. */
+  /** Null when there is nothing to compare with: no stored plan, or questions without a level. */
   quota: number | null;
 }
 
@@ -54,7 +54,7 @@ export interface CefrShare {
   level: string;
   /** Whole percent; the shares of an exam add up to 100. */
   actual: number;
-  /** Percent the exam's own template asks for; null when it sets no mix. */
+  /** Percent the exam's own template asks for; null when it sets no mix or for questions without a level. */
   target: number | null;
 }
 
@@ -116,7 +116,7 @@ export const buildCefrMatrix = (
       cells: levels.map((level) => ({
         level,
         actual: ofSkill.filter((item) => levelOf(item) === level).length,
-        quota: hasPlan ? (quotas[skill]?.[level] ?? 0) : null,
+        quota: hasPlan && level !== UNCLASSIFIED ? (quotas[skill]?.[level] ?? 0) : null,
       })),
     };
   });
@@ -130,7 +130,7 @@ export const buildCefrMatrix = (
   const shares = levels.map((level, index) => ({
     level,
     actual: percents[index],
-    target: hasTarget ? (target[level] ?? 0) : null,
+    target: hasTarget && level !== UNCLASSIFIED ? (target[level] ?? 0) : null,
   }));
   return { levels, rows, hasPlan, offPlan, shares };
 };

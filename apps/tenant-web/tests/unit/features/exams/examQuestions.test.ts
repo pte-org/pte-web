@@ -61,6 +61,14 @@ describe("buildCefrMatrix", () => {
     ]);
   });
 
+  it("only counts questions without a level, since a template never asks for them", () => {
+    const matrix = buildCefrMatrix([item(0, { cefrLevel: null })], composition());
+
+    expect(matrix.rows[0].cells.at(-1)).toEqual({ level: UNCLASSIFIED, actual: 1, quota: null });
+    expect(matrix.shares.at(-1)).toEqual({ level: UNCLASSIFIED, actual: 100, target: null });
+    expect(matrix.offPlan).toBe(2);
+  });
+
   it("shows only the actual spread without a stored plan", () => {
     const matrix = buildCefrMatrix([item(0, { cefrLevel: null })], null);
 
