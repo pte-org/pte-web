@@ -168,7 +168,7 @@ export const EXAMINER_WORK_TEXT_VI: ExaminerWorkText = {
   ISSUE_GUIDANCE_LABEL: "Hướng dẫn",
   ISSUE_TILE_STATUS: "Có sự cố đang chờ host xử lý",
   WITHDRAW_TITLE: "Rút lại sự cố?",
-  WITHDRAW_DESC: "Câu {number} sẽ được mở khóa để chấm tiếp. Host vẫn thấy sự cố này ở mục \"Đã rút\".",
+  WITHDRAW_DESC: "Câu {number} sẽ được mở khóa để chấm tiếp. Sự cố này sẽ không còn trong danh sách chờ host xử lý.",
   WITHDRAW_CONFIRM: "Rút lại",
   WITHDRAWING: "Đang rút…",
   WITHDRAW_FAILED: "Không rút được sự cố. Vui lòng thử lại.",

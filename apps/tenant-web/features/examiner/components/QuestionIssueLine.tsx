@@ -24,7 +24,7 @@ export const QuestionIssueLine = ({ issue, onWithdraw }: QuestionIssueLineProps)
     <div role="status" className={open
       ? "mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-800"
       : "mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"}>
-      <span aria-hidden="true">{open ? "🔒" : "✓"}</span>
+      {open ? null : <span aria-hidden="true">✓</span>}
       {open ? <span className="font-medium">{T.ISSUE_PENDING_LINE}</span> : <span className="min-w-0 flex-1 truncate">
         <span className="font-medium">{T.ISSUE_RESOLVED_LINE}</span> “{issue.resolution}”</span>}
       <div className={open ? "ml-auto flex items-center gap-3" : "flex items-center gap-3"}>

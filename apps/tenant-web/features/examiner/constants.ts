@@ -199,7 +199,7 @@ export const EXAMINER_WORK_TEXT = {
   ISSUE_GUIDANCE_LABEL: "Guidance",
   ISSUE_TILE_STATUS: "Issue awaiting the Host",
   WITHDRAW_TITLE: "Withdraw this issue?",
-  WITHDRAW_DESC: "Question {number} will unlock so you can grade it. The Host still sees this issue under \"Withdrawn\".",
+  WITHDRAW_DESC: "Question {number} will unlock so you can grade it. The issue leaves the Host's list of issues to handle.",
   WITHDRAW_CONFIRM: "Withdraw",
   WITHDRAWING: "Withdrawing…",
   WITHDRAW_FAILED: "Could not withdraw the issue. Please try again.",
