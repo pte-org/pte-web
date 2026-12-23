@@ -17,6 +17,7 @@ export const PROCTOR_ASSIGNMENTS_QUERY_KEY = ["proctorAssignments"] as const;
 export const TENANT_USERS_QUERY_KEY = ["tenantUsers"] as const;
 export const SESSION_AVAILABILITY_QUERY_KEY = ["sessionAvailability"] as const;
 export const EXAM_PREVIEW_QUERY_KEY = ["examPreview"] as const;
+export const EXAM_ANSWER_KEY_QUERY_KEY = ["examAnswerKey"] as const;
 export const EXAMINER_ASSIGNMENT_ROSTER_QUERY_KEY = ["examinerAssignmentRoster"] as const;
 export const EXAMINER_DIRECTORY_QUERY_KEY = ["examinerAssignmentDirectory"] as const;
 /** Each student sits an exam once, as in the real test; the API refuses any other retry count. */

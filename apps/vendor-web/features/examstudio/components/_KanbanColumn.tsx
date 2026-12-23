@@ -52,6 +52,8 @@ interface KanbanColumnViewProps {
   lockedLabel: string;
   /** "Updated 3 hours ago" for a card; empty when the question carries no time. */
   updatedLabel: (question: Question) => string;
+  /** "Rejected: {reason}" on a draft a reviewer sent back, so its author sees what to fix. */
+  rejectedLabel: (reason: string) => string;
   onDragStart: (question: Question) => void;
   onDragEnd: () => void;
   onDropOn: (column: KanbanColumn) => void;
@@ -82,6 +84,7 @@ export const KanbanColumnView = ({
   verdict,
   lockedLabel,
   updatedLabel,
+  rejectedLabel,
   onDragStart,
   onDragEnd,
   onDropOn,
@@ -193,6 +196,13 @@ export const KanbanColumnView = ({
                   router.push(`${QUESTION_ROUTE}/${question.id}?from=${encodeURIComponent(here)}`),
               },
             ]}
+            note={
+              question.status === "draft" && question.rejectionReason?.trim() ? (
+                <span className="block rounded-md bg-[var(--blush-tint)] px-2 py-1 text-[var(--blush-action)]">
+                  {rejectedLabel(question.rejectionReason.trim())}
+                </span>
+              ) : undefined
+            }
             authorName={authorName(question.authorId)}
             meta={question.updatedAt ? updatedLabel(question) : undefined}
             actions={cardActions?.(question)}

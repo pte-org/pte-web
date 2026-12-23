@@ -114,6 +114,7 @@ export const EXTRA_RULES: readonly Rule[] = [
   fixed(["PlatformAuthorizationDenied"], "Platform-user management authorization denied.", "Từ chối quyền quản lý người dùng nền tảng", "Platform-user management was denied"),
   fixed(["SUBMITTED_FOR_APPROVAL"], "Submitted question for approval", "Gửi duyệt câu hỏi", "Submitted the question for approval"),
   fixed(["APPROVED"], "Approved question", "Duyệt câu hỏi", "Approved the question"),
+  fixed(["WITHDRAWN_TO_DRAFT"], "Withdrew question back to draft", "Rút câu hỏi về bản nháp", "Withdrew the question back to draft"),
   {
     actions: ["REJECTED_TO_DRAFT"],
     pattern: /^Rejected question: (.*)$/,

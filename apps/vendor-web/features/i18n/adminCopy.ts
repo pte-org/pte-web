@@ -1637,6 +1637,11 @@ const SCORE_TEMPLATE_FEEDBACK_VI: Record<string, string> = {
   "The draft is deleted for good. This cannot be undone.":
     "Bản nháp sẽ bị xóa vĩnh viễn và không thể khôi phục.",
   "Draft deleted": "Đã xóa bản nháp",
+  "Move to draft": "Đưa về bản nháp",
+  "Moved back to draft": "Đã đưa về bản nháp",
+  "Rejected: {reason}": "Bị từ chối: {reason}",
+  "A reviewer sent this question back": "Câu hỏi đã bị người duyệt trả về",
+  "Fix it, then submit it for approval again.": "Hãy sửa lại rồi gửi duyệt lần nữa.",
   "Delete the selected drafts?": "Xóa các bản nháp đã chọn?",
   "{count} draft questions, including drafts written by AI, are deleted for good. Only drafts can be deleted; submitted and approved questions are kept.":
     "{count} câu hỏi nháp, kể cả bản nháp do AI viết, sẽ bị xóa vĩnh viễn. Chỉ xóa được bản nháp; câu đã gửi duyệt hoặc đã duyệt được giữ lại.",
