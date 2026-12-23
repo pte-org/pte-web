@@ -45,7 +45,7 @@ const DEFAULT_LABEL_LIMIT = 3;
 /** Small dots still get a finger-sized target. */
 const MIN_HIT_RADIUS = 10;
 const HALO_TEXT =
-  "fill-[var(--ink-primary)] [paint-order:stroke] stroke-[var(--surface-subtle)] stroke-[5px]";
+  "fill-[var(--ink-primary)] [paint-order:stroke] stroke-[var(--surface-card)] stroke-[5px]";
 
 /**
  * Dot area is proportional to the value (square-root radius), so a province with 4x the tenants looks 4x,
@@ -67,7 +67,7 @@ const Archipelago = ({
   return (
     <g>
       {projected.map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r={2.5} className="fill-[var(--ink-muted)]" />
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={2.5} className="fill-[var(--action)]" />
       ))}
       <text
         x={Math.min(cx, MAP_WIDTH - LABEL_MARGIN)}
@@ -145,20 +145,20 @@ export const VietnamDotMap = ({
         width={MAP_WIDTH}
         height={MAP_HEIGHT}
         rx={16}
-        className="fill-[var(--surface-subtle)]"
+        className="fill-[var(--action-tint)]"
         onClick={() => setSelectedKey(null)}
       />
       <text
         x={MAP_WIDTH * 0.78}
         y={MAP_HEIGHT * 0.6}
         textAnchor="middle"
-        className="fill-[var(--ink-muted)] text-sm font-semibold italic"
+        className="fill-[var(--action)] text-sm opacity-60 font-semibold italic"
       >
         {labels.sea}
       </text>
       <path
         d={toPath(MAINLAND)}
-        className="fill-[var(--surface-muted)] stroke-[var(--shell-border)]"
+        className="fill-[var(--surface-card)] stroke-[var(--action)]"
         strokeWidth={2}
         strokeLinejoin="round"
       />
@@ -166,7 +166,7 @@ export const VietnamDotMap = ({
         cx={phuQuocX}
         cy={phuQuocY}
         r={4}
-        className="fill-[var(--surface-muted)] stroke-[var(--shell-border)]"
+        className="fill-[var(--surface-card)] stroke-[var(--action)]"
         strokeWidth={1.5}
       />
       <Archipelago points={HOANG_SA} label={labels.hoangSa} />
@@ -205,7 +205,7 @@ export const VietnamDotMap = ({
               r={radius}
               className={cn(
                 "fill-[var(--action)] transition-opacity group-hover:opacity-75 group-focus-visible:stroke-[var(--ink-primary)]",
-                isSelected ? "stroke-[var(--ink-primary)]" : "stroke-[var(--surface-subtle)]",
+                isSelected ? "stroke-[var(--ink-primary)]" : "stroke-[var(--surface-card)]",
               )}
               strokeWidth={isSelected ? 2.5 : 1.5}
             />
