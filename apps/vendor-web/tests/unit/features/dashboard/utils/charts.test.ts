@@ -67,6 +67,38 @@ describe("buildStatusDonutSlices", () => {
 });
 
 describe("buildOrgTypeDonutSlices", () => {
+  it("merges the registration spelling with the stored one and labels both", () => {
+    const slices = buildOrgTypeDonutSlices(
+      { "language-center": 68, school: 34, SCHOOL: 1, university: 21, other: 8, CENTER: 1 },
+      ADMIN_DASHBOARD_EN,
+    );
+
+    expect(slices.map((s) => [s.key, s.value])).toEqual([
+      ["LANGUAGE_CENTER", 68],
+      ["SCHOOL", 35],
+      ["UNIVERSITY", 21],
+      ["OTHER", 8],
+      ["CENTER", 1],
+    ]);
+    expect(slices.map((s) => s.label)).toEqual([
+      "Language Center",
+      "School",
+      "University",
+      "Other",
+      "Training Center",
+    ]);
+  });
+
+  it("never gives two slices the same colour while a free one is left", () => {
+    const slices = buildOrgTypeDonutSlices(
+      { UNIVERSITY: 9, COLLEGE: 8, ACADEMY: 7, SCHOOL: 6, ENTERPRISE: 5 },
+      ADMIN_DASHBOARD_EN,
+    );
+
+    expect(new Set(slices.map((s) => s.tone)).size).toBe(slices.length);
+    expect(slices[0].tone).toBe("brand");
+  });
+
   it("builds slices with translated labels and appropriate chart tones", () => {
     const byOrg = {
       UNIVERSITY: 20,
