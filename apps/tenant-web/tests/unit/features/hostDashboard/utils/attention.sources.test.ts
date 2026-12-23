@@ -10,13 +10,14 @@ const grading = (patch: Partial<{
   failedAnswers: number;
   closedSessionsAwaitingFinalisation: number;
   reportsAwaitingPublication: number;
+  sessionsAwaitingPublication: number;
 }> = {}) =>
   ok({
     pendingAnswers: 0,
     aiScoringAnswers: 0,
     failedAnswers: 0,
     closedSessionsAwaitingFinalisation: 0,
-    reportsAwaitingPublication: 0,
+    reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0,
     ...patch,
   });
 
@@ -57,7 +58,7 @@ describe("each needs-attention source on its own", () => {
     },
     {
       source: "reports awaiting publication",
-      patch: { grading: grading({ reportsAwaitingPublication: 9 }) },
+      patch: { grading: grading({ reportsAwaitingPublication: 9, sessionsAwaitingPublication: 9 }) },
       expected: { kind: "reportsAwaitingPublication", count: 9, unit: "count", tone: "info", href: HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_PUBLICATION") },
     },
     {

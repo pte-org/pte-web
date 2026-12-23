@@ -59,10 +59,11 @@ export function deriveAttention(
         href: HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_FINALISATION"),
       });
     }
-    if (grading.reportsAwaitingPublication > 0) {
+    // Counted in exams, like the finalisation item above: the host publishes an exam's reports together.
+    if (grading.sessionsAwaitingPublication > 0) {
       items.push({
         kind: "reportsAwaitingPublication",
-        count: grading.reportsAwaitingPublication,
+        count: grading.sessionsAwaitingPublication,
         unit: "count",
         tone: "info",
         href: HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_PUBLICATION"),

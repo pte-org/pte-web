@@ -74,7 +74,10 @@ export interface HostGradingData {
   aiScoringAnswers: number;
   failedAnswers: number;
   closedSessionsAwaitingFinalisation: number;
+  /** Unpublished reports, one per attempt. */
   reportsAwaitingPublication: number;
+  /** Exams with at least one unpublished report: what the host publishes. */
+  sessionsAwaitingPublication: number;
 }
 
 /** One usable subscription. `planName` and `planType` are null when the plan can no longer be resolved. */

@@ -39,7 +39,7 @@ const quiet = (): HostDashboardResponse =>
       aiScoringAnswers: 0,
       failedAnswers: 0,
       closedSessionsAwaitingFinalisation: 0,
-      reportsAwaitingPublication: 0,
+      reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0,
     }),
     subscription: ok({ current: [], nearestExpiryAt: null, daysToExpiry: null, expiringSoon: false }),
     quota: ok({ used: 10, limit: 100, remaining: 90 }),
@@ -56,7 +56,7 @@ describe("NeedsAttentionPanel items", () => {
       { title: "Subscription expiring soon", count: "7 days", href: "/host/billing" },
       { title: "Seat limit almost reached", count: "95%", href: "/host/billing" },
       { title: "Orders awaiting payment", count: "1", href: "/host/orders" },
-      { title: "Reports awaiting publication", count: "2", href: "/host/exams?grading=AWAITING_PUBLICATION" },
+      { title: "Exams awaiting report publication", count: "2", href: "/host/exams?grading=AWAITING_PUBLICATION" },
       { title: "Open support tickets", count: "2", href: "/host/support-tickets" },
     ]);
   });
@@ -69,23 +69,24 @@ describe("NeedsAttentionPanel items", () => {
   it.each([
     {
       source: "failed answers",
-      patch: { grading: ok({ pendingAnswers: 0, aiScoringAnswers: 0, failedAnswers: 4, closedSessionsAwaitingFinalisation: 0, reportsAwaitingPublication: 0 }) },
+      patch: { grading: ok({ pendingAnswers: 0, aiScoringAnswers: 0, failedAnswers: 4, closedSessionsAwaitingFinalisation: 0, reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0 }) },
       expected: [{ title: "Answers that failed to score", count: "4" }],
     },
     {
       source: "grading backlog (waiting plus AI scoring)",
-      patch: { grading: ok({ pendingAnswers: 3, aiScoringAnswers: 4, failedAnswers: 0, closedSessionsAwaitingFinalisation: 0, reportsAwaitingPublication: 0 }) },
+      patch: { grading: ok({ pendingAnswers: 3, aiScoringAnswers: 4, failedAnswers: 0, closedSessionsAwaitingFinalisation: 0, reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0 }) },
       expected: [{ title: "Answers waiting to be graded", count: "7" }],
     },
     {
       source: "sessions awaiting finalization",
-      patch: { grading: ok({ pendingAnswers: 0, aiScoringAnswers: 0, failedAnswers: 0, closedSessionsAwaitingFinalisation: 2, reportsAwaitingPublication: 0 }) },
+      patch: { grading: ok({ pendingAnswers: 0, aiScoringAnswers: 0, failedAnswers: 0, closedSessionsAwaitingFinalisation: 2, reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0 }) },
       expected: [{ title: "Closed sessions awaiting finalization", count: "2" }],
     },
     {
       source: "reports awaiting publication",
-      patch: { grading: ok({ pendingAnswers: 0, aiScoringAnswers: 0, failedAnswers: 0, closedSessionsAwaitingFinalisation: 0, reportsAwaitingPublication: 5 }) },
-      expected: [{ title: "Reports awaiting publication", count: "5" }],
+      patch: { grading: ok({ pendingAnswers: 0, aiScoringAnswers: 0, failedAnswers: 0, closedSessionsAwaitingFinalisation: 0, reportsAwaitingPublication: 9, sessionsAwaitingPublication: 2 }) },
+      // Nine reports in two exams: the to-do item counts the exams.
+      expected: [{ title: "Exams awaiting report publication", count: "2" }],
     },
     {
       source: "subscription expiring soon",
@@ -152,7 +153,7 @@ describe("NeedsAttentionPanel items", () => {
 
 describe("NeedsAttentionPanel with unavailable sources", () => {
   const SOURCES = [
-    { source: "grading", hidden: ["Answers that failed to score", "Answers waiting to be graded", "Closed sessions awaiting finalization", "Reports awaiting publication"] },
+    { source: "grading", hidden: ["Answers that failed to score", "Answers waiting to be graded", "Closed sessions awaiting finalization", "Exams awaiting report publication"] },
     { source: "subscription", hidden: ["Subscription expiring soon"] },
     { source: "quota", hidden: ["Seat limit almost reached"] },
     { source: "support", hidden: ["Open support tickets"] },

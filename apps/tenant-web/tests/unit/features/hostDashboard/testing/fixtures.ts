@@ -64,7 +64,7 @@ export function makeDashboard(overrides: Partial<HostDashboardResponse> = {}): H
       aiScoringAnswers: 1,
       failedAnswers: 2,
       closedSessionsAwaitingFinalisation: 1,
-      reportsAwaitingPublication: 2,
+      reportsAwaitingPublication: 2, sessionsAwaitingPublication: 2,
     }),
     subscription: ok({
       current: [
