@@ -60,6 +60,18 @@ const CurrencyCard = ({
     </div>
   );
 
+  const chart = (
+    <TrendBarChart
+      data={chartData}
+      series={series}
+      chartClassName={isSingle ? "h-56" : "h-52"}
+      ariaLabel={`${curr.currency} ${messages.revenueTitle}`}
+      emptyLabel={messages.revenueEmpty}
+      partialLabel={messages.growthPartial}
+      valueFormatter={(val) => formatCurrency(val, curr.currency, locale)}
+    />
+  );
+
   if (isSingle) {
     return (
       <div
@@ -80,15 +92,7 @@ const CurrencyCard = ({
         </div>
 
         <div className="min-w-0 flex-1">
-          <TrendBarChart
-            data={chartData}
-            series={series}
-            chartClassName="h-56"
-            ariaLabel={`${curr.currency} ${messages.revenueTitle}`}
-            emptyLabel={messages.revenueEmpty}
-            partialLabel={messages.growthPartial}
-            valueFormatter={(val) => formatCurrency(val, curr.currency, locale)}
-          />
+          {chart}
         </div>
       </div>
     );
@@ -114,15 +118,7 @@ const CurrencyCard = ({
       <p className="text-xs text-[var(--ink-secondary)]">{paidOrdersText}</p>
 
       <div className="min-w-0">
-        <TrendBarChart
-          data={chartData}
-          series={series}
-          chartClassName="h-52"
-          ariaLabel={`${curr.currency} ${messages.revenueTitle}`}
-          emptyLabel={messages.revenueEmpty}
-          partialLabel={messages.growthPartial}
-          valueFormatter={(val) => formatCurrency(val, curr.currency, locale)}
-        />
+        {chart}
       </div>
     </div>
   );
