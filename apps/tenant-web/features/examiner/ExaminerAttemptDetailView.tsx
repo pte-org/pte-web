@@ -34,7 +34,9 @@ export const ExaminerAttemptDetailView = (props: { sessionPublicId: string; atte
         }
         actions={<div className="flex items-center gap-2">
           <QuestionListButton state={state} />
-          <Button variant="primary" size="sm" className="whitespace-nowrap" onClick={() => setReportIssueOpen(true)}>
+          {/* The API rejects issues on finalized work, so the button is greyed out once the work is finalized. */}
+          <Button variant="primary" size="sm" className="whitespace-nowrap"
+            disabled={workflow?.status === "COMPLETED"} onClick={() => setReportIssueOpen(true)}>
             {T.REPORT_ISSUE}
           </Button>
           {workflow?.canFinalize && (
