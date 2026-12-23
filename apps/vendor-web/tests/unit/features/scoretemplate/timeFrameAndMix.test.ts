@@ -4,7 +4,7 @@ import {
   isValidMix,
   mixToDraft,
   mixTotal,
-} from "../../../../features/scoretemplate/cefrMix";
+} from "@pte/api-client";
 import {
   checkTimeFrame,
   draftToTimeFrame,
