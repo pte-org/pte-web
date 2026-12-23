@@ -8,6 +8,7 @@ import { useDeleteQuestion } from "@/features/questionbank/api";
 import type { Question } from "@/features/questionbank/types";
 import { EXAM_STUDIO_TEXT } from "../constants";
 import { nextQuickStep, ownershipVerdict, type KanbanActor, type KanbanColumn } from "../kanbanTransitions";
+import { KanbanRejectAction } from "./_KanbanRejectAction";
 
 interface KanbanCardActionsProps {
   question: Question;
@@ -20,7 +21,7 @@ interface KanbanCardActionsProps {
 // The card opens the question on a click, so a click on one of its buttons must not reach it.
 const stop = (event: MouseEvent): void => event.stopPropagation();
 
-/** One-click versions of the board's drags: the card's next lifecycle step, and deleting a draft. */
+/** One-click versions of the board's drags: the card's next lifecycle step, rejecting a pending one, and deleting a draft. */
 export const KanbanCardActions = ({ question, actor, isMoving, onMove }: KanbanCardActionsProps): ReactElement | null => {
   const text = useAdminCopy(EXAM_STUDIO_TEXT);
   const { showToast } = useToast();
@@ -32,7 +33,10 @@ export const KanbanCardActions = ({ question, actor, isMoving, onMove }: KanbanC
     question.status === "draft" &&
     question.canDeleteDraft === true &&
     ownershipVerdict("author", question.authorId, actor) === "allowed";
-  if (!step && !canDelete) return null;
+  // Rejecting is a review: the same people who may approve it, so never the author themselves.
+  const canReject =
+    question.status === "pending_approval" && ownershipVerdict("review", question.authorId, actor) === "allowed";
+  if (!step && !canDelete && !canReject) return null;
   const stepLabel = { pending: text.SUBMIT_APPROVAL, approved: text.APPROVE, archived: text.QUICK_ARCHIVE, draft: "" }[
     step ?? "draft"
   ];
@@ -53,6 +57,7 @@ export const KanbanCardActions = ({ question, actor, isMoving, onMove }: KanbanC
           {stepLabel}
         </Button>
       )}
+      {canReject && <KanbanRejectAction question={question} isDisabled={isMoving} />}
       {canDelete && (
         <Button size="sm" variant="danger" appearance="outline" onClick={() => setConfirming(true)}>
           {text.QUICK_DELETE}
