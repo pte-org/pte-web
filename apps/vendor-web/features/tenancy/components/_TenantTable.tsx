@@ -12,15 +12,20 @@ import {
   LicenseIcon,
   type DataTableColumn,
 } from "@pte/ui";
+import { toOrganizationType } from "@pte/api-client";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useAdminSearchText } from "@/features/i18n/adminSearchCopy";
 import {
-  ORGANIZATION_TYPE_OPTIONS as RAW_ORGANIZATION_TYPE_OPTIONS,
   TENANCY_TEXT as RAW_TENANCY_TEXT,
   TENANT_STATUS_LABELS as RAW_TENANT_STATUS_LABELS,
   TENANT_STATUS_VARIANT,
   TENANT_TABLE_HEADERS as RAW_TENANT_TABLE_HEADERS,
 } from "../constants";
+import {
+  ORGANIZATION_TYPE_LABELS,
+  ORGANIZATION_TYPE_OPTIONS,
+  organizationTypeLabel,
+} from "../organizationType";
 import type { Tenant } from "../types";
 
 interface TenantTableProps {
@@ -42,21 +47,16 @@ export const TenantTable = ({
   const H = useAdminCopy(RAW_TENANT_TABLE_HEADERS);
   const T = useAdminCopy(RAW_TENANCY_TEXT);
   const searchText = useAdminSearchText("tenants");
-  const organizationTypeOptions = useAdminCopy(RAW_ORGANIZATION_TYPE_OPTIONS);
+  const organizationTypeLabels = useAdminCopy(ORGANIZATION_TYPE_LABELS);
   const statusLabels = useAdminCopy(RAW_TENANT_STATUS_LABELS);
   const organizationTypeFilterOptions = useAdminCopy([
     { value: "", label: "All organization types" },
-    ...RAW_ORGANIZATION_TYPE_OPTIONS.map((option) => ({
-      value: option.value,
-      label: option.label,
-    })),
+    ...ORGANIZATION_TYPE_OPTIONS,
   ]);
   const statusFilterOptions = useAdminCopy([
     { value: "", label: "All statuses" },
     ...Object.entries(RAW_TENANT_STATUS_LABELS).map(([value, label]) => ({ value, label })),
   ]);
-  const organizationTypeLabel = (value: string): string =>
-    organizationTypeOptions.find((option) => option.value === value)?.label ?? value;
   const router = useRouter();
 
   const columns: DataTableColumn<Tenant>[] = [
@@ -75,8 +75,8 @@ export const TenantTable = ({
       key: "organizationType",
       header: H.TYPE,
       filterOptions: organizationTypeFilterOptions,
-      filterAccessor: (tenant) => tenant.organizationType,
-      cell: (tenant) => organizationTypeLabel(tenant.organizationType),
+      filterAccessor: (tenant) => toOrganizationType(tenant.organizationType),
+      cell: (tenant) => organizationTypeLabel(tenant.organizationType, organizationTypeLabels),
       className: "whitespace-nowrap text-slate-500",
     },
     {

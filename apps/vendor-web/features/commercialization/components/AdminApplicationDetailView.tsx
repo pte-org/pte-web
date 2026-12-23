@@ -22,6 +22,7 @@ import { ApplicationInfoSections } from "./ApplicationInfoSections";
 import { CommercialStatusBadge } from "./CommercialStatusBadge";
 import { RejectApplicationDialog } from "./RejectApplicationDialog";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
+import { ORGANIZATION_TYPE_LABELS } from "@/features/tenancy/organizationType";
 
 interface AdminApplicationDetailViewProps {
   applicationId: string;
@@ -33,13 +34,7 @@ const AdminApplicationDetailContent = ({
   applicationId,
 }: AdminApplicationDetailViewProps): ReactElement => {
   const T = useAdminCopy(RAW_ADMIN_APPLICATION_DETAIL_TEXT);
-  // Values the public registration form submits; unknown ones fall back to the raw value.
-  const organizationTypeLabels = useAdminCopy({
-    school: "School",
-    university: "University",
-    "language-center": "Language center",
-    other: "Other",
-  });
+  const organizationTypeLabels = useAdminCopy(ORGANIZATION_TYPE_LABELS);
   const applicationQuery = useApplicationQuery(applicationId);
   const pathname = usePathname();
   useDashboardBreadcrumbLabel(pathname, applicationQuery.data?.orgName);

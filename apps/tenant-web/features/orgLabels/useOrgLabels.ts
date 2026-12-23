@@ -1,5 +1,6 @@
 "use client";
 
+import { toOrganizationType } from "@pte/api-client";
 import { useCurrentUser } from "@/features/auth/api";
 import {
   DEFAULT_ORG_TYPE_FAMILY,
@@ -18,7 +19,7 @@ export function useOrgLabels(): OrgLabels {
   const { data, isLoading } = useCurrentUser();
   const organizationType = data?.organizationType;
   const family = organizationType
-    ? (ORG_TYPE_FAMILY_MAP[organizationType] ?? DEFAULT_ORG_TYPE_FAMILY)
+    ? ORG_TYPE_FAMILY_MAP[toOrganizationType(organizationType)]
     : DEFAULT_ORG_TYPE_FAMILY;
 
   return { ...ORG_LABEL_DICTIONARY[family], isLoading };
