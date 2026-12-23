@@ -67,59 +67,17 @@ describe("buildStatusDonutSlices", () => {
 });
 
 describe("buildOrgTypeDonutSlices", () => {
-  it("merges the registration spelling with the stored one and labels both", () => {
+  it("merges every stored spelling and retired kind into the three offered types", () => {
     const slices = buildOrgTypeDonutSlices(
-      { "language-center": 68, school: 34, SCHOOL: 1, university: 21, other: 8, CENTER: 1 },
+      { "language-center": 68, school: 34, SCHOOL: 1, university: 21, other: 8, CENTER: 1, ENTERPRISE: 0 },
       ADMIN_DASHBOARD_EN,
     );
 
-    expect(slices.map((s) => [s.key, s.value])).toEqual([
-      ["LANGUAGE_CENTER", 68],
-      ["SCHOOL", 35],
-      ["UNIVERSITY", 21],
-      ["OTHER", 8],
-      ["CENTER", 1],
+    expect(slices).toEqual([
+      { key: "TRAINING_CENTER", label: "Training Center", value: 77, tone: "success" },
+      { key: "SCHOOL", label: "School", value: 35, tone: "info" },
+      { key: "UNIVERSITY", label: "University", value: 21, tone: "brand" },
     ]);
-    expect(slices.map((s) => s.label)).toEqual([
-      "Language Center",
-      "School",
-      "University",
-      "Other",
-      "Training Center",
-    ]);
-  });
-
-  it("never gives two slices the same colour while a free one is left", () => {
-    const slices = buildOrgTypeDonutSlices(
-      { UNIVERSITY: 9, COLLEGE: 8, ACADEMY: 7, SCHOOL: 6, ENTERPRISE: 5 },
-      ADMIN_DASHBOARD_EN,
-    );
-
-    expect(new Set(slices.map((s) => s.tone)).size).toBe(slices.length);
-    expect(slices[0].tone).toBe("brand");
-  });
-
-  it("builds slices with translated labels and appropriate chart tones", () => {
-    const byOrg = {
-      UNIVERSITY: 20,
-      LANGUAGE_CENTER: 10,
-      ACADEMY: 0,
-    };
-    const slices = buildOrgTypeDonutSlices(byOrg, ADMIN_DASHBOARD_EN);
-
-    expect(slices.length).toBe(2);
-    expect(slices[0]).toMatchObject({
-      key: "UNIVERSITY",
-      label: ADMIN_DASHBOARD_EN.orgTypeUNIVERSITY,
-      value: 20,
-      tone: "brand",
-    });
-    expect(slices[1]).toMatchObject({
-      key: "LANGUAGE_CENTER",
-      label: ADMIN_DASHBOARD_EN.orgTypeLANGUAGE_CENTER,
-      value: 10,
-      tone: "success",
-    });
   });
 });
 

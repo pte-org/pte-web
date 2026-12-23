@@ -188,10 +188,9 @@ export const REGISTRATION_TEXT = {
 export type RegistrationText = { [Key in keyof typeof REGISTRATION_TEXT]: string };
 
 export const REGISTRATION_ORGANIZATION_TYPES = [
-  { label: "School", value: "school" },
-  { label: "Language center", value: "language-center" },
-  { label: "University", value: "university" },
-  { label: "Other", value: "other" },
+  { label: "Training center", value: "TRAINING_CENTER" },
+  { label: "School", value: "SCHOOL" },
+  { label: "University", value: "UNIVERSITY" },
 ];
 
 export const FORGOT_PASSWORD_TEXT: ForgotPasswordFormText = {

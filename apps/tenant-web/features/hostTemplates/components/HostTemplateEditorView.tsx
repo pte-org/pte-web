@@ -41,6 +41,7 @@ import {
 import { applyVisibleOrder } from "@pte/api-client";
 import { BalanceWeightsDialog } from "./BalanceWeightsDialog";
 import { partTimesOf, partTimesPayload } from "../utils/partTimes";
+import { cefrMixOf, cefrMixPayload, isCefrMixChanged, isCefrMixInvalid } from "../utils/cefrMix";
 import { HostTemplateDurationSummary } from "./HostTemplateDurationSummary";
 import { HostTemplateBadges, HostTemplateInfoPanel } from "./HostTemplateInfoPanel";
 import { TemplateItemsEditor } from "./TemplateItemsEditor";
@@ -95,6 +96,8 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
     toEditableItems(template.items),
   );
   const [partTimes, setPartTimes] = useState(() => partTimesOf(template));
+  const [cefrMix, setCefrMix] = useState(() => cefrMixOf(template));
+  const cefrMixInvalid = isCefrMixInvalid(cefrMix, template);
   const [balanceOpen, setBalanceOpen] = useState(false);
   const [activateOpen, setActivateOpen] = useState(false);
 
@@ -135,8 +138,9 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
     () =>
       name !== template.name ||
       JSON.stringify(partTimes) !== JSON.stringify(partTimesOf(template)) ||
+      isCefrMixChanged(cefrMix, template) ||
       JSON.stringify(items) !== JSON.stringify(toEditableItems(template.items)),
-    [name, items, partTimes, template],
+    [name, items, partTimes, cefrMix, template],
   );
   const canSave = editable && dirty && items.length > 0 && name.trim().length > 0;
 
@@ -152,6 +156,10 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
       showToast(`${text.COUNTS_INVALID} ${badCounts.join(", ")}`, { tone: "error" });
       return;
     }
+    if (cefrMixInvalid) {
+      showToast(text.INFO_CEFR_INVALID, { tone: "error" });
+      return;
+    }
     const badSkills = totals.filter((entry) => !entry.ok).map((entry) => skillLabels[entry.skill]);
     if (badSkills.length > 0 || !areWeightsValid(totals)) {
       const message =
@@ -162,7 +170,13 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
       return;
     }
     save.mutate(
-      { name: name.trim(), items, templatePolicy: template.templatePolicy, ...partTimesPayload(partTimes) },
+      {
+        name: name.trim(),
+        items,
+        templatePolicy: template.templatePolicy,
+        ...partTimesPayload(partTimes),
+        ...cefrMixPayload(cefrMix, template),
+      },
       { onSuccess: () => { showToast(text.SAVED, { tone: "success" }); onSaved?.(); } },
     );
   };
@@ -235,7 +249,16 @@ const EditorBody = ({ template, isDefault, baseItems }: EditorBodyProps): ReactE
         onTimeChange={(key, field, seconds) => setItems((current) => setTime(current, key, field, seconds))}
         sidePanel={
           <>
-            <HostTemplateInfoPanel template={template} editable={editable} name={name} onNameChange={setName} hideIdentity={!editable} />
+            <HostTemplateInfoPanel
+              template={template}
+              editable={editable}
+              name={name}
+              onNameChange={setName}
+              hideIdentity={!editable}
+              cefrMix={editable ? cefrMix : undefined}
+              onCefrMixChange={editable ? setCefrMix : undefined}
+              cefrMixInvalid={cefrMixInvalid}
+            />
             {!isDefault && (
               <HostTemplateDurationSummary
                 parts={feasibility.data?.parts}

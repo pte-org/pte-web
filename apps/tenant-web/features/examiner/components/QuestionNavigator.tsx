@@ -13,6 +13,8 @@ interface QuestionNavigatorProps {
   currentIndex: number;
   drafts: Record<string, DraftEntry>;
   carriedOverIds: ReadonlySet<string>;
+  /** Questions with an open issue, shown ahead of every other status. */
+  openIssueAnswerIds?: ReadonlySet<string>;
   onSelectIndex: (index: number) => void;
 }
 
@@ -21,7 +23,8 @@ type Filter = (typeof FILTERS)[number];
 const isFilter = (value: string): value is Filter => FILTERS.some((filter) => filter === value);
 
 const statusOf = (answer: ExaminerAnswerDetailResponse, draft: DraftEntry | undefined,
-  carriedOver: boolean): QuestionStatus => {
+  carriedOver: boolean, hasOpenIssue: boolean): QuestionStatus => {
+  if (hasOpenIssue) return "issue";
   if (carriedOver && answer.myScore === null) return "carried";
   if (answer.myScore !== null || answer.decision !== null) return "saved";
   if (draft?.score.trim() || draft?.savedAt) return "draft";
@@ -33,12 +36,13 @@ const statusOf = (answer: ExaminerAnswerDetailResponse, draft: DraftEntry | unde
  * popup; a filter narrows the grid to the questions still to mark.
  */
 export const QuestionNavigator = ({
-  answers, currentIndex, drafts, carriedOverIds, onSelectIndex, disabled = false,
+  answers, currentIndex, drafts, carriedOverIds, openIssueAnswerIds, onSelectIndex, disabled = false,
 }: QuestionNavigatorProps): ReactElement => {
   const T = useExaminerWorkText();
   const [filter, setFilter] = useState<Filter>("all");
   const entries = answers.map((answer, index) => ({ answer, index,
-    status: statusOf(answer, drafts[answer.answerPublicId], carriedOverIds.has(answer.answerPublicId)) }));
+    status: statusOf(answer, drafts[answer.answerPublicId], carriedOverIds.has(answer.answerPublicId),
+      openIssueAnswerIds?.has(answer.answerPublicId) ?? false) }));
   const doneCount = entries.filter((entry) => entry.status === "saved").length;
   const visible = entries.filter((entry) => filter === "all" || (filter === "done") === (entry.status === "saved"));
   const sections = [...new Set(visible.map((entry) => entry.answer.prompt.section))];

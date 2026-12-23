@@ -4,6 +4,7 @@ import {
   DEFAULT_PAGE_SIZE,
   closeTicket,
   getTicket,
+  listReportedQuestions,
   listTickets,
   submitTicket,
   type PagedResult,
@@ -62,6 +63,15 @@ export function useSubmitTicket(): UseMutationResult<
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: SUPPORT_TICKETS_QUERY_KEY });
     },
+  });
+}
+
+/** Sits under the ticket key, so reporting a question or closing a ticket refreshes it. */
+export function useReportedQuestions(enabled: boolean): UseQueryResult<string[]> {
+  return useQuery({
+    queryKey: [...SUPPORT_TICKETS_QUERY_KEY, "reported-questions"],
+    queryFn: () => listReportedQuestions(apiClient),
+    enabled,
   });
 }
 

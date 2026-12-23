@@ -130,6 +130,14 @@ export function rejectQuestion(
   });
 }
 
+/** The author takes their own pending question back to Draft; no reviewer or reason is involved. */
+export function withdrawQuestion(client: ApiClient, id: string): Promise<QuestionResponse> {
+  return client.request<QuestionResponse>(QUESTION_ENDPOINTS.status(id), {
+    method: "PATCH",
+    body: { action: "WITHDRAW" },
+  });
+}
+
 export function publishQuestion(client: ApiClient, id: string): Promise<QuestionResponse> {
   return client.request<QuestionResponse>(QUESTION_ENDPOINTS.status(id), {
     method: "PATCH",

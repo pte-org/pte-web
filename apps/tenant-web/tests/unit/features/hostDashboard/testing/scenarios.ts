@@ -109,7 +109,7 @@ export function zeroDashboard(): HostDashboardResponse {
       aiScoringAnswers: 0,
       failedAnswers: 0,
       closedSessionsAwaitingFinalisation: 0,
-      reportsAwaitingPublication: 0,
+      reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0,
     }),
     subscription: ok({ current: [], nearestExpiryAt: null, daysToExpiry: null, expiringSoon: false }),
     billing: ok({ pendingOrders: 0 }),

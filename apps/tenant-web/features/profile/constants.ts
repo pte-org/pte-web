@@ -59,7 +59,7 @@ export const PROFILE_TEXT = {
   },
   organizationTypes: {
     SCHOOL: "School",
-    CENTER: "Center",
+    TRAINING_CENTER: "Training center",
     UNIVERSITY: "University",
   },
   facilityTypes: {
@@ -90,9 +90,9 @@ export const PROFILE_LABEL_KEYS = {
       key: "tenant.profile.organizationTypes.school",
       fallback: PROFILE_TEXT.organizationTypes.SCHOOL,
     },
-    CENTER: {
+    TRAINING_CENTER: {
       key: "tenant.profile.organizationTypes.center",
-      fallback: PROFILE_TEXT.organizationTypes.CENTER,
+      fallback: PROFILE_TEXT.organizationTypes.TRAINING_CENTER,
     },
     UNIVERSITY: {
       key: "tenant.profile.organizationTypes.university",

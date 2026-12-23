@@ -7,6 +7,7 @@ import {
   getExaminerGuidelines,
   getExaminerHistory,
   getExaminerIssues,
+  withdrawExaminerIssue,
   getExaminerReports,
   listExaminerSessions,
   listExaminerWork,
@@ -247,6 +248,32 @@ export function useReportExaminerIssue(sessionPublicId: string, attemptPublicId:
   return useMutation({
     mutationFn: (payload: ReportGradingIssueRequest) =>
       reportExaminerIssue(apiClient, sessionPublicId, attemptPublicId, payload),
+    onSuccess: async () => {
+      if (tenantId && actorId) {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: EXAMINER_QUERY_KEYS.issues(tenantId, actorId, sessionPublicId, attemptPublicId),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: EXAMINER_QUERY_KEYS.attempt(tenantId, actorId, sessionPublicId, attemptPublicId),
+          }),
+        ]);
+      }
+    },
+  });
+}
+
+/** The examiner takes back one of their own open issues; the question unlocks once issues and workflow refresh. */
+export function useWithdrawExaminerIssue(sessionPublicId: string, attemptPublicId: string) {
+  const queryClient = useQueryClient();
+  const { session } = useSessionManager();
+  const tenantId = session?.tenantId;
+  const actorId = session ? decodeAccessTokenClaims(session.accessToken)?.sub : undefined;
+
+  return useMutation({
+    mutationFn: (issuePublicId: string) =>
+      withdrawExaminerIssue(apiClient, sessionPublicId, attemptPublicId, issuePublicId,
+        { requestPublicId: crypto.randomUUID() }),
     onSuccess: async () => {
       if (tenantId && actorId) {
         await Promise.all([

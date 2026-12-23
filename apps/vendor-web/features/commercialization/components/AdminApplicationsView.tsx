@@ -9,6 +9,7 @@ import { ADMIN_APPLICATIONS_TEXT as RAW_ADMIN_APPLICATIONS_TEXT } from "../const
 import { CommercialStatusBadge } from "./CommercialStatusBadge";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import { useAdminSearchText } from "@/features/i18n/adminSearchCopy";
+import { ORGANIZATION_TYPE_LABELS, organizationTypeLabel } from "@/features/tenancy/organizationType";
 
 export const AdminApplicationsView = (): ReactElement => {
   const T = useAdminCopy(RAW_ADMIN_APPLICATIONS_TEXT);
@@ -19,12 +20,7 @@ export const AdminApplicationsView = (): ReactElement => {
     { label: "Approved", value: "APPROVED" },
     { label: "Rejected", value: "REJECTED" },
   ]);
-  const organizationTypeLabels = useAdminCopy({
-    SCHOOL: "School",
-    UNIVERSITY: "University",
-    TRAINING_CENTER: "Training Center",
-    CORPORATE: "Corporate",
-  });
+  const organizationTypeLabels = useAdminCopy(ORGANIZATION_TYPE_LABELS);
   const router = useRouter();
   const { data: applications = [], isLoading, isError, refetch } = useApplicationsQuery();
   const columns = [
@@ -54,9 +50,10 @@ export const AdminApplicationsView = (): ReactElement => {
     {
       key: "type",
       header: T.COLUMN_TYPE,
-      filterAccessor: (row: TenantApplicationResponse) => row.orgType,
+      filterAccessor: (row: TenantApplicationResponse) =>
+        organizationTypeLabel(row.orgType, organizationTypeLabels),
       cell: (row: TenantApplicationResponse) =>
-        organizationTypeLabels[row.orgType as keyof typeof organizationTypeLabels] ?? row.orgType,
+        organizationTypeLabel(row.orgType, organizationTypeLabels),
     },
     {
       key: "taxCode",

@@ -192,7 +192,7 @@ describe("dashboard requests through the real client", () => {
           aiScoringAnswers: 1,
           failedAnswers: 0,
           closedSessionsAwaitingFinalisation: 1,
-          reportsAwaitingPublication: 2,
+          reportsAwaitingPublication: 2, sessionsAwaitingPublication: 2,
         },
       },
       subscription: {

@@ -105,7 +105,7 @@ export const HOST_DASHBOARD_VI: HostDashboardMessages = {
   attentionGradingFailed: "Bài làm chấm điểm thất bại",
   attentionGradingBacklog: "Bài làm đang chờ chấm",
   attentionAwaitingFinalisation: "Kỳ thi đã đóng chờ chốt kết quả",
-  attentionReports: "Báo cáo chờ công bố",
+  attentionReports: "Kỳ thi chờ công bố báo cáo",
   attentionSubscriptionExpiring: "Gói đăng ký sắp hết hạn",
   attentionSeatsNearLimit: "Sắp hết chỗ học viên",
   attentionOpenTickets: "Yêu cầu hỗ trợ đang mở",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { OrganizationResponse } from "@pte/api-client";
+import { toOrganizationType, type OrganizationResponse } from "@pte/api-client";
 import {
   Badge,
   Button,
@@ -59,7 +59,7 @@ const OrganizationDetails = ({
         {
           label: t("tenant.profile.organization.type", PROFILE_TEXT.organization.type),
           value: getLocalizedValue(
-            organizationType,
+            organizationType && toOrganizationType(organizationType),
             PROFILE_LABEL_KEYS.organizationTypes,
             t,
             emptyValue,

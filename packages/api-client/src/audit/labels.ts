@@ -82,6 +82,7 @@ export const AUDIT_ACTION_LABELS: Record<string, AuditWord> = {
   SUBMITTED_FOR_APPROVAL: { en: "Submitted for approval", vi: "Đã gửi duyệt" },
   APPROVED: { en: "Approved", vi: "Đã duyệt" },
   REJECTED_TO_DRAFT: { en: "Returned to draft", vi: "Đã trả về bản nháp" },
+  WITHDRAWN_TO_DRAFT: { en: "Withdrawn to draft", vi: "Đã rút về bản nháp" },
   REVISION_CREATED: { en: "Revision created", vi: "Đã tạo phiên bản chỉnh sửa" },
   UNARCHIVED: { en: "Restored to draft", vi: "Đã khôi phục về bản nháp" },
   RETIRED: { en: "Retired", vi: "Đã ngừng sử dụng" },

@@ -11,12 +11,33 @@ export * from "./answers";
 // react-query cache-key roots — named constants per this repo's established
 // convention (avoids raw-string query-key drift/collisions).
 export const SESSIONS_QUERY_KEY = ["sessions"] as const;
+export const EXAM_GRADING_QUERY_KEY = ["sessions", "grading-stages"] as const;
+
+/** Fallback copy for the exam list's grading column and filter; the translations live under `tenant.examGrading`. */
+export const EXAM_GRADING_TEXT = {
+  COLUMN: "Grading",
+  ALL: "All grading stages",
+  FAILED: "Scoring failed",
+  SCORING: "Scoring",
+  AWAITING_FINALISATION: "Awaiting finalisation",
+  AWAITING_PUBLICATION: "Awaiting publication",
+  DONE: "Completed",
+} as const;
+
+export const EXAM_GRADING_VARIANT = {
+  FAILED: "danger",
+  SCORING: "warning",
+  AWAITING_FINALISATION: "warning",
+  AWAITING_PUBLICATION: "info",
+  DONE: "success",
+} as const;
 export const SESSION_QUERY_KEY = ["session"] as const;
 export const ENROLLMENTS_QUERY_KEY = ["enrollments"] as const;
 export const PROCTOR_ASSIGNMENTS_QUERY_KEY = ["proctorAssignments"] as const;
 export const TENANT_USERS_QUERY_KEY = ["tenantUsers"] as const;
 export const SESSION_AVAILABILITY_QUERY_KEY = ["sessionAvailability"] as const;
 export const EXAM_PREVIEW_QUERY_KEY = ["examPreview"] as const;
+export const EXAM_ANSWER_KEY_QUERY_KEY = ["examAnswerKey"] as const;
 export const EXAMINER_ASSIGNMENT_ROSTER_QUERY_KEY = ["examinerAssignmentRoster"] as const;
 export const EXAMINER_DIRECTORY_QUERY_KEY = ["examinerAssignmentDirectory"] as const;
 /** Each student sits an exam once, as in the real test; the API refuses any other retry count. */
@@ -141,18 +162,6 @@ export const CREATE_EXAM_WIZARD_TEXT = {
     "Questions that appeared in your earlier exams are left out when enough new ones exist. A task type with too few new questions reuses some.",
   REPEAT_ALLOW_HINT: "Every approved question can be drawn, including ones used in earlier exams.",
   REVIEW_REPEAT: "Questions across exams",
-  DIFFICULTY_LABEL: "Difficulty",
-  DIFFICULTY_TEMPLATE: "Follow the template",
-  DIFFICULTY_TEMPLATE_HINT: "Questions follow the CEFR mix of the template.",
-  DIFFICULTY_BAND: "A band of levels",
-  DIFFICULTY_BAND_FROM: "From level",
-  DIFFICULTY_BAND_TO: "To level",
-  DIFFICULTY_CUSTOM: "Custom mix",
-  DIFFICULTY_CUSTOM_HINT: "Percent of questions at each level. Whole numbers adding up to 100.",
-  DIFFICULTY_TOTAL: "Total",
-  DIFFICULTY_STANDARD: "Pearson standard",
-  DIFFICULTY_CUSTOMISED: "Customised",
-  REVIEW_DIFFICULTY: "Difficulty",
   RETRIES_LABEL: "Allowed retries per student",
   REUSE_POLICY_LABEL: "Student reuse rule",
   SERIES_LABEL: "Exam series",
@@ -248,7 +257,6 @@ export const CREATE_EXAM_WIZARD_TEXT = {
 } as const;
 
 export const CREATE_EXAM_WIZARD_ERRORS = {
-  DIFFICULTY_INVALID: "The CEFR percentages must be whole numbers adding up to 100.",
   NAME_REQUIRED: "Enter an exam name.",
   TEMPLATE_REQUIRED: "Select an active exam template.",
   SUBSCRIPTION_REQUIRED: "Select an active subscription.",

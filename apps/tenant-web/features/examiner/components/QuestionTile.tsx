@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { cn } from "@pte/ui";
 import { useExaminerWorkText } from "../hooks/useExaminerWorkText";
 
-export type QuestionStatus = "saved" | "draft" | "carried" | "todo";
+export type QuestionStatus = "saved" | "draft" | "carried" | "todo" | "issue";
 
 interface QuestionTileProps {
   number: number;
@@ -15,17 +15,20 @@ interface QuestionTileProps {
   onSelect: () => void;
 }
 
-const STATUS_DOT: Record<Exclude<QuestionStatus, "saved">, string> = {
+const STATUS_DOT: Record<Exclude<QuestionStatus, "saved" | "issue">, string> = {
   draft: "bg-amber-500",
   carried: "bg-violet-500",
   todo: "bg-slate-300",
 };
 
-/** One question in the navigator: its number, task type and marking status; a marked one shows a green tick. */
+/**
+ * One question in the navigator: its number, task type and marking status; a marked one shows a green tick, one waiting
+ * for the host an orange "!".
+ */
 export const QuestionTile = ({ number, taskType, status, selected, disabled, onSelect }: QuestionTileProps): ReactElement => {
   const T = useExaminerWorkText();
   const statusLabel = { saved: T.STATUS_SAVED, draft: T.STATUS_DRAFT, carried: T.CARRIED_OVER_BADGE,
-    todo: T.NOT_STARTED_TITLE }[status];
+    todo: T.NOT_STARTED_TITLE, issue: T.ISSUE_TILE_STATUS }[status];
   return (
     <button type="button" disabled={disabled} aria-current={selected ? "step" : undefined} onClick={onSelect}
       title={statusLabel}
@@ -42,6 +45,9 @@ export const QuestionTile = ({ number, taskType, status, selected, disabled, onS
             <path d="M3.5 8.5l3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
+      ) : status === "issue" ? (
+        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-100 text-[11px] font-bold text-orange-700"
+          aria-label={statusLabel}>!</span>
       ) : <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", STATUS_DOT[status])} aria-label={statusLabel} />}
     </button>
   );

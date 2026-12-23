@@ -1,10 +1,14 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
+import type { ExamPreviewItem } from "@pte/api-client";
 import { Alert, LoadingState, useLocale, useToast } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
+import { useReportedQuestions } from "@/features/supportTickets/api";
 import { ReportQuestionModal } from "@/features/supportTickets/components/ReportQuestionModal";
 import { useSessionExamPreview } from "../api";
+import { useExamAnswerKey } from "../api/examQuestions";
+import { useExamQuestionText } from "../hooks/useExamQuestionText";
 import { ExamPreviewContent } from "./ExamPreviewContent";
 
 interface ExamPreviewSurfaceProps {
@@ -23,14 +27,19 @@ export const ExamPreviewSurface = ({
   const { t } = useLocale();
   const { showToast } = useToast();
   const preview = useSessionExamPreview(sessionPublicId, enabled && Boolean(snapshotPublicId));
-  const [reportingQuestionId, setReportingQuestionId] = useState<string | null>(null);
-  const [reportedQuestionIds, setReportedQuestionIds] = useState<Set<string>>(new Set());
+  const text = useExamQuestionText();
+  const [answersShown, setAnswersShown] = useState(false);
+  const answerKey = useExamAnswerKey(sessionPublicId, answersShown && Boolean(snapshotPublicId));
+  const answersByItem = useMemo(
+    () => new Map(answerKey.data?.items.map((item) => [item.snapshotItemPublicId, item])),
+    [answerKey.data],
+  );
+  const reported = useReportedQuestions(showReportAction && enabled && Boolean(snapshotPublicId));
+  const reportedIds = useMemo(() => new Set(reported.data), [reported.data]);
+  const [reportingItem, setReportingItem] = useState<ExamPreviewItem | null>(null);
 
   const handleReportSuccess = (): void => {
-    if (reportingQuestionId) {
-      setReportedQuestionIds((previous) => new Set(previous).add(reportingQuestionId));
-    }
-    setReportingQuestionId(null);
+    setReportingItem(null);
     showToast(t("tenant.support.reportQuestion.successToast", "Support report submitted"), {
       tone: "success",
     });
@@ -60,20 +69,30 @@ export const ExamPreviewSurface = ({
   ) : (
     <ExamPreviewContent
       preview={preview.data}
-      showReportAction={showReportAction}
-      onReport={setReportingQuestionId}
-      isReported={(questionPublicId) => reportedQuestionIds.has(questionPublicId)}
+      answers={{
+        shown: answersShown,
+        isLoading: answerKey.isLoading,
+        isError: answersShown && answerKey.isError,
+        byItem: answersByItem,
+        onToggle: () => setAnswersShown((shown) => !shown),
+      }}
+      onReport={showReportAction ? setReportingItem : undefined}
+      isReported={(questionPublicId) => reportedIds.has(questionPublicId)}
     />
   );
 
   return (
     <>
       {content}
-      {reportingQuestionId && (
+      {reportingItem?.sourceQuestionPublicId && (
         <ReportQuestionModal
-          questionPublicId={reportingQuestionId}
+          questionPublicId={reportingItem.sourceQuestionPublicId}
+          context={text("reportContext", {
+            exam: preview.data?.name ?? "",
+            number: reportingItem.orderIndex + 1,
+          })}
           open={true}
-          onClose={() => setReportingQuestionId(null)}
+          onClose={() => setReportingItem(null)}
           onSuccess={handleReportSuccess}
         />
       )}

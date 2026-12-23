@@ -11,6 +11,7 @@ import type {
 
 export const SUPPORT_TICKET_ENDPOINTS = {
   tickets: "/api/v1/support-tickets",
+  reportedQuestions: "/api/v1/support-tickets/reported-questions",
   ticket: (publicId: string) => `/api/v1/support-tickets/${publicId}`,
   closeTicket: (publicId: string) => `/api/v1/support-tickets/${publicId}/close`,
   adminTickets: "/api/v1/admin/support-tickets",
@@ -44,6 +45,11 @@ export function listTickets(
   return client.request<PagedResult<SupportTicketSummaryResponse>>(
     qs ? `${SUPPORT_TICKET_ENDPOINTS.tickets}?${qs}` : SUPPORT_TICKET_ENDPOINTS.tickets,
   );
+}
+
+/** Public ids of the questions this centre has reported and that are still being looked at. */
+export function listReportedQuestions(client: ApiClient): Promise<string[]> {
+  return client.request<string[]>(SUPPORT_TICKET_ENDPOINTS.reportedQuestions);
 }
 
 export function getTicket(

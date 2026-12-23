@@ -23,6 +23,8 @@ const TONE_DOT_CLASS: Record<TabTone, string> = {
   mint: "bg-[var(--mint-action)]",
   cream: "bg-[var(--cream-action)]",
   blush: "bg-[var(--blush-action)]",
+  violet: "bg-[var(--violet-action)]",
+  orchid: "bg-[var(--orchid-action)]",
   brand: "bg-[var(--brand)]",
   action: "bg-[var(--brand)]",
   neutral: "bg-[var(--ink-muted)]",

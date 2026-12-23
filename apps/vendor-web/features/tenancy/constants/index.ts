@@ -125,15 +125,6 @@ export const CREATE_TENANT_TEXT = {
   SUBMIT: "Create Tenant",
 } as const;
 
-export const ORGANIZATION_TYPE_OPTIONS: { value: string; label: string }[] = [
-  { value: "SCHOOL", label: "School" },
-  { value: "UNIVERSITY", label: "University" },
-  { value: "TRAINING_CENTER", label: "Training Center" },
-  { value: "CORPORATE", label: "Corporate" },
-];
-
-
-
 export const TENANT_CREATED_TEXT = {
   TITLE: "Tenant Created Successfully",
   SUBTITLE: "The new tenant has been added to the platform.",
