@@ -136,3 +136,19 @@ export interface HostDashboardResponse {
   support: DashboardSection<HostSupportData>;
   recentActivity: DashboardSection<DashboardActivityItem[]>;
 }
+
+/** Where an exam's results still wait, most urgent first; an exam with nothing outstanding has no stage. */
+export type ExamGradingStage = "FAILED" | "SCORING" | "AWAITING_FINALISATION" | "AWAITING_PUBLICATION";
+
+/**
+ * One exam that still has answers to score, results to finalise or reports to publish. `stage` is the most urgent of
+ * that work; the counts and `awaitingFinalisation` tell every kind of work it has.
+ */
+export interface ExamGradingStatusResponse {
+  sessionPublicId: string;
+  stage: ExamGradingStage;
+  failedAnswers: number;
+  scoringAnswers: number;
+  awaitingFinalisation: boolean;
+  unpublishedResults: number;
+}

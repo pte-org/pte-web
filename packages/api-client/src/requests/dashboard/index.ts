@@ -4,11 +4,13 @@ import type {
   DashboardCompareMode,
   DashboardWindowDays,
   DashboardWindowFilter,
+  ExamGradingStatusResponse,
   HostDashboardResponse,
 } from "../../types/dashboard";
 
 export const DASHBOARD_ENDPOINTS = {
   host: "/api/v1/dashboard/host",
+  hostExamGrading: "/api/v1/dashboard/host/exam-grading",
   admin: "/api/v1/dashboard/admin",
 } as const;
 
@@ -53,6 +55,11 @@ export function getHostDashboard(
   return client.request<HostDashboardResponse>(
     withWindow(DASHBOARD_ENDPOINTS.host, window, compare),
   );
+}
+
+/** The host's exams that still have grading or publishing work, each with its stage; HOST_ADMIN only. */
+export function getHostExamGrading(client: ApiClient): Promise<ExamGradingStatusResponse[]> {
+  return client.request<ExamGradingStatusResponse[]>(DASHBOARD_ENDPOINTS.hostExamGrading);
 }
 
 /** Platform admin overview aggregate; sections the caller may not see arrive as `FORBIDDEN`. */
