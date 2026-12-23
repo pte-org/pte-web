@@ -1,4 +1,4 @@
-/** Copy of the "how generation runs" guide on the live view; {rounds} and {calls} are the configured limits. */
+/** Copy of the "how generation runs" guide on the live view; {rounds} is the configured limit. */
 export const GENERATION_GUIDE_COPY = {
   en: {
     BUTTON: "Guide",
@@ -15,7 +15,7 @@ export const GENERATION_GUIDE_COPY = {
     ],
     ROUNDS_TITLE: "When the AI writes again",
     ROUNDS_BODY:
-      "A question is written in at most {rounds} rounds ({calls} AI calls per question). A new round starts when the review fails, the question duplicates one in the bank, the JSON is broken, the audio is the wrong length or the image is refused.",
+      "A question is written in at most {rounds} rounds. A new round starts when the review fails, the question duplicates one in the bank, the JSON is broken, the audio is the wrong length or the image is refused.",
     ROUNDS_LAST:
       "If the last round still fails the review, the question is saved anyway with the reviewer's notes, for a person to check.",
     ROUNDS_UNKNOWN: "The number of rounds is set by the AI call limit per question in AI admin.",
@@ -43,7 +43,7 @@ export const GENERATION_GUIDE_COPY = {
     ],
     ROUNDS_TITLE: "Khi nào AI viết lại",
     ROUNDS_BODY:
-      "Mỗi câu được viết tối đa {rounds} vòng ({calls} lượt gọi AI mỗi câu). AI viết lại khi review trượt, câu trùng với câu đã có, JSON sai định dạng, audio sai độ dài hoặc ảnh bị từ chối.",
+      "Mỗi câu được viết tối đa {rounds} vòng. AI viết lại khi review trượt, câu trùng với câu đã có, JSON sai định dạng, audio sai độ dài hoặc ảnh bị từ chối.",
     ROUNDS_LAST:
       "Nếu vòng cuối vẫn trượt review, câu vẫn được lưu kèm ghi chú của AI duyệt để người duyệt xem lại.",
     ROUNDS_UNKNOWN: "Số vòng do giới hạn lượt gọi AI mỗi câu trong AI admin quyết định.",

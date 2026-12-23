@@ -88,7 +88,7 @@ describe("KpiRow delta mapping", () => {
 
   it("shows the total learners card with no comparison", () => {
     const text = textOf(html);
-    expect(text).toContain("Learners 1,200 40 new in the last 30 days");
+    expect(text).toContain("Learners 1,200 40 new in this period");
     expect(text.match(/vs previous 30 days/g)).toHaveLength(3); // active, sessions, attempts
   });
 });
@@ -109,7 +109,7 @@ describe("KpiRow values, windows and locale", () => {
         }),
       ),
     );
-    expect(text).toMatch(/Learners 0 0 new in the last 30 days/);
+    expect(text).toMatch(/Learners 0 0 new in this period/);
     expect(text).toMatch(/Active learners 0 – /);
     expect(text).toMatch(/Exam sessions created 0 – /);
     expect(text).toMatch(/Attempts submitted 0 – .* 0 in progress now/);
@@ -118,10 +118,28 @@ describe("KpiRow values, windows and locale", () => {
   it("carries the comparison window of the payload into the subtitle, notes and period labels", () => {
     const base = makeDashboard();
     const text = textOf(render({ ...base, meta: { ...base.meta, windowDays: 7 } }));
-    expect(text).toContain("The last 7 days compared with the 7 days before.");
-    expect(text).toContain("40 new in the last 7 days");
+    expect(text).toContain("Sep 13, 2026 – Oct 13, 2026, compared with the 7 days before.");
+    expect(text).toContain("40 new in this period");
     expect(text).toContain("vs previous 7 days");
     expect(text).not.toContain("30 days");
+  });
+
+  it("names the exact days of a custom past range in the subtitle", () => {
+    const base = makeDashboard();
+    const text = textOf(
+      render({
+        ...base,
+        // 2026-09-01..2026-09-30 in Asia/Ho_Chi_Minh; the end instant is exclusive.
+        meta: {
+          ...base.meta,
+          windowDays: 30,
+          windowStart: "2026-08-31T17:00:00Z",
+          windowEnd: "2026-09-30T17:00:00Z",
+          customRange: true,
+        },
+      }),
+    );
+    expect(text).toContain("Sep 1, 2026 – Sep 30, 2026, compared with the 30 days before.");
   });
 
   it("formats large values with the locale", () => {

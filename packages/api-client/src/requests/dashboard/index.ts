@@ -1,7 +1,9 @@
 import type { ApiClient } from "../../client/client";
 import type {
   AdminDashboardResponse,
+  DashboardCompareMode,
   DashboardWindowDays,
+  DashboardWindowFilter,
   HostDashboardResponse,
 } from "../../types/dashboard";
 
@@ -13,27 +15,53 @@ export const DASHBOARD_ENDPOINTS = {
 /** Rolling windows the backend accepts; any other value is rejected with a 400. */
 export const DASHBOARD_WINDOW_OPTIONS = [7, 30, 90] as const satisfies readonly DashboardWindowDays[];
 
-/** The window the backend applies when `windowDays` is omitted. */
+/** The window the backend applies when no window is sent. */
 export const DEFAULT_DASHBOARD_WINDOW_DAYS: DashboardWindowDays = 30;
 
-/** Appends `?windowDays=` only when a window is requested; omitting it lets the backend default apply. */
-function withWindow(path: string, windowDays?: DashboardWindowDays): string {
-  if (windowDays === undefined) return path;
-  return `${path}?${new URLSearchParams({ windowDays: String(windowDays) }).toString()}`;
+/** Longest explicit `from..to` range the backend accepts, in inclusive days (one leap year). */
+export const DASHBOARD_MAX_RANGE_DAYS = 366;
+
+/**
+ * Builds the query: `?windowDays=` for a preset, `?from=&to=` for a range, nothing when no window
+ * is requested (the backend default applies). Never both, which the backend would reject.
+ */
+function withWindow(
+  path: string,
+  window?: DashboardWindowFilter,
+  compare?: DashboardCompareMode,
+): string {
+  const params = new URLSearchParams();
+  // Anything that is not a range object goes out verbatim as windowDays: the backend owns validation.
+  if (typeof window === "object" && window !== null) {
+    params.set("from", window.from);
+    params.set("to", window.to);
+  } else if (window !== undefined) {
+    params.set("windowDays", String(window));
+  }
+  // The previous period is the backend default, so it is never sent.
+  if (compare !== undefined && compare !== "previous") params.set("compare", compare);
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
 }
 
 /** Host (tenant) overview aggregate; HOST_ADMIN only. Returns the unwrapped payload. */
 export function getHostDashboard(
   client: ApiClient,
-  windowDays?: DashboardWindowDays,
+  window?: DashboardWindowFilter,
+  compare?: DashboardCompareMode,
 ): Promise<HostDashboardResponse> {
-  return client.request<HostDashboardResponse>(withWindow(DASHBOARD_ENDPOINTS.host, windowDays));
+  return client.request<HostDashboardResponse>(
+    withWindow(DASHBOARD_ENDPOINTS.host, window, compare),
+  );
 }
 
 /** Platform admin overview aggregate; sections the caller may not see arrive as `FORBIDDEN`. */
 export function getAdminDashboard(
   client: ApiClient,
-  windowDays?: DashboardWindowDays,
+  window?: DashboardWindowFilter,
+  compare?: DashboardCompareMode,
 ): Promise<AdminDashboardResponse> {
-  return client.request<AdminDashboardResponse>(withWindow(DASHBOARD_ENDPOINTS.admin, windowDays));
+  return client.request<AdminDashboardResponse>(
+    withWindow(DASHBOARD_ENDPOINTS.admin, window, compare),
+  );
 }

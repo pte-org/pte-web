@@ -25,7 +25,7 @@ export const PLATFORM_SETTING_KEYS = {
   AI_PICTURE_GENERATION_ENABLED: "ai_picture_generation_enabled",
   GENERATION_IMAGE_MAX_ATTEMPTS: "question_generation_max_image_attempts",
   GENERATION_IMAGE_FALLBACK_TO_CHART: "question_generation_image_fallback_to_chart",
-  GENERATION_MAX_CALLS_PER_ITEM: "question_generation_max_calls_per_item",
+  GENERATION_MAX_ROUNDS_PER_ITEM: "question_generation_max_rounds_per_item",
   PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE: "practice_scoring_rate_limit_per_minute",
   PRACTICE_SCORING_MAX_RETRIES: "practice_scoring_max_retries",
 } as const;
@@ -122,10 +122,10 @@ export const PLATFORM_SETTING_PRESENTATION: Record<
     unit: "",
     isBoolean: true,
   },
-  [PLATFORM_SETTING_KEYS.GENERATION_MAX_CALLS_PER_ITEM]: {
-    label: "Most AI calls for one generated question",
-    description: "Each time the AI writes, reviews or makes media for the question counts as one call. A write-and-review round uses up to 5, so 100 calls allow about 20 rewrites; when the calls run out, the question stops being rewritten.",
-    unit: "calls",
+  [PLATFORM_SETTING_KEYS.GENERATION_MAX_ROUNDS_PER_ITEM]: {
+    label: "Most write-and-review rounds for one generated question",
+    description: "One round is the AI writing the question and reviewing it. The first round is the first write; each later round is a rewrite when the review asks for changes. For example, 8 rounds = 1 first write + 7 rewrites.",
+    unit: "rounds",
   },
   [PLATFORM_SETTING_KEYS.PRACTICE_SCORING_RATE_LIMIT_PER_MINUTE]: {
     label: "Practice scoring rate limit",

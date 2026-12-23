@@ -8,6 +8,8 @@ import {
   type ScriptStep,
 } from "../../../../../features/questiongeneration/replay";
 import { INDEX, begin, check, live, liveCheck, liveDraft, liveReview, token } from "./helpers";
+import { START_PLAYHEAD } from "../../../../../features/questiongeneration/replay/advance";
+import { pastReviewOf } from "../../../../../features/questiongeneration/replay/pastReview";
 
 const ctx = { saveQuestions: true };
 const fromSnapshot = (item: ReturnType<typeof live>, saveQuestions = true): ItemScript | undefined =>
@@ -264,5 +266,174 @@ describe("mergeSnapshot into a script that exists", () => {
     expect(of(merged.items[INDEX], "write").model).toBe("Capstone");
     expect(of(fresh, "write").model).toBe("gpt-6-luna");
     expect(of(fresh, "review").model).toBe("Capstone");
+  });
+});
+
+describe("snapshot round: the server's count, not the writer's calls", () => {
+  // Round 4 is being reviewed; a broken JSON was written again in every round, so the writer was called 8 times.
+  const reviewing = (round?: number) =>
+    live({
+      stage: "REVIEWING",
+      activeAgent: "REVIEWER",
+      generator: { attempt: 8, text: "{}" },
+      reviewer: { attempt: 4, text: "{\"verdict\":" },
+      draft: liveDraft(4),
+      checks: [liveCheck("PROMPT"), liveCheck("WRITE"), liveCheck("JSON"), liveCheck("REVIEW_PROMPT")],
+      ...(round === undefined ? {} : { round }),
+    });
+
+  it("labels the steps with the round the server counts", () => {
+    const item = fromSnapshot(reviewing(4));
+
+    expect(item?.round).toBe(4);
+    expect(of(item, "write").round).toBe(4);
+    expect(of(item, "review").round).toBe(4);
+  });
+
+  it("has the step a reload marked, so the screen goes back to the review it showed", () => {
+    // The mark kept across the reload names the step by its key.
+    const item = fromSnapshot(reviewing(4));
+
+    expect(item?.steps.map((step) => step.key)).toContain(of(item, "review").key);
+    expect(of(item, "review").key).toBe("review:4:1:");
+  });
+
+  it("still guesses from the writer's calls for an older server", () => {
+    expect(fromSnapshot(reviewing())?.round).toBe(8);
+  });
+
+  it("adds the round to the rounds of the earlier runs of a resumed job", () => {
+    const resumed: ItemScript = { ...fromSnapshot(reviewing(4))!, runBase: { round: 4, writes: 8 } };
+    const merged = mergeSnapshot(
+      { ...buildScript(null, [], ctx), items: { [INDEX]: resumed } },
+      [live({ generator: { attempt: 3, text: "{" }, checks: [liveCheck("PROMPT")], round: 2 })],
+      ctx,
+    ).items[INDEX];
+
+    expect(merged?.round).toBe(6);
+  });
+});
+
+describe("snapshot review of an earlier round: kept as that round's", () => {
+  const sentBack = "{\"verdict\":\"FAIL\",\"checks\":{\"clarity\":{\"ok\":false,\"note\":\"unclear\"}}}";
+  // Round 3 after the review of round 2 sent the draft back. Round 1 failed its JSON twice, so it had no review and
+  // the reviewer was called once: its calls no longer match the rounds.
+  const after = (overrides: Partial<ReturnType<typeof live>>) =>
+    live({
+      generator: { attempt: 5, text: "{", round: 3 },
+      reviewer: { attempt: 1, text: sentBack, round: 2 },
+      draft: liveDraft(2),
+      review: liveReview(false),
+      round: 3,
+      ...overrides,
+    });
+
+  it("is the review of round 2 while round 3 is written", () => {
+    const item = fromSnapshot(after({ checks: [liveCheck("PROMPT"), liveCheck("WRITE", "RUNNING")] }));
+    const review = of(item, "review");
+
+    expect(review.round).toBe(2);
+    expect(review.text).toBe(sentBack);
+    expect(review.verdict?.passed).toBe(false);
+    expect(rankedUp(item)).toBe(true);
+  });
+
+  it("is still there once round 3 is past its writing, and round 3's own review starts empty", () => {
+    const item = fromSnapshot(after({
+      checks: [liveCheck("PROMPT"), liveCheck("WRITE"), liveCheck("JSON"), liveCheck("REVIEW_PROMPT")],
+      draft: liveDraft(3),
+    }));
+    const past = of(item, "review", 0);
+    const current = of(item, "review", 1);
+
+    expect(past.round).toBe(2);
+    expect(past.text).toBe(sentBack);
+    expect(current.round).toBe(3);
+    expect(current.text).toBe("");
+    expect(current.verdict).toBeNull();
+    expect(Object.keys(current.checks)).toEqual(["REVIEW_PROMPT"]);
+    expect(rankedUp(item)).toBe(true);
+  });
+
+  it("is what the review step shows after a reload, at every step of round 3 before its review", () => {
+    const item = fromSnapshot(after({ checks: [liveCheck("PROMPT"), liveCheck("WRITE", "RUNNING")] }))!;
+
+    for (let step = 0; step < item.steps.length; step++) {
+      if (item.steps[step]?.round !== 3) continue;
+      expect(pastReviewOf(item, { ...START_PLAYHEAD, step })?.round).toBe(2);
+    }
+  });
+
+  it("is round 3's own review once the reviewer writes in round 3", () => {
+    const item = fromSnapshot(after({
+      reviewer: { attempt: 3, text: "{\"verdict\":", round: 3 },
+      checks: [liveCheck("PROMPT"), liveCheck("WRITE"), liveCheck("JSON"), liveCheck("REVIEW_PROMPT")],
+      draft: liveDraft(3),
+    }));
+
+    expect(item?.steps.filter((step) => step.kind === "review").map((step) => step.round)).toEqual([3]);
+    expect(of(item, "review").text).toBe("{\"verdict\":");
+  });
+});
+
+describe("snapshot past review: the server keeps it once the next review begins", () => {
+  const sentBack = "{\"verdict\":\"FAIL\",\"checks\":{\"clarity\":{\"ok\":false,\"note\":\"unclear\"}}}";
+  // Round 2's review has just begun: the reviewer's text is round 2's (still empty), round 1's is kept apart.
+  const reviewingRound2 = live({
+    stage: "REVIEWING",
+    activeAgent: "REVIEWER",
+    generator: { attempt: 4, text: "{}", round: 2 },
+    reviewer: { attempt: 2, text: "", round: 2 },
+    draft: liveDraft(2),
+    review: liveReview(false),
+    reviewRound: 1,
+    pastReview: { round: 1, text: sentBack, model: "m", verdict: liveReview(false) },
+    checks: [liveCheck("PROMPT"), liveCheck("WRITE"), liveCheck("JSON"), liveCheck("REVIEW_PROMPT")],
+    round: 2,
+  });
+
+  it("is the review of round 1, with its verdict", () => {
+    const item = fromSnapshot(reviewingRound2);
+    const past = of(item, "review", 0);
+
+    expect(past.round).toBe(1);
+    expect(past.text).toBe(sentBack);
+    expect(past.verdict?.passed).toBe(false);
+    expect(rankedUp(item)).toBe(true);
+  });
+
+  it("leaves round 1's verdict off the review round 2 is writing", () => {
+    const current = of(fromSnapshot(reviewingRound2), "review", 1);
+
+    expect(current.round).toBe(2);
+    expect(current.verdict).toBeNull();
+  });
+
+  it("is what the review step shows after a reload while round 2 is reviewed", () => {
+    const item = fromSnapshot(reviewingRound2)!;
+    const at = item.steps.findIndex((step) => step.kind === "review" && step.round === 2);
+
+    expect(pastReviewOf(item, { ...START_PLAYHEAD, step: at })?.round).toBe(1);
+  });
+});
+
+describe("snapshot past review: its criteria are named from the start", () => {
+  it("carries round 1's review checks while round 2 is still written", () => {
+    const named = {
+      ...liveCheck("REVIEW_PROMPT"),
+      details: [{ key: "requirement.note-1", unit: "TEXT", text: "Note: topic must be birds", count: null }],
+    } as NonNullable<ReturnType<typeof live>["checks"]>[number];
+    const item = fromSnapshot(live({
+      generator: { attempt: 2, text: "{", round: 2 },
+      reviewer: { attempt: 1, text: "{\"verdict\":\"FAIL\"}", round: 1 },
+      draft: liveDraft(1),
+      review: liveReview(false),
+      pastReview: { round: 1, text: "{\"verdict\":\"FAIL\"}", model: "m", verdict: liveReview(false), checks: [named] },
+      checks: [liveCheck("PROMPT"), liveCheck("WRITE", "RUNNING")],
+      round: 2,
+    }));
+
+    expect(of(item, "review").round).toBe(1);
+    expect(of(item, "review").checks.REVIEW_PROMPT?.details?.[0]?.text).toBe("Note: topic must be birds");
   });
 });

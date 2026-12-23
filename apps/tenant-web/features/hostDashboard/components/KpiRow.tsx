@@ -12,6 +12,7 @@ import {
   UsersIcon,
 } from "@pte/ui";
 import { useHostDashboardText } from "../hooks/useHostDashboardText";
+import { formatWindowDays } from "../utils/format";
 import type { HostDashboardMessageKey } from "../messages/en";
 import type { KpiKey, KpiViewModel } from "../types";
 import { buildKpis } from "../utils/kpis";
@@ -49,6 +50,8 @@ export const KpiRow = ({ dashboard, onRetry, className }: KpiRowProps): ReactEle
   if (cards.length === 0) return null;
 
   const days = dashboard.meta.windowDays;
+  const isYearOverYear = dashboard.meta.compare === "SAME_PERIOD_LAST_YEAR";
+  const periodLabel = isYearOverYear ? messages.changePeriodYear : format("changePeriod", { days });
   const hasUnavailable = cards.some((card) => card.state === "unavailable");
 
   const renderCard = (card: KpiViewModel): ReactElement => {
@@ -78,7 +81,7 @@ export const KpiRow = ({ dashboard, onRetry, className }: KpiRowProps): ReactEle
               change: delta.change,
               changeDirection: delta.direction,
               changeTone: delta.tone,
-              changePeriodLabel: format("changePeriod", { days }),
+              changePeriodLabel: periodLabel,
               changeDirectionLabel: messages[DIRECTION_LABEL_KEY[delta.direction]],
               changeEmptyLabel: messages.changeNoPrevious,
             }
@@ -91,7 +94,10 @@ export const KpiRow = ({ dashboard, onRetry, className }: KpiRowProps): ReactEle
     <CollapsibleSection
       className={className}
       title={messages.kpiTitle}
-      subtitle={format("kpiSubtitle", { days })}
+      subtitle={format(isYearOverYear ? "kpiSubtitleYear" : "kpiSubtitle", {
+        days,
+        ...formatWindowDays(dashboard.meta, locale),
+      })}
       collapsible={false}
       actions={
         hasUnavailable ? (

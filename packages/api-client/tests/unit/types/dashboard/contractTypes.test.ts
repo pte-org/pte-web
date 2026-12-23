@@ -6,7 +6,6 @@ import type { TenantStatusResponse } from "../../../../src/types/tenant";
 import type {
   AdminApplicationsData,
   AdminDashboardResponse,
-  AdminLearnersData,
   AdminLicensesData,
   AdminPlansData,
   AdminQuestionBankData,
@@ -21,7 +20,6 @@ import type {
   DashboardOldestTicket,
   DashboardPendingApplication,
   DashboardRecentTenant,
-  DashboardSeatUtilisation,
   DashboardSection,
   DashboardSectionStatus,
   DashboardSubscription,
@@ -84,8 +82,6 @@ type AllContractObjects =
   | DashboardActivityItem
   | AdminDashboardResponse
   | AdminTenantsData
-  | DashboardSeatUtilisation
-  | AdminLearnersData
   | DashboardRecentTenant
   | AdminRecentTenantsData
   | DashboardPendingApplication
@@ -109,7 +105,9 @@ describe("dashboard TS contract: types", () => {
 
   it("allows exactly the windows the backend accepts", () => {
     expectTypeOf<DashboardWindowDays>().toEqualTypeOf<7 | 30 | 90>();
-    expectTypeOf<DashboardMeta["windowDays"]>().toEqualTypeOf<DashboardWindowDays>();
+    // A custom from..to range can be any 1..366 days long, so the echoed length is a plain number.
+    expectTypeOf<DashboardMeta["windowDays"]>().toEqualTypeOf<number>();
+    expectTypeOf<DashboardMeta["customRange"]>().toEqualTypeOf<boolean>();
   });
 
   it("models a section as a discriminated union: OK carries data, ERROR/FORBIDDEN carry null", () => {
@@ -168,8 +166,8 @@ describe("dashboard TS contract: types", () => {
     const nullUsed: HostQuotaData = { ...quota, used: null };
     // @ts-expect-error a section status outside OK/ERROR/FORBIDDEN is not part of the contract
     const unknownStatus: DashboardSection<number> = { status: "PENDING", data: null };
-    // @ts-expect-error 14 is not an accepted window (the backend answers 400)
-    const badWindow: DashboardMeta = { ...HOST_DASHBOARD_OK.meta, windowDays: 14 };
+    // @ts-expect-error 14 is not an accepted preset (the backend answers 400)
+    const badWindow: DashboardWindowDays = 14;
     // @ts-expect-error the response has no payment-link field (contract excludes it)
     const withPaymentLink: HostBillingData = { pendingOrders: 1, paymentLink: "https://pay.example" };
     // @ts-expect-error a trend always carries `changePct` (null, never absent)

@@ -22,6 +22,10 @@ export const DASHBOARD_META_FIXTURE: DashboardMeta = {
   windowStart: "2026-09-13T03:00:00Z",
   windowEnd: "2026-10-13T03:00:00Z",
   zone: "Asia/Ho_Chi_Minh",
+  customRange: false,
+  compare: "PREVIOUS_PERIOD",
+  previousStart: "2026-08-14T03:00:00Z",
+  previousEnd: "2026-09-13T03:00:00Z",
 };
 
 export const TREND_GROWING: TrendValue = { current: 40, previous: 20, changePct: 100 };

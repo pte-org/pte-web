@@ -15,8 +15,9 @@ interface CompactCardsProps {
 }
 
 /**
- * P3 cards: staff coverage, academic structure, the tenant's own support tickets and pending
- * orders. Orders show a count and link to the orders screen; no payment link exists in the data.
+ * Small counts shown one line each, under the key figures: staff coverage, academic structure, the
+ * tenant's own support tickets and pending orders. Orders show a count and link to the orders
+ * screen; no payment link exists in the data.
  */
 export const CompactCards = ({ dashboard, onRetry, className }: CompactCardsProps): ReactElement | null => {
   const { locale, messages } = useHostDashboardText();
@@ -28,7 +29,7 @@ export const CompactCards = ({ dashboard, onRetry, className }: CompactCardsProp
 
   return (
     <div className={className}>
-      <div className="grid h-full grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid h-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <CompactMetricPanel
           title={messages.staffTitle}
           section={dashboard.staff}

@@ -81,7 +81,7 @@ describe("a tenant without data shows zeros and empty states, never blanks", () 
   });
 
   it("shows 0 in the key figures and a dash where there is no previous period", () => {
-    expect(text).toMatch(/Learners 0 0 new in the last 30 days/);
+    expect(text).toMatch(/Learners 0 0 new in this period/);
     expect(text).toMatch(/Exam sessions created 0 – No previous period to compare/);
     expect(text).toMatch(/Attempts submitted 0 – No previous period to compare vs previous 30 days 0 in progress now/);
   });
@@ -123,6 +123,10 @@ describe("locale and organisation labels", () => {
     expect(panelTitles(html)).toEqual([
       "Cần xử lý",
       "Chỉ số chính",
+      "Nhân sự coi thi và chấm thi",
+      "Cấu trúc đào tạo",
+      "Yêu cầu hỗ trợ",
+      "Đơn hàng chờ thanh toán",
       "Chỗ học viên và gói đăng ký",
       "Kỳ thi sắp tới",
       "Phân tích chi tiết",
@@ -131,10 +135,6 @@ describe("locale and organisation labels", () => {
       "Kỳ thi theo trạng thái",
       "Phân lớp học viên",
       "Tiến trình chấm điểm",
-      "Nhân sự coi thi và chấm thi",
-      "Cấu trúc đào tạo",
-      "Yêu cầu hỗ trợ",
-      "Đơn hàng chờ thanh toán",
     ]);
     for (const english of ["Needs attention", "Key figures", "Upcoming sessions", "Try again", "Staff member"]) {
       expect(text).not.toContain(english);

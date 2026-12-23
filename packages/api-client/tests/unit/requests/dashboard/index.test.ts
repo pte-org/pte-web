@@ -34,6 +34,10 @@ const META = {
   windowStart: "2026-09-13T03:00:00Z",
   windowEnd: "2026-10-13T03:00:00Z",
   zone: "Asia/Ho_Chi_Minh",
+  customRange: false,
+  compare: "PREVIOUS_PERIOD",
+  previousStart: "2026-08-14T03:00:00Z",
+  previousEnd: "2026-09-13T03:00:00Z",
 } as const;
 
 const TREND = { current: 12, previous: 0, changePct: null } as const;
@@ -89,6 +93,45 @@ describe("dashboard request paths", () => {
 
     expect(client.request.mock.calls[0]).toHaveLength(1);
   });
+});
+
+describe("dashboard window query", () => {
+  it.each([
+    ["host", getHostDashboard, DASHBOARD_ENDPOINTS.host],
+    ["admin", getAdminDashboard, DASHBOARD_ENDPOINTS.admin],
+  ] as const)(
+    "%s sends an explicit range as from/to and never windowDays",
+    async (_label, call, endpoint) => {
+      const client = { request: vi.fn().mockResolvedValue({}) };
+
+      await call(client as never, { from: "2026-09-01", to: "2026-09-30" });
+
+      expect(client.request).toHaveBeenCalledWith(`${endpoint}?from=2026-09-01&to=2026-09-30`);
+    },
+  );
+
+  it.each([
+    ["host", getHostDashboard, DASHBOARD_ENDPOINTS.host],
+    ["admin", getAdminDashboard, DASHBOARD_ENDPOINTS.admin],
+  ] as const)(
+    "%s sends compare=year and never the default previous period",
+    async (_label, call, endpoint) => {
+      const client = { request: vi.fn().mockResolvedValue({}) };
+      const range = { from: "2026-09-01", to: "2026-09-30" };
+
+      await call(client as never, range, "year");
+      await call(client as never, range, "previous");
+
+      expect(client.request).toHaveBeenNthCalledWith(
+        1,
+        `${endpoint}?from=2026-09-01&to=2026-09-30&compare=year`,
+      );
+      expect(client.request).toHaveBeenNthCalledWith(
+        2,
+        `${endpoint}?from=2026-09-01&to=2026-09-30`,
+      );
+    },
+  );
 });
 
 describe("dashboard requests through the real client", () => {
@@ -179,7 +222,6 @@ describe("dashboard requests through the real client", () => {
     const payload: AdminDashboardResponse = {
       meta: META,
       tenants: { status: "FORBIDDEN", data: null },
-      learners: { status: "FORBIDDEN", data: null },
       recentTenants: { status: "FORBIDDEN", data: null },
       applications: { status: "FORBIDDEN", data: null },
       licenses: { status: "FORBIDDEN", data: null },
@@ -229,7 +271,12 @@ describe("dashboard requests through the real client", () => {
   it("rejects an unsupported window with a validation ApiError carrying the backend code", async () => {
     const fetchFn = vi.fn().mockResolvedValue(
       jsonResponse(
-        { success: false, data: null, message: "Invalid window", code: "INVALID_DASHBOARD_WINDOW" },
+        {
+          success: false,
+          data: null,
+          message: "Invalid window",
+          code: "INVALID_DASHBOARD_WINDOW",
+        },
         400,
       ),
     );

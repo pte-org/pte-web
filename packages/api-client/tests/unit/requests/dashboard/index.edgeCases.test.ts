@@ -11,6 +11,7 @@ import {
 import type {
   AdminDashboardResponse,
   DashboardWindowDays,
+  DashboardWindowFilter,
   HostDashboardResponse,
 } from "../../../../src/types/dashboard";
 import * as requestsBarrel from "../../../../src/requests/index";
@@ -152,8 +153,8 @@ describe("window parameter", () => {
 describe("compile-time guarantees of the request functions", () => {
   // Enforced by `tsc` (this package's typecheck includes test files); no-ops at runtime.
   it("accepts only 7, 30, 90 or no window and returns the typed payload", () => {
-    expectTypeOf(getHostDashboard).parameter(1).toEqualTypeOf<DashboardWindowDays | undefined>();
-    expectTypeOf(getAdminDashboard).parameter(1).toEqualTypeOf<DashboardWindowDays | undefined>();
+    expectTypeOf(getHostDashboard).parameter(1).toEqualTypeOf<DashboardWindowFilter | undefined>();
+    expectTypeOf(getAdminDashboard).parameter(1).toEqualTypeOf<DashboardWindowFilter | undefined>();
     expectTypeOf(getHostDashboard).returns.resolves.toEqualTypeOf<HostDashboardResponse>();
     expectTypeOf(getAdminDashboard).returns.resolves.toEqualTypeOf<AdminDashboardResponse>();
     expectTypeOf(DASHBOARD_WINDOW_OPTIONS).toEqualTypeOf<readonly [7, 30, 90]>();
