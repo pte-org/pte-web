@@ -57,6 +57,8 @@ export const HostDashboardGrid = ({
     dashboard.grading,
     dashboard.billing,
     dashboard.support,
+    dashboard.staff,
+    dashboard.academics,
   ].some((section) => sectionAvailability(section) !== "forbidden");
   const hasAnalysisContent = [
     dashboard.attempts,
@@ -64,10 +66,6 @@ export const HostDashboardGrid = ({
     dashboard.exams,
     dashboard.learners,
     dashboard.grading,
-    dashboard.staff,
-    dashboard.academics,
-    dashboard.support,
-    dashboard.billing,
   ].some((section) => sectionAvailability(section) !== "forbidden");
 
   return (
@@ -76,6 +74,7 @@ export const HostDashboardGrid = ({
         <div className={DASHBOARD_GRID_CLASS}>
           <NeedsAttentionPanel dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.attention} />
           <KpiRow dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.kpis} />
+          <CompactCards dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.compact} />
           <UsagePanel dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.usage} />
           <UpcomingSessionsPanel dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.upcoming} />
         </div>
@@ -98,7 +97,6 @@ export const HostDashboardGrid = ({
               </div>
             )}
             <GradingPipelinePanel section={dashboard.grading} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.grading} />
-            <CompactCards dashboard={dashboard} onRetry={onRetry} className={DASHBOARD_SLOT_CLASS.compact} />
           </div>
         </CollapsibleSection>
       )}

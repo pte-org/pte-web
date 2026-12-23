@@ -33,13 +33,13 @@ export const GradingPipelinePanel = ({
       section={section}
       onRetry={onRetry}
       className={className}
-      contentClassName="flex-1 flex flex-col justify-between gap-5"
+      contentClassName="flex-1 flex flex-col gap-5"
     >
       {(data) => {
         const rows = buildGradingRows(data);
         const hasBacklog = rows.some((row) => row.count > 0);
         return (
-          <div className="flex h-full flex-col justify-between gap-5">
+          <div className="flex flex-col gap-5">
             {hasBacklog ? (
               <ul className="flex flex-col gap-3 rounded-xl border border-[var(--shell-border)]/60 bg-[var(--surface-subtle)]/30 p-4">
                 {rows.map((row) => (

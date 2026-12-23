@@ -123,6 +123,10 @@ describe("locale and organisation labels", () => {
     expect(panelTitles(html)).toEqual([
       "Cần xử lý",
       "Chỉ số chính",
+      "Nhân sự coi thi và chấm thi",
+      "Cấu trúc đào tạo",
+      "Yêu cầu hỗ trợ",
+      "Đơn hàng chờ thanh toán",
       "Chỗ học viên và gói đăng ký",
       "Kỳ thi sắp tới",
       "Phân tích chi tiết",
@@ -131,10 +135,6 @@ describe("locale and organisation labels", () => {
       "Kỳ thi theo trạng thái",
       "Phân lớp học viên",
       "Tiến trình chấm điểm",
-      "Nhân sự coi thi và chấm thi",
-      "Cấu trúc đào tạo",
-      "Yêu cầu hỗ trợ",
-      "Đơn hàng chờ thanh toán",
     ]);
     for (const english of ["Needs attention", "Key figures", "Upcoming sessions", "Try again", "Staff member"]) {
       expect(text).not.toContain(english);
