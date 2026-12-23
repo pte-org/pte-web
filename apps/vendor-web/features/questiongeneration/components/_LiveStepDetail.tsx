@@ -43,9 +43,9 @@ const STEP_CHECKS: Partial<Record<StepId, readonly QuestionGenerationCheckStep[]
 type Row = [label: string, value: ReactNode];
 
 /**
- * The writer did not take the topic hint as given (reported on the JSON check once the draft is read): it wrote about
- * a subject the hint suggests, or chose one itself when the hint suggested none. Said on the prompt step, where the
- * topic asked for is listed, so the person learns why the topic differs. Null when it took the hint as given.
+ * The topic hint was not taken as given: it was read as a subject it suggests, or had no meaning and a topic was
+ * chosen. The hint is read before the writer begins and reported on the prompt check (an older server reported it on
+ * the JSON check), so the prompt step says it before the draft is written. Null when the hint was taken as given.
  */
 function topicReading(checks: readonly QuestionGenerationLiveCheck[], text: AssemblyText): [key: string, line: string] | null {
   const detailOf = (step: QuestionGenerationCheckStep, key: string): string | null =>
@@ -53,7 +53,7 @@ function topicReading(checks: readonly QuestionGenerationLiveCheck[], text: Asse
   const hint = detailOf("PROMPT", "topicHint");
   if (!hint) return null;
   for (const key of ["topicUnclear", "topicRelated"] as const) {
-    const topic = detailOf("JSON", key);
+    const topic = detailOf("PROMPT", key) ?? detailOf("JSON", key);
     if (topic) return [key, text[key].replace("{hint}", hint).replace("{topic}", topic)];
   }
   return null;
