@@ -81,11 +81,6 @@ export const INCIDENT_VI: IncidentMessages = {
   noteSaved: "Đã bổ sung thông tin vào hồ sơ sự cố.",
 
   hostTitle: "Tiếp nhận và xử lý sự cố",
-  hostIntro:
-    "Các báo cáo của giám thị trong kỳ thi. Mở chi tiết để phản hồi, cập nhật kết quả hoặc bàn giao.",
-  hostWorkflow: "Quy trình xử lý sự cố",
-  hostFlow:
-    "Mới báo cáo → Đang xử lý → Đã giải quyết → Đã đóng. Sự cố đã giải quyết có thể mở lại để tiếp tục xử lý. Sự cố đã đóng không thể chỉnh sửa.",
   hostUpdate: "Cập nhật xử lý",
   hostStatus: "Trạng thái tiếp theo",
   hostNote: "Phản hồi / ghi chú xử lý",
