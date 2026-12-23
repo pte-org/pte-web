@@ -125,7 +125,6 @@ export const ExamQuestionOverview = ({
             {template
               ? text(template.ownedByCentre ? "templateOwn" : "templateDefault", {
                   name: template.name,
-                  version: template.version,
                 })
               : preview.name}
           </p>

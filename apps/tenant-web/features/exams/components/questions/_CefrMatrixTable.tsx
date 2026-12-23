@@ -28,6 +28,9 @@ const cellText = ({ actual, quota }: CefrCell): string =>
 /** Every cell has a border, and every other row a tint, so a number is easy to trace to its row and column. */
 const TABLE_CLASS =
   "w-full min-w-[36rem] border-collapse text-center text-sm tabular-nums [&_td]:border [&_td]:border-[var(--shell-border)] [&_td]:p-1 [&_th]:border [&_th]:border-[var(--shell-border)] [&_tr:nth-child(even)]:bg-[color-mix(in_srgb,var(--ink-primary)_7%,transparent)]";
+/** The rounded frame draws the outer edge, so the cells along it leave theirs out. */
+const OUTER_EDGE_CLASS =
+  "[&_tr>*:first-child]:border-l-0 [&_tr>*:last-child]:border-r-0 [&_thead_th]:border-t-0 [&_tfoot_tr:last-child>*]:border-b-0";
 const HEAD_CLASS = "px-3 py-2 text-xs font-semibold text-[var(--ink-secondary)]";
 
 const signed = (points: number): string => (points > 0 ? `+${points}%` : `${points}%`);
@@ -77,8 +80,8 @@ export const CefrMatrixTable = ({
   });
 
   return (
-    <div className="overflow-x-auto">
-      <table className={TABLE_CLASS}>
+    <div className="overflow-x-auto rounded-lg border border-[var(--shell-border)]">
+      <table className={cn(TABLE_CLASS, OUTER_EDGE_CLASS)}>
         <thead className="bg-[color-mix(in_srgb,var(--ink-primary)_12%,transparent)]">
           <tr>
             <th scope="col" className={cn(HEAD_CLASS, "text-left")}>
