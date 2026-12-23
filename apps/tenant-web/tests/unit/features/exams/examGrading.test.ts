@@ -3,6 +3,7 @@ import type { ExamGradingStatusResponse } from "@pte/api-client";
 import type { ExamSession } from "../../../../features/exams/types";
 import {
   filterByGradingStage,
+  gradingBadgeOf,
   gradingCountOf,
   gradingStageOf,
   parseGradingFilter,
@@ -62,6 +63,15 @@ describe("exam grading stage", () => {
     expect(gradingCountOf(status("x", "AWAITING_PUBLICATION"))).toBe(7);
     expect(gradingCountOf(status("x", "AWAITING_FINALISATION"))).toBeNull();
     expect(gradingCountOf(undefined)).toBeNull();
+  });
+
+  it("shows the filtered kind of work on the badge, with its own count", () => {
+    const failed = exam("failed", "CLOSED");
+
+    expect(gradingBadgeOf(failed, statuses, null)).toBe("FAILED");
+    expect(gradingBadgeOf(failed, statuses, "AWAITING_PUBLICATION")).toBe("AWAITING_PUBLICATION");
+    expect(gradingCountOf(statuses.get("failed"), "AWAITING_PUBLICATION")).toBe(7);
+    expect(gradingBadgeOf(exam("upcoming", "SCHEDULED"), statuses, "FAILED")).toBeNull();
   });
 
   it("reads only known filters from the address", () => {

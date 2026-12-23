@@ -33,13 +33,32 @@ export function gradingStageOf(
   return session.status === "CLOSED" ? "DONE" : null;
 }
 
-/** How many answers or reports stand behind the stage, shown next to its label; null when no count applies. */
-export function gradingCountOf(status: ExamGradingStatusResponse | undefined): number | null {
+/**
+ * How many answers or reports stand behind a kind of work, shown next to its label; null when no count applies.
+ * The kind is the exam's own stage unless another is asked for (the one the list is filtered by).
+ */
+export function gradingCountOf(
+  status: ExamGradingStatusResponse | undefined,
+  kind: ExamGradingFilter | null = status?.stage ?? null,
+): number | null {
   if (!status) return null;
-  if (status.stage === "FAILED") return status.failedAnswers;
-  if (status.stage === "SCORING") return status.scoringAnswers;
-  if (status.stage === "AWAITING_PUBLICATION") return status.unpublishedResults;
+  if (kind === "FAILED") return status.failedAnswers;
+  if (kind === "SCORING") return status.scoringAnswers;
+  if (kind === "AWAITING_PUBLICATION") return status.unpublishedResults;
   return null;
+}
+
+/**
+ * What an exam's badge shows: its most urgent work, or, while the list is filtered by a kind of work, that kind (an
+ * exam listed under "awaiting publication" says so even when failed answers are its most urgent work).
+ */
+export function gradingBadgeOf(
+  session: ExamSession,
+  statuses: ReadonlyMap<string, ExamGradingStatusResponse>,
+  filter: ExamGradingFilter | null,
+): ExamGradingFilter | null {
+  const stage = gradingStageOf(session, statuses);
+  return filter && stage ? filter : stage;
 }
 
 /**

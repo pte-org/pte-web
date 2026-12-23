@@ -11,8 +11,8 @@ import {
   EXAM_GRADING_FILTERS,
   EXAM_GRADING_PARAM,
   filterByGradingStage,
+  gradingBadgeOf,
   gradingCountOf,
-  gradingStageOf,
   parseGradingFilter,
   type ExamGradingFilter,
 } from "../utils/examGrading";
@@ -54,9 +54,9 @@ export function useExamGradingColumn(sessions: readonly ExamSession[]): ExamGrad
       header: t("tenant.examGrading.column", EXAM_GRADING_TEXT.COLUMN),
       className: "whitespace-nowrap",
       cell: (session) => {
-        const stage = gradingStageOf(session, statuses);
+        const stage = gradingBadgeOf(session, statuses, filter);
         if (!stage) return null;
-        const count = gradingCountOf(statuses.get(session.id));
+        const count = gradingCountOf(statuses.get(session.id), stage);
         return (
           <Badge variant={EXAM_GRADING_VARIANT[stage]}>
             {count === null ? label(stage) : `${label(stage)} · ${count}`}
