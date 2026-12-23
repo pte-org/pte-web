@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { QuestionGenerationLiveCheck, QuestionGenerationLiveItem } from "@pte/api-client";
+import { ASSEMBLY_TEXT } from "../../../../features/questiongeneration/assemblyConstants";
+import { LiveStepDetail } from "../../../../features/questiongeneration/components/_LiveStepDetail";
+
+const check = (step: string, details: { key: string; text: string }[]): QuestionGenerationLiveCheck =>
+  ({ index: 0, step, status: "PASSED", facts: {}, details: details.map((d) => ({ ...d, unit: "TEXT", count: null })) }) as
+    unknown as QuestionGenerationLiveCheck;
+
+const promptStep = (checks: QuestionGenerationLiveCheck[], locale: "vi" | "en" = "vi") =>
+  renderToStaticMarkup(
+    <LiveStepDetail
+      step={{ id: "prompt", status: "done", round: 1, flagged: false }}
+      live={{ checks } as unknown as QuestionGenerationLiveItem}
+      review={{ verdict: null, checks: [], fixSuggestion: null }}
+      locale={locale}
+      text={ASSEMBLY_TEXT[locale]}
+      placedLabels={[]}
+      saved={null}
+      imageMedia
+    />,
+  );
+
+describe("the prompt step when the topic asked for names no subject", () => {
+  it("says the topic had no clear meaning and which topic the AI chose", () => {
+    const html = promptStep([
+      check("PROMPT", [{ key: "topicHint", text: "aaegawgegewag" }]),
+      check("JSON", [{ key: "topicUnclear", text: "Pottery" }]),
+    ]);
+
+    expect(html).toContain("Chủ đề &#x27;aaegawgegewag&#x27; không rõ nghĩa, AI đã chọn: Pottery");
+  });
+
+  it("says nothing more when the writer followed the topic", () => {
+    const html = promptStep([check("PROMPT", [{ key: "topicHint", text: "haha" }]), check("JSON", [])]);
+
+    expect(html).not.toContain("không rõ nghĩa");
+  });
+});

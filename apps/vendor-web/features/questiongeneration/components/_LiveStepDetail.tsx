@@ -42,6 +42,18 @@ const STEP_CHECKS: Partial<Record<StepId, readonly QuestionGenerationCheckStep[]
 
 type Row = [label: string, value: ReactNode];
 
+/**
+ * The topic hint named no subject, so the writer chose the topic itself (reported on the JSON check once the draft
+ * is read): said on the prompt step, where the topic asked for is listed, so the person learns why it differs.
+ */
+function unclearTopic(checks: readonly QuestionGenerationLiveCheck[], text: AssemblyText): string | null {
+  const detailOf = (step: QuestionGenerationCheckStep, key: string): string | null =>
+    checks.find((check) => check.step === step)?.details?.find((detail) => detail.key === key)?.text ?? null;
+  const hint = detailOf("PROMPT", "topicHint");
+  const chosen = detailOf("JSON", "topicUnclear");
+  return hint && chosen ? text.topicUnclear.replace("{hint}", hint).replace("{topic}", chosen) : null;
+}
+
 function rowsOf({
   step,
   live,
@@ -64,7 +76,7 @@ function rowsOf({
       if (key.startsWith(SECTION_PREFIX)) return key.slice(SECTION_PREFIX.length);
       return copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
     };
-    return (live?.checks ?? [])
+    const rows = (live?.checks ?? [])
       .filter((check) => steps.includes(check.step))
       .flatMap((check): Row[] => [
         [
@@ -76,6 +88,8 @@ function rowsOf({
           detailValue(detail, copy),
         ]),
       ]);
+    const unclear = step.id === "prompt" ? unclearTopic(live?.checks ?? [], text) : null;
+    return unclear ? [...rows, [copy.details.topicUnclear ?? "", unclear]] : rows;
   }
   if (step.id === "media") {
     const lane = imageMedia ? LANE_LABELS[locale].IMAGE : LANE_LABELS[locale].AUDIO;
