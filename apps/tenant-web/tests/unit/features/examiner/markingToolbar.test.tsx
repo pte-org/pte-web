@@ -16,7 +16,7 @@ function findAction(node: ReactNode, label: string): ActionProps | undefined {
   return undefined;
 }
 
-function setup(saved: boolean) {
+function setup(saved: boolean, currentLocked = false) {
   const onSelect = vi.fn();
   const onSave = vi.fn().mockResolvedValue(saved);
   // This pure presentation component only reads these controller fields.
@@ -25,7 +25,7 @@ function setup(saved: boolean) {
     workflow: { canStart: false, canFinalize: false }, hasUnsaved: true, isSavingDraft: false,
     isFinalizing: false, currentAnswer: { myScore: null, decision: null, canFinalize: true },
     activeDraft: { score: "65", isDirty: true }, isStale: false, promptMedia: "ready", responseMedia: "ready",
-    handleSaveClick: onSave,
+    handleSaveClick: onSave, currentLocked,
   } as unknown as ExaminerAttemptController;
   return { state, onSelect, onSave };
 }
@@ -50,5 +50,12 @@ describe("examiner marking toolbar", () => {
     const { state } = setup(true);
     state.responseMedia = "failed";
     expect(findAction(ExaminerMarkingToolbar({ state }), EXAMINER_WORK_TEXT.SAVE_AND_NEXT)?.disabled).toBe(true);
+  });
+
+  it("cannot save a question locked by an open issue, but can move past it", () => {
+    const { state } = setup(true, true);
+    const toolbar = ExaminerMarkingToolbar({ state });
+    expect(findAction(toolbar, EXAMINER_WORK_TEXT.SAVE_AND_NEXT)?.disabled).toBe(true);
+    expect(findAction(toolbar, EXAMINER_WORK_TEXT.NEXT_QUESTION)?.disabled).toBe(false);
   });
 });
