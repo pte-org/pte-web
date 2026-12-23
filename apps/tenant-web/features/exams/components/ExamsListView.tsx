@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { Suspense, useState, type ReactElement } from "react";
 import { Button, ErrorState, useLocale, useToast } from "@pte/ui";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { EXAMS_TEXT } from "../constants";
@@ -43,15 +43,18 @@ export const ExamsListView = (): ReactElement => {
           }
         />
       ) : (
-        <SessionTable
-          sessions={sessions ?? []}
-          isLoading={isLoading}
-          toolbarActions={
-            <Button onClick={() => setCreateOpen(true)}>
-              + {t("tenant.createExam.TITLE", EXAMS_TEXT.ADD_EXAM)}
-            </Button>
-          }
-        />
+        // The table reads its grading filter from the address, which needs a Suspense boundary.
+        <Suspense fallback={null}>
+          <SessionTable
+            sessions={sessions ?? []}
+            isLoading={isLoading}
+            toolbarActions={
+              <Button onClick={() => setCreateOpen(true)}>
+                + {t("tenant.createExam.TITLE", EXAMS_TEXT.ADD_EXAM)}
+              </Button>
+            }
+          />
+        </Suspense>
       )}
 
       <CreateExamWizard

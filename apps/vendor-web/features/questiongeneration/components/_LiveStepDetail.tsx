@@ -42,6 +42,23 @@ const STEP_CHECKS: Partial<Record<StepId, readonly QuestionGenerationCheckStep[]
 
 type Row = [label: string, value: ReactNode];
 
+/**
+ * The topic hint was not taken as given: it was read as a subject it suggests, or had no meaning and a topic was
+ * chosen. The hint is read before the writer begins and reported on the prompt check (an older server reported it on
+ * the JSON check), so the prompt step says it before the draft is written. Null when the hint was taken as given.
+ */
+function topicReading(checks: readonly QuestionGenerationLiveCheck[], text: AssemblyText): [key: string, line: string] | null {
+  const detailOf = (step: QuestionGenerationCheckStep, key: string): string | null =>
+    checks.find((check) => check.step === step)?.details?.find((detail) => detail.key === key)?.text ?? null;
+  const hint = detailOf("PROMPT", "topicHint");
+  if (!hint) return null;
+  for (const key of ["topicUnclear", "topicRelated"] as const) {
+    const topic = detailOf("PROMPT", key) ?? detailOf("JSON", key);
+    if (topic) return [key, text[key].replace("{hint}", hint).replace("{topic}", topic)];
+  }
+  return null;
+}
+
 function rowsOf({
   step,
   live,
@@ -64,7 +81,7 @@ function rowsOf({
       if (key.startsWith(SECTION_PREFIX)) return key.slice(SECTION_PREFIX.length);
       return copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
     };
-    return (live?.checks ?? [])
+    const rows = (live?.checks ?? [])
       .filter((check) => steps.includes(check.step))
       .flatMap((check): Row[] => [
         [
@@ -76,6 +93,8 @@ function rowsOf({
           detailValue(detail, copy),
         ]),
       ]);
+    const reading = step.id === "prompt" ? topicReading(live?.checks ?? [], text) : null;
+    return reading ? [...rows, [copy.details[reading[0]] ?? "", reading[1]]] : rows;
   }
   if (step.id === "media") {
     const lane = imageMedia ? LANE_LABELS[locale].IMAGE : LANE_LABELS[locale].AUDIO;

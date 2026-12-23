@@ -9,7 +9,7 @@ const quietDashboard = () =>
       aiScoringAnswers: 0,
       failedAnswers: 0,
       closedSessionsAwaitingFinalisation: 0,
-      reportsAwaitingPublication: 0,
+      reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0,
     }),
     subscription: ok({ current: [], nearestExpiryAt: null, daysToExpiry: null, expiringSoon: false }),
     quota: ok({ used: 0, limit: 0, remaining: 0 }),

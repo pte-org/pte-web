@@ -11,6 +11,26 @@ export * from "./answers";
 // react-query cache-key roots — named constants per this repo's established
 // convention (avoids raw-string query-key drift/collisions).
 export const SESSIONS_QUERY_KEY = ["sessions"] as const;
+export const EXAM_GRADING_QUERY_KEY = ["sessions", "grading-stages"] as const;
+
+/** Fallback copy for the exam list's grading column and filter; the translations live under `tenant.examGrading`. */
+export const EXAM_GRADING_TEXT = {
+  COLUMN: "Grading",
+  ALL: "All grading stages",
+  FAILED: "Scoring failed",
+  SCORING: "Scoring",
+  AWAITING_FINALISATION: "Awaiting finalisation",
+  AWAITING_PUBLICATION: "Awaiting publication",
+  DONE: "Completed",
+} as const;
+
+export const EXAM_GRADING_VARIANT = {
+  FAILED: "danger",
+  SCORING: "warning",
+  AWAITING_FINALISATION: "warning",
+  AWAITING_PUBLICATION: "info",
+  DONE: "success",
+} as const;
 export const SESSION_QUERY_KEY = ["session"] as const;
 export const ENROLLMENTS_QUERY_KEY = ["enrollments"] as const;
 export const PROCTOR_ASSIGNMENTS_QUERY_KEY = ["proctorAssignments"] as const;

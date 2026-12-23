@@ -35,7 +35,13 @@ const HEAD_CLASS = "px-3 py-2 text-xs font-semibold text-[var(--ink-secondary)]"
 
 const signed = (points: number): string => (points > 0 ? `+${points}%` : `${points}%`);
 
-const differenceTone = (points: number): string => {
+const NOTHING_TO_COMPARE = "–";
+
+const percentOrDash = (percent: number | null): string =>
+  percent === null ? NOTHING_TO_COMPARE : `${percent}%`;
+
+const differenceTone = (points: number | null): string => {
+  if (points === null) return "text-[var(--ink-muted)]";
   if (points === 0) return "text-[var(--mint-action)]";
   return points < 0 ? "text-[var(--blush-action)]" : "text-[var(--cream-action)]";
 };
@@ -70,12 +76,17 @@ export const CefrMatrixTable = ({
   const text = useExamQuestionText();
   const levelLabel = (level: string): string => (level === UNCLASSIFIED ? text("unclassified") : level);
   const hasTarget = matrix.shares.some((share) => share.target !== null);
+  const differences = matrix.shares.map((share) =>
+    share.target === null ? null : share.actual - share.target,
+  );
   const wholeExam = matrix.levels.map((level, index): CefrCell => {
     const column = matrix.rows.map((row) => row.cells[index]);
     return {
       level,
       actual: column.reduce((sum, cell) => sum + cell.actual, 0),
-      quota: matrix.hasPlan ? column.reduce((sum, cell) => sum + (cell.quota ?? 0), 0) : null,
+      quota: column.every((cell) => cell.quota === null)
+        ? null
+        : column.reduce((sum, cell) => sum + (cell.quota ?? 0), 0),
     };
   });
 
@@ -167,13 +178,13 @@ export const CefrMatrixTable = ({
             <>
               <ShareRow
                 label={text("shareTarget")}
-                values={matrix.shares.map((share) => `${share.target ?? 0}%`)}
+                values={matrix.shares.map((share) => percentOrDash(share.target))}
                 total="100%"
               />
               <ShareRow
                 label={text("shareDifference")}
-                values={matrix.shares.map((share) => signed(share.actual - (share.target ?? 0)))}
-                tones={matrix.shares.map((share) => differenceTone(share.actual - (share.target ?? 0)))}
+                values={differences.map((points) => (points === null ? NOTHING_TO_COMPARE : signed(points)))}
+                tones={differences.map(differenceTone)}
               />
             </>
           )}

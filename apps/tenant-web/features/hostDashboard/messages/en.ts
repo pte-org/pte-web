@@ -108,7 +108,7 @@ export const HOST_DASHBOARD_EN = {
   attentionGradingFailed: "Answers that failed to score",
   attentionGradingBacklog: "Answers waiting to be graded",
   attentionAwaitingFinalisation: "Closed sessions awaiting finalization",
-  attentionReports: "Reports awaiting publication",
+  attentionReports: "Exams awaiting report publication",
   attentionSubscriptionExpiring: "Subscription expiring soon",
   attentionSeatsNearLimit: "Seat limit almost reached",
   attentionOpenTickets: "Open support tickets",

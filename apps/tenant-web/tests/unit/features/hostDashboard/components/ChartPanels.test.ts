@@ -189,7 +189,7 @@ describe("GradingPipelinePanel", () => {
       aiScoringAnswers: ai,
       failedAnswers,
       closedSessionsAwaitingFinalisation: finalisation,
-      reportsAwaitingPublication: reports,
+      reportsAwaitingPublication: reports, sessionsAwaitingPublication: reports,
     });
   const render = (section: HostDashboardResponse["grading"]): string =>
     renderHtml(createElement(GradingPipelinePanel, { section, onRetry: noop }));

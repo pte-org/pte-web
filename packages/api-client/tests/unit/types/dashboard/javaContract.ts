@@ -41,6 +41,9 @@ export const STUDENT_WORKSPACE_RECORDS: ReadonlySet<string> = new Set([
   "StudentSkillPerformanceResponse",
 ]);
 
+/** The host's per-exam grading stages share the overview DTO package but are served by their own endpoint. */
+export const EXAM_GRADING_RECORDS: ReadonlySet<string> = new Set(["ExamGradingStatusResponse"]);
+
 export const JAVA_ENUM_FILES: Readonly<Record<string, string>> = {
   SectionStatus: `${DTO_DIR}/SectionStatus.java`,
   SessionStatus: "session/domain/enums/SessionStatus.java",

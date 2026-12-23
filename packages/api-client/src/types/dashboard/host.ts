@@ -74,7 +74,10 @@ export interface HostGradingData {
   aiScoringAnswers: number;
   failedAnswers: number;
   closedSessionsAwaitingFinalisation: number;
+  /** Unpublished reports, one per attempt. */
   reportsAwaitingPublication: number;
+  /** Exams with at least one unpublished report: what the host publishes. */
+  sessionsAwaitingPublication: number;
 }
 
 /** One usable subscription. `planName` and `planType` are null when the plan can no longer be resolved. */
@@ -135,4 +138,20 @@ export interface HostDashboardResponse {
   billing: DashboardSection<HostBillingData>;
   support: DashboardSection<HostSupportData>;
   recentActivity: DashboardSection<DashboardActivityItem[]>;
+}
+
+/** Where an exam's results still wait, most urgent first; an exam with nothing outstanding has no stage. */
+export type ExamGradingStage = "FAILED" | "SCORING" | "AWAITING_FINALISATION" | "AWAITING_PUBLICATION";
+
+/**
+ * One exam that still has answers to score, results to finalise or reports to publish. `stage` is the most urgent of
+ * that work; the counts and `awaitingFinalisation` tell every kind of work it has.
+ */
+export interface ExamGradingStatusResponse {
+  sessionPublicId: string;
+  stage: ExamGradingStage;
+  failedAnswers: number;
+  scoringAnswers: number;
+  awaitingFinalisation: boolean;
+  unpublishedResults: number;
 }

@@ -10,13 +10,14 @@ const grading = (patch: Partial<{
   failedAnswers: number;
   closedSessionsAwaitingFinalisation: number;
   reportsAwaitingPublication: number;
+  sessionsAwaitingPublication: number;
 }> = {}) =>
   ok({
     pendingAnswers: 0,
     aiScoringAnswers: 0,
     failedAnswers: 0,
     closedSessionsAwaitingFinalisation: 0,
-    reportsAwaitingPublication: 0,
+    reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0,
     ...patch,
   });
 
@@ -38,27 +39,27 @@ describe("each needs-attention source on its own", () => {
     {
       source: "failed answers",
       patch: { grading: grading({ failedAnswers: 3 }) },
-      expected: { kind: "gradingFailed", count: 3, unit: "count", tone: "danger", href: HOST_DASHBOARD_ROUTES.exams },
+      expected: { kind: "gradingFailed", count: 3, unit: "count", tone: "danger", href: HOST_DASHBOARD_ROUTES.examsInGradingStage("FAILED") },
     },
     {
       source: "waiting answers",
       patch: { grading: grading({ pendingAnswers: 4 }) },
-      expected: { kind: "gradingBacklog", count: 4, unit: "count", tone: "warning", href: HOST_DASHBOARD_ROUTES.exams },
+      expected: { kind: "gradingBacklog", count: 4, unit: "count", tone: "warning", href: HOST_DASHBOARD_ROUTES.examsInGradingStage("SCORING") },
     },
     {
       source: "AI-scoring answers",
       patch: { grading: grading({ aiScoringAnswers: 6 }) },
-      expected: { kind: "gradingBacklog", count: 6, unit: "count", tone: "warning", href: HOST_DASHBOARD_ROUTES.exams },
+      expected: { kind: "gradingBacklog", count: 6, unit: "count", tone: "warning", href: HOST_DASHBOARD_ROUTES.examsInGradingStage("SCORING") },
     },
     {
       source: "closed sessions awaiting finalisation",
       patch: { grading: grading({ closedSessionsAwaitingFinalisation: 2 }) },
-      expected: { kind: "awaitingFinalisation", count: 2, unit: "count", tone: "warning", href: HOST_DASHBOARD_ROUTES.exams },
+      expected: { kind: "awaitingFinalisation", count: 2, unit: "count", tone: "warning", href: HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_FINALISATION") },
     },
     {
       source: "reports awaiting publication",
-      patch: { grading: grading({ reportsAwaitingPublication: 9 }) },
-      expected: { kind: "reportsAwaitingPublication", count: 9, unit: "count", tone: "info", href: HOST_DASHBOARD_ROUTES.exams },
+      patch: { grading: grading({ reportsAwaitingPublication: 9, sessionsAwaitingPublication: 9 }) },
+      expected: { kind: "reportsAwaitingPublication", count: 9, unit: "count", tone: "info", href: HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_PUBLICATION") },
     },
     {
       source: "an expiring subscription",

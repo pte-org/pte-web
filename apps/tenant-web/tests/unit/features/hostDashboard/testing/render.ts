@@ -138,6 +138,10 @@ export const ALLOWED_STATIC_HREFS: readonly string[] = [
   HOST_DASHBOARD_ROUTES.orders,
   HOST_DASHBOARD_ROUTES.supportTickets,
   HOST_DASHBOARD_ROUTES.auditLog,
+  HOST_DASHBOARD_ROUTES.examsInGradingStage("FAILED"),
+  HOST_DASHBOARD_ROUTES.examsInGradingStage("SCORING"),
+  HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_FINALISATION"),
+  HOST_DASHBOARD_ROUTES.examsInGradingStage("AWAITING_PUBLICATION"),
 ];
 
 export const SESSION_HREF_PATTERN = /^\/host\/exams\/[0-9a-f-]{36}$/;

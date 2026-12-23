@@ -72,7 +72,7 @@ export const HOST_DASHBOARD_OK: HostDashboardResponse = {
     aiScoringAnswers: 1,
     failedAnswers: 2,
     closedSessionsAwaitingFinalisation: 1,
-    reportsAwaitingPublication: 2,
+    reportsAwaitingPublication: 2, sessionsAwaitingPublication: 2,
   }),
   subscription: ok({
     current: [
@@ -188,7 +188,7 @@ export const HOST_DASHBOARD_EMPTY: HostDashboardResponse = {
     aiScoringAnswers: 0,
     failedAnswers: 0,
     closedSessionsAwaitingFinalisation: 0,
-    reportsAwaitingPublication: 0,
+    reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0,
   }),
   subscription: ok({ current: [], nearestExpiryAt: null, daysToExpiry: null, expiringSoon: false }),
   billing: ok({ pendingOrders: 0 }),

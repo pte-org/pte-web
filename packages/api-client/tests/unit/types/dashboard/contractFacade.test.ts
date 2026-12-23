@@ -43,6 +43,7 @@ describe.skipIf(!present)("facade records feed the dashboard records", () => {
     { file: "identity/IdentityOverviewService.java", source: "StaffCounts", target: "HostSectionData.Staff" },
     { file: "itembank/ItembankOverviewService.java", source: "QuestionBankCounts", target: "AdminSectionData.QuestionBank" },
     { file: "scoring/ScoringOverviewService.java", source: "ScoringBacklog", target: "HostSectionData.Grading" },
+    { file: "scoring/ScoringOverviewService.java", source: "SessionBacklog", target: "ExamGradingStatusResponse" },
     { file: "enrollment/EnrollmentOverviewService.java", source: "AcademicCounts", target: "HostSectionData.Academics", notExposed: ["assignedLearners"] },
   ] as { file: string; source: string; target: string; renames?: Record<string, string>; notExposed?: string[]; kindExceptions?: string[] }[];
 

@@ -110,7 +110,7 @@ describe("buildGradingRows", () => {
     aiScoringAnswers: ai,
     failedAnswers: failedCount,
     closedSessionsAwaitingFinalisation: 0,
-    reportsAwaitingPublication: 0,
+    reportsAwaitingPublication: 0, sessionsAwaitingPublication: 0,
   });
 
   it("gives each step its share of the backlog", () => {
