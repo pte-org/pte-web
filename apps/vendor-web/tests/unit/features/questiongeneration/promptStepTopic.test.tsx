@@ -32,6 +32,16 @@ describe("the prompt step when the topic asked for names no subject", () => {
     expect(html).toContain("Chủ đề &#x27;aaegawgegewag&#x27; không rõ nghĩa, AI đã chọn: Pottery");
   });
 
+  it("says what a topic with no clear subject was taken to mean", () => {
+    const html = promptStep([
+      check("PROMPT", [{ key: "topicHint", text: "hihi" }]),
+      check("JSON", [{ key: "topicRelated", text: "A Light-hearted Comedy Workshop" }]),
+    ]);
+
+    expect(html).toContain("Chủ đề AI hiểu là");
+    expect(html).toContain("Chủ đề &#x27;hihi&#x27; được hiểu là: A Light-hearted Comedy Workshop");
+  });
+
   it("says nothing more when the writer followed the topic", () => {
     const html = promptStep([check("PROMPT", [{ key: "topicHint", text: "haha" }]), check("JSON", [])]);
 

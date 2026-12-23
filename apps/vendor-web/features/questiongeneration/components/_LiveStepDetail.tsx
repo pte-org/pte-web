@@ -43,15 +43,20 @@ const STEP_CHECKS: Partial<Record<StepId, readonly QuestionGenerationCheckStep[]
 type Row = [label: string, value: ReactNode];
 
 /**
- * The topic hint named no subject, so the writer chose the topic itself (reported on the JSON check once the draft
- * is read): said on the prompt step, where the topic asked for is listed, so the person learns why it differs.
+ * The writer did not take the topic hint as given (reported on the JSON check once the draft is read): it wrote about
+ * a subject the hint suggests, or chose one itself when the hint suggested none. Said on the prompt step, where the
+ * topic asked for is listed, so the person learns why the topic differs. Null when it took the hint as given.
  */
-function unclearTopic(checks: readonly QuestionGenerationLiveCheck[], text: AssemblyText): string | null {
+function topicReading(checks: readonly QuestionGenerationLiveCheck[], text: AssemblyText): [key: string, line: string] | null {
   const detailOf = (step: QuestionGenerationCheckStep, key: string): string | null =>
     checks.find((check) => check.step === step)?.details?.find((detail) => detail.key === key)?.text ?? null;
   const hint = detailOf("PROMPT", "topicHint");
-  const chosen = detailOf("JSON", "topicUnclear");
-  return hint && chosen ? text.topicUnclear.replace("{hint}", hint).replace("{topic}", chosen) : null;
+  if (!hint) return null;
+  for (const key of ["topicUnclear", "topicRelated"] as const) {
+    const topic = detailOf("JSON", key);
+    if (topic) return [key, text[key].replace("{hint}", hint).replace("{topic}", topic)];
+  }
+  return null;
 }
 
 function rowsOf({
@@ -88,8 +93,8 @@ function rowsOf({
           detailValue(detail, copy),
         ]),
       ]);
-    const unclear = step.id === "prompt" ? unclearTopic(live?.checks ?? [], text) : null;
-    return unclear ? [...rows, [copy.details.topicUnclear ?? "", unclear]] : rows;
+    const reading = step.id === "prompt" ? topicReading(live?.checks ?? [], text) : null;
+    return reading ? [...rows, [copy.details[reading[0]] ?? "", reading[1]]] : rows;
   }
   if (step.id === "media") {
     const lane = imageMedia ? LANE_LABELS[locale].IMAGE : LANE_LABELS[locale].AUDIO;
