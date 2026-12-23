@@ -23,6 +23,7 @@ import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useTenantSearchText } from "@/features/search/useTenantSearchText";
 import { getExamMutationErrorMessage } from "../utils/examMutationError";
 import { useDeleteSession, useTransitionExamStatus } from "../api";
+import { useExamGradingColumn } from "../hooks/useExamGradingColumn";
 import {
   EXAM_TABLE_HEADERS,
   EXAM_ROW_ACTIONS_TEXT,
@@ -82,9 +83,10 @@ export const SessionTable = ({
   const deleteSession = useDeleteSession();
   const statusUpdate = useTransitionExamStatus(statusUpdateTarget?.session.id ?? "");
   const dateRangeLabel = t("tenant.examList.dateRange", "Date range");
+  const grading = useExamGradingColumn(sessions);
   const filteredSessions = useMemo(
-    () => sessions.filter((session) => matchesSessionDateRange(session, dateRange)),
-    [dateRange, sessions],
+    () => grading.sessions.filter((session) => matchesSessionDateRange(session, dateRange)),
+    [dateRange, grading.sessions],
   );
   const statusLabel = (status: string): string =>
     t(
@@ -219,6 +221,7 @@ export const SessionTable = ({
         );
       },
     },
+    grading.column,
     {
       key: "opensAt",
       header: t("tenant.examList.opens", EXAM_TABLE_HEADERS.OPENS_AT),
@@ -243,12 +246,15 @@ export const SessionTable = ({
         searchPlaceholder={searchText.placeholder}
         searchAriaLabel={searchText.ariaLabel}
         filters={
-          <DateRangePicker
-            ariaLabel={dateRangeLabel}
-            value={dateRange}
-            onChange={setDateRange}
-            placeholder={dateRangeLabel}
-          />
+          <>
+            {grading.filter}
+            <DateRangePicker
+              ariaLabel={dateRangeLabel}
+              value={dateRange}
+              onChange={setDateRange}
+              placeholder={dateRangeLabel}
+            />
+          </>
         }
         rowActionsHeader={actionText.actions}
         rowActions={(session) => {
