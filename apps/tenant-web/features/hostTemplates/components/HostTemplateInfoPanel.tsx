@@ -1,8 +1,14 @@
 "use client";
 
 import type { ReactElement } from "react";
-import type { ScoreTemplateResponse } from "@pte/api-client";
-import { Badge, Chip, InfoPanel, Input, useLocale } from "@pte/ui";
+import {
+  CEFR_MIX_LEVELS,
+  mixTotal,
+  type CefrMixDraft,
+  type CefrMixLevel,
+  type ScoreTemplateResponse,
+} from "@pte/api-client";
+import { Badge, Chip, InfoPanel, Input, TableNumberInput, useLocale } from "@pte/ui";
 import { cefrTone } from "@/lib/chipTones";
 import { useEditorText, useListText } from "../hooks/useTemplateText";
 
@@ -14,6 +20,11 @@ interface HostTemplateInfoPanelProps {
   onNameChange: (name: string) => void;
   /** Leave out the name, version and status: the page already heads itself with them. */
   hideIdentity?: boolean;
+  /** The CEFR mix being edited; left out, the panel shows the saved mix. */
+  cefrMix?: CefrMixDraft;
+  onCefrMixChange?: (next: CefrMixDraft) => void;
+  /** Mark the mix as wrong: it was edited and does not add up to 100 in whole percents. */
+  cefrMixInvalid?: boolean;
 }
 
 const formatTimestamp = (instant: string | null | undefined, locale: string): string => {
@@ -54,6 +65,48 @@ export const HostTemplateBadges = ({ template }: { template: ScoreTemplateRespon
   );
 };
 
+interface CefrMixFieldsProps {
+  mix: CefrMixDraft;
+  invalid: boolean;
+  onChange: (next: CefrMixDraft) => void;
+  totalLabel: string;
+  invalidText: string;
+}
+
+/** One percent field per CEFR level, two to a row, with the running total under them. */
+const CefrMixFields = ({ mix, invalid, onChange, totalLabel, invalidText }: CefrMixFieldsProps): ReactElement => {
+  const set = (level: CefrMixLevel, value: string): void => onChange({ ...mix, [level]: value });
+  const tone = invalid ? "text-[var(--blush-action)]" : "text-[var(--ink-secondary)]";
+  return (
+    <>
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+        {CEFR_MIX_LEVELS.map((level) => (
+          <label key={level} className="flex items-center gap-1.5">
+            <Chip tone={cefrTone(level)} size="sm" className="w-8 justify-center">
+              {level}
+            </Chip>
+            <TableNumberInput
+              aria-label={`${level} %`}
+              width="sm"
+              min={0}
+              max={100}
+              step={1}
+              aria-invalid={invalid}
+              value={mix[level]}
+              onChange={(event) => set(level, event.target.value)}
+            />
+            <span className="text-xs text-[var(--ink-muted)]">%</span>
+          </label>
+        ))}
+      </div>
+      <p className={`mt-2 text-xs font-medium ${tone}`}>
+        {totalLabel}: {mixTotal(mix)}%
+      </p>
+      {invalid && <p className="mt-1 text-xs text-[var(--blush-action)]">{invalidText}</p>}
+    </>
+  );
+};
+
 /** The template's name, version, status and dates beside its table, as on the platform template screen. */
 export const HostTemplateInfoPanel = ({
   template,
@@ -61,10 +114,13 @@ export const HostTemplateInfoPanel = ({
   name,
   onNameChange,
   hideIdentity = false,
+  cefrMix,
+  onCefrMixChange,
+  cefrMixInvalid = false,
 }: HostTemplateInfoPanelProps): ReactElement => {
   const text = useEditorText();
   const { locale } = useLocale();
-  const cefrMix = template.cefrTargets ?? [];
+  const savedMix = template.cefrTargets ?? [];
   const muted = (value: string): ReactElement => (
     <span className="font-normal text-[var(--ink-muted)]">{value}</span>
   );
@@ -86,17 +142,27 @@ export const HostTemplateInfoPanel = ({
       footer={
         <div className="border-t border-[var(--shell-border)] pt-3">
           <p className="text-xs text-[var(--ink-muted)]">{text.INFO_CEFR_MIX}</p>
-          <div className="mt-2 grid grid-cols-2 gap-1.5">
-            {cefrMix.length > 0 ? (
-              cefrMix.map((target) => (
-                <Chip key={target.level} tone={cefrTone(target.level)} size="sm" className="justify-center">
-                  {`${target.level} ${target.percent}%`}
-                </Chip>
-              ))
-            ) : (
-              muted(text.INFO_CEFR_MIX_NONE)
-            )}
-          </div>
+          {editable && cefrMix && onCefrMixChange ? (
+            <CefrMixFields
+              mix={cefrMix}
+              invalid={cefrMixInvalid}
+              onChange={onCefrMixChange}
+              totalLabel={text.INFO_CEFR_TOTAL}
+              invalidText={text.INFO_CEFR_INVALID}
+            />
+          ) : (
+            <div className="mt-2 grid grid-cols-2 gap-1.5">
+              {savedMix.length > 0 ? (
+                savedMix.map((target) => (
+                  <Chip key={target.level} tone={cefrTone(target.level)} size="sm" className="justify-center">
+                    {`${target.level} ${target.percent}%`}
+                  </Chip>
+                ))
+              ) : (
+                muted(text.INFO_CEFR_MIX_NONE)
+              )}
+            </div>
+          )}
         </div>
       }
     >

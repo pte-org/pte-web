@@ -1,11 +1,6 @@
 "use client";
 
 import { useState, type ReactElement } from "react";
-import type { ScoreTemplateResponse } from "@pte/api-client";
-import { Alert, Button, Chip, Input, Modal, useToast } from "@pte/ui";
-import { cefrTone } from "@/lib/chipTones";
-import { useAdminCopy } from "@/features/i18n/adminCopy";
-import { useUpdateScoreTemplateCefrTargets } from "../api";
 import {
   CEFR_MIX_LEVELS,
   draftToTargets,
@@ -14,7 +9,12 @@ import {
   mixTotal,
   type CefrMixDraft,
   type CefrMixLevel,
-} from "../cefrMix";
+  type ScoreTemplateResponse,
+} from "@pte/api-client";
+import { Alert, Button, Chip, Input, Modal, useToast } from "@pte/ui";
+import { cefrTone } from "@/lib/chipTones";
+import { useAdminCopy } from "@/features/i18n/adminCopy";
+import { useUpdateScoreTemplateCefrTargets } from "../api";
 import { SCORE_TEMPLATE_TEXT as RAW_SCORE_TEMPLATE_TEXT } from "../constants";
 
 interface TemplateCefrDialogProps {

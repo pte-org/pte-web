@@ -14,6 +14,8 @@ import type {
   FinalizeExaminerWorkRequest,
   ReportGradingIssueRequest,
   ResolveGradingIssueRequest,
+  WithdrawGradingIssueRequest,
+  HostGradingIssueResponse,
   SaveExaminerDraftRequest,
   StartExaminerWorkRequest,
   SubmitExaminerScoreRequest,
@@ -40,6 +42,10 @@ export const EXAMINER_WORK_ENDPOINTS = {
     `/api/v1/examiner/work/${sessionPublicId}/${attemptPublicId}/guidelines`,
   issues: (sessionPublicId: string, attemptPublicId: string) =>
     `/api/v1/examiner/work/${sessionPublicId}/${attemptPublicId}/issues`,
+  withdrawIssue: (sessionPublicId: string, attemptPublicId: string, issuePublicId: string) =>
+    `/api/v1/examiner/work/${sessionPublicId}/${attemptPublicId}/issues/${issuePublicId}/withdraw`,
+  hostIssues: (sessionPublicId: string) =>
+    `/api/v1/host/examiner/issues?sessionPublicId=${encodeURIComponent(sessionPublicId)}`,
   resolveIssue: (issuePublicId: string) =>
     `/api/v1/host/examiner/issues/${issuePublicId}/resolve`,
   score: (answerPublicId: string) => `/api/v1/examiner/work/answers/${answerPublicId}/score`,
@@ -225,6 +231,27 @@ export function getExaminerIssues(
   return client.request<ExaminerGradingIssueResponse[]>(
     EXAMINER_WORK_ENDPOINTS.issues(sessionPublicId, attemptPublicId),
   );
+}
+
+export function withdrawExaminerIssue(
+  client: ApiClient,
+  sessionPublicId: string,
+  attemptPublicId: string,
+  issuePublicId: string,
+  payload: WithdrawGradingIssueRequest,
+): Promise<ExaminerCommandResponse> {
+  return client.request<ExaminerCommandResponse>(
+    EXAMINER_WORK_ENDPOINTS.withdrawIssue(sessionPublicId, attemptPublicId, issuePublicId),
+    { method: "POST", body: payload },
+  );
+}
+
+/** Every grading issue of one session for the host, oldest first, whatever its status. */
+export function getHostGradingIssues(
+  client: ApiClient,
+  sessionPublicId: string,
+): Promise<HostGradingIssueResponse[]> {
+  return client.request<HostGradingIssueResponse[]>(EXAMINER_WORK_ENDPOINTS.hostIssues(sessionPublicId));
 }
 
 export function resolveExaminerIssue(

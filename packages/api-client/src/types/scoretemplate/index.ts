@@ -152,6 +152,8 @@ export interface ReplaceScoreTemplateItemsRequest {
   readingSeconds?: number;
   /** Whole Listening part time in seconds (at least 60); left out keeps the template's value. */
   listeningSeconds?: number;
+  /** The CEFR mix, whole percents adding up to 100; left out keeps the template's mix. */
+  cefrTargets?: CefrTarget[];
 }
 
 export interface CreateScoreTemplateRequest {

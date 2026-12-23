@@ -50,16 +50,8 @@ export const ADMIN_DASHBOARD_EN = {
   statusExpiring: "Expiring",
   statusArchived: "Archived",
   orgTypeUNIVERSITY: "University",
-  orgTypeCOLLEGE: "College",
-  orgTypeACADEMY: "Academy",
-  orgTypeLANGUAGE_CENTER: "Language Center",
-  orgTypeCORPORATION: "Corporation",
   orgTypeSCHOOL: "School",
-  orgTypeENTERPRISE: "Enterprise",
-  orgTypeCORPORATE: "Corporate",
   orgTypeTRAINING_CENTER: "Training Center",
-  orgTypeCENTER: "Training Center",
-  orgTypeOTHER: "Other",
 
   // Needs Attention
   attentionTitle: "Needs Attention",

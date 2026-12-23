@@ -1,4 +1,4 @@
-import type { CefrTarget } from "@pte/api-client";
+import type { CefrTarget } from "../types/scoretemplate";
 
 /** The levels a mix can use, easiest first. */
 export const CEFR_MIX_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;

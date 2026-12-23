@@ -5,12 +5,13 @@ import type { ExaminerAnswerDetailResponse } from "@pte/api-client";
 import { useToast } from "@pte/ui";
 import { examinerAttemptBackHref } from "./constants";
 import { useExaminerWorkText } from "./hooks/useExaminerWorkText";
-import { useExaminerAttempt, useReportExaminerIssue, useStartExaminerWork } from "./api";
+import { useExaminerAttempt, useExaminerIssues, useReportExaminerIssue, useStartExaminerWork, useWithdrawExaminerIssue } from "./api";
 import type { MediaState } from "./components/AnswerContentRenderer";
 import { useExaminerSubmissions } from "./useExaminerSubmissions";
 import { draftInputError } from "./traitDraft";
 import { formatAttemptTitle } from "./utils/attemptLabels";
 import { getFinalizeFailureText } from "./utils/finalizeFailure";
+import { latestIssueByAnswer, openIssueQuestionNumbers, reportIssueBlockOf } from "./utils/questionIssues";
 /** Stable reference: a fresh `[]` per render makes the draft hook's `answers !== prevAnswers` check loop forever. */
 const NO_ANSWERS: ExaminerAnswerDetailResponse[] = [];
 
@@ -32,11 +33,14 @@ export const useExaminerAttemptController = ({
   const query = useExaminerAttempt(sessionPublicId, attemptPublicId);
   const startMutation = useStartExaminerWork(sessionPublicId, attemptPublicId);
   const reportIssueMutation = useReportExaminerIssue(sessionPublicId, attemptPublicId);
+  const issuesQuery = useExaminerIssues(sessionPublicId, attemptPublicId);
+  const withdrawIssueMutation = useWithdrawExaminerIssue(sessionPublicId, attemptPublicId);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
   const [finalizeOpen, setFinalizeOpen] = useState(false);
   const [reportIssueOpen, setReportIssueOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [promptMedia, setPromptMedia] = useState<MediaState>("ready");
   const [responseMedia, setResponseMedia] = useState<MediaState>("ready");
 
@@ -47,6 +51,13 @@ export const useExaminerAttemptController = ({
     [workflow?.drafts],
   );
   const currentAnswer = answers[currentIndex] ?? null;
+  const issuesByAnswer = useMemo(() => latestIssueByAnswer(issuesQuery.data ?? []), [issuesQuery.data]);
+  const openIssueNumbers = useMemo(() => openIssueQuestionNumbers(answers, issuesByAnswer), [answers, issuesByAnswer]);
+  const openIssueAnswerIds = useMemo(() => new Set([...issuesByAnswer]
+    .filter(([, issue]) => issue.status === "OPEN").map(([answerId]) => answerId)), [issuesByAnswer]);
+  /** The newest issue of the question on screen (none once withdrawn); an open one locks its score. */
+  const currentIssue = currentAnswer ? issuesByAnswer.get(currentAnswer.answerPublicId) ?? null : null;
+  const currentLocked = currentIssue?.status === "OPEN";
   const attemptTitle = query.data
     ? formatAttemptTitle(T.ATTEMPT_LABEL, {
         attemptPublicId,
@@ -153,19 +164,41 @@ export const useExaminerAttemptController = ({
   };
 
   const handleReportIssue = async (type: import("@pte/api-client").ExaminerGradingIssueType, description: string) => {
-    await reportIssueMutation.mutateAsync({
-      requestPublicId: crypto.randomUUID(),
-      expectedWorkVersion: workflow?.workVersion ?? 0,
-      answerPublicId: currentAnswer?.answerPublicId ?? null,
-      type,
-      description,
-    });
+    if (!currentAnswer) return;
+    try {
+      await reportIssueMutation.mutateAsync({
+        requestPublicId: crypto.randomUUID(),
+        expectedWorkVersion: workflow?.workVersion ?? 0,
+        answerPublicId: currentAnswer.answerPublicId,
+        type,
+        description,
+      });
+    } catch {
+      showToast(T.REPORT_ISSUE_FAILED, { tone: "error" });
+      return;
+    }
     setReportIssueOpen(false);
     void query.refetch();
   };
 
-  const workflowStatus = workflow?.status ?? (query.data?.submittedAnswerCount === query.data?.eligibleAnswerCount ? "COMPLETED" : "IN_PROGRESS");
+  const handleWithdrawIssue = async (): Promise<void> => {
+    if (!currentIssue || currentIssue.status !== "OPEN") return;
+    try {
+      await withdrawIssueMutation.mutateAsync(currentIssue.issuePublicId);
+      setWithdrawOpen(false);
+    } catch {
+      showToast(T.WITHDRAW_FAILED, { tone: "error" });
+    }
+  };
 
-  return { T, query, startMutation, reportIssueMutation, currentIndex, confirmLeaveOpen, finalizeOpen, reportIssueOpen, promptMedia, responseMedia, answers, workflow, carriedOverIds, currentAnswer, attemptTitle, drafts, activeDraft, hasUnsaved, isStale, isSavingDraft, isFinalizing, handleScoreChange, handleTraitChange, handleGapReasonChange, handleCommentChange, handleApplyAiScore, handleAcknowledgeStale, handleBack, handleSelectIndex, handleStartWork, handleSaveClick, handleSaveAndLeave, saveThen, handleConfirmFinalize, handleReportIssue, workflowStatus, executeBack, setConfirmLeaveOpen, setFinalizeOpen, setReportIssueOpen, setPromptMedia, setResponseMedia, sessionPublicId, attemptPublicId };
+  /** The chip in the header jumps to the lowest-numbered question still waiting for the host. */
+  const handleJumpToFirstIssue = (): void => {
+    if (openIssueNumbers.length > 0) handleSelectIndex(openIssueNumbers[0] - 1);
+  };
+
+  const workflowStatus = workflow?.status ?? (query.data?.submittedAnswerCount === query.data?.eligibleAnswerCount ? "COMPLETED" : "IN_PROGRESS");
+  const reportIssueBlock = reportIssueBlockOf(workflow, currentLocked, hasUnsaved);
+
+  return { T, query, startMutation, reportIssueMutation, currentIndex, confirmLeaveOpen, finalizeOpen, reportIssueOpen, promptMedia, responseMedia, answers, workflow, carriedOverIds, currentAnswer, attemptTitle, drafts, activeDraft, hasUnsaved, isStale, isSavingDraft, isFinalizing, handleScoreChange, handleTraitChange, handleGapReasonChange, handleCommentChange, handleApplyAiScore, handleAcknowledgeStale, handleBack, handleSelectIndex, handleStartWork, handleSaveClick, handleSaveAndLeave, saveThen, handleConfirmFinalize, handleReportIssue, workflowStatus, reportIssueBlock, issuesByAnswer, openIssueAnswerIds, openIssueNumbers, currentIssue, currentLocked, withdrawOpen, setWithdrawOpen, withdrawIssueMutation, handleWithdrawIssue, handleJumpToFirstIssue, executeBack, setConfirmLeaveOpen, setFinalizeOpen, setReportIssueOpen, setPromptMedia, setResponseMedia, sessionPublicId, attemptPublicId };
 };
 export type ExaminerAttemptController = ReturnType<typeof useExaminerAttemptController>;

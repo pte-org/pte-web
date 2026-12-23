@@ -1,20 +1,16 @@
-/**
- * Every kind of organization either screen can meet: the values the public registration form sends (lowercase, with
- * a hyphen) and the values the operator's own create form sends (uppercase, with an underscore). Both spellings map to
- * one label, so an organization reads the same wherever it is shown.
- */
-export const ORGANIZATION_TYPE_LABELS = {
-  school: "School",
-  university: "University",
-  "language-center": "Language center",
-  "training-center": "Training Center",
-  corporate: "Corporate",
-  other: "Other",
-} as const;
+import { ORGANIZATION_TYPES, toOrganizationType, type OrganizationType } from "@pte/api-client";
 
-/** "TRAINING_CENTER" and "training-center" are the same kind. */
-const organizationTypeKey = (value: string): string => value.trim().toLowerCase().replace(/_/g, "-");
+export const ORGANIZATION_TYPE_LABELS: Record<OrganizationType, string> = {
+  TRAINING_CENTER: "Training Center",
+  SCHOOL: "School",
+  UNIVERSITY: "University",
+};
 
-/** The label for a kind of organization, or the value itself when it is not one of the known kinds. */
-export const organizationTypeLabel = (value: string, labels: Readonly<Record<string, string>>): string =>
-  labels[organizationTypeKey(value)] ?? value;
+export const ORGANIZATION_TYPE_OPTIONS = ORGANIZATION_TYPES.map((value) => ({
+  value,
+  label: ORGANIZATION_TYPE_LABELS[value],
+}));
+
+/** The label for a stored organization type, whichever spelling it was saved with. */
+export const organizationTypeLabel = (value: string, labels: Readonly<Record<OrganizationType, string>>): string =>
+  labels[toOrganizationType(value)];
