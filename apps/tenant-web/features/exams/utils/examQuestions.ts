@@ -1,10 +1,9 @@
-import type { ExamCompositionResponse, ExamPreviewItem } from "@pte/api-client";
-import { CEFR_LEVELS } from "./cefrTargets";
+import { CEFR_MIX_LEVELS, type ExamCompositionResponse, type ExamPreviewItem } from "@pte/api-client";
 
 export const UNCLASSIFIED = "UNCLASSIFIED";
 
 const SKILL_ORDER = ["SPEAKING", "WRITING", "READING", "LISTENING"];
-const LEVEL_ORDER: readonly string[] = [...CEFR_LEVELS, UNCLASSIFIED];
+const LEVEL_ORDER: readonly string[] = [...CEFR_MIX_LEVELS, UNCLASSIFIED];
 
 /** A gap in a passage: {{0}}, {{1}}… or a run of underscores in older questions. */
 const GAP_PATTERN = /\{\{\s*\d*\s*\}\}|_{3,}/;
