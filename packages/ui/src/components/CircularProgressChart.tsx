@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { cn } from "../utils/cn";
 
-export type CircularProgressTone = "brand" | "success" | "warning" | "violet";
+export type CircularProgressTone = "brand" | "success" | "warning" | "violet" | "sky" | "blush";
 
 export interface CircularProgressChartProps {
   value: number | null;
@@ -18,6 +18,8 @@ const TONE_STROKES: Record<CircularProgressTone, string> = {
   success: "var(--mint-action)",
   warning: "var(--cream-action)",
   violet: "var(--color-violet-500, #8b5cf6)",
+  sky: "var(--sky-action)",
+  blush: "var(--blush-action)",
 };
 
 const RADIUS = 47;

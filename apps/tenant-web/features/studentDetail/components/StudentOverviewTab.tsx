@@ -8,11 +8,12 @@ import {
   DateRangePicker,
   LoadingState,
   StatCard,
+  cn,
   type DateRangeValue,
 } from "@pte/ui";
 import { getUserFacingApiErrorMessage } from "@pte/api-client";
 import { useStudentPerformance } from "../api";
-import { STUDENT_SCORE_MAX } from "../constants";
+import { STUDENT_SCORE_MAX, STUDENT_SKILL_TONES } from "../constants";
 import type { StudentDetailText } from "../hooks/useStudentDetailText";
 import { formatStudentDate } from "../utils";
 import { StudentDetailStateMessage } from "./StudentDetailStateMessage";
@@ -115,23 +116,30 @@ const PerformanceContent = ({
         </h2>
         <p className="mt-1 text-sm text-[var(--ink-secondary)]">{text.overview.skillDescription}</p>
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* One row of four on wide screens, each skill in its own colour. */}
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         {data.skills.map((skill) => {
           const skillLabel = text.skillLabel(skill.skill);
           const score = skill.available ? skill.averageScore : null;
+          const tone = STUDENT_SKILL_TONES[skill.skill];
 
           return (
-            <DashboardCard key={skill.skill} className="flex items-center gap-4">
+            <DashboardCard
+              key={skill.skill}
+              className={cn("flex flex-col items-center gap-3 text-center", tone?.card)}
+            >
               <CircularProgressChart
                 value={score}
                 max={STUDENT_SCORE_MAX}
                 valueLabel={score === null ? text.emptyValue : String(score)}
                 ariaLabel={text.overview.progressLabel(skillLabel)}
                 caption={score === null ? text.overview.insufficientData : text.overview.scoreScale}
+                tone={tone?.ring}
+                className="h-28 w-28"
               />
               <div className="min-w-0">
-                <h3 className="font-medium text-[var(--ink-primary)]">{skillLabel}</h3>
-                <p className="mt-2 text-xs text-[var(--ink-muted)]">
+                <h3 className={cn("font-semibold", tone?.label ?? "text-[var(--ink-primary)]")}>{skillLabel}</h3>
+                <p className="mt-1 text-xs text-[var(--ink-muted)]">
                   {score === null
                     ? text.overview.noScoredAttempt
                     : text.overview.reportCount(skill.sampleCount)}
