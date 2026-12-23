@@ -113,6 +113,7 @@ export const KanbanTab = ({ tiles, templatePublicId, leading }: KanbanTabProps):
                 : null
             }
             lockedLabel={text.LOCKED_NEEDS_REVIEWER}
+            rejectedLabel={(reason) => text.KANBAN_REJECTED.replace("{reason}", reason)}
             updatedLabel={(question) =>
               text.UPDATED.replace(
                 "{time}",

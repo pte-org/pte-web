@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { cn } from "../utils/cn";
 
-export type ChipTone = "sky" | "mint" | "cream" | "blush" | "brand" | "action" | "neutral";
+export type ChipTone = "sky" | "mint" | "cream" | "blush" | "violet" | "orchid" | "brand" | "action" | "neutral";
 export type ChipSize = "sm" | "md";
 
 interface ChipProps {
@@ -19,6 +19,8 @@ const FILLED: Record<ChipTone, string> = {
   mint: "bg-[var(--mint-tint)] text-[var(--mint-action)]",
   cream: "bg-[var(--cream-tint)] text-[var(--cream-action)]",
   blush: "bg-[var(--blush-tint)] text-[var(--blush-action)]",
+  violet: "bg-[var(--violet-tint)] text-[var(--violet-action)]",
+  orchid: "bg-[var(--orchid-tint)] text-[var(--orchid-action)]",
   brand: "bg-[var(--brand-tint)] text-[var(--brand-ink)]",
   action: "bg-[var(--action-tint)] text-[var(--action)]",
   neutral: "bg-[var(--surface-subtle)] text-[var(--ink-secondary)]",
@@ -29,6 +31,8 @@ const OUTLINED: Record<ChipTone, string> = {
   mint: "border border-[var(--mint-action)]/40 text-[var(--mint-action)]",
   cream: "border border-[var(--cream-action)]/40 text-[var(--cream-action)]",
   blush: "border border-[var(--blush-action)]/40 text-[var(--blush-action)]",
+  violet: "border border-[var(--violet-action)]/40 text-[var(--violet-action)]",
+  orchid: "border border-[var(--orchid-action)]/40 text-[var(--orchid-action)]",
   brand: "border border-[var(--brand)]/40 text-[var(--brand-ink)]",
   action: "border border-[var(--action)]/40 text-[var(--action)]",
   neutral: "border border-[var(--shell-border)] text-[var(--ink-secondary)]",

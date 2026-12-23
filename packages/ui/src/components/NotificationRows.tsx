@@ -46,7 +46,7 @@ const NotificationRow = ({
       <p className={cn("mt-2 text-sm text-[var(--ink-primary)]", unread ? "font-semibold" : "font-medium")}>
         {text.title}
       </p>
-      <p className="mt-1 line-clamp-2 text-sm text-[var(--ink-secondary)]">{text.body}</p>
+      <p className="mt-1 whitespace-pre-line break-words text-sm text-[var(--ink-secondary)]">{text.body}</p>
     </button>
   );
 };
@@ -60,7 +60,7 @@ export const NotificationRows = ({
   <div
     className={cn(
       "divide-y divide-[var(--shell-border)]",
-      compact && "max-h-80 overflow-y-auto",
+      compact && "max-h-[min(28rem,calc(100vh-10rem))] overflow-y-auto",
       expanded && "max-h-[min(36rem,calc(100vh-8rem))] overflow-y-auto",
     )}
   >

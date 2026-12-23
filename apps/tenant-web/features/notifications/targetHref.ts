@@ -16,6 +16,9 @@ export function notificationTargetHref(item: InboxItemResponse): string | null {
       return "/host/quota";
     case "SUPPORT_TICKET":
       return `/host/support-tickets/${item.targetPublicId}`;
+    // The list always shows the current default; the version announced may have been replaced since.
+    case "EXAM_TEMPLATE":
+      return "/host/exam-templates";
     default:
       return null;
   }

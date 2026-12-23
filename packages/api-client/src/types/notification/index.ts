@@ -16,7 +16,8 @@ export type InboxNotificationType =
   | "SUPPORT_TICKET_SUBMITTED"
   | "SUPPORT_TICKET_NOTE_ADDED"
   | "SUPPORT_TICKET_STATUS_CHANGED"
-  | "EXAM_INCIDENT_REPORTED";
+  | "EXAM_INCIDENT_REPORTED"
+  | "EXAM_TEMPLATE_CHANGED";
 export type InboxTargetType =
   | "APPLICATION"
   | "ANNOUNCEMENT"
@@ -24,7 +25,8 @@ export type InboxTargetType =
   | "ORDER"
   | "SUBSCRIPTION"
   | "QUOTA"
-  | "SUPPORT_TICKET";
+  | "SUPPORT_TICKET"
+  | "EXAM_TEMPLATE";
 
 export interface InboxItemResponse {
   publicId: string;

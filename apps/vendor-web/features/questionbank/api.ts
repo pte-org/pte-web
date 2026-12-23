@@ -21,6 +21,7 @@ import {
   listQuestions,
   publishQuestion,
   rejectQuestion,
+  withdrawQuestion,
   submitQuestionApproval,
   submitQuestionsForApproval,
   approveQuestions,
@@ -298,6 +299,11 @@ export function useApproveQuestions(): UseMutationResult<BulkQuestionResult, unk
 export function useApproveQuestion(): UseMutationResult<QuestionResponse, unknown, string> {
   const onSuccess = useInvalidateQuestionsOnSuccess();
   return useMutation({ mutationFn: (id) => approveQuestion(apiClient, id), onSuccess });
+}
+
+export function useWithdrawQuestion(): UseMutationResult<QuestionResponse, unknown, string> {
+  const onSuccess = useInvalidateQuestionsOnSuccess();
+  return useMutation({ mutationFn: (id) => withdrawQuestion(apiClient, id), onSuccess });
 }
 
 export function useRejectQuestion(): UseMutationResult<

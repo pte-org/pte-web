@@ -194,9 +194,9 @@ export const HostTemplatesListView = (): ReactElement => {
             key: "version",
             label: text.COL_VERSION,
             header: text.COL_VERSION,
-            // The default's number belongs to the platform's line, so it could repeat one of the host's own.
-            filterAccessor: (row: TemplateRow) => (row.isDefault ? null : row.template.version),
-            cell: (row: TemplateRow) => (row.isDefault ? "—" : row.template.version),
+            // The default's number is the platform's, so it may repeat one of the host's own; its status tells them apart.
+            filterAccessor: (row: TemplateRow) => row.template.version,
+            cell: (row: TemplateRow) => row.template.version,
           },
           {
             key: "status",

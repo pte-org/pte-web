@@ -79,6 +79,10 @@
   --cream-action: #9c6400;
   --blush-tint: #fdede8;
   --blush-action: #be452b;
+  --violet-tint: #f1ecfe;
+  --violet-action: #6b46c1;
+  --orchid-tint: #fceaf6;
+  --orchid-action: #a3307b;
   --blush-foreground: #ffffff;
   /* Stitch data/state colors retained for later semantic adoption. */
   --chart-blue: #2a78d6;
@@ -154,6 +158,10 @@ body {
   --cream-action: #f4c86c;
   --blush-tint: #4b292b;
   --blush-action: #ff9a83;
+  --violet-tint: #35285c;
+  --violet-action: #c4b0ff;
+  --orchid-tint: #4a2444;
+  --orchid-action: #f0a3d8;
   --blush-foreground: #24110f;
   --chart-blue: #70a8ff;
   --chart-orange: #ff9a70;

@@ -15,7 +15,7 @@ interface StudentPhotoViewerProps {
   children?: ReactNode;
 }
 
-/** Full-screen dark overlay with the photo in a large circle. Mount it only while open. */
+/** Full-screen dark overlay with the whole, uncropped photo. Mount it only while open. */
 export function StudentPhotoViewer({
   name,
   photoUrl,
@@ -63,16 +63,21 @@ export function StudentPhotoViewer({
         className="flex flex-col items-center gap-6"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex h-72 w-72 items-center justify-center overflow-hidden rounded-full bg-white/10 sm:h-96 sm:w-96">
-          {photoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a Cloudinary delivery URL, not a static asset
-            <img src={photoUrl} alt={name} className="h-full w-full object-cover" />
-          ) : (
+        {photoUrl ? (
+          // The whole photo, uncropped: identity checks need the full face, which a circle crop can cut off.
+          // eslint-disable-next-line @next/next/no-img-element -- a Cloudinary delivery URL, not a static asset
+          <img
+            src={photoUrl}
+            alt={name}
+            className="block h-auto max-h-[70vh] w-auto max-w-[min(90vw,36rem)] rounded-2xl bg-white/10 object-contain shadow-2xl"
+          />
+        ) : (
+          <div className="flex h-72 w-72 items-center justify-center rounded-full bg-white/10 sm:h-96 sm:w-96">
             <span className="text-8xl font-medium text-white/60">
               {name.trim().charAt(0).toUpperCase() || "?"}
             </span>
-          )}
-        </div>
+          </div>
+        )}
         <p className="text-base font-medium text-white">{name}</p>
         {children}
       </div>

@@ -45,6 +45,18 @@ describe("localizeInboxItem", () => {
     ).toBe("Có sự cố mức cao được báo cáo: Student left the room");
   });
 
+  it("words a change of the default exam template with its name and version", () => {
+    expect(
+      localizeInboxItem(
+        item("EXAM_TEMPLATE_CHANGED", "Default exam template changed", "'PTE 22 task type' version 8 is now the default exam template. New exams use it; exams already generated and your own templates do not change."),
+        "vi",
+      ),
+    ).toEqual({
+      title: "Ma trận đề mặc định đã thay đổi",
+      body: 'Ma trận mặc định hiện là "PTE 22 task type" phiên bản 8. Kỳ thi mới sẽ dùng ma trận này; đề đã tạo và ma trận riêng của bạn không thay đổi.',
+    });
+  });
+
   it("formats the closing time in the viewer's own zone and format", () => {
     const text = localizeInboxItem(
       item("SESSION_CLOSING_SOON", "Exam session closing soon", "Exam session 'Test 1' closes at 2026-11-24T04:27:51Z."),
