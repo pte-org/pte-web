@@ -14,15 +14,15 @@ export const sectionTone = (section: string | null | undefined): ChipTone =>
   SECTION_TONES[(section ?? "").toUpperCase()] ?? "neutral";
 
 const CEFR_TONES: Record<string, ChipTone> = {
-  A1: "neutral",
-  A2: "neutral",
+  A1: "violet",
+  A2: "orchid",
   B1: "sky",
   B2: "mint",
   C1: "cream",
   C2: "blush",
 };
 
-/** The colour of a CEFR level; neutral for the levels below the standard exam range and for an unclassified question. */
+/** The colour of a CEFR level; neutral for a question that has none. */
 export const cefrTone = (level: string | null | undefined): ChipTone =>
   CEFR_TONES[(level ?? "").toUpperCase()] ?? "neutral";
 
