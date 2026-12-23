@@ -85,8 +85,7 @@ export const REGISTRATION_TEXT_VI: RegistrationText = {
 };
 
 export const REGISTRATION_ORGANIZATION_TYPES_VI = [
-  { label: "Trường học", value: "school" },
-  { label: "Trung tâm ngoại ngữ", value: "language-center" },
-  { label: "Đại học", value: "university" },
-  { label: "Khác", value: "other" },
+  { label: "Trung tâm đào tạo", value: "TRAINING_CENTER" },
+  { label: "Trường học", value: "SCHOOL" },
+  { label: "Đại học", value: "UNIVERSITY" },
 ];

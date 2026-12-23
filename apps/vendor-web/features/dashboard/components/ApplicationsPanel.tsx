@@ -2,7 +2,7 @@
 
 import type { ReactElement } from "react";
 import Link from "next/link";
-import type { AdminDashboardResponse } from "@pte/api-client";
+import { toOrganizationType, type AdminDashboardResponse } from "@pte/api-client";
 import { ADMIN_DASHBOARD_ROUTES } from "../constants";
 import { useAdminDashboardText } from "../hooks/useAdminDashboardText";
 import { formatDate, formatNumber } from "../utils/format";
@@ -59,7 +59,7 @@ export const ApplicationsPanel = ({
                     {app.orgName}
                   </Link>
                   <span className="mt-1 block text-xs text-[var(--ink-muted)]">
-                    {app.requestedCode} · {app.orgType}
+                    {app.requestedCode} · {messages[`orgType${toOrganizationType(app.orgType)}`]}
                   </span>
                 </div>
                 <span className="shrink-0 text-xs font-medium text-[var(--ink-secondary)]">

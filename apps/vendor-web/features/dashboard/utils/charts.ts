@@ -1,11 +1,10 @@
-import type {
-  AdminDashboardMessages,
-  AdminDashboardMessageKey,
-} from "../messages/en";
-import type {
-  AdminTenantsData,
-  MonthlyAmount,
-  MonthlyPoint,
+import type { AdminDashboardMessages } from "../messages/en";
+import {
+  toOrganizationType,
+  type AdminTenantsData,
+  type MonthlyAmount,
+  type MonthlyPoint,
+  type OrganizationType,
 } from "@pte/api-client";
 import type { ChartTone, Locale, StatusDonutItem, TrendChartDatum } from "@pte/ui";
 import { formatMonthLabel } from "./format";
@@ -62,53 +61,30 @@ export function buildStatusDonutSlices(
   return slices;
 }
 
-/** Preferred colour per organization type; a type whose colour is taken gets the next free one. */
-const ORG_TYPE_TONES: Record<string, ChartTone> = {
-  UNIVERSITY: "brand",
-  COLLEGE: "brand",
-  ACADEMY: "brand",
+const ORG_TYPE_TONES: Record<OrganizationType, ChartTone> = {
+  TRAINING_CENTER: "success",
   SCHOOL: "info",
-  LANGUAGE_CENTER: "success",
-  TRAINING_CENTER: "warning",
-  CENTER: "warning",
-  ENTERPRISE: "danger",
-  CORPORATION: "danger",
-  CORPORATE: "danger",
-  OTHER: "neutral",
+  UNIVERSITY: "brand",
 };
-
-/** Order in which free colours are handed out; neutral last, so grey only appears when nothing else is left. */
-const TONE_ORDER: readonly ChartTone[] = ["brand", "info", "success", "warning", "danger", "neutral"];
-
-/**
- * Registration stores types as "language-center", older rows as "LANGUAGE_CENTER" or "SCHOOL": one key for
- * both spellings, so a type is never split into two slices and always finds its label.
- */
-export function normalizeOrgType(raw: string): string {
-  return raw.trim().toUpperCase().replace(/[\s-]+/g, "_");
-}
 
 export function buildOrgTypeDonutSlices(
   byOrgType: Record<string, number> | undefined | null,
   messages: AdminDashboardMessages,
 ): StatusDonutItem[] {
   if (!byOrgType) return [];
-  const merged = new Map<string, number>();
-  for (const [raw, count] of Object.entries(byOrgType)) {
-    if (count > 0) merged.set(normalizeOrgType(raw), (merged.get(normalizeOrgType(raw)) ?? 0) + count);
+  const merged = new Map<OrganizationType, number>();
+  for (const [stored, count] of Object.entries(byOrgType)) {
+    const type = toOrganizationType(stored);
+    if (count > 0) merged.set(type, (merged.get(type) ?? 0) + count);
   }
-  const used = new Set<ChartTone>();
-  // Largest first, so the biggest types keep their preferred colour when two prefer the same one.
   return [...merged.entries()]
     .sort(([, a], [, b]) => b - a)
-    .map(([typeKey, count]) => {
-      const preferred = ORG_TYPE_TONES[typeKey];
-      const tone =
-        preferred && !used.has(preferred) ? preferred : (TONE_ORDER.find((t) => !used.has(t)) ?? "neutral");
-      used.add(tone);
-      const messageKey = `orgType${typeKey}` as AdminDashboardMessageKey;
-      return { key: typeKey, label: messages[messageKey] ?? typeKey, value: count, tone };
-    });
+    .map(([type, value]) => ({
+      key: type,
+      label: messages[`orgType${type}`],
+      value,
+      tone: ORG_TYPE_TONES[type],
+    }));
 }
 
 export function buildRevenueSeries(

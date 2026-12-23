@@ -3,8 +3,8 @@ import { Alert, Select } from "@pte/ui";
 import { useAdminCopy } from "@/features/i18n/adminCopy";
 import {
   CREATE_TENANT_TEXT as RAW_CREATE_TENANT_TEXT,
-  ORGANIZATION_TYPE_OPTIONS as RAW_ORGANIZATION_TYPE_OPTIONS,
 } from "../constants";
+import { ORGANIZATION_TYPE_OPTIONS as RAW_ORGANIZATION_TYPE_OPTIONS } from "../organizationType";
 import type { CreateTenantErrors, CreateTenantInput } from "../types";
 import { TenantFormField, fieldInputClass } from "./_TenantFormField";
 
