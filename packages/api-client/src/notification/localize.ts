@@ -133,6 +133,18 @@ const TEMPLATES: Record<string, Template> = {
       },
     ],
   },
+  EXAM_TEMPLATE_CHANGED: {
+    title: { vi: "Ma trận đề mặc định đã thay đổi", en: "Default exam template changed" },
+    bodies: [
+      {
+        pattern: /^'(.+)' version (\d+) is now the default exam template\. New exams use it; exams already generated and your own templates do not change\.$/,
+        render: (m) => ({
+          vi: `Ma trận mặc định hiện là "${m[1]}" phiên bản ${m[2]}. Kỳ thi mới sẽ dùng ma trận này; đề đã tạo và ma trận riêng của bạn không thay đổi.`,
+          en: `"${m[1]}" version ${m[2]} is now the default exam template. New exams use it; exams already generated and your own templates do not change.`,
+        }),
+      },
+    ],
+  },
   EXAM_INCIDENT_REPORTED: {
     title: { vi: "Có sự cố trong kỳ thi", en: "Exam incident reported" },
     bodies: [

@@ -62,6 +62,60 @@ export interface ExamPreviewResponse {
   name: string;
   version: number;
   items: ExamPreviewItem[];
+  /** What the exam was built to contain; null for exams built before that was recorded. */
+  composition?: ExamCompositionResponse | null;
+}
+
+/** The CEFR parts are empty for an exam that was not built to a mix. */
+export interface ExamCompositionResponse {
+  /** Percent per CEFR level. */
+  cefrTarget: Record<string, number>;
+  /** Questions due per skill and level. */
+  cefrQuotaBySkill: Record<string, Record<string, number>>;
+  cefrFallbacks: { taskTypeKey: string; wanted: string; used: string }[];
+  totalSeconds: number | null;
+  repeatedQuestions: number | null;
+  /** The template this exam was built from, which may no longer be the default one. */
+  template: { name: string; version: number; ownedByCentre: boolean } | null;
+  /** The centre set a mix for this exam that differs from its template's. */
+  customCefrMix: boolean;
+}
+
+export type ExamItemIssue =
+  | "NO_ANSWER"
+  | "MULTIPLE_ANSWERS"
+  | "GAP_MISMATCH"
+  | "INVALID_ANSWER"
+  | "KEY_CONFLICT"
+  | "DUPLICATE_OPTIONS"
+  | "MISSING_PROMPT"
+  | "MISSING_AUDIO"
+  | "MISSING_IMAGE"
+  | "MISSING_REFERENCE";
+
+/** The answer key of the centre's own exam, sent only when the host asks to see it. */
+export interface ExamAnswerKeyResponse {
+  snapshotPublicId: string;
+  items: ExamAnswerKeyItem[];
+}
+
+export interface ExamAnswerKeyItem {
+  snapshotItemPublicId: string;
+  options: ExamAnswerKeyOption[];
+  /** Typed keys: one per gap, the accepted short answers, or the dictated sentence. */
+  correctAnswers: string[];
+  /** Zero-based positions of the wrong words in the prompt. */
+  wordPositions: number[];
+  /** Model answer or transcript. */
+  referenceAnswer: string | null;
+}
+
+export interface ExamAnswerKeyOption {
+  orderIndex: number;
+  text: string;
+  correct: boolean;
+  /** Zero-based gap the option belongs to; null when the question has no gaps. */
+  gapIndex: number | null;
 }
 
 export interface ExamPreviewItem {
@@ -91,6 +145,10 @@ export interface ExamPreviewItem {
   audioDurationSeconds: number | null;
   audioUrlExpiresAt: string | null;
   imageUrlExpiresAt: string | null;
+  /** Current CEFR level of the source question; null when it has none. */
+  cefrLevel?: string | null;
+  /** Faults the server found automatically. */
+  issues?: ExamItemIssue[];
 }
 
 /** Serialized assessment runtime contract used by the Flutter renderer registry. */

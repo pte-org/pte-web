@@ -117,6 +117,8 @@ export const QUESTION_EDITOR_TEXT = {
   NEW_TITLE: "New question",
   EDIT_TITLE: "Edit question",
   FORM_EDIT_TITLE: "Edit question",
+  REJECTED_TITLE: "A reviewer sent this question back",
+  REJECTED_HINT: "Fix it, then submit it for approval again.",
   FORM_CREATE_TITLE: "Create PTE Question",
   TASK_TYPE: "Task type",
   LOADING_TASK_TYPES: "Loading task types...",

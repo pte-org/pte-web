@@ -381,8 +381,6 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.examList.updateStatusFailed": "Không thể cập nhật trạng thái kỳ thi. Hãy thử lại.",
     "tenant.examTabs.questions": "Câu hỏi",
     "tenant.examQuestions.title": "Câu hỏi kỳ thi",
-    "tenant.examQuestions.answerKeyNotice":
-      "Đáp án và khóa chấm điểm được ẩn trong phần xem trước này.",
     "tenant.examQuestions.itemCount": "{count} câu hỏi",
     "tenant.examQuestions.options": "Lựa chọn",
     "tenant.examQuestions.audio": "Âm thanh câu hỏi",
@@ -1862,8 +1860,6 @@ const COMMON_MESSAGES: Record<Locale, Messages> = {
     "tenant.examList.updateStatusFailed": "Unable to update the exam status. Please try again.",
     "tenant.examTabs.questions": "Questions",
     "tenant.examQuestions.title": "Exam questions",
-    "tenant.examQuestions.answerKeyNotice":
-      "Correct answers and scoring keys are hidden in this preview.",
     "tenant.examQuestions.itemCount": "{count} questions",
     "tenant.examQuestions.options": "Options",
     "tenant.examQuestions.audio": "Audio prompt",
