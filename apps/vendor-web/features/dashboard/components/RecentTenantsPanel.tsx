@@ -22,7 +22,7 @@ export const RecentTenantsPanel = ({
   onViewTenant,
   className,
 }: RecentTenantsPanelProps): ReactElement | null => {
-  const { locale, messages, format } = useAdminDashboardText();
+  const { locale, messages } = useAdminDashboardText();
 
   const columns: DataTableColumn<DashboardRecentTenant>[] = [
     {
@@ -41,13 +41,11 @@ export const RecentTenantsPanel = ({
       cell: (row) => row.planName ?? messages.noPlan,
     },
     {
-      key: "studentsSeats",
-      header: messages.colStudentsSeats,
+      key: "seats",
+      header: messages.colSeats,
+      // Purchased seats only: students belong to their tenant, the platform never sees their count.
       cell: (row) =>
-        format("studentsSeatsValue", {
-          students: formatNumber(row.studentCount, locale),
-          seats: row.seatLimit === 0 ? messages.unmeteredSeats : formatNumber(row.seatLimit, locale),
-        }),
+        row.seatLimit === 0 ? messages.unmeteredSeats : formatNumber(row.seatLimit, locale),
     },
     {
       key: "status",

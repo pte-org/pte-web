@@ -10,8 +10,8 @@ describe("buildAdminKpis", () => {
     expect(kpis.length).toBe(4);
     expect(kpis.map((k) => k.key)).toEqual([
       "totalTenants",
-      "activeLearners",
-      "totalStudents",
+      "pendingApplications",
+      "activeSubscriptions",
       "expiringSubscriptions",
     ]);
 
@@ -26,17 +26,16 @@ describe("buildAdminKpis", () => {
       },
     });
 
-    expect(kpis[1]).toMatchObject({
-      key: "activeLearners",
-      state: "ready",
-    });
+    expect(kpis[1]).toMatchObject({ key: "pendingApplications", state: "ready", value: "3" });
+    expect(kpis[2]).toMatchObject({ key: "activeSubscriptions", state: "ready", value: "40" });
+    // Expiring is a snapshot: no period comparison is shown for it.
+    expect(kpis[3]).toMatchObject({ key: "expiringSubscriptions", state: "ready", delta: null });
+  });
 
-    expect(kpis[2]).toMatchObject({
-      key: "totalStudents",
-      state: "ready",
-      value: "1,500",
-      delta: null,
-    });
+  it("never builds a learner or student card: students belong to their tenant only", () => {
+    const keys = buildAdminKpis(makeAdminDashboard(), "en").map((k) => k.key.toLowerCase());
+
+    expect(keys.some((key) => key.includes("learner") || key.includes("student"))).toBe(false);
   });
 
   it("marks cards as unavailable when a section fails with ERROR", () => {
@@ -59,7 +58,7 @@ describe("buildAdminKpis", () => {
     });
 
     const kpis = buildAdminKpis(dashboard, "en");
-    expect(kpis.length).toBe(3);
-    expect(kpis.map((k) => k.key)).not.toContain("expiringSubscriptions");
+    // Subscriptions feed both the active and the expiring card.
+    expect(kpis.map((k) => k.key)).toEqual(["totalTenants", "pendingApplications"]);
   });
 });

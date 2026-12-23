@@ -3,8 +3,8 @@
 import type { ReactElement } from "react";
 import Link from "next/link";
 import type { AdminDashboardResponse, QuestionPool, QuestionStatus } from "@pte/api-client";
-import { Badge } from "@pte/ui";
-import { ADMIN_DASHBOARD_ROUTES } from "../constants";
+import { Badge, cn } from "@pte/ui";
+import { ADMIN_DASHBOARD_ROUTES, PERCENT_SCALE, QUESTION_STATUS_TONE } from "../constants";
 import { useAdminDashboardText } from "../hooks/useAdminDashboardText";
 import { formatNumber } from "../utils/format";
 import { SectionPanel } from "./SectionPanel";
@@ -23,6 +23,10 @@ const QUESTION_STATUSES: readonly QuestionStatus[] = [
 ];
 
 const QUESTION_POOLS: readonly QuestionPool[] = ["EXAM", "PRACTICE"];
+
+/** Whole-number share of the bank; 0 for an empty bank rather than a division by zero. */
+const sharePercent = (count: number, total: number): number =>
+  total > 0 ? Math.round((count / total) * PERCENT_SCALE) : 0;
 
 export const QuestionBankPanel = ({
   section,
@@ -61,7 +65,6 @@ export const QuestionBankPanel = ({
             <p className="text-xs text-[var(--ink-secondary)]">
               {format("questionBankCreatedInWindow", {
                 count: formatNumber(data.createdInWindow.current, locale),
-                days: 30,
               })}
             </p>
           </div>
@@ -71,21 +74,32 @@ export const QuestionBankPanel = ({
             <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--ink-muted)]">
               {messages.byStatusTitle}
             </h4>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {QUESTION_STATUSES.map((status) => (
-                <div
-                  key={status}
-                  className="rounded-lg border border-[var(--shell-border)] bg-[var(--surface-muted)] p-3"
-                >
-                  <dt className="text-xs text-[var(--ink-secondary)]">
-                    {messages[`questionStatus${status}` as keyof typeof messages] ?? status}
-                  </dt>
-                  <dd className="mt-1 text-base font-bold tabular-nums text-[var(--ink-primary)]">
-                    {formatNumber(data.byStatus[status] ?? 0, locale)}
-                  </dd>
-                </div>
-              ))}
-            </div>
+            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {QUESTION_STATUSES.map((status) => {
+                const count = data.byStatus[status] ?? 0;
+                const tone = QUESTION_STATUS_TONE[status];
+                return (
+                  <div
+                    key={status}
+                    className={cn("rounded-lg border p-3 transition-colors", tone.card)}
+                  >
+                    <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+                      <span
+                        aria-hidden="true"
+                        className={cn("size-2 shrink-0 rounded-full", tone.dot)}
+                      />
+                      {messages[`questionStatus${status}`]}
+                    </dt>
+                    <dd className={cn("mt-1 text-xl font-bold tabular-nums", tone.value)}>
+                      {formatNumber(count, locale)}
+                    </dd>
+                    <dd className="text-xs text-[var(--ink-muted)]">
+                      {format("questionStatusShare", { percent: sharePercent(count, data.total) })}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
           </div>
 
           {/* Approved Pool Stock */}

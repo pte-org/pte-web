@@ -171,7 +171,8 @@ describe("CompactCards", () => {
     expect(hrefsOf(card)).toEqual(["/host/orders"]);
     expect(card).not.toMatch(/<button|<form|<input/);
     expect(card).not.toMatch(/https?:|checkout|pay-now|payment-link/i);
-    expect(textOf(card)).toBe("Pending orders Awaiting payment 1 View orders");
+    // The link sits in the card header so the card stays one line tall.
+    expect(textOf(card)).toBe("Pending orders View orders Awaiting payment 1");
   });
 
   it("shows large counts with the locale", () => {

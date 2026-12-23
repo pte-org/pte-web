@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { DashboardCard } from "./DashboardCard";
 import { DateRangePicker, type DateRangeValue } from "./DateRangePicker";
 
@@ -61,6 +61,8 @@ export interface DateRangeFilterProps {
   ariaLabel: string;
   /** Shown in the picker when no range is set; also names the group of chips. */
   placeholder: string;
+  /** A further control of the same filter (for example a comparison choice), placed at the end of the row. */
+  trailing?: ReactNode;
 }
 
 /**
@@ -86,6 +88,7 @@ export const DateRangeFilter = ({
   presets,
   ariaLabel,
   placeholder,
+  trailing,
 }: DateRangeFilterProps): ReactElement => {
   const [clicked, setClicked] = useState<string | null>(null);
   const selectedKey = selectedPresetKey(presets, value, clicked);
@@ -120,6 +123,7 @@ export const DateRangeFilter = ({
             );
           })}
         </div>
+        {trailing && <div className="w-full sm:ml-auto sm:w-auto sm:min-w-[200px]">{trailing}</div>}
       </div>
     </DashboardCard>
   );

@@ -4,7 +4,12 @@ import type { PteSession } from "./sessionStorage";
 type SessionLifecycleListener = () => void;
 
 let generation = 0;
-let identity: string | null = null;
+/**
+ * The actor of the stored session; `undefined` until it is first read. A page opened on a stored session starts
+ * from it, so the first token refresh after a reload is not taken for a switch of actor (which drops every
+ * in-flight request and clears the query cache).
+ */
+let identity: string | null | undefined;
 const listeners = new Set<SessionLifecycleListener>();
 
 function sessionIdentity(session: PteSession): string | null {
@@ -17,6 +22,12 @@ function notify(): void {
   for (const listener of listeners) listener();
 }
 
+/** Takes the session found in storage as the current actor, once: a later read never moves the generation. */
+export function noteSessionFound(session: PteSession | null): void {
+  if (identity !== undefined) return;
+  identity = session ? sessionIdentity(session) : null;
+}
+
 /** Advances only when the protected actor/tenant changes, not on token refresh. */
 export function noteSessionSaved(session: PteSession): void {
   const nextIdentity = sessionIdentity(session);
@@ -27,7 +38,7 @@ export function noteSessionSaved(session: PteSession): void {
 }
 
 export function noteSessionCleared(): void {
-  if (identity === null) {
+  if (identity === null || identity === undefined) {
     generation += 1;
     notify();
     return;

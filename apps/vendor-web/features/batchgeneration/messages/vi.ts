@@ -127,7 +127,7 @@ export const batchMessages: BatchMessages = {
   voiceLabel: "Giọng {voice}",
   openQuestion: "Mở câu hỏi",
   watchLive: "Xem trực tiếp",
-  notSaved: "Không lưu được",
+  notSaved: "Không tạo được câu hỏi",
   backToResults: "Tất cả kết quả",
   previewPrompt: "Đề bài",
   previewAudio: "Âm thanh",

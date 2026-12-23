@@ -17,11 +17,21 @@ export const HOST_DASHBOARD_EN = {
   analysisTitle: "Detailed analysis",
   analysisSubtitle: "Trends, activity and supporting signals for deeper review.",
 
+  // Period filter
+  filterAriaLabel: "Filter the overview by period",
+  filterPlaceholder: "Period",
+  filterPresetDays: "{days} days",
+  compareLabel: "Compare with",
+  comparePrevious: "Previous period",
+  compareYear: "Same period last year",
+  changePeriodYear: "vs the same period last year",
+
   // Key figures
   kpiTitle: "Key figures",
-  kpiSubtitle: "The last {days} days compared with the {days} days before.",
+  kpiSubtitle: "{from} – {to}, compared with the {days} days before.",
+  kpiSubtitleYear: "{from} – {to}, compared with the same days last year.",
   kpiTotalLearners: "Learners",
-  kpiTotalLearnersNote: "{count} new in the last {days} days",
+  kpiTotalLearnersNote: "{count} new in this period",
   kpiActiveLearners: "Active learners",
   kpiActiveLearnersNote: "Started at least one attempt",
   kpiSessions: "Exam sessions created",

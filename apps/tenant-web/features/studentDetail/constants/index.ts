@@ -113,3 +113,17 @@ export const STUDENT_HISTORY_STATUS_VALUES: readonly (StudentAttemptStatus | "AL
   "IN_PROGRESS",
   "CREATED",
 ];
+
+/**
+ * Colour of each skill, the same family as the skill chips and the section tabs elsewhere: Speaking sky,
+ * Writing mint, Reading cream, Listening blush. `ring` is the score circle, `card` tints the card.
+ */
+export const STUDENT_SKILL_TONES: Record<
+  string,
+  { ring: "sky" | "success" | "warning" | "blush"; card: string; label: string }
+> = {
+  SPEAKING: { ring: "sky", card: "border-[var(--sky-action)]/25 bg-[var(--sky-tint)]/40", label: "text-[var(--sky-action)]" },
+  WRITING: { ring: "success", card: "border-[var(--mint-action)]/25 bg-[var(--mint-tint)]/40", label: "text-[var(--mint-action)]" },
+  READING: { ring: "warning", card: "border-[var(--cream-action)]/25 bg-[var(--cream-tint)]/40", label: "text-[var(--cream-action)]" },
+  LISTENING: { ring: "blush", card: "border-[var(--blush-action)]/25 bg-[var(--blush-tint)]/40", label: "text-[var(--blush-action)]" },
+};

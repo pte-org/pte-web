@@ -48,7 +48,9 @@ vi.mock("@/features/orgLabels/useOrgLabels", () => ({
 vi.mock("@/features/orgLabels/constants", async () => await import("../../../../../features/orgLabels/constants"));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: state.push }),
+  useRouter: () => ({ push: state.push, replace: state.push }),
+  usePathname: () => "/host/dashboard",
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 vi.mock("@/features/examoperations/components", async () => {

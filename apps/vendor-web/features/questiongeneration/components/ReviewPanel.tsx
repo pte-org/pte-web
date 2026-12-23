@@ -2,6 +2,7 @@
 
 import { generationMessages } from "../messages/en";
 import type { GenerationMetaResponse } from "@pte/api-client";
+import { isShownCriterion } from "../utils/reviewSummary";
 
 interface ReviewPanelProps {
   meta: GenerationMetaResponse | null;
@@ -32,7 +33,8 @@ export const ReviewPanel = ({ meta, isLoading }: ReviewPanelProps) => {
 
   const { review, metrics, keyPoints, topic } = meta;
 
-  const checkList = Object.entries(review?.checks ?? {}).map(([checkName, checkResult]) => {
+  // Only the criteria set in the reviewer prompt are shown; the writer prompt's requirements stay inside.
+  const checkList = Object.entries(review?.checks ?? {}).filter(([checkName]) => isShownCriterion(checkName)).map(([checkName, checkResult]) => {
     const labels: Record<string, string> = {
       taskFidelity: generationMessages.checkTaskFidelity,
       cefrFit: generationMessages.checkCefrFit,

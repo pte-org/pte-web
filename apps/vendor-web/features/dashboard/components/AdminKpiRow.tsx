@@ -5,6 +5,7 @@ import type { AdminDashboardResponse } from "@pte/api-client";
 import { StatCard, type StatCardDeltaDirection } from "@pte/ui";
 import type { AdminDashboardMessageKey } from "../messages/en";
 import { useAdminDashboardText } from "../hooks/useAdminDashboardText";
+import { comparisonPeriodLabel } from "../utils/comparison";
 import { buildAdminKpis } from "../utils/kpis";
 
 export interface AdminKpiRowProps {
@@ -21,7 +22,7 @@ const DIRECTION_LABEL_KEY: Record<StatCardDeltaDirection, AdminDashboardMessageK
 export const AdminKpiRow = ({ dashboard, className }: AdminKpiRowProps): ReactElement | null => {
   const { locale, messages, format } = useAdminDashboardText();
   const cards = buildAdminKpis(dashboard, locale);
-  const days = dashboard.meta.windowDays;
+  const periodLabel = comparisonPeriodLabel(dashboard.meta, { messages, format });
 
   if (cards.length === 0) return null;
 
@@ -54,7 +55,7 @@ export const AdminKpiRow = ({ dashboard, className }: AdminKpiRowProps): ReactEl
                   change: delta.change,
                   changeDirection: delta.direction,
                   changeTone: delta.tone,
-                  changePeriodLabel: format("changePeriod", { days }),
+                  changePeriodLabel: periodLabel,
                   changeDirectionLabel: messages[DIRECTION_LABEL_KEY[delta.direction]],
                   changeNoPreviousLabel: messages.changeNoPrevious,
                 }

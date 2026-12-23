@@ -101,7 +101,7 @@ const LIVE_TEXT_EN = {
   activityPaused: "Paused",
   results: "Results",
   reviewAll: "Review the saved questions",
-  failedBecause: "Not saved: {reason}",
+  failedBecause: "Question not created: {reason}",
 } as const;
 
 export type LiveText = { [K in keyof typeof LIVE_TEXT_EN]: string };
@@ -160,7 +160,7 @@ export const LIVE_TEXT: { vi: LiveText; en: LiveText } = {
     activityPaused: "Tạm dừng",
     results: "Kết quả",
     reviewAll: "Duyệt các câu đã lưu",
-    failedBecause: "Không lưu: {reason}",
+    failedBecause: "Không tạo được câu hỏi: {reason}",
   },
 };
 

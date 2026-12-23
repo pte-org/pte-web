@@ -23,8 +23,8 @@ export const GenerationGuide = ({ locale }: GenerationGuideProps): ReactElement 
   const guide = GENERATION_GUIDE_COPY[locale];
   const quota = useQuestionGenerationQuota().data;
   const rounds =
-    quota?.maxRounds && quota.maxCallsPerItem
-      ? guide.ROUNDS_BODY.replace("{rounds}", String(quota.maxRounds)).replace("{calls}", String(quota.maxCallsPerItem))
+    quota?.maxRounds
+      ? guide.ROUNDS_BODY.replace("{rounds}", String(quota.maxRounds))
       : guide.ROUNDS_UNKNOWN;
   return (
     <>

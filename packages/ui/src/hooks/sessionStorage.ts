@@ -84,12 +84,16 @@ function matchesRole(session: PteSession, role: SessionRole | readonly SessionRo
 export const sessionStorage = {
   save(session: PteSession): void {
     if (!isBrowser()) return;
+    // The session being replaced is the actor this page started with, should nothing have read it yet.
+    noteSessionFound(parseSession(window.localStorage.getItem(SESSION_KEY)));
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
     noteSessionSaved(session);
   },
   retrieve(): PteSession | null {
     if (!isBrowser()) return null;
-    return parseSession(window.localStorage.getItem(SESSION_KEY));
+    const session = parseSession(window.localStorage.getItem(SESSION_KEY));
+    noteSessionFound(session);
+    return session;
   },
   getAccessToken(): string | null {
     return this.retrieve()?.accessToken ?? null;
@@ -108,4 +112,4 @@ export const sessionStorage = {
     return matchesRole(session, role);
   },
 };
-import { noteSessionCleared, noteSessionSaved } from "./sessionLifecycle";
+import { noteSessionCleared, noteSessionFound, noteSessionSaved } from "./sessionLifecycle";
