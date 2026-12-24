@@ -11,6 +11,7 @@ import {
   openIndexOf,
   playheadOf,
   release,
+  setConnection,
   setContext,
   setFocus,
   tick,
@@ -112,6 +113,23 @@ describe("the replay store: lanes", () => {
     expect(state.slots.active).toEqual(["b", "c"]);
     expect(state.slots.played).toEqual(["a"]);
     expect(follow(state, ["a", "b", "c"]).slots.active).toEqual(["b", "c"]);
+  });
+
+  it("lets a job the server ended go once its stream is read and holds nothing to replay", () => {
+    // Opened again long after the job ended: the server no longer holds its run, so nothing comes to replay.
+    let state = initialReplayState(PACE, 1);
+    state = applyRecord(setContext(state, "a", CONTEXT), "a", record("a", "FAILED", ["FAILED"]));
+    state = feed(applyRecord(setContext(state, "b", CONTEXT), "b", record("b", "RUNNING", ["GENERATING"])), "b",
+      questionEvents(0));
+    state = follow(state, ["a", "b"]);
+    expect(state.slots.active).toEqual(["a"]);
+    // While its stream is still being read, the job keeps its lane: the run may yet arrive.
+    expect(isJobPlayed(state, "a")).toBe(false);
+
+    state = setConnection(state, "a", "closed");
+    expect(isJobPlayed(state, "a")).toBe(true);
+    expect(state.slots.played).toContain("a");
+    expect(state.slots.active).toEqual(["b"]);
   });
 
   it("keeps a job that has not run yet out of the lanes", () => {
