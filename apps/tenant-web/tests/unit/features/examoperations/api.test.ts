@@ -265,6 +265,18 @@ describe("useCreateStudent", () => {
     });
   });
 
+  it("asks the server to e-mail the credentials when chosen", async () => {
+    hoisted.bulkCreateUsers.mockResolvedValue({ created: [account], skipped: [] });
+    useCreateStudent();
+
+    await lastMutation().mutationFn?.({ ...input, sendCredentialsEmail: true } as never);
+
+    expect(hoisted.bulkCreateUsers).toHaveBeenLastCalledWith(
+      hoisted.apiClient,
+      expect.objectContaining({ sendCredentialsEmail: true }),
+    );
+  });
+
   it("explains the refusal with the server reason when the row was skipped", async () => {
     hoisted.bulkCreateUsers.mockResolvedValue({ created: [], skipped: [{ reason: "Email already used" }] });
     useCreateStudent();
