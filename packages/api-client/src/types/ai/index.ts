@@ -143,15 +143,6 @@ export interface PromptContent {
   sections: PromptContentSection[];
 }
 
-/** The last test of a version; `current` is false when the content changed after the test ran. */
-export interface PromptTestInfo {
-  passed: boolean;
-  current: boolean;
-  note: string | null;
-  testedAt: string;
-  testedByName: string | null;
-}
-
 export interface PromptVersionSummary {
   publicId: string;
   versionNo: number;
@@ -161,7 +152,6 @@ export interface PromptVersionSummary {
   createdAt: string;
   submittedAt: string | null;
   activatedAt: string | null;
-  testPassed: boolean;
 }
 
 export interface PromptVersionResponse {
@@ -184,7 +174,6 @@ export interface PromptVersionResponse {
   activatedAt: string | null;
   /** Sent back when saving so a change made by someone else is not overwritten. */
   lockVersion: number;
-  test: PromptTestInfo | null;
   /**
    * For prompts whose editor shows only the plain-language sections: the pipeline step that reads each section, by
    * section id (empty for other prompts). The system sections are never sent.
@@ -228,14 +217,6 @@ export interface PromptWorkspaceResponse {
 export interface PromptStatusRequest {
   action: "SUBMIT" | "APPROVE" | "REJECT" | "DISCARD";
   reason?: string;
-}
-
-export interface PromptTestResponse {
-  passed: boolean;
-  note: string;
-  /** What the model wrote for the test, cut to a few thousand characters. */
-  sampleOutput: string;
-  testedAt: string;
 }
 
 /** The AI slots an admin can bind; the two BACKUP slots are the shared backup. */

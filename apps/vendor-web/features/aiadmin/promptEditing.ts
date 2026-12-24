@@ -35,8 +35,6 @@ export interface PromptActions {
   approve: boolean;
   reject: boolean;
   discard: boolean;
-  /** Sending for approval needs a passing test on the current content, which an admin may skip. */
-  submitNeedsTest: boolean;
 }
 
 /** Whether a user may write a proposal at all: any academic author (the server also checks who owns an open one). */
@@ -47,13 +45,6 @@ export interface PromptCaller {
   roles: readonly string[];
 }
 
-/** Scoring and chatbot prompts have no test: a change to them is sent for approval as it is. */
-/** The chart image reviewer has no test: the test sends text, and that reviewer needs a picture. */
-const UNTESTED_KEYS: readonly string[] = ["CHART_IMAGE_REVIEWER"];
-
-export const hasPromptTest = (category: string, key?: string): boolean =>
-  category !== "SCORING" && category !== "CHATBOT" && !(key !== undefined && UNTESTED_KEYS.includes(key));
-
 /** What a user may do with a version; the server decides again, this only decides which buttons to show. */
 export function promptActions(version: PromptVersionResponse, caller: PromptCaller): PromptActions {
   const admin = isPlatformAdmin(caller.roles);
@@ -61,13 +52,11 @@ export function promptActions(version: PromptVersionResponse, caller: PromptCall
   const editor = canAuthorAcademic(caller.roles) && (owner || canReviewAcademic(caller.roles));
   const reviewer = canReviewAcademic(caller.roles) && (admin || !owner);
   const editable = EDITABLE_STATUSES.includes(version.status);
-  const testPassed = version.test?.passed === true && version.test.current;
   return {
     edit: editor && editable,
     submit: editor && version.status === "DRAFT",
     approve: canReviewAcademic(caller.roles) && (version.status === "PENDING" ? reviewer : admin && version.status === "DRAFT"),
     reject: reviewer && version.status === "PENDING",
     discard: editor && editable,
-    submitNeedsTest: !admin && !testPassed && hasPromptTest(version.category, version.key),
   };
 }

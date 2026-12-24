@@ -52,10 +52,6 @@ export const PromptGuideDialog = ({
             <p>{guide.TOKENS_BODY}</p>
           </section>
         )}
-        <section className="space-y-1">
-          <h3 className="font-semibold">{guide.TEST_TITLE}</h3>
-          <p>{guide.TEST_BODY}</p>
-        </section>
       </div>
     </Modal>
   );

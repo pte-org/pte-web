@@ -9,8 +9,6 @@ interface PromptGuideCopy {
   OUTPUT_BODY: string;
   TOKENS_TITLE: string;
   TOKENS_BODY: string;
-  TEST_TITLE: string;
-  TEST_BODY: string;
   CLOSE: string;
   REASONS: Record<string, string>;
   FALLBACK_REASON: string;
@@ -28,8 +26,6 @@ const GUIDE_EN: PromptGuideCopy = {
     + "You can change the example value of a field, for example the topic.",
   TOKENS_TITLE: "Tokens the system fills in",
   TOKENS_BODY: "Words in braces such as {cefr} or {topicHint} are replaced with real values when a question is made.",
-  TEST_TITLE: "Before sending for approval",
-  TEST_BODY: "Save the proposal and run Test prompt; a change that makes the AI answer in the wrong form fails there.",
   CLOSE: "Close",
   REASONS: {
     instructions: "Tells the AI to answer with one JSON object in the shape the program reads. Changing it can make "
@@ -54,8 +50,6 @@ const GUIDE_VI: PromptGuideCopy = {
     + "Bạn có thể đổi giá trị mẫu của field, ví dụ đổi chủ đề.",
   TOKENS_TITLE: "Thông tin hệ thống tự điền",
   TOKENS_BODY: "Các chữ trong ngoặc nhọn như {cefr}, {topicHint} được thay bằng giá trị thật khi tạo câu hỏi.",
-  TEST_TITLE: "Trước khi gửi duyệt",
-  TEST_BODY: "Hãy lưu đề xuất và bấm Test prompt; nếu thay đổi làm AI trả sai định dạng, test sẽ báo không đạt.",
   CLOSE: "Đóng",
   REASONS: {
     instructions: "Yêu cầu AI trả về đúng một đối tượng JSON theo dạng hệ thống đọc. Sửa phần này có thể làm mọi câu "
