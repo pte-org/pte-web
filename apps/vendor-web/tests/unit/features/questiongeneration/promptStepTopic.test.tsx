@@ -59,3 +59,12 @@ describe("the prompt step when the topic asked for names no subject", () => {
     expect(html).not.toContain("không rõ nghĩa");
   });
 });
+
+describe("the prompt step lists what an editor wrote", () => {
+  it("shows the opening of the task prompt, even when it is all the editor left", () => {
+    const html = promptStep([check("PROMPT", [{ key: "intro", text: "hihi" }])]);
+
+    expect(html).toContain("Mở đầu prompt");
+    expect(html).toContain("hihi");
+  });
+});
