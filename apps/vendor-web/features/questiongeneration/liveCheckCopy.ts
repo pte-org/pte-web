@@ -66,6 +66,7 @@ export const CHECK_COPY: { vi: CheckCopy; en: CheckCopy } = {
     details: {
       systemPrompt: "Prompt chung của hệ thống",
       taskPrompt: "Prompt của dạng bài",
+      intro: "Mở đầu prompt",
       promptKey: "Mã prompt",
       cefr: "Trình độ CEFR",
       topicHint: "Chủ đề yêu cầu",
@@ -127,6 +128,7 @@ export const CHECK_COPY: { vi: CheckCopy; en: CheckCopy } = {
     details: {
       systemPrompt: "Shared system prompt",
       taskPrompt: "Task type prompt",
+      intro: "Prompt opening",
       promptKey: "Prompt key",
       cefr: "CEFR level",
       topicHint: "Topic asked for",

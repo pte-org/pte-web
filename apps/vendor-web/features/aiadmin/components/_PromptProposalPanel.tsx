@@ -37,7 +37,7 @@ export const PromptProposalPanel = (props: PromptProposalPanelProps): ReactEleme
       )}
       <div className="flex flex-wrap gap-2">
         {actions.submit && (
-          <Button onClick={props.onSubmit} disabled={busy || dirty || actions.submitNeedsTest}>
+          <Button onClick={props.onSubmit} disabled={busy || dirty}>
             {copy.SUBMIT}
           </Button>
         )}
@@ -58,7 +58,6 @@ export const PromptProposalPanel = (props: PromptProposalPanelProps): ReactEleme
         )}
       </div>
       {dirty && actions.submit && <p className="text-xs text-[var(--ink-secondary)]">{copy.SAVE_FIRST}</p>}
-      {!dirty && actions.submit && actions.submitNeedsTest && <p className="text-xs text-[var(--ink-secondary)]">{copy.SUBMIT_NEEDS_TEST}</p>}
     </section>
   );
 };

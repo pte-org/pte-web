@@ -6,7 +6,6 @@ import {
   getPromptWorkspace,
   listPromptProposals,
   savePromptProposal,
-  testPromptVersion,
   getAiStatus,
   getGenerationStats,
   getPromptCatalog,
@@ -23,7 +22,6 @@ import {
   type PromptProposalRequest,
   type PromptProposalStatus,
   type PromptStatusRequest,
-  type PromptTestResponse,
   type PromptVersionResponse,
   type PromptWorkspaceResponse,
   type QuestionGenerationBatchResponse,
@@ -131,14 +129,6 @@ export function useSavePromptProposal(category: PromptCategory, key: string): Us
   return useMutation({
     mutationFn: (request) => savePromptProposal(apiClient, category, key, request),
     onSuccess: refresh,
-  });
-}
-
-export function useTestPromptVersion(versionId: string): UseMutationResult<PromptTestResponse, Error, void> {
-  const refresh = useRefreshPrompts();
-  return useMutation({
-    mutationFn: () => testPromptVersion(apiClient, versionId),
-    onSettled: refresh,
   });
 }
 
