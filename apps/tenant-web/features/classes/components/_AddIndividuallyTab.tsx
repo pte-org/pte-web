@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type FormEvent, type ReactElement } from "react";
-import { Button, DateInput, Input, useToast } from "@pte/ui";
+import { Button, Checkbox, DateInput, Input, useToast } from "@pte/ui";
+import { useRosterImportText } from "@/features/examoperations/hooks/useRosterImportText";
 import { errorMessage } from "@/features/examoperations/errorMessage";
 import { useCreateStudent } from "@/features/examoperations/api";
 import type { CreatedAccount } from "@/features/examoperations/types";
@@ -46,6 +47,8 @@ export const AddIndividuallyTab = ({
   const [form, setForm] = useState<AddStudentInput>(EMPTY_ADD_STUDENT_INPUT);
   const [errors, setErrors] = useState<AddStudentErrors>({});
   const createStudent = useCreateStudent();
+  const rosterText = useRosterImportText();
+  const [sendCredentialsEmail, setSendCredentialsEmail] = useState(true);
   const assignStudent = useAssignStudent(organizationPublicId, programPublicId, classPublicId);
 
   const handleChange = (field: keyof AddStudentInput, value: string): void => {
@@ -71,9 +74,11 @@ export const AddIndividuallyTab = ({
         studentCode: form.studentCode,
         phone: form.phone,
         dateOfBirth: form.dateOfBirth,
+        sendCredentialsEmail,
       },
       {
         onSuccess: (account) => {
+          showToast(text.accountsCreated.replace("{count}", "1"), { tone: "success" });
           // Persist before assigning — an assign failure must never lose the one-time generated password.
           onCreated([account]);
           setForm(EMPTY_ADD_STUDENT_INPUT);
@@ -130,6 +135,13 @@ export const AddIndividuallyTab = ({
           onChange={(event) => handleChange("dateOfBirth", event.target.value)}
         />
       </div>
+      <Checkbox
+        id="class-add-student-send-credentials"
+        label={rosterText.sendCredentialsLabel}
+        helperText={rosterText.sendCredentialsHelper}
+        checked={sendCredentialsEmail}
+        onChange={(event) => setSendCredentialsEmail(event.target.checked)}
+      />
       <div>
         <Button
           type="submit"
