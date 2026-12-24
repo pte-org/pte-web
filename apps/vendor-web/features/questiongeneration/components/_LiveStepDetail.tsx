@@ -42,6 +42,9 @@ const STEP_CHECKS: Partial<Record<StepId, readonly QuestionGenerationCheckStep[]
 
 type Row = [label: string, value: ReactNode];
 
+/** Details of the prompt check that tell how the topic hint was read; the prompt step says them as one sentence. */
+const TOPIC_READING_KEYS: readonly string[] = ["topicUnclear", "topicRelated"];
+
 /**
  * The topic hint was not taken as given: it was read as a subject it suggests, or had no meaning and a topic was
  * chosen. The hint is read before the writer begins and reported on the prompt check (an older server reported it on
@@ -81,20 +84,22 @@ function rowsOf({
       if (key.startsWith(SECTION_PREFIX)) return key.slice(SECTION_PREFIX.length);
       return copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
     };
-    const rows = (live?.checks ?? [])
+    // How the topic was read is said once, as a sentence under the topic asked for, not as its bare topic as well.
+    const reading = step.id === "prompt" ? topicReading(live?.checks ?? [], text) : null;
+    return (live?.checks ?? [])
       .filter((check) => steps.includes(check.step))
       .flatMap((check): Row[] => [
         [
           copy.steps[check.step],
           check.status === "PASSED" ? "✓" : check.status === "FAILED" ? "✕" : text.checking,
         ],
-        ...(check.details ?? []).map((detail): Row => [
-          label(detail.key),
-          detailValue(detail, copy),
-        ]),
+        ...(check.details ?? [])
+          .filter((detail) => step.id !== "prompt" || !TOPIC_READING_KEYS.includes(detail.key))
+          .flatMap((detail): Row[] => {
+            const row: Row = [label(detail.key), detailValue(detail, copy)];
+            return reading && detail.key === "topicHint" ? [row, [copy.details[reading[0]] ?? "", reading[1]]] : [row];
+          }),
       ]);
-    const reading = step.id === "prompt" ? topicReading(live?.checks ?? [], text) : null;
-    return reading ? [...rows, [copy.details[reading[0]] ?? "", reading[1]]] : rows;
   }
   if (step.id === "media") {
     const lane = imageMedia ? LANE_LABELS[locale].IMAGE : LANE_LABELS[locale].AUDIO;

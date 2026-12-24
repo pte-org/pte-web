@@ -38,6 +38,9 @@ describe("the prompt step when the topic asked for names no subject", () => {
     ]);
 
     expect(html).toContain("Chủ đề &#x27;hihi&#x27; được hiểu là: Laughter and comedy");
+    // Said once: the bare topic is not listed as a row of its own as well.
+    expect(html.split("Chủ đề AI hiểu là").length - 1).toBe(1);
+    expect(html.indexOf("Chủ đề yêu cầu")).toBeLessThan(html.indexOf("Chủ đề AI hiểu là"));
   });
 
   it("says what a topic with no clear subject was taken to mean", () => {
