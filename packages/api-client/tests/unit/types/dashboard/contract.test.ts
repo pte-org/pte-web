@@ -28,7 +28,6 @@ import {
   BACKEND_ROOT_ENV,
   CACHE_ONLY_RECORDS,
   STUDENT_WORKSPACE_RECORDS,
-  EXAM_GRADING_RECORDS,
   CONSTANTS_FILE,
   NULLABLE_FIELDS,
   backendPresent,
@@ -159,8 +158,7 @@ describe.skipIf(!present)("dashboard contract vs pte-api overview records", () =
 
     const expected = [
       ...need().dtoRecordNames.filter(
-        (name) =>
-          !CACHE_ONLY_RECORDS.has(name) && !STUDENT_WORKSPACE_RECORDS.has(name) && !EXAM_GRADING_RECORDS.has(name),
+        (name) => !CACHE_ONLY_RECORDS.has(name) && !STUDENT_WORKSPACE_RECORDS.has(name),
       ),
       "UpcomingSessionView",
       "CurrentSubscriptionView",

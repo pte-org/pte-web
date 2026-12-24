@@ -41,8 +41,11 @@ export const STUDENT_WORKSPACE_RECORDS: ReadonlySet<string> = new Set([
   "StudentSkillPerformanceResponse",
 ]);
 
-/** The host's per-exam grading stages share the overview DTO package but are served by their own endpoint. */
-export const EXAM_GRADING_RECORDS: ReadonlySet<string> = new Set(["ExamGradingStatusResponse"]);
+/**
+ * The host's per-exam grading stages: served by their own endpoint from a sub-package of the DTO package, so they are
+ * known to the registry (a facade record maps into them) but are not dashboard records.
+ */
+export const EXAM_GRADING_FILES = [`${DTO_DIR}/grading/ExamGradingStatusResponse.java`];
 
 export const JAVA_ENUM_FILES: Readonly<Record<string, string>> = {
   SectionStatus: `${DTO_DIR}/SectionStatus.java`,
@@ -150,7 +153,7 @@ export function loadBackend(): Backend | null {
       dtoRecordNames.push(record.qualifiedName);
     }
   }
-  for (const file of SERIALISED_FACADE_FILES) {
+  for (const file of [...SERIALISED_FACADE_FILES, ...EXAM_GRADING_FILES]) {
     const source = readRecords(file);
     for (const record of source.records) registry.set(record.qualifiedName, { record, imports: source.imports });
   }
