@@ -67,4 +67,22 @@ describe("the prompt step lists what an editor wrote", () => {
     expect(html).toContain("Mở đầu prompt");
     expect(html).toContain("hihi");
   });
+
+  it("shows the opening of the reviewer prompt above the criteria on the review step", () => {
+    const html = renderToStaticMarkup(
+      <LiveStepDetail
+        step={{ id: "review", status: "active", round: 1, flagged: false }}
+        live={{ checks: [check("REVIEW_PROMPT", [{ key: "intro", text: "hihi" }])] } as unknown as QuestionGenerationLiveItem}
+        review={{ verdict: null, checks: [], fixSuggestion: null }}
+        locale="vi"
+        text={ASSEMBLY_TEXT.vi}
+        placedLabels={[]}
+        saved={null}
+        imageMedia
+      />,
+    );
+
+    expect(html).toContain("Mở đầu prompt");
+    expect(html).toContain("hihi");
+  });
 });

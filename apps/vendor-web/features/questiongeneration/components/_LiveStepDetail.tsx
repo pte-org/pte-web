@@ -42,6 +42,10 @@ const STEP_CHECKS: Partial<Record<StepId, readonly QuestionGenerationCheckStep[]
 
 type Row = [label: string, value: ReactNode];
 
+/** The opening of the reviewer prompt, from the review prompt check of a review; null when it has none. */
+const reviewerIntro = (checks: readonly QuestionGenerationLiveCheck[]): string | null =>
+  checks.find((check) => check.step === "REVIEW_PROMPT")?.details?.find((detail) => detail.key === "intro")?.text || null;
+
 /** Details of the prompt check that tell how the topic hint was read; the prompt step says them as one sentence. */
 const TOPIC_READING_KEYS: readonly string[] = ["topicUnclear", "topicRelated"];
 
@@ -140,6 +144,10 @@ export const LiveStepDetail = (props: StepDetailProps): ReactElement => {
   const current = past && step.status !== "waiting"
     ? { round: step.round ?? past.round + 1, review: props.review, checks: live?.checks ?? [] }
     : null;
+  // The opening an editor wrote for the reviewer (its role), as the review prompt carries it: shown above the criteria.
+  const intro = step.id === "review"
+    ? reviewerIntro(step.status === "waiting" ? [] : live?.checks ?? []) ?? reviewerIntro(past?.checks ?? [])
+    : null;
   return (
     <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-[13px]">
       <div className="mb-2 flex items-center gap-2">
@@ -151,6 +159,11 @@ export const LiveStepDetail = (props: StepDetailProps): ReactElement => {
           {text.closeDetail} ✕
         </button>
       </div>
+      {intro && (
+        <div className="mb-2">
+          <RowList rows={[[CHECK_COPY[props.locale].details.intro ?? "", intro]]} />
+        </div>
+      )}
       {past ? (
         <ReviewCompare past={past} current={current} locale={props.locale} text={text} />
       ) : (
