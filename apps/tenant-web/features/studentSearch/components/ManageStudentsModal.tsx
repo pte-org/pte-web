@@ -4,12 +4,14 @@ import { useState, type FormEvent, type ReactElement } from "react";
 import {
   Alert,
   Button,
+  Checkbox,
   DateInput,
   Input,
   Modal,
   Select,
   Tabs,
   type TabItem,
+  useToast,
   useToastOnChange,
 } from "@pte/ui";
 import { ApiError } from "@pte/api-client";
@@ -64,6 +66,8 @@ export const ManageStudentsModal = ({
   const [selectedClassPublicId, setSelectedClassPublicId] = useState("");
   const [result, setResult] = useState<CreationResultData>();
   const [photo, setPhoto] = useState<File | null>(null);
+  const [sendCredentialsEmail, setSendCredentialsEmail] = useState(true);
+  const { showToast } = useToast();
   const createStudents = useCreateTenantStudents();
   const uploadPhoto = useUploadStudentPhoto();
   const photoText = useStudentPhotoText();
@@ -117,9 +121,14 @@ export const ManageStudentsModal = ({
     setResult(undefined);
     uploadPhoto.reset();
     void createThenAttachPhoto(
-      () => createStudents.mutateAsync({ rows: [form], sendCredentialsEmail: false }),
+      () => createStudents.mutateAsync({ rows: [form], sendCredentialsEmail }),
       (response) => {
         setResult({ created: response.created, skipped: response.skipped });
+        const count = response.created.length;
+        showToast(
+          count > 0 ? MANAGE_STUDENTS_TEXT.accountsCreated(count) : MANAGE_STUDENTS_TEXT.noAccountsCreated,
+          { tone: count > 0 ? "success" : "warning" },
+        );
         setForm(EMPTY_FORM);
         setSelectedClassPublicId("");
         // A skipped row keeps the chosen photo for the next try.
@@ -214,6 +223,13 @@ export const ManageStudentsModal = ({
                 onChange={(event) => handleFormChange("dateOfBirth", event.target.value)}
               />
             </div>
+            <Checkbox
+              id="manage-student-send-credentials"
+              label={rosterText.sendCredentialsLabel}
+              helperText={rosterText.sendCredentialsHelper}
+              checked={sendCredentialsEmail}
+              onChange={(event) => setSendCredentialsEmail(event.target.checked)}
+            />
             <div>
               <Button
                 type="submit"

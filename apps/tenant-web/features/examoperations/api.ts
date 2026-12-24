@@ -116,6 +116,7 @@ export function useEnrollExistingStudents(
 }
 
 export interface AddStudentInput {
+  sendCredentialsEmail?: boolean;
   email: string;
   fullName: string;
   studentCode?: string;
@@ -139,7 +140,7 @@ export function useCreateStudent(): UseMutationResult<CreatedAccount, unknown, A
     mutationFn: async (input) => {
       const response = await bulkCreateUsers(
         apiClient,
-        buildBulkCreateRequest({ rows: [input], sendCredentialsEmail: false }),
+        buildBulkCreateRequest({ rows: [input], sendCredentialsEmail: input.sendCredentialsEmail ?? false }),
       );
       const [created] = response.created;
       if (!created) {
