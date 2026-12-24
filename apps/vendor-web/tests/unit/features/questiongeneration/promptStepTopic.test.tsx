@@ -38,6 +38,9 @@ describe("the prompt step when the topic asked for names no subject", () => {
     ]);
 
     expect(html).toContain("Chủ đề &#x27;hihi&#x27; được hiểu là: Laughter and comedy");
+    // Said once: the bare topic is not listed as a row of its own as well.
+    expect(html.split("Chủ đề AI hiểu là").length - 1).toBe(1);
+    expect(html.indexOf("Chủ đề yêu cầu")).toBeLessThan(html.indexOf("Chủ đề AI hiểu là"));
   });
 
   it("says what a topic with no clear subject was taken to mean", () => {
@@ -54,5 +57,32 @@ describe("the prompt step when the topic asked for names no subject", () => {
     const html = promptStep([check("PROMPT", [{ key: "topicHint", text: "haha" }]), check("JSON", [])]);
 
     expect(html).not.toContain("không rõ nghĩa");
+  });
+});
+
+describe("the prompt step lists what an editor wrote", () => {
+  it("shows the opening of the task prompt, even when it is all the editor left", () => {
+    const html = promptStep([check("PROMPT", [{ key: "intro", text: "hihi" }])]);
+
+    expect(html).toContain("Mở đầu prompt");
+    expect(html).toContain("hihi");
+  });
+
+  it("shows the opening of the reviewer prompt above the criteria on the review step", () => {
+    const html = renderToStaticMarkup(
+      <LiveStepDetail
+        step={{ id: "review", status: "active", round: 1, flagged: false }}
+        live={{ checks: [check("REVIEW_PROMPT", [{ key: "intro", text: "hihi" }])] } as unknown as QuestionGenerationLiveItem}
+        review={{ verdict: null, checks: [], fixSuggestion: null }}
+        locale="vi"
+        text={ASSEMBLY_TEXT.vi}
+        placedLabels={[]}
+        saved={null}
+        imageMedia
+      />,
+    );
+
+    expect(html).toContain("Mở đầu prompt");
+    expect(html).toContain("hihi");
   });
 });

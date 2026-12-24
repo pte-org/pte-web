@@ -17,7 +17,6 @@ import type {
   PromptCategory,
   PromptDocument,
   PromptStatusRequest,
-  PromptTestResponse,
   PromptVersionResponse,
   PromptProposalRequest,
   PromptProposalStatus,
@@ -42,7 +41,6 @@ export const AI_ADMIN_ENDPOINTS = {
   promptProposal: (category: string, key: string) =>
     `/api/v1/ai/prompts/${encodeURIComponent(category)}/${encodeURIComponent(key)}/proposal`,
   promptVersion: (publicId: string) => `/api/v1/ai/prompt-versions/${encodeURIComponent(publicId)}`,
-  promptVersionTest: (publicId: string) => `/api/v1/ai/prompt-versions/${encodeURIComponent(publicId)}/test`,
   promptVersionStatus: (publicId: string) => `/api/v1/ai/prompt-versions/${encodeURIComponent(publicId)}/status`,
 } as const;
 
@@ -89,10 +87,6 @@ export function savePromptProposal(
 
 export function getPromptVersion(client: ApiClient, publicId: string): Promise<PromptVersionResponse> {
   return client.request<PromptVersionResponse>(AI_ADMIN_ENDPOINTS.promptVersion(publicId));
-}
-
-export function testPromptVersion(client: ApiClient, publicId: string): Promise<PromptTestResponse> {
-  return client.request<PromptTestResponse>(AI_ADMIN_ENDPOINTS.promptVersionTest(publicId), { method: "POST" });
 }
 
 export function changePromptVersionStatus(

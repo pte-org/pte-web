@@ -98,7 +98,6 @@ export {
   listPromptProposals,
   savePromptProposal,
   getPromptVersion,
-  testPromptVersion,
   changePromptVersionStatus,
   listAiProviders,
   createAiProvider,

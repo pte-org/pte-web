@@ -42,6 +42,13 @@ const STEP_CHECKS: Partial<Record<StepId, readonly QuestionGenerationCheckStep[]
 
 type Row = [label: string, value: ReactNode];
 
+/** The opening of the reviewer prompt, from the review prompt check of a review; null when it has none. */
+const reviewerIntro = (checks: readonly QuestionGenerationLiveCheck[]): string | null =>
+  checks.find((check) => check.step === "REVIEW_PROMPT")?.details?.find((detail) => detail.key === "intro")?.text || null;
+
+/** Details of the prompt check that tell how the topic hint was read; the prompt step says them as one sentence. */
+const TOPIC_READING_KEYS: readonly string[] = ["topicUnclear", "topicRelated"];
+
 /**
  * The topic hint was not taken as given: it was read as a subject it suggests, or had no meaning and a topic was
  * chosen. The hint is read before the writer begins and reported on the prompt check (an older server reported it on
@@ -81,20 +88,22 @@ function rowsOf({
       if (key.startsWith(SECTION_PREFIX)) return key.slice(SECTION_PREFIX.length);
       return copy.details[key] ?? DRAFT_FIELD_LABELS[locale][key] ?? humanizeKey(key);
     };
-    const rows = (live?.checks ?? [])
+    // How the topic was read is said once, as a sentence under the topic asked for, not as its bare topic as well.
+    const reading = step.id === "prompt" ? topicReading(live?.checks ?? [], text) : null;
+    return (live?.checks ?? [])
       .filter((check) => steps.includes(check.step))
       .flatMap((check): Row[] => [
         [
           copy.steps[check.step],
           check.status === "PASSED" ? "✓" : check.status === "FAILED" ? "✕" : text.checking,
         ],
-        ...(check.details ?? []).map((detail): Row => [
-          label(detail.key),
-          detailValue(detail, copy),
-        ]),
+        ...(check.details ?? [])
+          .filter((detail) => step.id !== "prompt" || !TOPIC_READING_KEYS.includes(detail.key))
+          .flatMap((detail): Row[] => {
+            const row: Row = [label(detail.key), detailValue(detail, copy)];
+            return reading && detail.key === "topicHint" ? [row, [copy.details[reading[0]] ?? "", reading[1]]] : [row];
+          }),
       ]);
-    const reading = step.id === "prompt" ? topicReading(live?.checks ?? [], text) : null;
-    return reading ? [...rows, [copy.details[reading[0]] ?? "", reading[1]]] : rows;
   }
   if (step.id === "media") {
     const lane = imageMedia ? LANE_LABELS[locale].IMAGE : LANE_LABELS[locale].AUDIO;
@@ -135,6 +144,10 @@ export const LiveStepDetail = (props: StepDetailProps): ReactElement => {
   const current = past && step.status !== "waiting"
     ? { round: step.round ?? past.round + 1, review: props.review, checks: live?.checks ?? [] }
     : null;
+  // The opening an editor wrote for the reviewer (its role), as the review prompt carries it: shown above the criteria.
+  const intro = step.id === "review"
+    ? reviewerIntro(step.status === "waiting" ? [] : live?.checks ?? []) ?? reviewerIntro(past?.checks ?? [])
+    : null;
   return (
     <div className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-[13px]">
       <div className="mb-2 flex items-center gap-2">
@@ -146,6 +159,11 @@ export const LiveStepDetail = (props: StepDetailProps): ReactElement => {
           {text.closeDetail} ✕
         </button>
       </div>
+      {intro && (
+        <div className="mb-2">
+          <RowList rows={[[CHECK_COPY[props.locale].details.intro ?? "", intro]]} />
+        </div>
+      )}
       {past ? (
         <ReviewCompare past={past} current={current} locale={props.locale} text={text} />
       ) : (

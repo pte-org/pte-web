@@ -29,11 +29,8 @@ const version = (overrides: Partial<PromptVersionResponse> = {}): PromptVersionR
   decidedAt: null,
   activatedAt: null,
   lockVersion: 0,
-  test: null,
   ...overrides,
 });
-
-const passedTest = { passed: true, current: true, note: null, testedAt: "2026-11-08T00:00:00Z", testedByName: null };
 
 describe("list helpers", () => {
   it("replace and remove leave the original untouched", () => {
@@ -62,15 +59,12 @@ describe("promptActions", () => {
   const manager = { publicId: "boss", roles: ["ACADEMIC_MANAGER"] };
   const admin = { publicId: "root", roles: ["PLATFORM_ADMIN"] };
 
-  it("lets the author edit a draft and send it only after a passing test", () => {
-    const untested = promptActions(version(), staff);
-    expect(untested).toMatchObject({ edit: true, submit: true, submitNeedsTest: true, approve: false, discard: true });
-    expect(promptActions(version({ test: passedTest }), staff).submitNeedsTest).toBe(false);
-    expect(promptActions(version({ test: { ...passedTest, current: false } }), staff).submitNeedsTest).toBe(true);
+  it("lets the author edit a draft and send it for approval", () => {
+    expect(promptActions(version(), staff)).toMatchObject({ edit: true, submit: true, approve: false, discard: true });
   });
 
-  it("lets an admin skip the test and activate a draft directly", () => {
-    expect(promptActions(version(), admin)).toMatchObject({ submit: true, submitNeedsTest: false, approve: true });
+  it("lets an admin activate a draft directly", () => {
+    expect(promptActions(version(), admin)).toMatchObject({ submit: true, approve: true });
   });
 
   it("lets a manager approve or reject a pending version of someone else, not their own", () => {
@@ -106,15 +100,5 @@ describe("mayPropose", () => {
     expect(mayPropose({ publicId: "a", roles: ["ACADEMIC_STAFF"] })).toBe(true);
     expect(mayPropose({ publicId: "a", roles: ["PLATFORM_ADMIN"] })).toBe(true);
     expect(mayPropose({ publicId: "a", roles: ["HOST_ADMIN"] })).toBe(false);
-  });
-});
-
-describe("tests of scoring and chatbot prompts", () => {
-  const staffCaller = { publicId: "author", roles: ["ACADEMIC_STAFF"] };
-
-  it("sends a scoring or chatbot change for approval without a test", () => {
-    expect(promptActions(version({ category: "CHATBOT" }), staffCaller).submitNeedsTest).toBe(false);
-    expect(promptActions(version({ category: "SCORING" }), staffCaller).submitNeedsTest).toBe(false);
-    expect(promptActions(version({ category: "GENERATION" }), staffCaller).submitNeedsTest).toBe(true);
   });
 });

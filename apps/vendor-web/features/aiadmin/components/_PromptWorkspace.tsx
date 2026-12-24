@@ -12,12 +12,11 @@ import {
   type PromptContent,
   type PromptSectionUsage,
   type PromptCategory,
-  type PromptTestResponse,
   type PromptWorkspaceResponse,
 } from "@pte/api-client";
-import { useChangePromptStatus, useSavePromptProposal, useTestPromptVersion } from "../api";
+import { useChangePromptStatus, useSavePromptProposal } from "../api";
 import { PROMPT_EDIT_COPY, fill } from "../promptEditConstants";
-import { hasPromptTest, mayPropose, promptActions } from "../promptEditing";
+import { mayPropose, promptActions } from "../promptEditing";
 import { scoringPromptTaskType } from "../promptLevels";
 import { fromChecklistDraft } from "../promptChecklist";
 import { draftChanged, draftIsComplete, toContent, toDraft, type PromptDocumentDraft } from "../promptText";
@@ -27,7 +26,6 @@ import { PromptGuideDialog } from "./_PromptGuideDialog";
 import { PromptHistoryTab } from "./_PromptHistoryTab";
 import { PromptProposalPanel } from "./_PromptProposalPanel";
 import { PromptRejectDialog } from "./_PromptRejectDialog";
-import { PromptTestPanel } from "./_PromptTestPanel";
 
 interface PromptWorkspaceProps {
   category: PromptCategory;
@@ -70,14 +68,12 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
   // A proposal waiting for a reviewer opens on its changes: that is what the reviewer came to read.
   const [tab, setTab] = useState<Tab>(proposal?.status === "PENDING" && actions?.approve ? "changes" : "content");
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [latestTest, setLatestTest] = useState<PromptTestResponse | null>(null);
   const save = useSavePromptProposal(category, promptKey);
-  const test = useTestPromptVersion(proposal?.publicId ?? "");
   const change = useChangePromptStatus(proposal?.publicId ?? "");
 
   const dirty = draftChanged(saved, draft);
   const complete = draftIsComplete(draft);
-  const busy = save.isPending || test.isPending || change.isPending;
+  const busy = save.isPending || change.isPending;
   const { showToast } = useToast();
   // A failure is a toast in the page's language.
   const failure = (cause: unknown): void => {
@@ -88,7 +84,7 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
   };
 
   // An older version comes back into the editor as unsaved changes; saving it makes it the proposal, which is then
-  // tested and accepted like any other change.
+  // accepted like any other change.
   const restore = (content: PromptContent, checklist?: PromptChecklistRow[]): void => {
     setDraft(toDraft(content, checklist));
     setTab("content");
@@ -98,10 +94,9 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
     change.mutate({ action, reason }, { onSuccess: () => setDialog(null), onError: failure });
   };
 
-  const tested = hasPromptTest(category, promptKey);
-  // The side column only exists while there is a proposal to act on or test; without one the editor takes the full width
+  // The side column only exists while there is a proposal to act on; without one the editor takes the full width
   // instead of leaving an empty column beside it.
-  const hasSidePanel = Boolean(proposal && (actions || tested));
+  const hasSidePanel = Boolean(proposal && actions);
   const notice =
     !proposal ? null
     : proposal.status === "PENDING" ? (actions?.approve ? null : copy.PENDING_NOTICE)
@@ -143,7 +138,6 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
                   isLoading={save.isPending}
                   loadingText={copy.SAVING}
                   onClick={() => {
-                    // The sample of the last run belongs to the content before this save.
                     save.mutate({
                       content: toContent(draft),
                       expectedLockVersion: proposal?.lockVersion,
@@ -154,7 +148,6 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
                         // The server may tidy what it stores (locked sections, spacing): show what was saved, so the
                         // editor is not left marked unsaved after a save that went through.
                         onSuccess: (stored) => {
-                          setLatestTest(null);
                           setDraft(toDraft(stored.content, stored.checklist));
                         },
                         onError: failure,
@@ -194,16 +187,6 @@ export const PromptWorkspace = ({ category, promptKey, workspace, user }: Prompt
             onAccept={() => setDialog("accept")}
             onReturn={() => setDialog("return")}
             onDrop={() => setDialog("drop")}
-          />
-        )}
-        {proposal && tested && (
-          <PromptTestPanel
-            copy={copy}
-            stored={proposal.test}
-            latest={latestTest}
-            canTest={Boolean(actions?.edit) && !dirty}
-            running={test.isPending}
-            onRun={() => test.mutate(undefined, { onSuccess: setLatestTest, onError: failure })}
           />
         )}
       </div>
